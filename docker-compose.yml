@@ -32,13 +32,13 @@ services:
     restart: unless-stopped
     environment:
       # --- Base de datos
-      MONGO_URI: mongodb://${ADMIN_DB_USER:?Usuario BD de Django}:${ADMIN_DB_PASSWORD:?Contraseña BD de Django}@mongo:27017/${MONGO_DB:?Nombre de la base de datos}?authSource=${MONGO_DB:?Nombre de la base de datos}
+      MONGO_URI: mongodb://${ADMIN_DB_USER:?Usuario BD de Django}:${ADMIN_DB_PASSWORD:?Contraseña BD de Django}@mongo:27017/${MONGO_DB:?Nombre de la base de datos}?authSource=${MONGO_DB:?Nombre de la base de datos}&appName=pikafit-admin&serverSelectionTimeoutMS=5000
       MONGO_DB: ${MONGO_DB:?Nombre de la base de datos}
       # --- Django
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Clave secreta de Django}
       DJANGO_DEBUG: "False"
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Hosts permitidos de Django}
-      CORS_ALLOWED_ORIGINS: ${ADMIN_FRONT_URL:?URL del front de Administración}
+      CORS_ALLOWED_ORIGINS: ${ADMIN_CORS_ORIGINS:?Orígenes permitidos de la API de Administración}
       ADMIN_FRONT_URL: ${ADMIN_FRONT_URL:?URL del front de Administración}
       # --- Sesiones (JWT) y recuperación de contraseña
       DJANGO_JWT_SECRET: ${DJANGO_JWT_SECRET:?Clave de firma JWT}
