@@ -5,11 +5,14 @@ from django.db import models
 from django.utils import timezone
 from django_mongodb_backend.fields import ObjectIdField
 
+from core.identificadores import primera_palabra, slugificar
+from core.models import ConIdentificadorPublico
+
 from .managers import AdministradorManager
 from .roles import ROLES_CLINICA, Rol
 
 
-class Administrador(AbstractBaseUser):
+class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     """Cuenta del personal del gimnasio o de una clínica afiliada. Colección: administradores."""
 
     correo = models.EmailField(unique=True)
@@ -45,6 +48,10 @@ class Administrador(AbstractBaseUser):
     @property
     def nombre_completo(self):
         return f"{self.nombres} {self.apellidos}".strip()
+
+    # Identificador público: primer nombre y primer apellido (josé maría ñúñez pérez -> jose-nunez)
+    def armar_slug(self):
+        return slugificar(primera_palabra(self.nombres), primera_palabra(self.apellidos))
 
     # Compatibilidad con Django (auth, /admin interno y simplejwt)
     @property
