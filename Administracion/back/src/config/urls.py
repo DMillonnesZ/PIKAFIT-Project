@@ -6,3 +6,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/auth/", include("cuenta.urls")),
 ]
+
+# Errores fuera de DRF (URL inexistente o fallo no controlado) con el mismo formato JSON de la API
+handler404 = "core.excepciones.ruta_no_encontrada"
+handler500 = "core.excepciones.error_interno"

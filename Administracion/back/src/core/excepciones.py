@@ -2,37 +2,47 @@
 Excepciones base y manejador global de errores.
 
 Todas las respuestas de error de la API salen con el mismo formato:
-{fecha, estado, codigo, mensaje, detalles, ruta}
+{timestamp, status, error, message, path, codigo, errors}
 """
 import logging
+from http import HTTPStatus
 
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.utils import timezone
 from rest_framework import exceptions
 from rest_framework.response import Response
 
+from .campos import FORMATO_FECHA_HORA_UTC
+
 logger = logging.getLogger(__name__)
+
+MENSAJE_ERROR_INTERNO = "Ocurrió un error inesperado. Inténtalo nuevamente más tarde."
+MENSAJE_NO_ENCONTRADO = "El recurso solicitado no existe."
+MENSAJE_SESION_INVALIDA = "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente."
+MENSAJE_CUENTA_INACTIVA = "Tu cuenta está desactivada. Comunícate con el administrador del gimnasio."
 
 
 # Excepciones base de dominio
 class NegocioException(Exception):
     """Base de las excepciones de dominio. Cada módulo define las suyas heredando de esta."""
 
-    estado = 422
+    estado = 400
     codigo = "REGLA_DE_NEGOCIO"
     mensaje = "La operación no cumple una regla de negocio."
 
-    def __init__(self, mensaje=None, detalles=None):
+    def __init__(self, mensaje=None, errores=None):
         self.mensaje = mensaje or self.mensaje
-        self.detalles = detalles or []
+        self.errores = errores or {}
         super().__init__(self.mensaje)
 
 
 class RecursoNoEncontrado(NegocioException):
+    """La ruta existe pero el registro buscado no (por ejemplo, un identificador que no está en la base)."""
+
     estado = 404
     codigo = "NO_ENCONTRADO"
-    mensaje = "El recurso solicitado no existe."
+    mensaje = MENSAJE_NO_ENCONTRADO
 
 
 class ConflictoException(NegocioException):
@@ -41,53 +51,63 @@ class ConflictoException(NegocioException):
     mensaje = "La operación entra en conflicto con el estado actual del recurso."
 
 
+class ServicioNoDisponible(NegocioException):
+    """Un servicio externo (correo, LLM, push) no respondió. Nunca se devuelven datos parciales."""
+
+    estado = 503
+    codigo = "SERVICIO_NO_DISPONIBLE"
+    mensaje = "Un servicio externo no está disponible en este momento. Inténtalo nuevamente más tarde."
+
+
 # Utilidades internas
-def _cuerpo(estado, codigo, mensaje, request, detalles=None):
+def _cuerpo(estado, codigo, mensaje, request, errores=None):
     return {
-        "fecha": timezone.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "estado": estado,
+        "timestamp": timezone.now().strftime(FORMATO_FECHA_HORA_UTC),
+        "status": estado,
+        "error": HTTPStatus(estado).phrase,
+        "message": mensaje,
+        "path": request.path if request is not None else "",
         "codigo": codigo,
-        "mensaje": mensaje,
-        "detalles": detalles or [],
-        "ruta": request.path if request is not None else "",
+        "errors": errores or {},
     }
 
 
-def _aplanar(detalle, campo="general"):
-    """Convierte los errores de validación de DRF en [{campo, mensaje}]."""
-    salida = []
+def _agrupar(detalle, campo="general", salida=None):
+    """Convierte los errores de validación de DRF en {campo: [mensajes]}."""
+    salida = {} if salida is None else salida
     if isinstance(detalle, dict):
         for clave, valor in detalle.items():
             nombre = "general" if clave in ("non_field_errors", "detail") else clave
-            salida += _aplanar(valor, nombre)
+            _agrupar(valor, nombre, salida)
     elif isinstance(detalle, list):
         for item in detalle:
-            salida += _aplanar(item, campo)
+            _agrupar(item, campo, salida)
     else:
-        salida.append({"campo": campo, "mensaje": str(detalle)})
+        salida.setdefault(campo, []).append(str(detalle))
     return salida
 
 
 def _codigo_y_mensaje(exc):
+    """Traduce las excepciones propias de DRF y simplejwt a un código y un mensaje en español."""
     if isinstance(exc, exceptions.ValidationError):
         return "DATOS_INVALIDOS", "Algunos datos no son válidos. Revisa los campos indicados."
     if isinstance(exc, exceptions.NotAuthenticated):
         return "NO_AUTENTICADO", "Debes iniciar sesión para acceder a este recurso."
     if isinstance(exc, exceptions.AuthenticationFailed):
-        if exc.get_codes() == "user_inactive":
-            return "CUENTA_INACTIVA", "Tu cuenta está desactivada. Comunícate con el administrador del gimnasio."
-        return "SESION_INVALIDA", "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente."
+        if exc.get_codes() == "user_inactive":  # token válido de una cuenta desactivada después
+            return "CUENTA_INACTIVA", MENSAJE_CUENTA_INACTIVA
+        return "SESION_INVALIDA", MENSAJE_SESION_INVALIDA
     if isinstance(exc, exceptions.PermissionDenied):
         return "SIN_PERMISO", "No tienes permisos para realizar esta acción."
     if isinstance(exc, exceptions.NotFound):
-        return "NO_ENCONTRADO", "El recurso solicitado no existe."
+        return "NO_ENCONTRADO", MENSAJE_NO_ENCONTRADO
     if isinstance(exc, exceptions.MethodNotAllowed):
         return "METODO_NO_PERMITIDO", "El método HTTP utilizado no está permitido en este recurso."
     if isinstance(exc, exceptions.Throttled):
         return "DEMASIADAS_SOLICITUDES", "Has realizado demasiadas solicitudes. Inténtalo nuevamente en unos minutos."
     if isinstance(exc, (exceptions.ParseError, exceptions.UnsupportedMediaType)):
         return "PETICION_INVALIDA", "El cuerpo de la petición debe ser un JSON válido."
-    return "ERROR", str(exc.detail)
+    return "ERROR", str(exc.detail)  # cualquier otra excepción de DRF conserva su texto
 
 
 # Manejador global (registrado en settings.REST_FRAMEWORK["EXCEPTION_HANDLER"])
@@ -96,7 +116,7 @@ def manejador_global(exc, context):
     request = context.get("request")
 
     if isinstance(exc, NegocioException):
-        return Response(_cuerpo(exc.estado, exc.codigo, exc.mensaje, request, exc.detalles), status=exc.estado)
+        return Response(_cuerpo(exc.estado, exc.codigo, exc.mensaje, request, exc.errores), status=exc.estado)
 
     if isinstance(exc, Http404):
         exc = exceptions.NotFound()
@@ -105,7 +125,7 @@ def manejador_global(exc, context):
 
     if isinstance(exc, exceptions.APIException):
         codigo, mensaje = _codigo_y_mensaje(exc)
-        detalles = _aplanar(exc.detail) if isinstance(exc, exceptions.ValidationError) else []
+        errores = _agrupar(exc.detail) if isinstance(exc, exceptions.ValidationError) else {}
         cabeceras = {}
         auth_header = getattr(exc, "auth_header", None)
         if auth_header:
@@ -113,11 +133,21 @@ def manejador_global(exc, context):
         espera = getattr(exc, "wait", None)
         if espera:
             cabeceras["Retry-After"] = str(int(espera))
-        return Response(_cuerpo(exc.status_code, codigo, mensaje, request, detalles),
+        return Response(_cuerpo(exc.status_code, codigo, mensaje, request, errores),
                         status=exc.status_code, headers=cabeceras)
 
     logger.exception("Error no controlado en %s", request.path if request else "?", exc_info=exc)
-    return Response(
-        _cuerpo(500, "ERROR_INTERNO", "Ocurrió un error inesperado. Inténtalo nuevamente más tarde.", request),
-        status=500,
-    )
+    return Response(_cuerpo(500, "ERROR_INTERNO", MENSAJE_ERROR_INTERNO, request), status=500)
+
+    
+# Rutas fuera de DRF (registradas en config/urls.py como handler404 y handler500)
+def ruta_no_encontrada(request, exception=None):
+    """La URL no coincide con ninguna ruta: responde JSON en vez de la página HTML de Django."""
+    cuerpo = _cuerpo(404, "NO_ENCONTRADO", MENSAJE_NO_ENCONTRADO, request)
+    return JsonResponse(cuerpo, status=404, json_dumps_params={"ensure_ascii": False})
+
+
+def error_interno(request):
+    """Error no controlado fuera de DRF: responde JSON sin exponer detalles internos."""
+    cuerpo = _cuerpo(500, "ERROR_INTERNO", MENSAJE_ERROR_INTERNO, request)
+    return JsonResponse(cuerpo, status=500, json_dumps_params={"ensure_ascii": False})

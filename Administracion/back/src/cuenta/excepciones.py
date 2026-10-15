@@ -1,5 +1,5 @@
 """Errores de dominio del módulo cuenta. El formato de respuesta lo arma core.excepciones."""
-from core.excepciones import NegocioException
+from core.excepciones import MENSAJE_CUENTA_INACTIVA, MENSAJE_SESION_INVALIDA, NegocioException
 
 
 class CredencialesInvalidas(NegocioException):
@@ -11,13 +11,13 @@ class CredencialesInvalidas(NegocioException):
 class CuentaInactiva(NegocioException):
     estado = 403
     codigo = "CUENTA_INACTIVA"
-    mensaje = "Tu cuenta está desactivada. Comunícate con el administrador del gimnasio."
+    mensaje = MENSAJE_CUENTA_INACTIVA
 
 
 class SesionInvalida(NegocioException):
     estado = 401
     codigo = "SESION_INVALIDA"
-    mensaje = "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente."
+    mensaje = MENSAJE_SESION_INVALIDA
 
 
 class EnlaceInvalido(NegocioException):
