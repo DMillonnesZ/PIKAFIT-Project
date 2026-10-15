@@ -184,7 +184,8 @@ SIMPLE_JWT = {
     "UPDATE_LAST_LOGIN": False,
 }
 
-# Correo: "consola" imprime los correos en el log de admin-back; "smtp" los envía de verdad.
+# Correo: EMAIL_ENABLED apaga todo envío (pruebas sin red); EMAIL_MODO elige "consola" (log de admin-back) o "smtp" (envío real)
+EMAIL_ENABLED = os.environ["EMAIL_ENABLED"] == "True"
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
 if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"

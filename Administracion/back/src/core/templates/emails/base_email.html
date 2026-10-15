@@ -1,0 +1,74 @@
+{# Plantilla padre de todos los correos. Las hijas llenan los bloques resumen, etiqueta y contenido. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{{ asunto }}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f3f6fb;">
+  {# Texto de vista previa que muestra la bandeja de entrada; no se ve dentro del correo #}
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent;">{% block resumen %}{% endblock %}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f6fb;">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; border-radius:16px; font-family:Arial, Helvetica, sans-serif; color:#0f1b3d;">
+
+          {# Encabezado: marca a la izquierda y tipo de correo a la derecha #}
+          <tr>
+            <td style="padding:24px 24px 8px 24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="56" valign="middle">
+                    {# Tamaño fijo: el archivo puede tener cualquier medida y se muestra siempre a 48 x 48 #}
+                    <img src="cid:logo" width="48" height="48" alt="PikaFit" style="display:block; width:48px; height:48px; border:0;">
+                  </td>
+                  <td valign="middle" style="padding-left:12px;">
+                    <div style="font-size:22px; line-height:26px; font-weight:bold; color:#0f1b3d;">PikaFit</div>
+                    <div style="font-size:14px; line-height:20px; color:#5b6b8c;">Seguridad de la cuenta</div>
+                  </td>
+                  <td width="130" align="right" valign="middle" style="padding-left:16px; border-left:1px solid #dbe3f0; font-size:11px; line-height:16px; letter-spacing:1px; text-transform:uppercase; color:#5b6b8c;">
+                    {% block etiqueta %}{% endblock %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# Ilustración #}
+          <tr>
+            <td align="center" style="padding:8px 24px 0 24px;">
+              <img src="cid:ilustracion" width="280" alt="" style="display:block; width:280px; max-width:100%; height:auto; border:0;">
+            </td>
+          </tr>
+
+          {# Tarjeta con el contenido propio de cada correo #}
+          <tr>
+            <td style="padding:0 12px 8px 12px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e3eaf5; border-radius:14px;">
+                <tr>
+                  <td style="padding:28px 16px;">
+                    {% block contenido %}{% endblock %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# Pie #}
+          <tr>
+            <td align="center" style="padding:20px 24px 28px 24px; font-size:13px; line-height:20px; color:#5b6b8c;">
+              Gracias,<br>
+              <strong style="font-size:15px; color:#0f1b3d;">Equipo PikaFit</strong><br>
+              Este es un correo automático, no respondas a este mensaje.
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
