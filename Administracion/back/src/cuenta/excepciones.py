@@ -20,7 +20,14 @@ class SesionInvalida(NegocioException):
     mensaje = MENSAJE_SESION_INVALIDA
 
 
-class EnlaceInvalido(NegocioException):
+class CodigoInvalido(NegocioException):
     estado = 400
-    codigo = "ENLACE_INVALIDO_O_VENCIDO"
-    mensaje = "El enlace de restablecimiento no es válido, ya fue utilizado o ha expirado. Solicita uno nuevo."
+    codigo = "CODIGO_INVALIDO_O_VENCIDO"
+    # genérico: no revela si el correo existe, si el código venció o si se agotaron los intentos
+    mensaje = "El código no es válido o ya venció. Revisa tu correo o solicita un código nuevo."
+
+
+class RestablecimientoInvalido(NegocioException):
+    estado = 400
+    codigo = "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
+    mensaje = "La autorización para cambiar la contraseña no es válida, ya fue usada o venció. Solicita un código nuevo."

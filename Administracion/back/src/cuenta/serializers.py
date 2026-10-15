@@ -31,12 +31,21 @@ class SolicitarRecuperacionSerializer(serializers.Serializer):
     correo = serializers.EmailField(error_messages=CORREO_ERRORES)
 
 
-class RestablecerContrasenaSerializer(serializers.Serializer):
-    ENLACE_INCOMPLETO = {"required": "El enlace de restablecimiento está incompleto.",
-                         "blank": "El enlace de restablecimiento está incompleto."}
+class VerificarCodigoSerializer(serializers.Serializer):
+    correo = serializers.EmailField(error_messages=CORREO_ERRORES)
+    codigo = serializers.RegexField(
+        r"^\d{6}$",
+        error_messages={"required": "Ingresa el código que recibiste por correo.",
+                        "blank": "Ingresa el código que recibiste por correo.",
+                        "invalid": "El código tiene 6 dígitos."},
+    )
 
-    uid = serializers.CharField(error_messages=ENLACE_INCOMPLETO)
-    token = serializers.CharField(error_messages=ENLACE_INCOMPLETO)
+
+class RestablecerContrasenaSerializer(serializers.Serializer):
+    token_restablecimiento = serializers.CharField(
+        error_messages={"required": "Falta la autorización para cambiar la contraseña. Verifica el código primero.",
+                        "blank": "Falta la autorización para cambiar la contraseña. Verifica el código primero."},
+    )
     nueva_contrasena = serializers.CharField(
         write_only=True, trim_whitespace=False, max_length=128,
         error_messages={"required": "Ingresa la nueva contraseña.",

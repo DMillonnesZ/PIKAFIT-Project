@@ -122,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Recuperación de contraseña: vigencia del enlace (en segundos) y front al que apunta.
+# Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos)
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 ADMIN_FRONT_URL = os.environ["ADMIN_FRONT_URL"].rstrip("/")
 
@@ -168,8 +168,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "inicio_sesion": "10/min",
         "recuperacion": "5/hour",
+        "verificacion": "10/min",
     },
-
 }
 
 # Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.

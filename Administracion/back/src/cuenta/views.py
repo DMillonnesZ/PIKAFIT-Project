@@ -13,11 +13,12 @@ from .serializers import (
     RenovarSesionSerializer,
     RestablecerContrasenaSerializer,
     SolicitarRecuperacionSerializer,
+    VerificarCodigoSerializer,
 )
 
 SEGUNDOS_ACCESO = int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds())
 MENSAJE_RECUPERACION = (
-    "Si el correo pertenece a una cuenta activa, te enviaremos un enlace para restablecer tu contraseña."
+    "Si el correo pertenece a una cuenta activa, te enviaremos un código de 6 dígitos para restablecer tu contraseña."
 )
 
 
@@ -95,7 +96,7 @@ class RenovacionSesionView(APIView):
 
 # Recuperación de contraseña
 class RecuperacionContrasenaView(APIView):
-    """POST /api/v1/auth/contrasena/recuperacion   Solicita el enlace de restablecimiento (público, con límite por IP)."""
+    """POST /api/v1/auth/contrasena/recuperacion   Envía el código de 6 dígitos al correo (público, con límite por IP)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -105,17 +106,32 @@ class RecuperacionContrasenaView(APIView):
 
     def post(self, request):
         datos = _validar(SolicitarRecuperacionSerializer, request)
-        services.solicitar_recuperacion(datos["correo"])
-        return Response({"mensaje": MENSAJE_RECUPERACION}, status=status.HTTP_202_ACCEPTED)
+        tiempos = services.solicitar_recuperacion(datos["correo"])
+        return Response({"mensaje": MENSAJE_RECUPERACION, **tiempos}, status=status.HTTP_202_ACCEPTED)
+
+
+class VerificacionCodigoView(APIView):
+    """POST /api/v1/auth/contrasena/verificacion   Valida el código y entrega la autorización para cambiar la contraseña (público, con límite por IP)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    # Frena la prueba masiva de códigos desde una misma IP (cada código además admite pocos intentos)
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "verificacion"
+
+    def post(self, request):
+        datos = _validar(VerificarCodigoSerializer, request)
+        autorizacion = services.verificar_codigo(datos["correo"], datos["codigo"])
+        return Response(autorizacion, status=status.HTTP_200_OK)
 
 
 class RestablecimientoContrasenaView(APIView):
-    """POST /api/v1/auth/contrasena/restablecimiento   Define la nueva contraseña con el enlace (público)."""
+    """POST /api/v1/auth/contrasena/restablecimiento   Define la nueva contraseña con la autorización del paso anterior (público)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
         datos = _validar(RestablecerContrasenaSerializer, request)
-        services.restablecer_contrasena(datos["uid"], datos["token"], datos["nueva_contrasena"])
+        services.restablecer_contrasena(datos["token_restablecimiento"], datos["nueva_contrasena"])
         return Response(status=status.HTTP_204_NO_CONTENT)
