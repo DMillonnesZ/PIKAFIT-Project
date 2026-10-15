@@ -42,7 +42,7 @@ class Command(BaseCommand):
 
         estado = "inactiva" if opciones["inactivo"] else "activa"
         self.stdout.write(self.style.SUCCESS(
-            f"Cuenta {estado} creada: {administrador.correo} · {administrador.get_rol_display()} · id {administrador.pk}"
+            f"Cuenta {estado} creada: {administrador.correo} · {administrador.get_rol_display()} · {administrador.identificador}"
         ))
 
     # Utilidades internas

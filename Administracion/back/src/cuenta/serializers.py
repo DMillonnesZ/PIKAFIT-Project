@@ -44,9 +44,9 @@ class RestablecerContrasenaSerializer(serializers.Serializer):
     )
 
 
-# Salida (nunca expone el hash, version_sesion ni es_superusuario)
+# Salida (nunca expone el _id interno, el hash, version_sesion ni es_superusuario)
 class AdministradorSerializer(serializers.Serializer):
-    id = serializers.CharField(read_only=True)
+    identificador = serializers.CharField(read_only=True)
     correo = serializers.EmailField(read_only=True)
     nombres = serializers.CharField(read_only=True)
     apellidos = serializers.CharField(read_only=True)
