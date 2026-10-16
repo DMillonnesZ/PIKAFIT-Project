@@ -196,3 +196,25 @@ if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_USE_TLS = os.environ["EMAIL_USE_TLS"] == "True"
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Registro de eventos: una línea por evento con fecha, nivel y módulo en la salida del contenedor (docker compose logs).
+# Los módulos propios registran desde INFO; las librerías solo avisos y errores.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "estandar": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+    },
+    "handlers": {
+        "consola": {"class": "logging.StreamHandler", "formatter": "estandar"},
+    },
+    "root": {"handlers": ["consola"], "level": "WARNING"},
+    "loggers": {
+        "core": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+        "cuenta": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+    },
+}
