@@ -3,6 +3,7 @@ from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import services
@@ -12,11 +13,12 @@ from .serializers import (
     RenovarSesionSerializer,
     RestablecerContrasenaSerializer,
     SolicitarRecuperacionSerializer,
+    VerificarCodigoSerializer,
 )
 
 SEGUNDOS_ACCESO = int(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds())
 MENSAJE_RECUPERACION = (
-    "Si el correo pertenece a una cuenta activa, te enviaremos un enlace para restablecer tu contraseña."
+    "Si el correo pertenece a una cuenta activa, te enviaremos un código de 6 dígitos para restablecer tu contraseña."
 )
 
 
@@ -31,10 +33,13 @@ def _validar(serializer_class, request) -> dict:
 # Sesión
 class SesionView(APIView):
     """
-    POST   /api/v1/auth/sesion   Inicia sesión (público).
+    POST   /api/v1/auth/sesion   Inicia sesión (público, con límite de intentos por IP).
     GET    /api/v1/auth/sesion   Datos y rol de la cuenta con sesión activa (requiere token).
     DELETE /api/v1/auth/sesion   Cierra la sesión (requiere token).
     """
+
+    # Límite definido en settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]
+    throttle_scope = "inicio_sesion"
 
     def get_authenticators(self):
         if self.request.method == "POST":
@@ -45,6 +50,12 @@ class SesionView(APIView):
         if self.request.method == "POST":
             return [AllowAny()]
         return [IsAuthenticated()]
+
+    def get_throttles(self):
+        # Solo el inicio de sesión tiene límite; consultar o cerrar la sesión no
+        if self.request.method == "POST":
+            return [ScopedRateThrottle()]
+        return []
 
     def post(self, request):
         datos = _validar(IniciarSesionSerializer, request)
@@ -66,8 +77,8 @@ class SesionView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class RenovarSesionView(APIView):
-    """POST /api/v1/auth/sesion/renovar   Entrega un nuevo token de acceso (público)."""
+class RenovacionSesionView(APIView):
+    """POST /api/v1/auth/sesion/renovacion   Entrega un nuevo token de acceso (público)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
@@ -85,24 +96,42 @@ class RenovarSesionView(APIView):
 
 # Recuperación de contraseña
 class RecuperacionContrasenaView(APIView):
-    """POST /api/v1/auth/contrasena/recuperacion   Solicita el enlace de restablecimiento (público)."""
+    """POST /api/v1/auth/contrasena/recuperacion   Envía el código de 6 dígitos al correo (público, con límite por IP)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    # Evita el envío masivo de correos desde una misma IP
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "recuperacion"
 
     def post(self, request):
         datos = _validar(SolicitarRecuperacionSerializer, request)
-        services.solicitar_recuperacion(datos["correo"])
-        return Response({"mensaje": MENSAJE_RECUPERACION}, status=status.HTTP_202_ACCEPTED)
+        tiempos = services.solicitar_recuperacion(datos["correo"])
+        return Response({"mensaje": MENSAJE_RECUPERACION, **tiempos}, status=status.HTTP_202_ACCEPTED)
+
+
+class VerificacionCodigoView(APIView):
+    """POST /api/v1/auth/contrasena/verificacion   Valida el código y entrega la autorización para cambiar la contraseña (público, con límite por IP)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    # Frena la prueba masiva de códigos desde una misma IP (cada código además admite pocos intentos)
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "verificacion"
+
+    def post(self, request):
+        datos = _validar(VerificarCodigoSerializer, request)
+        autorizacion = services.verificar_codigo(datos["correo"], datos["codigo"])
+        return Response(autorizacion, status=status.HTTP_200_OK)
 
 
 class RestablecimientoContrasenaView(APIView):
-    """POST /api/v1/auth/contrasena/restablecimiento   Define la nueva contraseña con el enlace (público)."""
+    """POST /api/v1/auth/contrasena/restablecimiento   Define la nueva contraseña con la autorización del paso anterior (público)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
         datos = _validar(RestablecerContrasenaSerializer, request)
-        services.restablecer_contrasena(datos["uid"], datos["token"], datos["nueva_contrasena"])
+        services.restablecer_contrasena(datos["token_restablecimiento"], datos["nueva_contrasena"])
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -1,15 +1,18 @@
-"""Modelo de la colección administradores (personal del gimnasio y de las clínicas)."""
+"""Modelos del módulo cuenta: cuentas del personal y códigos de recuperación de contraseña."""
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django_mongodb_backend.fields import ObjectIdField
 
+from core.identificadores import primera_palabra, slugificar
+from core.models import ConIdentificadorPublico
+
 from .managers import AdministradorManager
 from .roles import ROLES_CLINICA, Rol
 
 
-class Administrador(AbstractBaseUser):
+class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     """Cuenta del personal del gimnasio o de una clínica afiliada. Colección: administradores."""
 
     correo = models.EmailField(unique=True)
@@ -46,6 +49,10 @@ class Administrador(AbstractBaseUser):
     def nombre_completo(self):
         return f"{self.nombres} {self.apellidos}".strip()
 
+    # Identificador público: primer nombre y primer apellido (josé maría ñúñez pérez -> jose-nunez)
+    def armar_slug(self):
+        return slugificar(primera_palabra(self.nombres), primera_palabra(self.apellidos))
+
     # Compatibilidad con Django (auth, /admin interno y simplejwt)
     @property
     def is_active(self):
@@ -73,3 +80,29 @@ class Administrador(AbstractBaseUser):
             raise ValidationError({"clinica_id": "El rol seleccionado requiere una clínica asignada."})
         if self.rol == Rol.ADMINISTRADOR_GIMNASIO and self.clinica_id:
             raise ValidationError({"clinica_id": "El administrador del gimnasio no puede estar asignado a una clínica."})
+
+
+class CodigoRecuperacion(models.Model):
+    """
+    Código de 6 dígitos para restablecer la contraseña. Colección: codigos_recuperacion.
+
+    Hay un solo documento por correo. También se crea para correos sin cuenta activa (con codigo_hash vacío)
+    para que el límite de reenvío y la respuesta sean iguales exista o no la cuenta.
+    """
+
+    correo = models.EmailField(unique=True)
+    # Hash del código (nunca el código en texto); vacío si el correo no pertenece a una cuenta activa
+    codigo_hash = models.CharField(max_length=128, blank=True)
+    intentos = models.PositiveSmallIntegerField(default=0)
+    fecha_envio = models.DateTimeField()
+    fecha_expiracion = models.DateTimeField()
+
+    objects = models.Manager()
+
+    class Meta:
+        db_table = "codigos_recuperacion"
+        verbose_name = "código de recuperación"
+        verbose_name_plural = "códigos de recuperación"
+
+    def __str__(self):
+        return f"{self.correo} (vence {self.fecha_expiracion:%Y-%m-%d %H:%M})"

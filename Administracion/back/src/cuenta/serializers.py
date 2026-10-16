@@ -31,12 +31,21 @@ class SolicitarRecuperacionSerializer(serializers.Serializer):
     correo = serializers.EmailField(error_messages=CORREO_ERRORES)
 
 
-class RestablecerContrasenaSerializer(serializers.Serializer):
-    ENLACE_INCOMPLETO = {"required": "El enlace de restablecimiento está incompleto.",
-                         "blank": "El enlace de restablecimiento está incompleto."}
+class VerificarCodigoSerializer(serializers.Serializer):
+    correo = serializers.EmailField(error_messages=CORREO_ERRORES)
+    codigo = serializers.RegexField(
+        r"^\d{6}$",
+        error_messages={"required": "Ingresa el código que recibiste por correo.",
+                        "blank": "Ingresa el código que recibiste por correo.",
+                        "invalid": "El código tiene 6 dígitos."},
+    )
 
-    uid = serializers.CharField(error_messages=ENLACE_INCOMPLETO)
-    token = serializers.CharField(error_messages=ENLACE_INCOMPLETO)
+
+class RestablecerContrasenaSerializer(serializers.Serializer):
+    token_restablecimiento = serializers.CharField(
+        error_messages={"required": "Falta la autorización para cambiar la contraseña. Verifica el código primero.",
+                        "blank": "Falta la autorización para cambiar la contraseña. Verifica el código primero."},
+    )
     nueva_contrasena = serializers.CharField(
         write_only=True, trim_whitespace=False, max_length=128,
         error_messages={"required": "Ingresa la nueva contraseña.",
@@ -44,9 +53,9 @@ class RestablecerContrasenaSerializer(serializers.Serializer):
     )
 
 
-# Salida (nunca expone el hash, version_sesion ni es_superusuario)
+# Salida (nunca expone el _id interno, el hash, version_sesion ni es_superusuario)
 class AdministradorSerializer(serializers.Serializer):
-    id = serializers.CharField(read_only=True)
+    identificador = serializers.CharField(read_only=True)
     correo = serializers.EmailField(read_only=True)
     nombres = serializers.CharField(read_only=True)
     apellidos = serializers.CharField(read_only=True)

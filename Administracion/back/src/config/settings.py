@@ -122,7 +122,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Recuperación de contraseña: vigencia del enlace (en segundos) y front al que apunta.
+# Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos)
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 ADMIN_FRONT_URL = os.environ["ADMIN_FRONT_URL"].rstrip("/")
 
@@ -164,6 +164,12 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "core.excepciones.manejador_global",
+    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope)
+    "DEFAULT_THROTTLE_RATES": {
+        "inicio_sesion": "10/min",
+        "recuperacion": "5/hour",
+        "verificacion": "10/min",
+    },
 }
 
 # Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.
@@ -173,12 +179,13 @@ SIMPLE_JWT = {
     "ALGORITHM": "HS256",
     "SIGNING_KEY": os.environ["DJANGO_JWT_SECRET"],
     "AUTH_HEADER_TYPES": ("Bearer",),
-    "USER_ID_FIELD": "id",
+    "USER_ID_FIELD": "codigo",  # código público fijo; el _id interno nunca viaja en el token
     "USER_ID_CLAIM": "user_id",
     "UPDATE_LAST_LOGIN": False,
 }
 
-# Correo: "consola" imprime los correos en el log de admin-back; "smtp" los envía de verdad.
+# Correo: EMAIL_ENABLED apaga todo envío (pruebas sin red); EMAIL_MODO elige "consola" (log de admin-back) o "smtp" (envío real)
+EMAIL_ENABLED = os.environ["EMAIL_ENABLED"] == "True"
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
 if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -189,3 +196,25 @@ if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_USE_TLS = os.environ["EMAIL_USE_TLS"] == "True"
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Registro de eventos: una línea por evento con fecha, nivel y módulo en la salida del contenedor (docker compose logs).
+# Los módulos propios registran desde INFO; las librerías solo avisos y errores.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "estandar": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+    },
+    "handlers": {
+        "consola": {"class": "logging.StreamHandler", "formatter": "estandar"},
+    },
+    "root": {"handlers": ["consola"], "level": "WARNING"},
+    "loggers": {
+        "core": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+        "cuenta": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+    },
+}

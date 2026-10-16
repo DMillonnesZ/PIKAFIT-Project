@@ -47,6 +47,7 @@ services:
       RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del enlace de recuperación}
       # --- Correo (EMAIL_HOST..EMAIL_USE_TLS solo se usan con EMAIL_MODO=smtp)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-}
       EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}

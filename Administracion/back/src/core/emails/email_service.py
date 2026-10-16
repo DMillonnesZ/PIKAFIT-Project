@@ -1,0 +1,59 @@
+"""Servicio único de envío de correos: HTML con herencia de plantillas, versión en texto plano e imágenes incrustadas."""
+import logging
+from email.mime.image import MIMEImage
+from pathlib import Path
+
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
+
+CARPETA_IMAGENES = Path(__file__).resolve().parent.parent / "static" / "emails"
+
+# Imágenes de la plantilla padre: Content-ID usado en el HTML (src="cid:logo") y archivo en static/emails
+IMAGENES_BASE = {
+    "logo": "logo.png",
+    "ilustracion": "ilustracion_seguridad.png",
+}
+
+
+def enviar_correo(destinatario, asunto, plantilla, contexto):
+    """
+    Envía emails/<plantilla>.html con su versión emails/<plantilla>.txt.
+
+    Devuelve True si se envió y False si el envío está desactivado o falló.
+    No lanza excepciones: quien llama decide si un fallo debe cortar el flujo.
+    """
+    if not settings.EMAIL_ENABLED:
+        logger.info("Envío de correos desactivado (EMAIL_ENABLED=False); plantilla %s no enviada", plantilla)
+        return False
+
+    contexto = {**contexto, "asunto": asunto}
+    html = render_to_string(f"emails/{plantilla}.html", contexto)
+    texto = render_to_string(f"emails/{plantilla}.txt", contexto)
+
+    correo = EmailMultiAlternatives(asunto, texto, settings.DEFAULT_FROM_EMAIL, [destinatario])
+    correo.attach_alternative(html, "text/html")
+    correo.mixed_subtype = "related"  # las imágenes viajan dentro del correo y el HTML las usa con cid:
+    for content_id, archivo in IMAGENES_BASE.items():
+        _adjuntar_imagen(correo, content_id, archivo)
+
+    try:
+        correo.send()
+    except Exception:  # el log no guarda el destinatario ni el contenido
+        logger.exception("No se pudo enviar el correo (plantilla %s)", plantilla)
+        return False
+    return True
+
+
+# Utilidades internas
+def _adjuntar_imagen(correo, content_id, archivo):
+    ruta = CARPETA_IMAGENES / archivo
+    if not ruta.is_file():
+        logger.warning("Falta la imagen %s del correo; se envía sin ella", archivo)
+        return
+    imagen = MIMEImage(ruta.read_bytes(), _subtype="png")
+    imagen.add_header("Content-ID", f"<{content_id}>")
+    imagen.add_header("Content-Disposition", "inline", filename=archivo)
+    correo.attach(imagen)

@@ -1,0 +1,9 @@
+{% extends "emails/base_email.txt" %}
+{% block contenido %}Hola {{ nombre }}:
+
+Usa este código para restablecer tu contraseña:
+
+    {{ codigo }}
+
+El código vence en {{ minutos }} minutos (válido hasta las {{ hora_limite }}).
+Si no solicitaste el cambio, ignora este mensaje: tu contraseña no cambiará.{% endblock %}

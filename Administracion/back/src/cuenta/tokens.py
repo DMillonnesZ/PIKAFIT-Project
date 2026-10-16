@@ -5,7 +5,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 class TokenPikaFit(RefreshToken):
     @classmethod
     def for_user(cls, usuario):
-        token = super().for_user(usuario)  # agrega user_id (texto de 24 caracteres)
+        token = super().for_user(usuario)  # agrega user_id con el código público (15 caracteres)
         token["correo"] = usuario.correo
         token["nombre"] = usuario.nombre_completo
         token["rol"] = usuario.rol

@@ -1,0 +1,8 @@
+{% autoescape off %}PikaFit · Seguridad de la cuenta
+
+{% block contenido %}{% endblock %}
+
+Gracias,
+Equipo PikaFit
+Este es un correo automático, no respondas a este mensaje.
+{% endautoescape %}

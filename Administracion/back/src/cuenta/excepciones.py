@@ -1,5 +1,5 @@
 """Errores de dominio del módulo cuenta. El formato de respuesta lo arma core.excepciones."""
-from core.excepciones import NegocioException
+from core.excepciones import MENSAJE_CUENTA_INACTIVA, MENSAJE_SESION_INVALIDA, NegocioException
 
 
 class CredencialesInvalidas(NegocioException):
@@ -11,16 +11,23 @@ class CredencialesInvalidas(NegocioException):
 class CuentaInactiva(NegocioException):
     estado = 403
     codigo = "CUENTA_INACTIVA"
-    mensaje = "Tu cuenta está desactivada. Comunícate con el administrador del gimnasio."
+    mensaje = MENSAJE_CUENTA_INACTIVA
 
 
 class SesionInvalida(NegocioException):
     estado = 401
     codigo = "SESION_INVALIDA"
-    mensaje = "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente."
+    mensaje = MENSAJE_SESION_INVALIDA
 
 
-class EnlaceInvalido(NegocioException):
+class CodigoInvalido(NegocioException):
     estado = 400
-    codigo = "ENLACE_INVALIDO_O_VENCIDO"
-    mensaje = "El enlace de restablecimiento no es válido, ya fue utilizado o ha expirado. Solicita uno nuevo."
+    codigo = "CODIGO_INVALIDO_O_VENCIDO"
+    # genérico: no revela si el correo existe, si el código venció o si se agotaron los intentos
+    mensaje = "El código no es válido o ya venció. Revisa tu correo o solicita un código nuevo."
+
+
+class RestablecimientoInvalido(NegocioException):
+    estado = 400
+    codigo = "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
+    mensaje = "La autorización para cambiar la contraseña no es válida, ya fue usada o venció. Solicita un código nuevo."
