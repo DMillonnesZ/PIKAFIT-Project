@@ -97,6 +97,8 @@ class CodigoRecuperacion(models.Model):
     fecha_envio = models.DateTimeField()
     fecha_expiracion = models.DateTimeField()
 
+    objects = models.Manager()
+
     class Meta:
         db_table = "codigos_recuperacion"
         verbose_name = "código de recuperación"
