@@ -9,3 +9,6 @@ build/
 dist/
 .venv/
 *.sqlite3
+
+# Registros de errores de la JVM y otros logs locales
+*.log
