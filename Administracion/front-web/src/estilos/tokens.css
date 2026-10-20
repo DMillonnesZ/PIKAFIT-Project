@@ -1,0 +1,86 @@
+/*
+ * Fuente única de colores, letras y medidas.
+ * Ningún componente escribe un color a mano: usa var(--nombre).
+ */
+:root {
+  /* Marca */
+  --color-primario: #fcf400;
+  --color-primario-claro: #fff85c;
+  --color-primario-hover: #fffa8a;
+  --color-primario-suave: rgba(252, 244, 0, 0.12);
+  --color-primario-borde: rgba(252, 244, 0, 0.32);
+  --color-primario-brillo: rgba(252, 244, 0, 0.45);
+  --color-texto-sobre-primario: #111111;
+
+  /* Superficies oscuras (acceso y panel) */
+  --color-fondo: #0a0a0a;
+  --color-superficie: #0d0d0d;
+  --color-campo: #1a1a1a;
+  --color-borde: rgba(255, 255, 255, 0.2);
+
+  /* Texto sobre fondo oscuro */
+  --color-texto: #fff8ec;
+  --color-texto-fuerte: #ffffff;
+  --color-texto-suave: #e9e4dd;
+  --color-texto-tenue: #a8968a;
+  --color-texto-placeholder: #9a9590;
+
+  /* Estados */
+  --color-error: #ff6a3d;
+  --color-error-texto: #ffc2ae;
+  --color-error-fondo: rgba(255, 106, 61, 0.14);
+  --color-error-borde: rgba(255, 106, 61, 0.38);
+  --color-aviso-texto: #fff9b8;
+  --color-exito: #3ddc84;
+
+  /* Páginas de error (fondo blanco) */
+  --color-claro-fondo: #ffffff;
+  --color-claro-titulo: #111111;
+  --color-claro-texto: #333333;
+
+  /* Tipografía */
+  --fuente-texto: "Figtree", system-ui, sans-serif;
+  --fuente-titulo: "Barlow Condensed", "Figtree", system-ui, sans-serif;
+
+  --texto-xs: 0.75rem; /* 12 px */
+  --texto-sm: 0.875rem; /* 14 px */
+  --texto-md: 1rem; /* 16 px */
+  --texto-lg: 1.125rem; /* 18 px */
+  --texto-xl: 1.5rem; /* 24 px */
+  --texto-2xl: 2.5rem; /* 40 px */
+  --texto-gigante: clamp(5rem, 14vw, 9rem); /* 404, 500… */
+
+  /* Espacios (múltiplos de 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.25rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+
+  /* Bordes */
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 14px;
+  --radio-pildora: 999px;
+
+  /* Sombras */
+  --sombra-boton:
+    0 10px 34px -10px var(--color-primario-brillo), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --anillo-foco: 0 0 0 4px rgba(252, 244, 0, 0.14);
+
+  /* Movimiento */
+  --duracion-rapida: 150ms;
+  --duracion-media: 300ms;
+  --duracion-lenta: 600ms;
+  --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-suave: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Capas (z-index) */
+  --capa-fondo: 0;
+  --capa-contenido: 10;
+  --capa-mascota: 20;
+  --capa-aviso: 100;
+}
