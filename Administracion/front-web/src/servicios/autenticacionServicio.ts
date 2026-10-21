@@ -29,6 +29,11 @@ export const autenticacionServicio = {
     return almacenTokens.obtenerRenovacion() !== null;
   },
 
+  /** Borra los tokens locales sin llamar al back (cuenta desactivada o sesión que no se pudo recuperar). */
+  olvidarSesion(): void {
+    almacenTokens.limpiar();
+  },
+
   /** POST sesion: valida las credenciales, guarda los tokens y devuelve la cuenta. */
   async iniciarSesion(datos: PeticionInicioSesion, { signal }: Opciones = {}): Promise<Administrador> {
     const { data } = await clienteHttp.post<RespuestaInicioSesion>(rutas.sesion, datos, {
