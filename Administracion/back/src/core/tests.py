@@ -1,6 +1,10 @@
-"""Pruebas unitarias de core: identificador público y formato de error. No usan la base de datos."""
-from django.test import RequestFactory, SimpleTestCase
+"""Pruebas unitarias de core: identificador público, formato de error y envío de correos. No usan la base de datos."""
+from unittest import mock
+
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from rest_framework import exceptions
+
+from core.emails import email_service
 
 from core.excepciones import (
     MENSAJE_NO_ENCONTRADO,
@@ -98,3 +102,28 @@ class FormatoErrorTests(SimpleTestCase):
         self.assertEqual(respuesta.status_code, 404)
         self.assertEqual(respuesta["Content-Type"], "application/json")
         self.assertIn(MENSAJE_NO_ENCONTRADO, respuesta.content.decode())
+
+
+class EnvioCorreoTests(SimpleTestCase):
+    ARGUMENTOS = ("ana@pikafit.pe", "Asunto", "codigo_verificacion", {"codigo": "123456"})
+
+    @override_settings(EMAIL_SEGUNDO_PLANO=True)
+    def test_en_segundo_plano_lanza_un_hilo_y_no_envia_en_la_peticion(self):
+        with mock.patch.object(email_service.threading, "Thread") as hilo, \
+                mock.patch.object(email_service, "enviar_correo") as enviar:
+            email_service.enviar_correo_en_segundo_plano(*self.ARGUMENTOS)
+
+        hilo.assert_called_once()
+        self.assertEqual(hilo.call_args.kwargs["args"], self.ARGUMENTOS)
+        self.assertTrue(hilo.call_args.kwargs["daemon"])
+        hilo.return_value.start.assert_called_once()
+        enviar.assert_not_called()
+
+    @override_settings(EMAIL_SEGUNDO_PLANO=False)
+    def test_sin_segundo_plano_envia_en_el_momento(self):
+        with mock.patch.object(email_service.threading, "Thread") as hilo, \
+                mock.patch.object(email_service, "enviar_correo") as enviar:
+            email_service.enviar_correo_en_segundo_plano(*self.ARGUMENTOS)
+
+        enviar.assert_called_once_with(*self.ARGUMENTOS)
+        hilo.assert_not_called()

@@ -24,12 +24,14 @@ from . import datos
 
 
 class PruebaApi(APITestCase):
-    """Base común: hasher rápido, envío de correos activo, logs silenciados y límites por IP reiniciados."""
+    """Base común: hasher rápido, correos activos y en el momento, logs silenciados y límites por IP reiniciados."""
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.enterClassContext(override_settings(PASSWORD_HASHERS=datos.HASHER_RAPIDO, EMAIL_ENABLED=True))
+        cls.enterClassContext(
+            override_settings(PASSWORD_HASHERS=datos.HASHER_RAPIDO, EMAIL_ENABLED=True, EMAIL_SEGUNDO_PLANO=False)
+        )
         # Los 4xx esperados generan avisos en el log; se silencian para que la salida muestre solo las pruebas
         for nombre in (datos.LOG_SEGURIDAD, "django.request"):
             cls.enterClassContext(mock.patch.object(logging.getLogger(nombre), "disabled", True))

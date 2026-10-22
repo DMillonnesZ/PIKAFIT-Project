@@ -30,6 +30,8 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")
 
 CORS_ALLOWED_ORIGINS = os.environ["CORS_ALLOWED_ORIGINS"].split(",")
+# El front necesita leer cuánto esperar tras un 429; sin esto el navegador le oculta la cabecera
+CORS_EXPOSE_HEADERS = ["Retry-After"]
 
 # Application definition
 
@@ -164,11 +166,12 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "core.excepciones.manejador_global",
-    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope)
+    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope).
+    # Formato "cantidad/periodo" (sec, min, hour, day); se definen en el .env para relajarlos al probar en local.
     "DEFAULT_THROTTLE_RATES": {
-        "inicio_sesion": "10/min",
-        "recuperacion": "5/hour",
-        "verificacion": "10/min",
+        "inicio_sesion": os.environ["LIMITE_INICIO_SESION"],
+        "recuperacion": os.environ["LIMITE_RECUPERACION"],
+        "verificacion": os.environ["LIMITE_VERIFICACION"],
     },
 }
 
@@ -187,6 +190,10 @@ SIMPLE_JWT = {
 # Correo: EMAIL_ENABLED apaga todo envío (pruebas sin red); EMAIL_MODO elige "consola" (log de admin-back) o "smtp" (envío real)
 EMAIL_ENABLED = os.environ["EMAIL_ENABLED"] == "True"
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
+# Si el servidor SMTP no responde en estos segundos, se corta el intento y queda en el log (sin esto espera para siempre)
+EMAIL_TIMEOUT = 10
+# Los correos salen en un hilo aparte para que la respuesta no espere al SMTP; las pruebas lo apagan
+EMAIL_SEGUNDO_PLANO = True
 if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = os.environ["EMAIL_HOST"]

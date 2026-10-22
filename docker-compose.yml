@@ -45,6 +45,10 @@ services:
       JWT_ACCESO_MINUTOS: ${JWT_ACCESO_MINUTOS:?Duración del token de acceso}
       JWT_RENOVACION_DIAS: ${JWT_RENOVACION_DIAS:?Duración del token de renovación}
       RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del enlace de recuperación}
+      # --- Límites de solicitudes por IP (formato cantidad/periodo)
+      LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
+      LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
+      LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
       # --- Correo (EMAIL_HOST..EMAIL_USE_TLS solo se usan con EMAIL_MODO=smtp)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
       EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}
