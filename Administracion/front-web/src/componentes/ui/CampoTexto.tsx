@@ -64,7 +64,7 @@ export function CampoTexto({
         {accion}
       </div>
       {error && (
-        <p id={idError} className={estilos.error}>
+        <p id={idError} className={`${estilos.error} anim-entrar-arriba`}>
           {error}
         </p>
       )}

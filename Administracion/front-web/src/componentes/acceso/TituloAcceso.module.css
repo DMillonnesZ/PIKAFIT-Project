@@ -29,3 +29,14 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+/* Variante centrada: sin barra a la izquierda, que se vería suelta con el texto al centro */
+.centrado {
+  align-items: center;
+  text-align: center;
+}
+
+.centrado .descripcion {
+  padding-left: 0;
+  border-left: 0;
+}
