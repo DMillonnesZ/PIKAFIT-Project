@@ -1,0 +1,20 @@
+.pantalla {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--espacio-4);
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--color-primario-suave);
+  border-top-color: var(--color-primario);
+}
+
+.mensaje {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-tenue);
+}

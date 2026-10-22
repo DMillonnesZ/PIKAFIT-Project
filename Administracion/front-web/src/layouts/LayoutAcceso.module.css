@@ -1,0 +1,14 @@
+.escenario {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-6) var(--espacio-4);
+}
+
+.tarjeta {
+  width: min(460px, 100%);
+  padding: var(--espacio-8);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
