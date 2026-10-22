@@ -1,0 +1,13 @@
+/**
+ * Rutas de la API de Administración, relativas a la baseURL del clienteHttp (…/api/v1).
+ * Si el back cambia una ruta, solo se toca este archivo.
+ */
+export const ENDPOINTS = {
+  autenticacion: {
+    sesion: "/auth/sesion",
+    renovacion: "/auth/sesion/renovacion",
+    recuperacion: "/auth/contrasena/recuperacion",
+    verificacion: "/auth/contrasena/verificacion",
+    restablecimiento: "/auth/contrasena/restablecimiento",
+  },
+} as const;

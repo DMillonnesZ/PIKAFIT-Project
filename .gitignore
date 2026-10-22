@@ -4,8 +4,12 @@ target/
 __pycache__/
 *.pyc
 .idea/
-.vscode/
+**/.vscode/*
+!/.vscode/extensions.json
 build/
 dist/
 .venv/
 *.sqlite3
+
+# Registros de errores de la JVM y otros logs locales
+*.log
