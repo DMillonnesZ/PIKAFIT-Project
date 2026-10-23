@@ -1,4 +1,5 @@
 """Servicio único de envío de correos: HTML con herencia de plantillas, versión en texto plano e imágenes incrustadas."""
+import contextvars
 import logging
 import threading
 from email.mime.image import MIMEImage
@@ -58,9 +59,11 @@ def enviar_correo_en_segundo_plano(destinatario, asunto, plantilla, contexto):
     if not settings.EMAIL_SEGUNDO_PLANO:
         enviar_correo(destinatario, asunto, plantilla, contexto)
         return
+    # Un hilo nuevo no hereda el contexto: se copia para que su log lleve el id de la petición
+    contexto_peticion = contextvars.copy_context()
     hilo = threading.Thread(
-        target=enviar_correo,
-        args=(destinatario, asunto, plantilla, contexto),
+        target=contexto_peticion.run,
+        args=(enviar_correo, destinatario, asunto, plantilla, contexto),
         name=f"correo-{plantilla}",
         daemon=True,
     )

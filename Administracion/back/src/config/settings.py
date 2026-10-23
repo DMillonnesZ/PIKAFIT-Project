@@ -30,8 +30,9 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")
 
 CORS_ALLOWED_ORIGINS = os.environ["CORS_ALLOWED_ORIGINS"].split(",")
-# El front necesita leer cuánto esperar tras un 429; sin esto el navegador le oculta la cabecera
-CORS_EXPOSE_HEADERS = ["Retry-After"]
+# Cabeceras que el front necesita leer (sin esto el navegador se las oculta):
+# cuánto esperar tras un 429 y el id de la solicitud que se muestra en las pantallas de error
+CORS_EXPOSE_HEADERS = ["Retry-After", "X-Request-ID"]
 
 # Application definition
 
@@ -51,6 +52,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Primero: cada petición recibe su id (X-Request-ID) antes de que pase cualquier otra cosa
+    'core.solicitudes.IdSolicitudMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -209,15 +212,19 @@ else:
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    # Cada línea lleva el id de la petición: [a3f9c2e1b7d4] (o [-] fuera de una petición)
+    "filters": {
+        "id_solicitud": {"()": "core.solicitudes.FiltroIdSolicitud"},
+    },
     "formatters": {
         "estandar": {
-            "format": "{asctime} {levelname} {name} {message}",
+            "format": "{asctime} {levelname} [{id_solicitud}] {name} {message}",
             "style": "{",
             "datefmt": "%Y-%m-%d %H:%M:%S",
         },
     },
     "handlers": {
-        "consola": {"class": "logging.StreamHandler", "formatter": "estandar"},
+        "consola": {"class": "logging.StreamHandler", "formatter": "estandar", "filters": ["id_solicitud"]},
     },
     "root": {"handlers": ["consola"], "level": "WARNING"},
     "loggers": {
