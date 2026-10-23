@@ -6,11 +6,13 @@ const LETRAS = ["P", "I", "K", "A"];
 interface Props {
   /** Letras que caen, FIT que se enciende como neón y el trazo que se dibuja debajo. */
   animado?: boolean;
+  /** oscuro: sobre el gimnasio (PIKA blanco) · claro: sobre fondo blanco (PIKA negro, FIT con contorno) */
+  tema?: "oscuro" | "claro";
 }
 
-export function LogoPikafit({ animado = true }: Props) {
+export function LogoPikafit({ animado = true, tema = "oscuro" }: Props) {
   return (
-    <p className={estilos.logo} role="img" aria-label="PikaFit">
+    <p className={`${estilos.logo} ${tema === "claro" ? estilos.claro : ""}`} role="img" aria-label="PikaFit">
       {LETRAS.map((letra, i) => (
         <span
           key={letra}
