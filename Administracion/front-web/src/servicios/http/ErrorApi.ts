@@ -10,6 +10,7 @@ interface DatosErrorApi {
   ruta?: string;
   fecha?: string | null;
   reintentarEn?: number | null;
+  idSolicitud?: string | null;
 }
 
 /**
@@ -25,6 +26,8 @@ export class ErrorApi extends Error {
   readonly fecha: string | null;
   /** Segundos que pide esperar el back (cabecera Retry-After de un 429). */
   readonly reintentarEn: number | null;
+  /** Id de la solicitud (cabecera X-Request-ID): permite encontrar el error en los logs del back. */
+  readonly idSolicitud: string | null;
 
   constructor(datos: DatosErrorApi) {
     super(datos.mensaje);
@@ -35,6 +38,7 @@ export class ErrorApi extends Error {
     this.ruta = datos.ruta ?? "";
     this.fecha = datos.fecha ?? null;
     this.reintentarEn = datos.reintentarEn ?? null;
+    this.idSolicitud = datos.idSolicitud ?? null;
   }
 
   get sinRespuesta(): boolean {
@@ -70,6 +74,7 @@ export class ErrorApi extends Error {
     }
 
     const reintentarEn = segundosDe(respuesta.headers["retry-after"]);
+    const idSolicitud = textoDe(respuesta.headers["x-request-id"]);
     const cuerpo: unknown = respuesta.data;
 
     if (esCuerpoError(cuerpo)) {
@@ -82,12 +87,19 @@ export class ErrorApi extends Error {
         ruta: cuerpo.path,
         fecha: cuerpo.timestamp,
         reintentarEn,
+        idSolicitud,
       });
     }
 
     // Respuesta sin el formato del back (por ejemplo, un 502 de nginx)
     const codigo = codigoPorEstado(respuesta.status);
-    return new ErrorApi({ status: respuesta.status, codigo, mensaje: mensajeDe(codigo), reintentarEn });
+    return new ErrorApi({
+      status: respuesta.status,
+      codigo,
+      mensaje: mensajeDe(codigo),
+      reintentarEn,
+      idSolicitud,
+    });
   }
 }
 
@@ -109,6 +121,10 @@ function codigoPorEstado(status: number): CodigoErrorApi | "ERROR_DESCONOCIDO" {
   if (status === 503) return "SERVICIO_NO_DISPONIBLE";
   if (status >= 500) return "ERROR_INTERNO";
   return "ERROR_DESCONOCIDO";
+}
+
+function textoDe(cabecera: unknown): string | null {
+  return typeof cabecera === "string" && cabecera ? cabecera : null;
 }
 
 function segundosDe(cabecera: unknown): number | null {

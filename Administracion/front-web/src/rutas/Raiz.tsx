@@ -3,6 +3,8 @@ import { Outlet } from "react-router-dom";
 import { IntroRayo } from "@/componentes/acceso/IntroRayo";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { useSesion } from "@/hooks/useSesion";
+import { tipoDeError } from "@/paginas/errores/configErrores";
+import { PaginaError } from "@/paginas/errores/PaginaError";
 import { introYaVista } from "@/utils/intro";
 
 type EstadoIntro = "cerrada" | "abriendo" | "terminada";
@@ -20,15 +22,10 @@ export function Raiz() {
   let contenido: ReactNode;
   if (estado === "verificando") {
     contenido = <PantallaCarga mensaje="Recuperando tu sesión…" />;
-  } else if (estado === "error") {
-    // Temporal: en el paso de errores se reemplaza por la página de error
+  } else if (estado === "error" && error) {
+    // No se pudo consultar la sesión: sin conexión, 500 o 503, con "Reintentar"
     contenido = (
-      <main role="alert" style={{ margin: "auto", padding: 24, display: "grid", gap: 12, textAlign: "center" }}>
-        <p>{error?.message}</p>
-        <button type="button" onClick={reintentar}>
-          Reintentar
-        </button>
-      </main>
+      <PaginaError tipo={tipoDeError(error)} idSolicitud={error.idSolicitud} onReintentar={reintentar} />
     );
   } else {
     contenido = <Outlet />;

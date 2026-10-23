@@ -8,6 +8,7 @@ import { FlujoRecuperacion } from "@/paginas/acceso/recuperacion/FlujoRecuperaci
 import { NuevaContrasena } from "@/paginas/acceso/recuperacion/NuevaContrasena";
 import { RecuperarAcceso } from "@/paginas/acceso/recuperacion/RecuperarAcceso";
 import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
+import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
@@ -18,6 +19,8 @@ import { RUTAS } from "./rutas";
 const enrutador = createBrowserRouter([
   {
     element: <Raiz />,
+    // Si una pantalla falla al dibujarse, se muestra la página de error 500
+    errorElement: <ErrorRuta />,
     children: [
       { path: RUTAS.inicio, element: <Navigate to={RUTAS.panel} replace /> },
       {
