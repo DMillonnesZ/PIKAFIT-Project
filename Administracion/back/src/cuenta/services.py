@@ -19,15 +19,20 @@ from .correos import enviar_codigo_recuperacion
 from .excepciones import (
     CodigoInvalido,
     CredencialesInvalidas,
+    CuentaBloqueada,
     CuentaInactiva,
     RestablecimientoInvalido,
     SesionInvalida,
 )
-from .models import Administrador, CodigoRecuperacion
+from .models import Administrador, CodigoRecuperacion, IntentoInicioSesion
 from .tokens import TokenPikaFit, emitir_tokens
 
 # Eventos de seguridad: nunca se registran contraseñas, códigos ni correos completos
 seguridad = logging.getLogger("cuenta.seguridad")
+
+# Inicio de sesión: tras varios fallos seguidos con el mismo correo se bloquea un tiempo
+INTENTOS_INICIO_MAXIMOS = 5
+BLOQUEO_INICIO_MINUTOS = 15  # también es la ventana: fallos más antiguos ya no cuentan
 
 # Recuperación de contraseña
 DIGITOS_CODIGO = 6
@@ -64,19 +69,55 @@ def _vigencia_segundos():
     return settings.PASSWORD_RESET_TIMEOUT
 
 
+# Intentos fallidos de inicio de sesión
+def _comprobar_bloqueo(correo):
+    """Rechaza si el correo está bloqueado; si no, devuelve su registro de fallos (o None si no tiene)."""
+    registro = IntentoInicioSesion.objects.filter(correo=correo).first()
+    ahora = timezone.now()
+    if registro is not None and registro.bloqueado_hasta and registro.bloqueado_hasta > ahora:
+        segundos = int((registro.bloqueado_hasta - ahora).total_seconds()) + 1
+        seguridad.warning("Inicio de sesión rechazado: correo bloqueado temporalmente (%s)", _enmascarar(correo))
+        raise CuentaBloqueada(segundos)
+    return registro
+
+
+def _registrar_fallo(correo, registro):
+    """Suma un fallo; al llegar al máximo bloquea el correo. Los fallos fuera de la ventana no se acumulan."""
+    ahora = timezone.now()
+    ventana = timedelta(minutes=BLOQUEO_INICIO_MINUTOS)
+    if registro is None:
+        registro = IntentoInicioSesion(correo=correo)
+    elif registro.fecha_ultimo_fallo is None or ahora - registro.fecha_ultimo_fallo > ventana:
+        registro.fallidos = 0
+    registro.fallidos += 1
+    registro.fecha_ultimo_fallo = ahora
+    if registro.fallidos >= INTENTOS_INICIO_MAXIMOS:
+        registro.bloqueado_hasta = ahora + ventana
+        registro.fallidos = 0
+        seguridad.warning("Correo bloqueado %s minutos por %s intentos fallidos seguidos (%s)",
+                          BLOQUEO_INICIO_MINUTOS, INTENTOS_INICIO_MAXIMOS, _enmascarar(correo))
+    registro.save()
+
+
 # Sesión
 def iniciar_sesion(correo, contrasena):
-    administrador = Administrador.objects.filter(correo=_normalizar(correo)).first()
+    correo = _normalizar(correo)
+    registro = _comprobar_bloqueo(correo)  # bloqueado: se rechaza sin revisar la contraseña
+    administrador = Administrador.objects.filter(correo=correo).first()
     if administrador is None:
         make_password(contrasena)  # mismo tiempo de respuesta exista o no el correo
-        seguridad.warning("Inicio de sesión fallido: correo no registrado (%s)", _enmascarar(_normalizar(correo)))
+        seguridad.warning("Inicio de sesión fallido: correo no registrado (%s)", _enmascarar(correo))
+        _registrar_fallo(correo, registro)
         raise CredencialesInvalidas()
     if not administrador.check_password(contrasena):
         seguridad.warning("Inicio de sesión fallido: contraseña incorrecta (cuenta %s)", administrador.codigo)
+        _registrar_fallo(correo, registro)
         raise CredencialesInvalidas()
     if not administrador.activo:  # solo se informa si la contraseña es correcta
         seguridad.warning("Inicio de sesión rechazado: cuenta inactiva (cuenta %s)", administrador.codigo)
         raise CuentaInactiva()
+    if registro is not None:
+        registro.delete()  # inicio correcto: los fallos anteriores ya no cuentan
     administrador.last_login = timezone.now()
     administrador.save(update_fields=["last_login"])
     seguridad.info("Inicio de sesión (cuenta %s)", administrador.codigo)
@@ -200,4 +241,6 @@ def restablecer_contrasena(token_restablecimiento, nueva_contrasena):
     administrador.set_password(nueva_contrasena)
     administrador.version_sesion += 1  # cierra las sesiones abiertas con la contraseña anterior
     administrador.save(update_fields=["password", "version_sesion"])
+    # Con la contraseña nueva se levanta un bloqueo por intentos fallidos
+    IntentoInicioSesion.objects.filter(correo=administrador.correo).delete()
     seguridad.info("Contraseña restablecida y sesiones cerradas (cuenta %s)", administrador.codigo)

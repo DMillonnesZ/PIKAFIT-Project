@@ -116,6 +116,19 @@ class InicioSesionApiTests(PruebaApi):
         datos.guardar(datos.administrador_inactivo())
         self.assertError(self.iniciar_sesion(correo=datos.CORREO_INACTIVO), 403, "CUENTA_INACTIVA")
 
+    def test_cinco_fallos_seguidos_bloquean_el_correo_aunque_luego_acierte(self):
+        for _ in range(5):
+            self.assertError(self.iniciar_sesion(contrasena="otra"), 401, "CREDENCIALES_INVALIDAS")
+        respuesta = self.iniciar_sesion()  # contraseña correcta, pero el correo está bloqueado
+        self.assertError(respuesta, 429, "INTENTOS_AGOTADOS")
+        self.assertIn("Retry-After", respuesta)
+
+    def test_el_bloqueo_de_un_correo_no_afecta_a_otra_cuenta(self):
+        datos.guardar(datos.administrador_clinica())
+        for _ in range(5):
+            self.iniciar_sesion(contrasena="otra")
+        self.assertEqual(self.iniciar_sesion(correo=datos.CORREO_CLINICA).status_code, 200)
+
     def test_limite_de_intentos_por_ip(self):
         for _ in range(10):
             self.iniciar_sesion(contrasena="otra")
