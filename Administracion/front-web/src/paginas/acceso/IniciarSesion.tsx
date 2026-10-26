@@ -77,6 +77,9 @@ export function IniciarSesion() {
 
   // Los errores de validación van bajo cada campo; los demás (credenciales, cuenta inactiva…) en la alerta
   const mostrarAlertaError = error !== null && error.codigo !== "DATOS_INVALIDOS";
+  // Tras varios fallos (o con el correo bloqueado) se ofrece restablecer la contraseña
+  const sugerirRestablecer =
+    intentosFallidos >= INTENTOS_PARA_SUGERIR || error?.codigo === "INTENTOS_AGOTADOS";
 
   return (
     <form
@@ -91,7 +94,7 @@ export function IniciarSesion() {
       {mostrarAlertaError && (
         <Alerta>
           <span>{mensajeParaMostrar(error)}</span>
-          {intentosFallidos >= INTENTOS_PARA_SUGERIR && (
+          {sugerirRestablecer && (
             <Link className={estilos.enlace} to={RUTAS.recuperar}>
               ¿Varios intentos? Restablece tu contraseña
             </Link>
