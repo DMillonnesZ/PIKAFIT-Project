@@ -50,6 +50,17 @@ clienteHttp.interceptors.request.use((config) => {
 // Una sola renovación a la vez: si 3 peticiones reciben 401 juntas, las 3 esperan la misma
 let renovacionEnCurso: Promise<string> | null = null;
 
+/**
+ * Pide un token de acceso nuevo con el de renovación. Si ya hay una renovación en curso,
+ * devuelve esa misma: nunca se piden dos a la vez.
+ */
+export function renovarTokenAcceso(): Promise<string> {
+  renovacionEnCurso ??= renovarAcceso().finally(() => {
+    renovacionEnCurso = null;
+  });
+  return renovacionEnCurso;
+}
+
 async function renovarAcceso(): Promise<string> {
   const { data } = await clienteHttp.post<RespuestaRenovacion>(
     ENDPOINTS.autenticacion.renovacion,
@@ -82,10 +93,7 @@ clienteHttp.interceptors.response.use(
     original.reintentada = true;
     let token: string;
     try {
-      renovacionEnCurso ??= renovarAcceso().finally(() => {
-        renovacionEnCurso = null;
-      });
-      token = await renovacionEnCurso;
+      token = await renovarTokenAcceso();
     } catch (errorRenovacion) {
       const fallo = ErrorApi.desde(errorRenovacion);
       // Sin red o con el servidor caído la sesión puede seguir siendo válida: no se cierra

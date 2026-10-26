@@ -9,7 +9,7 @@ import type {
   RespuestaVerificacion,
 } from "@/tipos/autenticacion";
 import { almacenTokens } from "./http/almacenTokens";
-import { clienteHttp } from "./http/clienteHttp";
+import { clienteHttp, renovarTokenAcceso } from "./http/clienteHttp";
 import { ENDPOINTS } from "./http/endpoints";
 
 /** Permite cancelar la petición (AbortController) si el componente se desmonta. */
@@ -44,8 +44,15 @@ export const autenticacionServicio = {
     return data.usuario;
   },
 
-  /** GET sesion: datos de la cuenta conectada. Tras una recarga, el interceptor renueva el token solo. */
+  /**
+   * GET sesion: datos de la cuenta conectada.
+   * Al recargar la página el token de acceso (en memoria) ya no existe: se renueva PRIMERO con el
+   * de renovación, en vez de enviar una consulta que de antemano se sabe que dará 401.
+   */
   async obtenerSesion({ signal }: Opciones = {}): Promise<Administrador> {
+    if (!almacenTokens.obtenerAcceso() && almacenTokens.obtenerRenovacion()) {
+      await renovarTokenAcceso();
+    }
     const { data } = await clienteHttp.get<Administrador>(rutas.sesion, { signal });
     return data;
   },
