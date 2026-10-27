@@ -34,8 +34,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
           setError(fallo);
           setEstado("error");
         } else {
-          // Token inválido o cuenta desactivada: se borra y se va al login
+          // Token vencido o cuenta desactivada: se borra y se va al login
           autenticacionServicio.olvidarSesion();
+          setSesionVencida(fallo.status === 401);
           setEstado("desconectado");
         }
       }

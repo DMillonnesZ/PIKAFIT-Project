@@ -31,3 +31,15 @@ class RestablecimientoInvalido(NegocioException):
     estado = 400
     codigo = "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
     mensaje = "La autorización para cambiar la contraseña no es válida, ya fue usada o venció. Solicita un código nuevo."
+
+
+class CuentaBloqueada(NegocioException):
+    """Demasiados intentos fallidos con el mismo correo: se rechaza un tiempo aunque la contraseña sea correcta."""
+
+    estado = 429
+    codigo = "INTENTOS_AGOTADOS"
+    # genérico: sale igual exista o no la cuenta
+    mensaje = "Hiciste demasiados intentos fallidos. Por seguridad, espera unos minutos o restablece tu contraseña."
+
+    def __init__(self, segundos_restantes):
+        super().__init__(cabeceras={"Retry-After": str(segundos_restantes)})

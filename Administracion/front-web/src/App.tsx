@@ -1,11 +1,14 @@
+import { LimiteErrores } from "@/componentes/LimiteErrores";
 import { ProveedorSesion } from "@/contexto/ProveedorSesion";
 import { Enrutador } from "@/rutas/Enrutador";
 
 function App() {
   return (
-    <ProveedorSesion>
-      <Enrutador />
-    </ProveedorSesion>
+    <LimiteErrores>
+      <ProveedorSesion>
+        <Enrutador />
+      </ProveedorSesion>
+    </LimiteErrores>
   );
 }
 

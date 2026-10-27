@@ -15,11 +15,12 @@ export type CodigoErrorApi =
   | "CODIGO_INVALIDO_O_VENCIDO"
   | "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
   | "DEMASIADAS_SOLICITUDES"
+  | "INTENTOS_AGOTADOS"
   | "ERROR_INTERNO"
   | "SERVICIO_NO_DISPONIBLE";
 
 /** Códigos que solo genera el front, cuando el back no llegó a responder. */
-export type CodigoErrorCliente = "SIN_CONEXION" | "TIEMPO_AGOTADO" | "ERROR_DESCONOCIDO";
+type CodigoErrorCliente = "SIN_CONEXION" | "TIEMPO_AGOTADO" | "ERROR_DESCONOCIDO";
 
 export type CodigoError = CodigoErrorApi | CodigoErrorCliente;
 

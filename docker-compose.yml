@@ -39,12 +39,15 @@ services:
       DJANGO_DEBUG: "False"
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Hosts permitidos de Django}
       CORS_ALLOWED_ORIGINS: ${ADMIN_CORS_ORIGINS:?Orígenes permitidos de la API de Administración}
-      ADMIN_FRONT_URL: ${ADMIN_FRONT_URL:?URL del front de Administración}
       # --- Sesiones (JWT) y recuperación de contraseña
       DJANGO_JWT_SECRET: ${DJANGO_JWT_SECRET:?Clave de firma JWT}
       JWT_ACCESO_MINUTOS: ${JWT_ACCESO_MINUTOS:?Duración del token de acceso}
       JWT_RENOVACION_DIAS: ${JWT_RENOVACION_DIAS:?Duración del token de renovación}
-      RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del enlace de recuperación}
+      RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del código de recuperación}
+      # --- Límites de solicitudes por IP (formato cantidad/periodo)
+      LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
+      LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
+      LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
       # --- Correo (EMAIL_HOST..EMAIL_USE_TLS solo se usan con EMAIL_MODO=smtp)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
       EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}

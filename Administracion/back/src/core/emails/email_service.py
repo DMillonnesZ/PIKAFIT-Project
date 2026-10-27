@@ -1,5 +1,7 @@
 """Servicio único de envío de correos: HTML con herencia de plantillas, versión en texto plano e imágenes incrustadas."""
+import contextvars
 import logging
+import threading
 from email.mime.image import MIMEImage
 from pathlib import Path
 
@@ -45,6 +47,27 @@ def enviar_correo(destinatario, asunto, plantilla, contexto):
         logger.exception("No se pudo enviar el correo (plantilla %s)", plantilla)
         return False
     return True
+
+
+def enviar_correo_en_segundo_plano(destinatario, asunto, plantilla, contexto):
+    """
+    Envía el correo en un hilo aparte y vuelve de inmediato: la petición HTTP no espera al servidor SMTP.
+
+    Así la respuesta es rápida y tarda lo mismo exista o no la cuenta (no revela qué correos están registrados).
+    Los fallos quedan en el log, como en enviar_correo. Con EMAIL_SEGUNDO_PLANO=False (pruebas) envía en el momento.
+    """
+    if not settings.EMAIL_SEGUNDO_PLANO:
+        enviar_correo(destinatario, asunto, plantilla, contexto)
+        return
+    # Un hilo nuevo no hereda el contexto: se copia para que su log lleve el id de la petición
+    contexto_peticion = contextvars.copy_context()
+    hilo = threading.Thread(
+        target=contexto_peticion.run,
+        args=(enviar_correo, destinatario, asunto, plantilla, contexto),
+        name=f"correo-{plantilla}",
+        daemon=True,
+    )
+    hilo.start()
 
 
 # Utilidades internas

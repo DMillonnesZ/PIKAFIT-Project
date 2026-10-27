@@ -30,6 +30,9 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")
 
 CORS_ALLOWED_ORIGINS = os.environ["CORS_ALLOWED_ORIGINS"].split(",")
+# Cabeceras que el front necesita leer (sin esto el navegador se las oculta):
+# cuánto esperar tras un 429 y el id de la solicitud que se muestra en las pantallas de error
+CORS_EXPOSE_HEADERS = ["Retry-After", "X-Request-ID"]
 
 # Application definition
 
@@ -49,6 +52,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Primero: cada petición recibe su id (X-Request-ID) antes de que pase cualquier otra cosa
+    'core.solicitudes.IdSolicitudMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -124,7 +129,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos)
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
-ADMIN_FRONT_URL = os.environ["ADMIN_FRONT_URL"].rstrip("/")
 
 
 # Internationalization
@@ -164,11 +168,12 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "core.excepciones.manejador_global",
-    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope)
+    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope).
+    # Formato "cantidad/periodo" (sec, min, hour, day); se definen en el .env para relajarlos al probar en local.
     "DEFAULT_THROTTLE_RATES": {
-        "inicio_sesion": "10/min",
-        "recuperacion": "5/hour",
-        "verificacion": "10/min",
+        "inicio_sesion": os.environ["LIMITE_INICIO_SESION"],
+        "recuperacion": os.environ["LIMITE_RECUPERACION"],
+        "verificacion": os.environ["LIMITE_VERIFICACION"],
     },
 }
 
@@ -187,6 +192,10 @@ SIMPLE_JWT = {
 # Correo: EMAIL_ENABLED apaga todo envío (pruebas sin red); EMAIL_MODO elige "consola" (log de admin-back) o "smtp" (envío real)
 EMAIL_ENABLED = os.environ["EMAIL_ENABLED"] == "True"
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
+# Si el servidor SMTP no responde en estos segundos, se corta el intento y queda en el log (sin esto espera para siempre)
+EMAIL_TIMEOUT = 10
+# Los correos salen en un hilo aparte para que la respuesta no espere al SMTP; las pruebas lo apagan
+EMAIL_SEGUNDO_PLANO = True
 if os.environ["EMAIL_MODO"] == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = os.environ["EMAIL_HOST"]
@@ -202,15 +211,19 @@ else:
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    # Cada línea lleva el id de la petición: [a3f9c2e1b7d4] (o [-] fuera de una petición)
+    "filters": {
+        "id_solicitud": {"()": "core.solicitudes.FiltroIdSolicitud"},
+    },
     "formatters": {
         "estandar": {
-            "format": "{asctime} {levelname} {name} {message}",
+            "format": "{asctime} {levelname} [{id_solicitud}] {name} {message}",
             "style": "{",
             "datefmt": "%Y-%m-%d %H:%M:%S",
         },
     },
     "handlers": {
-        "consola": {"class": "logging.StreamHandler", "formatter": "estandar"},
+        "consola": {"class": "logging.StreamHandler", "formatter": "estandar", "filters": ["id_solicitud"]},
     },
     "root": {"handlers": ["consola"], "level": "WARNING"},
     "loggers": {

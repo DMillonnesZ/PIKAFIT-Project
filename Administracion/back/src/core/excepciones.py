@@ -31,9 +31,10 @@ class NegocioException(Exception):
     codigo = "REGLA_DE_NEGOCIO"
     mensaje = "La operación no cumple una regla de negocio."
 
-    def __init__(self, mensaje=None, errores=None):
+    def __init__(self, mensaje=None, errores=None, cabeceras=None):
         self.mensaje = mensaje or self.mensaje
         self.errores = errores or {}
+        self.cabeceras = cabeceras or {}  # cabeceras HTTP extra de la respuesta (ej. Retry-After)
         super().__init__(self.mensaje)
 
 
@@ -116,7 +117,8 @@ def manejador_global(exc, context):
     request = context.get("request")
 
     if isinstance(exc, NegocioException):
-        return Response(_cuerpo(exc.estado, exc.codigo, exc.mensaje, request, exc.errores), status=exc.estado)
+        return Response(_cuerpo(exc.estado, exc.codigo, exc.mensaje, request, exc.errores),
+                        status=exc.estado, headers=exc.cabeceras)
 
     if isinstance(exc, Http404):
         exc = exceptions.NotFound()

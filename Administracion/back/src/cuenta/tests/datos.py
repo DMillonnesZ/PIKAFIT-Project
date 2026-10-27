@@ -13,7 +13,7 @@ from bson import ObjectId
 from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
-from cuenta.models import Administrador, CodigoRecuperacion
+from cuenta.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
 from cuenta.roles import Rol
 
 # Logger de los eventos de seguridad (inicio de sesión, cierre, recuperación de contraseña)
@@ -98,6 +98,22 @@ def codigo_enviado_hace(segundos, **cambios):
     return codigo_recuperacion(fecha_envio=timezone.now() - timedelta(seconds=segundos), **cambios)
 
 
+# Intentos fallidos de inicio de sesión
+def intentos_fallidos(fallidos, hace_minutos=1, **cambios):
+    """Registro con fallos recientes (dentro de la ventana) para el correo de la cuenta del gimnasio."""
+    datos = {
+        "correo": CORREO_GIMNASIO,
+        "fallidos": fallidos,
+        "fecha_ultimo_fallo": timezone.now() - timedelta(minutes=hace_minutos),
+    }
+    datos.update(cambios)
+    return IntentoInicioSesion(**datos)
+
+
+def correo_bloqueado(minutos_restantes=10):
+    return intentos_fallidos(0, bloqueado_hasta=timezone.now() + timedelta(minutes=minutos_restantes))
+
+
 # Base de datos simulada para pruebas unitarias
 class ConsultaSimulada:
     """Imita el resultado de Modelo.objects.filter(...): first() devuelve el objeto indicado y delete() no toca nada."""
@@ -113,12 +129,13 @@ class ConsultaSimulada:
 
 
 @contextmanager
-def base_simulada(cuenta=None, registro=None):
+def base_simulada(cuenta=None, registro=None, intento=None):
     """
     Reemplaza la base de datos y el envío de correos que usa cuenta.services (equivale a @Mock + when() de Mockito).
 
     cuenta:   lo que devuelven las consultas de Administrador (None = no existe).
     registro: lo que devuelven las consultas de CodigoRecuperacion (None = no hay código).
+    intento:  lo que devuelven las consultas de IntentoInicioSesion (None = sin fallos previos).
     Entrega los dobles para verificar llamadas (equivale a verify() de Mockito).
     """
     with mock.patch.object(Administrador.objects, "filter", return_value=ConsultaSimulada(cuenta)), \
@@ -127,6 +144,9 @@ def base_simulada(cuenta=None, registro=None):
             mock.patch.object(CodigoRecuperacion.objects, "update_or_create") as guardar_codigo, \
             mock.patch.object(CodigoRecuperacion, "save") as actualizar_codigo, \
             mock.patch.object(CodigoRecuperacion, "delete") as borrar_codigo, \
+            mock.patch.object(IntentoInicioSesion.objects, "filter", return_value=ConsultaSimulada(intento)), \
+            mock.patch.object(IntentoInicioSesion, "save", autospec=True) as guardar_intento, \
+            mock.patch.object(IntentoInicioSesion, "delete", autospec=True) as borrar_intento, \
             mock.patch("cuenta.services.enviar_codigo_recuperacion") as enviar_codigo:
         yield SimpleNamespace(
             guardar_cuenta=guardar_cuenta,
@@ -134,4 +154,6 @@ def base_simulada(cuenta=None, registro=None):
             actualizar_codigo=actualizar_codigo,
             borrar_codigo=borrar_codigo,
             enviar_codigo=enviar_codigo,
+            guardar_intento=guardar_intento,
+            borrar_intento=borrar_intento,
         )

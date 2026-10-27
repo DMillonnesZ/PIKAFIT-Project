@@ -1,7 +1,7 @@
 import type { CodigoError } from "@/tipos/api";
 
 /** Texto cuando no hay un mensaje mejor que mostrar. */
-export const MENSAJE_POR_DEFECTO = "Ocurrió un error inesperado. Intenta de nuevo en unos minutos.";
+const MENSAJE_POR_DEFECTO = "Ocurrió un error inesperado. Intenta de nuevo en unos minutos.";
 
 /**
  * Textos propios del front. Se usan cuando el back no responde (sin conexión, tiempo agotado)

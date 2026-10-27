@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import atleta from "@/assets/imagenes/acceso/atleta-acceso.webp";
 import fondo from "@/assets/imagenes/acceso/fondo-gimnasio.webp";
 import { LogoPikafit } from "@/componentes/acceso/LogoPikafit";
+import { RUTAS } from "@/rutas/rutas";
 import estilos from "./LayoutAcceso.module.css";
 
 /**
@@ -11,6 +12,9 @@ import estilos from "./LayoutAcceso.module.css";
  */
 export function LayoutAcceso() {
   const { pathname } = useLocation();
+  // Los pasos de la recuperación comparten un padre con datos: aquí se tratan como una sola pantalla
+  // para no volver a montarlo (FlujoRecuperacion anima cada paso por su cuenta)
+  const clavePantalla = pathname.startsWith(RUTAS.recuperar) ? RUTAS.recuperar : pathname;
 
   return (
     <div className={estilos.escena}>
@@ -25,7 +29,7 @@ export function LayoutAcceso() {
           </div>
 
           {/* La key cambia con la ruta: React vuelve a montar el bloque y se repite la animación */}
-          <div key={pathname} className="anim-pagina-entrar">
+          <div key={clavePantalla} className="anim-pagina-entrar">
             <Outlet />
           </div>
 

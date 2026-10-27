@@ -1,0 +1,225 @@
+/*
+ * Páginas de error: fondo blanco y sin adornos (estilo Google), con la letra y los colores de PikaFit.
+ * El amarillo sobre blanco casi no se lee: siempre va con contorno o sombra negra.
+ */
+.pagina {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--espacio-8) var(--espacio-5);
+  background: var(--color-claro-fondo);
+  color: var(--color-claro-texto);
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: var(--espacio-12);
+  width: min(1080px, 100%);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+}
+
+.encabezado {
+  margin-top: var(--espacio-4);
+  line-height: 0.9;
+}
+
+/* 404 en negro con sombra amarilla desplazada */
+.codigo {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 900;
+  font-size: var(--texto-gigante);
+  letter-spacing: 2px;
+  color: var(--color-claro-titulo);
+  text-shadow: 6px 6px 0 var(--color-primario);
+}
+
+/* ERROR en amarillo con contorno y sombra negra; parpadea una vez como letrero al encenderse */
+.etiqueta {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: 3px;
+  color: var(--color-primario);
+  -webkit-text-stroke: 2px var(--color-claro-titulo);
+  text-shadow: 4px 4px 0 var(--color-claro-titulo);
+  animation: encender 1.2s linear 300ms both;
+}
+
+.titulo {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-claro-titulo);
+}
+
+.mensaje {
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-claro-texto);
+}
+
+.ruta {
+  color: var(--color-claro-titulo);
+  overflow-wrap: anywhere;
+}
+
+/* Resaltado tipo plumón: franja amarilla en la mitad inferior de la palabra */
+.marca {
+  padding: 0 3px;
+  background: linear-gradient(transparent 55%, var(--color-primario) 55%);
+  font-weight: 800;
+  color: var(--color-claro-titulo);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3) var(--espacio-6);
+  margin-top: var(--espacio-2);
+}
+
+/* Botón amarillo con borde y sombra negra (estilo póster) */
+.botonPrincipal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 var(--espacio-8);
+  border: 2px solid var(--color-claro-titulo);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  box-shadow: 4px 4px 0 var(--color-claro-titulo);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-md);
+  font-weight: 800;
+  color: var(--color-claro-titulo);
+  text-decoration: none;
+  transition:
+    transform var(--duracion-rapida) ease,
+    box-shadow var(--duracion-rapida) ease;
+}
+
+.botonPrincipal:hover {
+  color: var(--color-claro-titulo);
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--color-claro-titulo);
+}
+
+.botonPrincipal:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-claro-titulo);
+}
+
+.enlace {
+  padding: 2px 4px;
+  font-weight: 700;
+  color: var(--color-claro-titulo);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: background var(--duracion-rapida) ease;
+}
+
+.enlace:hover {
+  color: var(--color-claro-titulo);
+  background: var(--color-primario);
+}
+
+.botonPrincipal:focus-visible,
+.enlace:focus-visible {
+  outline: 3px solid var(--color-claro-titulo);
+  outline-offset: 3px;
+}
+
+/* Id de la solicitud (como el "ID de solicitud" de Google): sirve para encontrar el error en los logs */
+.idSolicitud {
+  max-width: 46ch;
+  font-size: var(--texto-xs);
+  color: #666666;
+}
+
+.idSolicitud code {
+  padding: 1px 6px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  background: #f4f4f4;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--color-claro-titulo);
+  user-select: all;
+}
+
+/* Mascota: entra y luego flota suave */
+.imagen {
+  justify-self: center;
+  width: min(420px, 100%);
+  height: auto;
+  animation:
+    aparecer-imagen 600ms var(--curva-salida) 150ms both,
+    flotar 4s ease-in-out 800ms infinite;
+}
+
+@keyframes aparecer-imagen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes encender {
+  0%,
+  18%,
+  22%,
+  62%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  63% {
+    opacity: 0.3;
+  }
+}
+
+/* Celular: la mascota arriba, todo al centro */
+@media (max-width: 800px) {
+  .contenido {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-6);
+    text-align: center;
+  }
+
+  .texto {
+    align-items: center;
+  }
+
+  .imagen {
+    order: -1;
+    width: min(260px, 70%);
+  }
+}

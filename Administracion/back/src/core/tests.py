@@ -1,6 +1,14 @@
-"""Pruebas unitarias de core: identificador público y formato de error. No usan la base de datos."""
-from django.test import RequestFactory, SimpleTestCase
+"""Pruebas unitarias de core: identificador público, formato de error, id de solicitud y envío de correos. Sin base de datos."""
+import logging
+import threading
+from unittest import mock
+
+from django.http import HttpResponse
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from rest_framework import exceptions
+
+from core import solicitudes
+from core.emails import email_service
 
 from core.excepciones import (
     MENSAJE_NO_ENCONTRADO,
@@ -98,3 +106,77 @@ class FormatoErrorTests(SimpleTestCase):
         self.assertEqual(respuesta.status_code, 404)
         self.assertEqual(respuesta["Content-Type"], "application/json")
         self.assertIn(MENSAJE_NO_ENCONTRADO, respuesta.content.decode())
+
+
+class EnvioCorreoTests(SimpleTestCase):
+    ARGUMENTOS = ("ana@pikafit.pe", "Asunto", "codigo_verificacion", {"codigo": "123456"})
+
+    @override_settings(EMAIL_SEGUNDO_PLANO=True)
+    def test_en_segundo_plano_lanza_un_hilo_y_no_envia_en_la_peticion(self):
+        with mock.patch.object(email_service.threading, "Thread") as hilo, \
+                mock.patch.object(email_service, "enviar_correo") as enviar:
+            email_service.enviar_correo_en_segundo_plano(*self.ARGUMENTOS)
+
+        hilo.assert_called_once()
+        # El hilo ejecuta enviar_correo dentro de una copia del contexto de la petición
+        self.assertIs(hilo.call_args.kwargs["args"][0], enviar)
+        self.assertEqual(hilo.call_args.kwargs["args"][1:], self.ARGUMENTOS)
+        self.assertTrue(hilo.call_args.kwargs["daemon"])
+        hilo.return_value.start.assert_called_once()
+        enviar.assert_not_called()
+
+    @override_settings(EMAIL_SEGUNDO_PLANO=False)
+    def test_sin_segundo_plano_envia_en_el_momento(self):
+        with mock.patch.object(email_service.threading, "Thread") as hilo, \
+                mock.patch.object(email_service, "enviar_correo") as enviar:
+            email_service.enviar_correo_en_segundo_plano(*self.ARGUMENTOS)
+
+        enviar.assert_called_once_with(*self.ARGUMENTOS)
+        hilo.assert_not_called()
+
+    @override_settings(EMAIL_SEGUNDO_PLANO=True)
+    def test_el_hilo_del_correo_conserva_el_id_de_la_peticion(self):
+        visto = {}
+        terminado = threading.Event()
+
+        def enviar_falso(*_):
+            visto["id"] = solicitudes.id_actual()
+            terminado.set()
+
+        def vista(request):
+            email_service.enviar_correo_en_segundo_plano(*self.ARGUMENTOS)
+            return HttpResponse()
+
+        with mock.patch.object(email_service, "enviar_correo", enviar_falso):
+            respuesta = solicitudes.IdSolicitudMiddleware(vista)(RequestFactory().get("/"))
+            self.assertTrue(terminado.wait(2))
+
+        self.assertEqual(visto["id"], respuesta[solicitudes.ENCABEZADO])
+
+
+class IdSolicitudTests(SimpleTestCase):
+    def test_cada_peticion_recibe_un_id_distinto_en_la_cabecera(self):
+        vistos = []
+
+        def vista(request):
+            vistos.append(solicitudes.id_actual())
+            return HttpResponse()
+
+        middleware = solicitudes.IdSolicitudMiddleware(vista)
+        primera = middleware(RequestFactory().get("/"))
+        segunda = middleware(RequestFactory().get("/"))
+
+        self.assertRegex(primera[solicitudes.ENCABEZADO], r"^[0-9a-f]{12}$")
+        self.assertNotEqual(primera[solicitudes.ENCABEZADO], segunda[solicitudes.ENCABEZADO])
+        self.assertEqual(vistos[0], primera[solicitudes.ENCABEZADO])  # disponible durante la petición
+        self.assertEqual(solicitudes.id_actual(), solicitudes.SIN_SOLICITUD)  # se limpia al terminar
+
+    def test_ignora_el_id_enviado_por_el_cliente(self):
+        middleware = solicitudes.IdSolicitudMiddleware(lambda request: HttpResponse())
+        respuesta = middleware(RequestFactory().get("/", HTTP_X_REQUEST_ID="falso"))
+        self.assertNotEqual(respuesta[solicitudes.ENCABEZADO], "falso")
+
+    def test_el_filtro_agrega_el_id_a_cada_linea_del_log(self):
+        registro = logging.LogRecord("core", logging.INFO, __file__, 1, "mensaje", None, None)
+        self.assertTrue(solicitudes.FiltroIdSolicitud().filter(registro))
+        self.assertEqual(registro.id_solicitud, solicitudes.SIN_SOLICITUD)

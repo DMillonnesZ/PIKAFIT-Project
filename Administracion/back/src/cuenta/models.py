@@ -1,4 +1,4 @@
-"""Modelos del módulo cuenta: cuentas del personal y códigos de recuperación de contraseña."""
+"""Modelos del módulo cuenta: cuentas del personal, códigos de recuperación e intentos fallidos de inicio de sesión."""
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -106,3 +106,27 @@ class CodigoRecuperacion(models.Model):
 
     def __str__(self):
         return f"{self.correo} (vence {self.fecha_expiracion:%Y-%m-%d %H:%M})"
+
+
+class IntentoInicioSesion(models.Model):
+    """
+    Intentos fallidos de inicio de sesión por correo. Colección: intentos_inicio_sesion.
+
+    Se registra también para correos sin cuenta: así el bloqueo se comporta igual exista o no la cuenta
+    y no sirve para averiguar qué correos están registrados. Al iniciar sesión bien se borra.
+    """
+
+    correo = models.EmailField(unique=True)
+    fallidos = models.PositiveSmallIntegerField(default=0)
+    fecha_ultimo_fallo = models.DateTimeField(null=True, blank=True)
+    bloqueado_hasta = models.DateTimeField(null=True, blank=True)
+
+    objects = models.Manager()
+
+    class Meta:
+        db_table = "intentos_inicio_sesion"
+        verbose_name = "intento de inicio de sesión"
+        verbose_name_plural = "intentos de inicio de sesión"
+
+    def __str__(self):
+        return f"{self.correo} ({self.fallidos} fallidos)"

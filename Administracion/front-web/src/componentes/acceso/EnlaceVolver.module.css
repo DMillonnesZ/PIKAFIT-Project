@@ -1,0 +1,24 @@
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-texto-suave);
+  transition: color var(--duracion-rapida) ease;
+}
+
+.enlace svg {
+  transition: transform var(--duracion-rapida) ease;
+}
+
+.enlace:hover {
+  color: var(--color-primario);
+}
+
+.enlace:hover svg {
+  transform: translateX(-3px);
+}

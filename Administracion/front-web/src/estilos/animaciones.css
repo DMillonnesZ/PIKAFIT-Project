@@ -15,15 +15,6 @@
   }
 }
 
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Cambio de pantalla: entra desde la derecha como página de libro */
 @keyframes pagina-entrar {
   from {
@@ -132,11 +123,6 @@
 
 .anim-entrar-arriba {
   animation: entrar-arriba var(--duracion-media) var(--curva-salida) both;
-  animation-delay: var(--retraso, 0ms);
-}
-
-.anim-aparecer {
-  animation: aparecer var(--duracion-media) ease both;
   animation-delay: var(--retraso, 0ms);
 }
 

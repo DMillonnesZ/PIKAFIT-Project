@@ -15,6 +15,7 @@ from cuenta import services
 from cuenta.excepciones import (
     CodigoInvalido,
     CredencialesInvalidas,
+    CuentaBloqueada,
     CuentaInactiva,
     RestablecimientoInvalido,
     SesionInvalida,
@@ -228,3 +229,63 @@ class RestablecimientoContrasenaTests(PruebaServicios):
                 services.restablecer_contrasena(self.autorizacion, datos.CONTRASENA_DEBIL)
         self.assertIn("nueva_contrasena", error.exception.detail)
         self.assertFalse(self.cuenta.check_password(datos.CONTRASENA_DEBIL))
+
+
+class BloqueoInicioSesionTests(PruebaServicios):
+    def intento_guardado(self, base):
+        """El registro de fallos que el servicio intentó guardar (autospec: el primer argumento es self)."""
+        base.guardar_intento.assert_called_once()
+        return base.guardar_intento.call_args.args[0]
+
+    def test_cada_fallo_suma_un_intento(self):
+        with datos.base_simulada(cuenta=datos.administrador()) as base, self.registro_seguridad():
+            with self.assertRaises(CredencialesInvalidas):
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
+        intento = self.intento_guardado(base)
+        self.assertEqual(intento.fallidos, 1)
+        self.assertIsNone(intento.bloqueado_hasta)
+
+    def test_el_correo_no_registrado_tambien_suma_para_no_revelar_si_existe(self):
+        with datos.base_simulada(cuenta=None) as base, self.registro_seguridad():
+            with self.assertRaises(CredencialesInvalidas):
+                services.iniciar_sesion(datos.CORREO_NO_REGISTRADO, datos.CONTRASENA_VALIDA)
+        self.assertEqual(self.intento_guardado(base).correo, datos.CORREO_NO_REGISTRADO)
+
+    def test_al_quinto_fallo_seguido_se_bloquea(self):
+        anteriores = services.INTENTOS_INICIO_MAXIMOS - 1
+        with datos.base_simulada(cuenta=datos.administrador(), intento=datos.intentos_fallidos(anteriores)) as base, \
+                self.registro_seguridad() as log:
+            with self.assertRaises(CredencialesInvalidas):
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
+        self.assertIsNotNone(self.intento_guardado(base).bloqueado_hasta)
+        self.assertRegistro(log, "Correo bloqueado")
+
+    def test_bloqueado_rechaza_aunque_la_contrasena_sea_correcta(self):
+        with datos.base_simulada(cuenta=datos.administrador(), intento=datos.correo_bloqueado()) as base, \
+                self.registro_seguridad():
+            with self.assertRaises(CuentaBloqueada) as contexto:
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA)
+        self.assertGreater(int(contexto.exception.cabeceras["Retry-After"]), 0)
+        base.guardar_cuenta.assert_not_called()  # no hubo inicio de sesión
+
+    def test_los_fallos_antiguos_no_se_acumulan(self):
+        viejo = datos.intentos_fallidos(4, hace_minutos=services.BLOQUEO_INICIO_MINUTOS + 5)
+        with datos.base_simulada(cuenta=datos.administrador(), intento=viejo) as base, self.registro_seguridad():
+            with self.assertRaises(CredencialesInvalidas):
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
+        intento = self.intento_guardado(base)
+        self.assertEqual(intento.fallidos, 1)
+        self.assertIsNone(intento.bloqueado_hasta)
+
+    def test_inicio_correcto_borra_los_fallos(self):
+        with datos.base_simulada(cuenta=datos.administrador(), intento=datos.intentos_fallidos(3)) as base, \
+                self.registro_seguridad():
+            services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA)
+        base.borrar_intento.assert_called_once()
+        base.guardar_intento.assert_not_called()
+
+    def test_cuenta_inactiva_no_suma_fallos(self):
+        with datos.base_simulada(cuenta=datos.administrador_inactivo()) as base, self.registro_seguridad():
+            with self.assertRaises(CuentaInactiva):
+                services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA)
+        base.guardar_intento.assert_not_called()
