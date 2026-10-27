@@ -1,7 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import { API_URL } from "@/config/env";
 import { mensajeDe } from "@/constantes/mensajes";
-import type { RespuestaRenovacion } from "@/tipos/autenticacion";
+import type { PeticionRenovacion, RespuestaRenovacion } from "@/tipos/autenticacion";
 import { almacenTokens } from "./almacenTokens";
 import { ENDPOINTS } from "./endpoints";
 import { ErrorApi } from "./ErrorApi";
@@ -62,11 +62,10 @@ export function renovarTokenAcceso(): Promise<string> {
 }
 
 async function renovarAcceso(): Promise<string> {
-  const { data } = await clienteHttp.post<RespuestaRenovacion>(
-    ENDPOINTS.autenticacion.renovacion,
-    { token_renovacion: almacenTokens.obtenerRenovacion() },
-    { publica: true },
-  );
+  const cuerpo: PeticionRenovacion = { token_renovacion: almacenTokens.obtenerRenovacion() ?? "" };
+  const { data } = await clienteHttp.post<RespuestaRenovacion>(ENDPOINTS.autenticacion.renovacion, cuerpo, {
+    publica: true,
+  });
   almacenTokens.guardarAcceso(data.token_acceso);
   return data.token_acceso;
 }

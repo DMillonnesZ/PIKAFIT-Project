@@ -20,7 +20,7 @@ export type CodigoErrorApi =
   | "SERVICIO_NO_DISPONIBLE";
 
 /** Códigos que solo genera el front, cuando el back no llegó a responder. */
-export type CodigoErrorCliente = "SIN_CONEXION" | "TIEMPO_AGOTADO" | "ERROR_DESCONOCIDO";
+type CodigoErrorCliente = "SIN_CONEXION" | "TIEMPO_AGOTADO" | "ERROR_DESCONOCIDO";
 
 export type CodigoError = CodigoErrorApi | CodigoErrorCliente;
 

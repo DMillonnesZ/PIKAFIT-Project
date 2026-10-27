@@ -7,7 +7,7 @@ import type { ErrorApi } from "@/servicios/http/ErrorApi";
 
 export type TipoError = "404" | "403" | "500" | "503" | "sin-conexion";
 
-export interface ConfigError {
+interface ConfigError {
   /** Texto grande (404, 500…). */
   codigo: string;
   /** Palabra amarilla debajo del código. */

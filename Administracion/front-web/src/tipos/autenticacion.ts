@@ -5,7 +5,7 @@
 
 export type Rol = "administrador_gimnasio" | "administrador_clinica" | "recepcionista_clinica";
 
-export type Organizacion =
+type Organizacion =
   | { tipo: "gimnasio"; clinica_id: null }
   | { tipo: "clinica"; clinica_id: string };
 
