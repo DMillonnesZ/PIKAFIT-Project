@@ -129,7 +129,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos)
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
-ADMIN_FRONT_URL = os.environ["ADMIN_FRONT_URL"].rstrip("/")
 
 
 # Internationalization
