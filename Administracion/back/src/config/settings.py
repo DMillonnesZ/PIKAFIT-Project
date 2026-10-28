@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'rest_framework',
     'core',
     'cuenta',
+    'parametros',
+    'bitacora',
 ]
 
 MIDDLEWARE = [
@@ -127,7 +129,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos)
+# Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos).
+# Es una medida de seguridad del acceso, por eso va en el .env y no en los parámetros del administrador.
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 
 
@@ -229,5 +232,6 @@ LOGGING = {
     "loggers": {
         "core": {"handlers": ["consola"], "level": "INFO", "propagate": False},
         "cuenta": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+        "parametros": {"handlers": ["consola"], "level": "INFO", "propagate": False},
     },
 }
