@@ -10,8 +10,10 @@ import { RecuperarAcceso } from "@/paginas/acceso/recuperacion/RecuperarAcceso";
 import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
 import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
+import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
+import { RutaPorRol } from "./RutaPorRol";
 import { RutaPrivada } from "./RutaPrivada";
 import { RutaPublica } from "./RutaPublica";
 import { RUTAS } from "./rutas";
@@ -51,7 +53,14 @@ const enrutador = createBrowserRouter([
         children: [
           {
             element: <LayoutPanel />,
-            children: [{ path: RUTAS.panel, element: <Inicio /> }],
+            children: [
+              { path: RUTAS.panel, element: <Inicio /> },
+              {
+                // Solo el administrador del gimnasio (HU-060); el back también responde 403 a los demás
+                element: <RutaPorRol roles={["administrador_gimnasio"]} />,
+                children: [{ path: RUTAS.configuracion, element: <Configuracion /> }],
+              },
+            ],
           },
         ],
       },

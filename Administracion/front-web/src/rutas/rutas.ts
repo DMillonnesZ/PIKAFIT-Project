@@ -8,4 +8,5 @@ export const RUTAS = {
   autorizacionVencida: "/acceso/recuperar/autorizacion-vencida",
   contrasenaActualizada: "/acceso/contrasena-actualizada",
   panel: "/panel",
+  configuracion: "/panel/configuracion",
 } as const;
