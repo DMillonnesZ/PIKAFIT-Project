@@ -3,9 +3,9 @@ import logging
 import secrets
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
+from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -14,6 +14,8 @@ from rest_framework.exceptions import Throttled, ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
 
 from core.identificadores import extraer_codigo
+from parametros.catalogo import CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, CLAVE_INTENTOS_INICIO_SESION
+from parametros.services import obtener_valor
 
 from .correos import enviar_codigo_recuperacion
 from .excepciones import (
@@ -30,11 +32,8 @@ from .tokens import TokenPikaFit, emitir_tokens
 # Eventos de seguridad: nunca se registran contraseñas, códigos ni correos completos
 seguridad = logging.getLogger("cuenta.seguridad")
 
-# Inicio de sesión: tras varios fallos seguidos con el mismo correo se bloquea un tiempo
-INTENTOS_INICIO_MAXIMOS = 5
-BLOQUEO_INICIO_MINUTOS = 15  # también es la ventana: fallos más antiguos ya no cuentan
-
-# Recuperación de contraseña
+# Recuperación de contraseña. La vigencia sale del .env (RECUPERACION_MINUTOS); los intentos y el bloqueo del inicio
+# de sesión son parámetros que ajusta el administrador (HU-060)
 DIGITOS_CODIGO = 6
 REENVIO_SEGUNDOS = 60  # espera mínima entre dos códigos para el mismo correo
 INTENTOS_MAXIMOS = 5  # al agotarlos el código se elimina y hay que pedir otro
@@ -66,7 +65,17 @@ def _generar_codigo_numerico():
 
 
 def _vigencia_segundos():
+    """Vigencia del código y de la autorización, en segundos (RECUPERACION_MINUTOS del .env)."""
     return settings.PASSWORD_RESET_TIMEOUT
+
+
+def _intentos_inicio_maximos():
+    return obtener_valor(CLAVE_INTENTOS_INICIO_SESION)
+
+
+def _bloqueo_inicio_minutos():
+    """Minutos de bloqueo tras los intentos fallidos; también es la ventana: los fallos más antiguos no cuentan."""
+    return obtener_valor(CLAVE_BLOQUEO_INICIO_SESION_MINUTOS)
 
 
 # Intentos fallidos de inicio de sesión
@@ -84,18 +93,20 @@ def _comprobar_bloqueo(correo):
 def _registrar_fallo(correo, registro):
     """Suma un fallo; al llegar al máximo bloquea el correo. Los fallos fuera de la ventana no se acumulan."""
     ahora = timezone.now()
-    ventana = timedelta(minutes=BLOQUEO_INICIO_MINUTOS)
+    bloqueo = _bloqueo_inicio_minutos()
+    ventana = timedelta(minutes=bloqueo)
     if registro is None:
         registro = IntentoInicioSesion(correo=correo)
     elif registro.fecha_ultimo_fallo is None or ahora - registro.fecha_ultimo_fallo > ventana:
         registro.fallidos = 0
     registro.fallidos += 1
     registro.fecha_ultimo_fallo = ahora
-    if registro.fallidos >= INTENTOS_INICIO_MAXIMOS:
+    maximo = _intentos_inicio_maximos()
+    if registro.fallidos >= maximo:
         registro.bloqueado_hasta = ahora + ventana
         registro.fallidos = 0
         seguridad.warning("Correo bloqueado %s minutos por %s intentos fallidos seguidos (%s)",
-                          BLOQUEO_INICIO_MINUTOS, INTENTOS_INICIO_MAXIMOS, _enmascarar(correo))
+                          bloqueo, maximo, _enmascarar(correo))
     registro.save()
 
 
