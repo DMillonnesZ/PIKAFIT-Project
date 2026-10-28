@@ -33,7 +33,6 @@ CLAVE_RESULTADOS_MEDICOS_DIAS = "resultados_medicos_vigencia_dias"
 CLAVE_SOCIO_INACTIVO_DIAS = "socio_inactivo_dias"
 CLAVE_RADIO_CLINICAS_KM = "clinicas_radio_busqueda_km"
 CLAVE_MAXIMO_CLINICAS = "clinicas_maximo_resultados"
-CLAVE_ACTIVACION_CODIGO_HORAS = "activacion_codigo_horas"
 CLAVE_ARCHIVO_TAMANO_MAXIMO_MB = "archivo_tamano_maximo_mb"
 CLAVE_UMBRAL_FATIGA = "umbral_fatiga"
 CLAVE_UMBRAL_SUENO_HORAS = "umbral_sueno_horas"
@@ -81,11 +80,6 @@ CATALOGO: tuple[DefinicionParametro, ...] = (
         CLAVE_MAXIMO_CLINICAS, "Clínicas a mostrar",
         "Cantidad máxima de clínicas que se muestran al socio en la lista de cercanas.",
         "clínicas", 1, 20, 5,
-    ),
-    DefinicionParametro(
-        CLAVE_ACTIVACION_CODIGO_HORAS, "Vigencia del código de activación",
-        "Horas que dura el código que recibe el socio por correo para activar su cuenta y definir su contraseña.",
-        "horas", 1, 168, 72,
     ),
     DefinicionParametro(
         CLAVE_ARCHIVO_TAMANO_MAXIMO_MB, "Tamaño máximo de archivos",
