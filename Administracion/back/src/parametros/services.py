@@ -13,7 +13,7 @@ from rest_framework.exceptions import ValidationError
 from bitacora import services as bitacora
 from bitacora.models import TipoEvento
 
-from .catalogo import CATALOGO, CATALOGO_POR_CLAVE, MENOR_QUE, DefinicionParametro
+from .catalogo import CATALOGO, CATALOGO_POR_CLAVE, GRUPOS, MENOR_QUE, DefinicionParametro
 from .excepciones import ParametroNoEncontrado
 from .models import Parametro
 
@@ -57,6 +57,8 @@ def _como_dict(definicion: DefinicionParametro, guardado: Parametro | None) -> d
         "minimo": definicion.minimo,
         "maximo": definicion.maximo,
         "por_defecto": definicion.por_defecto,
+        "grupo": definicion.grupo,
+        "grupo_nombre": GRUPOS[definicion.grupo],
         "valor": guardado.valor if guardado is not None else definicion.por_defecto,
         "fecha_actualizacion": guardado.fecha_actualizacion if guardado is not None else None,
         "actualizado_por": guardado.actualizado_por if guardado is not None else None,
@@ -76,13 +78,9 @@ def obtener_valor(clave: str) -> int:
     return guardado.valor if guardado is not None else definicion.por_defecto
 
 
-def actualizar_parametro(clave: str, valor: int, cuenta) -> dict[str, Any]:
-    """Cambia el valor de un parámetro si está dentro de su rango y guarda quién y cuándo lo cambió."""
-    definicion = obtener_definicion(clave)
-    if not definicion.minimo <= valor <= definicion.maximo:
-        raise ValidationError({"valor": [mensaje_rango(definicion)]})
-    _validar_orden(clave, valor)
-
+def _guardar(definicion: DefinicionParametro, valor: int, cuenta) -> Parametro:
+    """Guarda un valor ya validado y lo registra en la bitácora; si la bitácora falla, deja el valor anterior."""
+    clave = definicion.clave
     previo = Parametro.objects.filter(clave=clave).first()
     anterior = previo.valor if previo is not None else definicion.por_defecto
     guardado, _ = Parametro.objects.update_or_create(
@@ -101,4 +99,63 @@ def actualizar_parametro(clave: str, valor: int, cuenta) -> dict[str, Any]:
         registro.exception("No se pudo registrar en la bitácora el cambio de %s; se devolvió el valor anterior", clave)
         raise
     registro.info("Parámetro %s: %s -> %s (cuenta %s)", clave, anterior, valor, cuenta.codigo)
-    return _como_dict(definicion, guardado)
+    return guardado
+
+
+def actualizar_parametro(clave: str, valor: int, cuenta) -> dict[str, Any]:
+    """Cambia el valor de un parámetro si está dentro de su rango y guarda quién y cuándo lo cambió."""
+    definicion = obtener_definicion(clave)
+    if not definicion.minimo <= valor <= definicion.maximo:
+        raise ValidationError({"valor": [mensaje_rango(definicion)]})
+    _validar_orden(clave, valor)
+    return _como_dict(definicion, _guardar(definicion, valor, cuenta))
+
+
+def _entero(valor: Any) -> int | None:
+    """Número entero (o texto con un entero); None si es vacío, decimal, booleano u otro tipo."""
+    if isinstance(valor, bool):
+        return None
+    if isinstance(valor, int):
+        return valor
+    if isinstance(valor, str) and valor.strip().lstrip("-").isdigit():
+        return int(valor.strip())
+    return None
+
+
+def actualizar_parametros(valores: dict[str, Any], cuenta) -> list[dict[str, Any]]:
+    """
+    Guarda varios parámetros a la vez (el botón "Guardar" de una sección). Todo o nada: si un valor no es válido
+    no se guarda ninguno y se devuelven los errores por clave. El orden entre pares (RPE) se revisa con los valores
+    nuevos juntos, así se pueden mover ambos límites en un solo guardado. Devuelve la lista completa actualizada.
+    """
+    errores: dict[str, list[str]] = {}
+    nuevos: dict[str, int] = {}
+    for clave, crudo in valores.items():
+        definicion = CATALOGO_POR_CLAVE.get(clave)
+        if definicion is None:
+            errores[clave] = ["El parámetro indicado no existe."]
+            continue
+        valor = _entero(crudo)
+        if valor is None or not definicion.minimo <= valor <= definicion.maximo:
+            errores[clave] = [mensaje_rango(definicion)]
+            continue
+        nuevos[clave] = valor
+
+    # Pares con orden: se comparan los valores como quedarían después de guardar
+    for menor, mayor in MENOR_QUE:
+        if (menor in nuevos or mayor in nuevos) and menor not in errores and mayor not in errores:
+            valor_menor = nuevos.get(menor, obtener_valor(menor))
+            valor_mayor = nuevos.get(mayor, obtener_valor(mayor))
+            if valor_menor >= valor_mayor:
+                if menor in nuevos:
+                    errores[menor] = [f"Debe ser menor que «{CATALOGO_POR_CLAVE[mayor].nombre}» ({valor_mayor})."]
+                if mayor in nuevos:
+                    errores[mayor] = [f"Debe ser mayor que «{CATALOGO_POR_CLAVE[menor].nombre}» ({valor_menor})."]
+
+    if errores:
+        raise ValidationError(errores)
+
+    for clave, valor in nuevos.items():
+        if valor != obtener_valor(clave):  # sin cambio real no se guarda ni se registra en la bitácora
+            _guardar(CATALOGO_POR_CLAVE[clave], valor, cuenta)
+    return listar_parametros()

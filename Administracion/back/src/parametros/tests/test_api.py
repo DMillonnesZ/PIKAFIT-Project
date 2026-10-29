@@ -61,6 +61,7 @@ class ConsultaParametrosApiTests(PruebaParametrosApi):
         intentos = next(p for p in cuerpo if p["clave"] == CLAVE_INTENTOS_INICIO_SESION)
         self.assertEqual(intentos["valor"], intentos["por_defecto"])
         self.assertIsNone(intentos["actualizado_por"])
+        self.assertEqual((intentos["grupo"], intentos["grupo_nombre"]), ("acceso", "Acceso al panel"))
 
     def test_sin_sesion_responde_401(self):
         self.assertEqual(self.cliente.get(URL_PARAMETROS).status_code, 401)
@@ -144,6 +145,37 @@ class CambioParametrosApiTests(PruebaParametrosApi):
         self.assertEqual(bloqueado.json()["codigo"], "INTENTOS_AGOTADOS")
 
 
+class GuardadoPorSeccionApiTests(PruebaParametrosApi):
+    """PATCH /parametros: el botón "Guardar" de una sección envía todos sus cambios juntos."""
+
+    def guardar_varios(self, valores):
+        return self.cliente.patch(URL_PARAMETROS, {"valores": valores}, format="json")
+
+    def test_guarda_la_seccion_y_registra_cada_cambio_en_la_bitacora(self):
+        self.iniciar_sesion_como(self.administrador)
+        respuesta = self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 30})
+        self.assertEqual(respuesta.status_code, 200, respuesta.content)
+        cuerpo = {p["clave"]: p for p in respuesta.json()}
+        self.assertEqual(len(cuerpo), len(CATALOGO))
+        self.assertEqual(cuerpo[CLAVE_INTENTOS_INICIO_SESION]["valor"], 4)
+        self.assertEqual(cuerpo[CLAVE_BLOQUEO_INICIO_SESION_MINUTOS]["valor"], 30)
+        self.assertEqual(RegistroBitacora.objects.count(), 2)
+
+    def test_un_valor_invalido_no_guarda_ninguno_y_marca_su_campo(self):
+        self.iniciar_sesion_como(self.administrador)
+        respuesta = self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 0})
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertIn(CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, respuesta.json()["errors"])
+        self.assertNotIn(CLAVE_INTENTOS_INICIO_SESION, respuesta.json()["errors"])
+        self.assertFalse(RegistroBitacora.objects.exists())
+        consulta = {p["clave"]: p for p in self.cliente.get(URL_PARAMETROS).json()}
+        self.assertEqual(consulta[CLAVE_INTENTOS_INICIO_SESION]["valor"], 5)  # sigue el de por defecto
+
+    def test_sin_parametros_responde_400(self):
+        self.iniciar_sesion_como(self.administrador)
+        self.assertEqual(self.guardar_varios({}).status_code, 400)
+
+
 class PermisosParametrosApiTests(PruebaParametrosApi):
     def setUp(self):
         super().setUp()
@@ -158,3 +190,8 @@ class PermisosParametrosApiTests(PruebaParametrosApi):
         respuesta = self.cambiar(CLAVE_INTENTOS_INICIO_SESION, 4)
         self.assertEqual(respuesta.status_code, 403)
         self.assertEqual(respuesta.json()["codigo"], "SIN_PERMISO")
+
+    def test_personal_de_clinica_no_puede_guardar_una_seccion(self):
+        self.iniciar_sesion_como(self.clinica)
+        respuesta = self.cliente.patch(URL_PARAMETROS, {"valores": {CLAVE_INTENTOS_INICIO_SESION: 4}}, format="json")
+        self.assertEqual(respuesta.status_code, 403)

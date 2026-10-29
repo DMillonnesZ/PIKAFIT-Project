@@ -31,6 +31,7 @@ from parametros.catalogo import (
     CLAVE_SOCIO_INACTIVO_DIAS,
     CLAVE_UMBRAL_FATIGA,
     CLAVE_UMBRAL_SUENO_HORAS,
+    GRUPOS,
 )
 from parametros.excepciones import ParametroNoEncontrado
 from parametros.models import Parametro
@@ -83,6 +84,20 @@ class CatalogoTests(SimpleTestCase):
             with self.subTest(clave=definicion.clave):
                 self.assertLessEqual(definicion.minimo, definicion.por_defecto)
                 self.assertLessEqual(definicion.por_defecto, definicion.maximo)
+
+
+    def test_cada_parametro_pertenece_a_un_grupo_existente(self):
+        for definicion in CATALOGO:
+            with self.subTest(clave=definicion.clave):
+                self.assertIn(definicion.grupo, GRUPOS)
+
+    def test_los_grupos_aparecen_seguidos_y_en_su_orden(self):
+        """La pantalla muestra los grupos en el orden del catálogo: cada grupo debe estar en un solo bloque."""
+        orden = []
+        for definicion in CATALOGO:
+            if not orden or orden[-1] != definicion.grupo:
+                orden.append(definicion.grupo)
+        self.assertEqual(orden, list(GRUPOS))
 
 
 class ObtenerValorTests(SimpleTestCase):
@@ -175,3 +190,57 @@ class ActualizarParametroTests(SimpleTestCase):
         ):
             services.actualizar_parametro("no_existe", 1, datos_cuenta.administrador())
         guardar.assert_not_called()
+
+
+def errores_de(contexto) -> dict:
+    """Errores por clave de un ValidationError capturado con assertRaises."""
+    return cast(dict, contexto.exception.detail)
+
+
+class ActualizarParametrosTests(SimpleTestCase):
+    """Guardado de una sección: varios parámetros a la vez, todo o nada."""
+
+    def guardar_varios(self, valores):
+        """Llama al servicio con la base simulada: sin valores guardados y sin escribir."""
+        return services.actualizar_parametros(valores, datos_cuenta.administrador())
+
+    def test_si_un_valor_no_es_valido_no_se_guarda_ninguno(self):
+        with (
+            sin_documento(),
+            mock.patch("parametros.services._guardar") as guardar,
+            self.assertRaises(ValidationError) as error,
+        ):
+            self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 999})
+        guardar.assert_not_called()
+        self.assertEqual(set(errores_de(error)), {CLAVE_BLOQUEO_INICIO_SESION_MINUTOS})
+        self.assertIn("entre 5 y 120 minutos", str(errores_de(error)[CLAVE_BLOQUEO_INICIO_SESION_MINUTOS][0]))
+
+    def test_clave_desconocida_o_valor_no_entero_se_rechazan_por_clave(self):
+        with sin_documento(), self.assertRaises(ValidationError) as error:
+            self.guardar_varios({"no_existe": 1, CLAVE_UMBRAL_FATIGA: True, CLAVE_UMBRAL_SUENO_HORAS: 6.5})
+        self.assertEqual(set(errores_de(error)), {"no_existe", CLAVE_UMBRAL_FATIGA, CLAVE_UMBRAL_SUENO_HORAS})
+
+    def test_ambos_rpe_se_pueden_mover_en_un_solo_guardado(self):
+        """Por separado, subir la sobrecarga a 9 fallaría (la descarga vigente es 9); juntos es válido."""
+        with (
+            sin_documento(),
+            mock.patch("parametros.services._guardar") as guardar,
+            mock.patch("parametros.services.listar_parametros", return_value=[]),
+        ):
+            self.guardar_varios({CLAVE_RPE_SOBRECARGA: 9, CLAVE_RPE_DESCARGA: 10})
+        self.assertEqual(guardar.call_count, 2)
+
+    def test_rpe_cruzados_se_rechazan_en_ambos_campos(self):
+        with sin_documento(), self.assertRaises(ValidationError) as error:
+            self.guardar_varios({CLAVE_RPE_SOBRECARGA: 8, CLAVE_RPE_DESCARGA: 7})
+        self.assertEqual(set(errores_de(error)), {CLAVE_RPE_SOBRECARGA, CLAVE_RPE_DESCARGA})
+
+    def test_un_valor_igual_al_vigente_no_se_guarda_ni_se_registra(self):
+        with (
+            sin_documento(),
+            mock.patch("parametros.services._guardar") as guardar,
+            mock.patch("parametros.services.listar_parametros", return_value=[]),
+        ):
+            self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 5, CLAVE_UMBRAL_FATIGA: "8"})
+        guardar.assert_called_once()  # solo la fatiga cambió (y llegó como texto con un entero)
+        self.assertEqual(guardar.call_args.args[1], 8)

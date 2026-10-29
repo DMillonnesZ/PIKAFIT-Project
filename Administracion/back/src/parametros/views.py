@@ -9,16 +9,27 @@ from rest_framework.views import APIView
 from cuenta.permisos import EsAdministradorGimnasio
 
 from . import services
-from .serializers import ActualizarParametroSerializer, ParametroSerializer
+from .serializers import ActualizarParametroSerializer, ActualizarParametrosSerializer, ParametroSerializer
 
 
 class ParametrosView(APIView):
-    """GET /api/v1/parametros   Lista los parámetros con su valor vigente (solo administrador del gimnasio)."""
+    """
+    GET   /api/v1/parametros   Lista los parámetros con su valor vigente y su grupo.
+    PATCH /api/v1/parametros   Guarda varios a la vez, todo o nada (el "Guardar" de una sección).
+    Solo el administrador del gimnasio.
+    """
 
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
     def get(self, request):
         return Response(ParametroSerializer(services.listar_parametros(), many=True).data, status=status.HTTP_200_OK)
+
+    def patch(self, request):
+        serializer = ActualizarParametrosSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        datos = cast(dict[str, Any], serializer.validated_data)
+        parametros = services.actualizar_parametros(datos["valores"], request.user)
+        return Response(ParametroSerializer(parametros, many=True).data, status=status.HTTP_200_OK)
 
 
 class ParametroView(APIView):

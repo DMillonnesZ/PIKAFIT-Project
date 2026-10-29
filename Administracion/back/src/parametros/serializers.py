@@ -22,6 +22,19 @@ class ActualizarParametroSerializer(serializers.Serializer):
         )
 
 
+class ActualizarParametrosSerializer(serializers.Serializer):
+    """Cuerpo de PATCH /parametros: {"valores": {clave: valor, ...}}. Cada valor lo valida el servicio."""
+
+    valores = serializers.DictField(
+        allow_empty=False,
+        error_messages={
+            "required": "Envía los parámetros a guardar.",
+            "empty": "Envía al menos un parámetro.",
+            "not_a_dict": "Envía los parámetros como pares clave y valor.",
+        },
+    )
+
+
 class ParametroSerializer(serializers.Serializer):
     """Parámetro con su valor vigente, su rango y quién lo cambió por última vez (si alguien lo cambió)."""
 
@@ -32,6 +45,8 @@ class ParametroSerializer(serializers.Serializer):
     minimo = serializers.IntegerField(read_only=True)
     maximo = serializers.IntegerField(read_only=True)
     por_defecto = serializers.IntegerField(read_only=True)
+    grupo = serializers.CharField(read_only=True)
+    grupo_nombre = serializers.CharField(read_only=True)
     valor = serializers.IntegerField(read_only=True)
     fecha_actualizacion = FechaHoraUTCField(read_only=True)
     actualizado_por = serializers.CharField(read_only=True)
