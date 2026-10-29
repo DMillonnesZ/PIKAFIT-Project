@@ -1,0 +1,47 @@
+/* Solo celular: en escritorio no existe */
+.cabecera {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--capa-velo) - 1);
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    padding: var(--espacio-3) var(--espacio-4);
+    background: rgba(10, 10, 10, 0.86);
+    backdrop-filter: blur(8px);
+  }
+}
+
+.menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-fuerte);
+}
+
+.menu:hover {
+  background: var(--color-primario-suave);
+}
+
+.logo {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: var(--color-texto-fuerte);
+}
+
+.fit {
+  color: var(--color-primario);
+}
