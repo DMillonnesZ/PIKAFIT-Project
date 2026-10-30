@@ -10,4 +10,7 @@ export const ENDPOINTS = {
     verificacion: "/auth/contrasena/verificacion",
     restablecimiento: "/auth/contrasena/restablecimiento",
   },
+  parametros: {
+    lista: "/parametros",
+  },
 } as const;

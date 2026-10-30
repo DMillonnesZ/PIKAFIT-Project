@@ -21,6 +21,7 @@
   --color-texto-fuerte: #ffffff;
   --color-texto-suave: #e9e4dd;
   --color-texto-tenue: #a8968a;
+  --color-texto-secundario: #a1a1aa; /* gris neutro para descripciones del panel */
   --color-texto-placeholder: #9a9590;
 
   /* Estados */
@@ -29,6 +30,7 @@
   --color-error-fondo: rgba(255, 106, 61, 0.14);
   --color-error-borde: rgba(255, 106, 61, 0.38);
   --color-aviso-texto: #fff9b8;
+  --color-peligro: #ff4d4f;
 
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;
@@ -69,6 +71,17 @@
   --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
   --curva-suave: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* Panel de administración */
+  --color-barra: #0d0d0d;
+  --color-superficie: #141414;
+  --color-superficie-hover: #1a1a1a;
+  --color-borde-suave: rgba(255, 255, 255, 0.08);
+  --ancho-barra: 240px;
+  --ancho-barra-oculta: 76px;
+  --alto-cabecera: 76px;
+
   /* Capas (z-index): la intro va por encima de todo */
+  --capa-velo: 40;
+  --capa-barra: 50;
   --capa-aviso: 100;
 }

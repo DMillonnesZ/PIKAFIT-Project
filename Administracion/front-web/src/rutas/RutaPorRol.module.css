@@ -1,0 +1,10 @@
+/* Capa blanca que tapa todo el panel mientras se muestra el 403 */
+.pantallaCompleta {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-aviso);
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-claro-fondo);
+}

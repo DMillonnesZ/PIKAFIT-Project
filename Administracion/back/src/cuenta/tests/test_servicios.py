@@ -21,6 +21,8 @@ from cuenta.excepciones import (
     SesionInvalida,
 )
 
+from parametros.catalogo import CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, CLAVE_INTENTOS_INICIO_SESION
+
 from . import datos
 
 
@@ -252,7 +254,7 @@ class BloqueoInicioSesionTests(PruebaServicios):
         self.assertEqual(self.intento_guardado(base).correo, datos.CORREO_NO_REGISTRADO)
 
     def test_al_quinto_fallo_seguido_se_bloquea(self):
-        anteriores = services.INTENTOS_INICIO_MAXIMOS - 1
+        anteriores = datos.VALORES_PARAMETROS[CLAVE_INTENTOS_INICIO_SESION] - 1
         with datos.base_simulada(cuenta=datos.administrador(), intento=datos.intentos_fallidos(anteriores)) as base, \
                 self.registro_seguridad() as log:
             with self.assertRaises(CredencialesInvalidas):
@@ -269,7 +271,7 @@ class BloqueoInicioSesionTests(PruebaServicios):
         base.guardar_cuenta.assert_not_called()  # no hubo inicio de sesión
 
     def test_los_fallos_antiguos_no_se_acumulan(self):
-        viejo = datos.intentos_fallidos(4, hace_minutos=services.BLOQUEO_INICIO_MINUTOS + 5)
+        viejo = datos.intentos_fallidos(4, hace_minutos=datos.VALORES_PARAMETROS[CLAVE_BLOQUEO_INICIO_SESION_MINUTOS] + 5)
         with datos.base_simulada(cuenta=datos.administrador(), intento=viejo) as base, self.registro_seguridad():
             with self.assertRaises(CredencialesInvalidas):
                 services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
@@ -289,3 +291,18 @@ class BloqueoInicioSesionTests(PruebaServicios):
             with self.assertRaises(CuentaInactiva):
                 services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA)
         base.guardar_intento.assert_not_called()
+
+    def test_el_maximo_de_intentos_lo_fija_el_parametro(self):
+        cuenta, intento = datos.administrador(), datos.intentos_fallidos(1)
+        with datos.base_simulada(cuenta=cuenta, intento=intento) as base, self.registro_seguridad():
+            with mock.patch("cuenta.services.obtener_valor",
+                            side_effect={**datos.VALORES_PARAMETROS, CLAVE_INTENTOS_INICIO_SESION: 2}.__getitem__):
+                with self.assertRaises(CredencialesInvalidas):
+                    services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
+        self.assertIsNotNone(self.intento_guardado(base).bloqueado_hasta)
+
+
+class ParametrosEnCuentaTests(PruebaServicios):
+    def test_la_vigencia_del_codigo_la_fija_el_entorno(self):
+        with override_settings(PASSWORD_RESET_TIMEOUT=30 * 60):
+            self.assertEqual(services._vigencia_segundos(), 30 * 60)

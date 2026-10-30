@@ -1,0 +1,21 @@
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 700;
+}
+
+/*
+ * Tarjetas: hasta 3 por fila. auto-fit reparte el ancho entre las que haya (una sección de 2 ocupa
+ * toda la fila).
+ */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  align-items: start; /* cada tarjeta con su propio alto: un error en una no estira a las vecinas */
+  gap: var(--espacio-4);
+}

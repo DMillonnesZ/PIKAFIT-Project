@@ -15,12 +15,16 @@ from django.utils import timezone
 
 from cuenta.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
 from cuenta.roles import Rol
+from parametros.catalogo import CATALOGO
 
 # Logger de los eventos de seguridad (inicio de sesión, cierre, recuperación de contraseña)
 LOG_SEGURIDAD = "cuenta.seguridad"
 
 # Hasher rápido solo para pruebas: bcrypt tarda a propósito y volvería lentas las pruebas
 HASHER_RAPIDO = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# Valores de los parámetros en pruebas unitarias: los de por defecto del catálogo, sin consultar la base
+VALORES_PARAMETROS = {definicion.clave: definicion.por_defecto for definicion in CATALOGO}
 
 CONTRASENA_VALIDA = "Gimnasio-Seguro-2026"
 CONTRASENA_NUEVA = "Nueva-Clave-Segura-2026"
@@ -147,7 +151,8 @@ def base_simulada(cuenta=None, registro=None, intento=None):
             mock.patch.object(IntentoInicioSesion.objects, "filter", return_value=ConsultaSimulada(intento)), \
             mock.patch.object(IntentoInicioSesion, "save", autospec=True) as guardar_intento, \
             mock.patch.object(IntentoInicioSesion, "delete", autospec=True) as borrar_intento, \
-            mock.patch("cuenta.services.enviar_codigo_recuperacion") as enviar_codigo:
+            mock.patch("cuenta.services.enviar_codigo_recuperacion") as enviar_codigo, \
+            mock.patch("cuenta.services.obtener_valor", side_effect=VALORES_PARAMETROS.__getitem__):
         yield SimpleNamespace(
             guardar_cuenta=guardar_cuenta,
             guardar_codigo=guardar_codigo,

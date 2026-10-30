@@ -6,6 +6,8 @@ interface Props {
   tipo?: "button" | "submit";
   /** primario: botón amarillo · enlace: texto amarillo · discreto: texto gris subrayado */
   variante?: "primario" | "enlace" | "discreto";
+  /** compacto: botón primario de ancho automático y menor alto (acciones dentro de una sección) */
+  tamano?: "normal" | "compacto";
   cargando?: boolean;
   deshabilitado?: boolean;
   icono?: ReactNode;
@@ -16,6 +18,7 @@ export function Boton({
   children,
   tipo = "button",
   variante = "primario",
+  tamano = "normal",
   cargando = false,
   deshabilitado = false,
   icono,
@@ -24,7 +27,7 @@ export function Boton({
   return (
     <button
       type={tipo}
-      className={`${estilos.boton} ${estilos[variante]}`}
+      className={`${estilos.boton} ${estilos[variante]} ${tamano === "compacto" ? estilos.compacto : ""}`}
       disabled={deshabilitado || cargando}
       aria-busy={cargando || undefined}
       onClick={onClick}

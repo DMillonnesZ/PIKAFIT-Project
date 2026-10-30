@@ -1,0 +1,11 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-12);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}

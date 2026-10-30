@@ -11,3 +11,10 @@ export function formatearEspera(segundos: number): string {
   const minutos = Math.ceil(segundos / 60);
   return minutos === 1 ? "1 minuto" : `${minutos} minutos`;
 }
+
+/** "2026-11-21T20:05:00Z" → "21 nov 2026" (hora de Lima) */
+export function formatearFecha(iso: string): string {
+  return new Date(iso)
+    .toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Lima" })
+    .replace(".", "");
+}
