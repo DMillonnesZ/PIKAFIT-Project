@@ -21,6 +21,7 @@
   --color-texto-fuerte: #ffffff;
   --color-texto-suave: #e9e4dd;
   --color-texto-tenue: #a8968a;
+  --color-texto-secundario: #a1a1aa; /* gris neutro para descripciones del panel */
   --color-texto-placeholder: #9a9590;
 
   /* Estados */

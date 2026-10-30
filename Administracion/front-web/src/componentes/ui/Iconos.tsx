@@ -207,3 +207,119 @@ export function IconoPase({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+// Configuración: un ícono por parámetro
+export function IconoLlave({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="7.5" cy="15.5" r="4" {...TRAZO} />
+      <path d="M10.5 12.5 20 3M16 7l3 3M13.5 9.5l2 2" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoReloj({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" {...TRAZO} />
+      <path d="M12 7.5V12l3 2" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoCampana({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoUsuarioReloj({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="7.5" r="3.5" {...TRAZO} />
+      <path d="M3 20c.5-3.5 3-5.5 6-5.5 1.2 0 2.3.3 3.2.9" {...TRAZO} />
+      <circle cx="17" cy="17" r="4" {...TRAZO} />
+      <path d="M17 15v2l1.3 1" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoDocumento({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zM14 3.5V8h4.5M9 13h6M9 16.5h4"
+        {...TRAZO}
+      />
+    </svg>
+  );
+}
+
+export function IconoSubir({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15M12 4v11M7.5 8.5 12 4l4.5 4.5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoUbicacion({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" {...TRAZO} />
+      <circle cx="12" cy="10" r="2.5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoBateria({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="7.5" width="16" height="9" rx="2" {...TRAZO} />
+      <path d="M21.5 10.5v3M6 10.5v3" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoLuna({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoTendenciaSube({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 17l6-6 4 4 7-7M15 8h5.5v5.5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoTendenciaBaja({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 7l6 6 4-4 7 7M15 16h5.5v-5.5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoCalendarioCheck({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" {...TRAZO} />
+      <path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoCheck({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m5 12.5 4.5 4.5L19 7.5" {...TRAZO} strokeWidth={2.6} />
+    </svg>
+  );
+}

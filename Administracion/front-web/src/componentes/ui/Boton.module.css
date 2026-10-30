@@ -63,6 +63,22 @@
   opacity: 0.85;
 }
 
+/* Deshabilitado sin estar cargando (ej. "Guardar" sin cambios): gris y sin brillo */
+.primario:disabled:not([aria-busy="true"]) {
+  border-color: var(--color-borde-suave);
+  background: var(--color-superficie-hover);
+  color: var(--color-texto-tenue);
+  box-shadow: none;
+}
+
+/* Tamaño compacto: ancho según el texto y menor alto */
+.compacto {
+  width: auto;
+  height: 42px;
+  padding: 0 var(--espacio-6);
+  font-size: var(--texto-md);
+}
+
 /* Textos pulsables */
 .enlace,
 .discreto {
