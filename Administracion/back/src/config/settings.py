@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'cuenta',
     'parametros',
     'bitacora',
+    'panel',
 ]
 
 MIDDLEWARE = [

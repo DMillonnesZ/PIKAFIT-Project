@@ -1,0 +1,24 @@
+"""Capa HTTP del módulo panel: arma el resumen de Inicio con services y responde."""
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from cuenta.permisos import EsAdministradorGimnasio
+
+from . import services
+from .serializers import ActividadSerializer
+
+
+class ResumenPanelView(APIView):
+    """
+    GET /api/v1/panel/resumen   Bloques de la pantalla de Inicio con los datos del gimnasio.
+    Solo el administrador del gimnasio: el personal de clínica recibe 403.
+    """
+
+    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+
+    def get(self, request):
+        datos = services.resumen()
+        datos["actividad_reciente"] = ActividadSerializer(datos["actividad_reciente"], many=True).data
+        return Response(datos, status=status.HTTP_200_OK)
