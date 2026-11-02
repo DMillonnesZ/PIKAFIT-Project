@@ -1,5 +1,5 @@
-/* Capa blanca que tapa todo el panel mientras se muestra el 403 */
-.pantallaCompleta {
+/* Capa blanca que tapa todo el panel mientras se muestra la página de error */
+.capa {
   position: fixed;
   inset: 0;
   z-index: var(--capa-aviso);
