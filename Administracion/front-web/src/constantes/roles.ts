@@ -8,3 +8,7 @@ export const NOMBRES_ROL: Record<Rol, string> = {
 };
 /** Todos los roles del personal: para las opciones que ve cualquier cuenta. */
 export const TODOS_LOS_ROLES = Object.keys(NOMBRES_ROL) as Rol[];
+
+
+/** Personal de las clínicas afiliadas (mismo grupo que ROLES_CLINICA del back). */
+export const ROLES_CLINICA: readonly Rol[] = ["administrador_clinica", "recepcionista_clinica"];

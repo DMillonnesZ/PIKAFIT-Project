@@ -13,4 +13,7 @@ export const ENDPOINTS = {
   parametros: {
     lista: "/parametros",
   },
+  panel: {
+    resumen: "/panel/resumen",
+  },
 } as const;
