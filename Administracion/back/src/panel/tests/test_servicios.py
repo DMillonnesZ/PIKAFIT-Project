@@ -5,15 +5,18 @@ from django.test import TestCase
 from django.utils import timezone
 
 from bitacora.models import RegistroBitacora, TipoEvento
+from cuenta.roles import Rol
+from cuenta.tests import datos as datos_cuenta
 from panel import services
 from parametros.catalogo import CLAVE_INTENTOS_INICIO_SESION
 
 
-def cambio(afectado=CLAVE_INTENTOS_INICIO_SESION, anterior="5", nuevo="3", hace_minutos=0):
-    """Guarda un cambio de parámetro con fecha fija, para que el orden no dependa del reloj."""
+def cambio(afectado=CLAVE_INTENTOS_INICIO_SESION, anterior="5", nuevo="3", hace_minutos=0,
+           tipo=TipoEvento.CAMBIO_PARAMETRO):
+    """Guarda un evento (por defecto, un cambio de parámetro) con fecha fija, para que el orden no dependa del reloj."""
     registro = RegistroBitacora(
         fecha=timezone.now() - timedelta(minutes=hace_minutos),
-        tipo=TipoEvento.CAMBIO_PARAMETRO,
+        tipo=tipo,
         realizado_por="abc123",
         realizado_por_nombre="Ana María Torres Ríos",
         afectado=afectado,
@@ -45,6 +48,19 @@ class ActividadRecienteTests(TestCase):
         self.assertTrue(actividad[0]["accion"].startswith("Cambió «Intentos de inicio de sesión» de 5 a 0"))
         fechas = [evento["fecha"] for evento in actividad]
         self.assertEqual(fechas, sorted(fechas, reverse=True))
+
+    def test_los_eventos_del_personal_muestran_el_nombre_de_la_cuenta(self):
+        afectada = datos_cuenta.guardar(datos_cuenta.administrador(correo="laura@pikafit.pe", nombres="Laura",
+                                                                   apellidos="Martínez"))
+        cambio(afectada.codigo, Rol.ADMINISTRADOR_GIMNASIO, Rol.RECEPCIONISTA_CLINICA, tipo=TipoEvento.CAMBIO_ROL)
+        cambio(afectada.codigo, "", Rol.ADMINISTRADOR_GIMNASIO, hace_minutos=1, tipo=TipoEvento.ALTA_PERSONAL)
+
+        acciones = [evento["accion"] for evento in services.actividad_reciente()]
+
+        self.assertEqual(acciones, [
+            "Cambió el rol de Laura Martínez de Administrador del gimnasio a Recepcionista de la clínica",
+            "Registró a Laura Martínez como Administrador del gimnasio",
+        ])
 
     def test_sin_eventos_la_lista_esta_vacia(self):
         self.assertEqual(services.actividad_reciente(), [])

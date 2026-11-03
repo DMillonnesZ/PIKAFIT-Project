@@ -1,4 +1,4 @@
-"""Modelos del módulo cuenta: cuentas del personal, códigos de recuperación e intentos fallidos de inicio de sesión."""
+"""Modelos del módulo cuenta: cuentas del personal, códigos (recuperación y activación) e intentos fallidos de inicio de sesión."""
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -18,10 +18,17 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     correo = models.EmailField(unique=True)
     nombres = models.CharField(max_length=80)
     apellidos = models.CharField(max_length=80)
+    # Obligatorio al registrar personal desde el panel (HU-007); vacío en las cuentas creadas antes por comando.
+    # Su unicidad la revisa personal.services: un índice único de MongoDB chocaría entre las cuentas sin DNI.
+    dni = models.CharField(max_length=8, blank=True, default="")
     rol = models.CharField(max_length=30, choices=Rol.choices)
     # Referencia a "clinicas". Su existencia la valida el módulo clinica.
     clinica_id = ObjectIdField(null=True, blank=True)
     activo = models.BooleanField(default=True)
+    # Eliminada desde el panel (HU-007): ya no se lista ni puede entrar, pero el documento y su historial se conservan.
+    # Al eliminarla se liberan su correo y su DNI para poder registrar de nuevo a la persona (ver personal.services).
+    eliminado = models.BooleanField(default=False)
+    fecha_eliminacion = models.DateTimeField(null=True, blank=True)
     # Se incrementa al cerrar sesión o cambiar la contraseña: invalida todos los JWT emitidos antes.
     version_sesion = models.PositiveIntegerField(default=0)
     es_superusuario = models.BooleanField(default=False)
@@ -48,6 +55,18 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     @property
     def nombre_completo(self):
         return f"{self.nombres} {self.apellidos}".strip()
+
+    @property
+    def pendiente_activacion(self):
+        """Creada desde el panel y aún sin contraseña: la persona todavía no usó su código de activación."""
+        return not self.has_usable_password()
+
+    @property
+    def estado(self):
+        """activo, inactivo o pendiente (de activación): lo que muestra la pantalla de Personal."""
+        if not self.activo:
+            return "inactivo"
+        return "pendiente" if self.pendiente_activacion else "activo"
 
     # Identificador público: primer nombre y primer apellido (josé maría ñúñez pérez -> jose-nunez)
     def armar_slug(self):
@@ -84,7 +103,10 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
 
 class CodigoRecuperacion(models.Model):
     """
-    Código de 6 dígitos para restablecer la contraseña. Colección: codigos_recuperacion.
+    Código de 6 dígitos para restablecer la contraseña o activar una cuenta nueva. Colección: codigos_recuperacion.
+
+    La activación usa el mismo código y los mismos pasos que la recuperación; solo cambia la vigencia (ACTIVACION_HORAS)
+    y el texto del correo.
 
     Hay un solo documento por correo. También se crea para correos sin cuenta activa (con codigo_hash vacío)
     para que el límite de reenvío y la respuesta sean iguales exista o no la cuenta.

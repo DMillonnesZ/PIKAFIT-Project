@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'parametros',
     'bitacora',
     'panel',
+    'personal',
 ]
 
 MIDDLEWARE = [
@@ -133,6 +134,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos).
 # Es una medida de seguridad del acceso, por eso va en el .env y no en los parámetros del administrador.
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
+
+# Activación de las cuentas del personal registradas desde el panel: vigencia del código, en horas.
+# Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
+ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
 
 
 # Internationalization

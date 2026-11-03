@@ -1,8 +1,8 @@
 """
 Bitácora de auditoría (RNF-10). Colección: bitacora.
 
-Solo se agregan registros: el modelo impide editarlos y eliminarlos (CA-008.2). Esta HU-060 la usa para los
-cambios de parámetros; la HU-008 agrega la consulta con filtros y los demás eventos (altas, roles, estados).
+Solo se agregan registros: el modelo impide editarlos y eliminarlos (CA-008.2). La usan los cambios de parámetros
+(HU-060) y del personal: altas, roles, datos, estados y activación (HU-005 y HU-007). La consulta con filtros es la HU-008.
 """
 from django.db import models
 from django.utils import timezone
@@ -12,6 +12,15 @@ from core.identificadores import LONGITUD_CODIGO
 
 class TipoEvento(models.TextChoices):
     CAMBIO_PARAMETRO = "cambio_parametro", "Cambio de parámetro"
+    # Personal (HU-005 y HU-007): en estos eventos "afectado" es el código público de la cuenta
+    ALTA_PERSONAL = "alta_personal", "Alta de personal"
+    CAMBIO_ROL = "cambio_rol", "Cambio de rol"
+    CAMBIO_DATOS_PERSONAL = "cambio_datos_personal", "Cambio de datos del personal"
+    DESACTIVACION_CUENTA = "desactivacion_cuenta", "Desactivación de cuenta"
+    REACTIVACION_CUENTA = "reactivacion_cuenta", "Reactivación de cuenta"
+    ELIMINACION_CUENTA = "eliminacion_cuenta", "Eliminación de cuenta"  # se quita de la lista; el historial queda
+    REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
+    ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 
 
 class BitacoraInalterable(Exception):
@@ -24,7 +33,7 @@ class RegistroBitacora(models.Model):
     # Quién lo hizo: código público fijo y una copia del nombre de ese momento (aunque después cambie)
     realizado_por = models.CharField(max_length=LONGITUD_CODIGO)
     realizado_por_nombre = models.CharField(max_length=170)
-    # Qué se afectó: la clave del parámetro o, en la HU-008, el código de la cuenta
+    # Qué se afectó: la clave del parámetro o el código público de la cuenta del personal
     afectado = models.CharField(max_length=100)
     valor_anterior = models.CharField(max_length=200, blank=True)
     valor_nuevo = models.CharField(max_length=200)

@@ -1,0 +1,237 @@
+"""
+Gestión del personal del gimnasio y de las clínicas (HU-005 asignación de roles y HU-007 alta del personal).
+
+No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Eliminar una cuenta la quita de la lista y le
+impide entrar, pero el documento nunca se borra: su historial (bitácora, pases validados) se conserva. Cada cambio
+queda en la bitácora.
+
+Nadie puede cambiar su propio rol ni desactivarse: como quien hace estos cambios es un administrador del gimnasio
+activo, siempre queda al menos uno.
+"""
+import logging
+from typing import Any
+
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
+from bitacora import services as bitacora
+from bitacora.models import TipoEvento
+from core.excepciones import RecursoNoEncontrado
+from core.identificadores import extraer_codigo
+from cuenta import services as cuenta_services
+from cuenta.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
+from cuenta.roles import ROLES_CLINICA, Rol
+
+from .excepciones import DatoDuplicado, OperacionNoPermitida
+
+registro = logging.getLogger("personal")
+
+MENSAJE_SIN_CLINICAS = "Aún no hay clínicas registradas. Primero registra la clínica en el módulo Clínicas."
+CAMPOS_DATOS = ("nombres", "apellidos", "dni")
+LARGO_VALOR_BITACORA = 200
+# Dominio reservado (RFC 2606): nunca recibe correos. Reemplaza el correo de una cuenta eliminada para liberarlo.
+DOMINIO_ELIMINADAS = "cuenta-eliminada.invalid"
+
+
+# Utilidades internas
+def _obtener(identificador) -> Administrador:
+    """Cuenta por su identificador público (slug-código o solo el código); si no existe, 404."""
+    codigo = extraer_codigo(identificador)
+    cuenta = Administrador.objects.filter(codigo=codigo, eliminado=False).first() if codigo else None
+    if cuenta is None:
+        raise RecursoNoEncontrado("La cuenta del personal no existe.")
+    return cuenta
+
+
+def _validar_unicos(correo=None, dni=None, excluir=None):
+    """El correo y el DNI no pueden repetirse entre las cuentas del personal (CA de la HU-007)."""
+    cuentas = Administrador.objects.all()
+    if excluir is not None:
+        cuentas = cuentas.exclude(pk=excluir.pk)
+    if correo and cuentas.filter(correo=correo).exists():
+        raise DatoDuplicado("correo", "Este correo ya está registrado.")
+    if dni and cuentas.filter(dni=dni).exists():
+        raise DatoDuplicado("dni", "Este DNI ya está registrado.")
+
+
+def _validar_clinica(rol, clinica_id):
+    """
+    Los roles de clínica necesitan una clínica afiliada que exista.
+    Las clínicas llegan con la HU-010: mientras ese módulo no exista no hay ninguna que asignar y se rechaza.
+    """
+    if rol not in ROLES_CLINICA:
+        return None
+    raise ValidationError({"clinica_id": [MENSAJE_SIN_CLINICAS]})
+
+
+def _no_sobre_si_mismo(cuenta, realizado_por, mensaje):
+    if cuenta.pk == realizado_por.pk:
+        raise OperacionNoPermitida(mensaje)
+
+
+def _recortar(texto):
+    return texto if len(texto) <= LARGO_VALOR_BITACORA else texto[: LARGO_VALOR_BITACORA - 1] + "…"
+
+
+# Consulta
+def listar() -> list[Administrador]:
+    """Todo el personal (activo, pendiente e inactivo) salvo el eliminado, ordenado por apellidos y nombres."""
+    return list(Administrador.objects.filter(eliminado=False).order_by("apellidos", "nombres"))
+
+
+# Alta (HU-007)
+def crear(datos: dict[str, Any], realizado_por) -> Administrador:
+    """
+    Registra una cuenta sin contraseña y le envía el código de activación por correo.
+    La persona define su contraseña con ese código (mismo flujo que la recuperación).
+    """
+    correo = datos["correo"].strip().lower()
+    _validar_unicos(correo=correo, dni=datos["dni"])
+    _validar_clinica(datos["rol"], datos.get("clinica_id"))
+
+    cuenta = Administrador.objects.create_user(
+        correo=correo,
+        password=None,  # contraseña inutilizable: la cuenta queda pendiente de activación
+        nombres=datos["nombres"],
+        apellidos=datos["apellidos"],
+        dni=datos["dni"],
+        rol=datos["rol"],
+        clinica_id=datos.get("clinica_id"),
+    )
+    try:
+        bitacora.registrar(TipoEvento.ALTA_PERSONAL, realizado_por, cuenta.codigo, "", cuenta.rol)
+    except Exception:
+        # Sin transacciones en MongoDB: si la bitácora falla no queda una cuenta creada sin registro (RNF-10)
+        Administrador.objects.filter(pk=cuenta.pk).delete()
+        registro.exception("No se pudo registrar en la bitácora el alta de %s; se deshizo", cuenta.codigo)
+        raise
+    cuenta_services.enviar_codigo_activacion_cuenta(cuenta)
+    registro.info("Alta de personal %s como %s (por %s)", cuenta.codigo, cuenta.rol, realizado_por.codigo)
+    return cuenta
+
+
+# Edición: datos y rol (HU-005)
+def editar(identificador, datos: dict[str, Any], realizado_por) -> Administrador:
+    """
+    Cambia nombres, apellidos, DNI, rol o clínica. El correo no se edita: es con lo que se inicia sesión.
+    El nuevo rol rige desde la siguiente petición de esa persona: los permisos leen el rol de la base, no del token.
+    """
+    cuenta = _obtener(identificador)
+    anteriores = {campo: getattr(cuenta, campo) for campo in (*CAMPOS_DATOS, "rol", "clinica_id")}
+
+    nuevo_rol = datos.get("rol", cuenta.rol)
+    cambia_rol = nuevo_rol != cuenta.rol
+    cambia_clinica = "clinica_id" in datos and datos["clinica_id"] != cuenta.clinica_id
+    if cambia_rol:
+        _no_sobre_si_mismo(cuenta, realizado_por, "No puedes cambiar tu propio rol.")
+    if cambia_rol or cambia_clinica:
+        _validar_clinica(nuevo_rol, datos.get("clinica_id", cuenta.clinica_id))
+    if datos.get("dni") and datos["dni"] != cuenta.dni:
+        _validar_unicos(dni=datos["dni"], excluir=cuenta)
+
+    for campo in CAMPOS_DATOS:
+        if campo in datos:
+            setattr(cuenta, campo, datos[campo])
+    cuenta.rol = nuevo_rol
+    if nuevo_rol == Rol.ADMINISTRADOR_GIMNASIO:
+        cuenta.clinica_id = None
+    elif "clinica_id" in datos:
+        cuenta.clinica_id = datos["clinica_id"]
+
+    datos_cambiados = [campo for campo in CAMPOS_DATOS if getattr(cuenta, campo) != anteriores[campo]]
+    if not cambia_rol and not datos_cambiados and cuenta.clinica_id == anteriores["clinica_id"]:
+        return cuenta  # nada que guardar ni registrar
+
+    cuenta.full_clean(exclude=["password"])
+    cuenta.save()
+    try:
+        if cambia_rol:
+            bitacora.registrar(TipoEvento.CAMBIO_ROL, realizado_por, cuenta.codigo, anteriores["rol"], cuenta.rol)
+        if datos_cambiados:
+            antes = "; ".join(f"{campo}: {anteriores[campo]}" for campo in datos_cambiados)
+            despues = "; ".join(f"{campo}: {getattr(cuenta, campo)}" for campo in datos_cambiados)
+            bitacora.registrar(TipoEvento.CAMBIO_DATOS_PERSONAL, realizado_por, cuenta.codigo,
+                               _recortar(antes), _recortar(despues))
+    except Exception:
+        Administrador.objects.filter(pk=cuenta.pk).update(**anteriores)
+        registro.exception("No se pudo registrar en la bitácora el cambio de %s; se devolvieron sus datos", cuenta.codigo)
+        raise
+    registro.info("Personal %s actualizado (por %s)", cuenta.codigo, realizado_por.codigo)
+    return cuenta
+
+
+# Activar y desactivar
+def cambiar_estado(identificador, activo: bool, realizado_por) -> Administrador:
+    """
+    Desactivar impide iniciar sesión y cierra las sesiones abiertas; el historial se conserva.
+    Reactivar devuelve el acceso con la misma contraseña (o deja la cuenta pendiente si nunca se activó).
+    """
+    cuenta = _obtener(identificador)
+    if cuenta.activo == activo:
+        return cuenta
+    if not activo:
+        _no_sobre_si_mismo(cuenta, realizado_por, "No puedes desactivar tu propia cuenta.")
+
+    cuenta.activo = activo
+    campos = ["activo"]
+    if not activo:
+        cuenta.version_sesion += 1  # invalida los tokens ya emitidos
+        campos.append("version_sesion")
+    cuenta.save(update_fields=campos)
+    try:
+        tipo = TipoEvento.REACTIVACION_CUENTA if activo else TipoEvento.DESACTIVACION_CUENTA
+        anterior, nuevo = ("inactivo", "activo") if activo else ("activo", "inactivo")
+        bitacora.registrar(tipo, realizado_por, cuenta.codigo, anterior, nuevo)
+    except Exception:
+        Administrador.objects.filter(pk=cuenta.pk).update(activo=not activo)
+        registro.exception("No se pudo registrar en la bitácora el cambio de estado de %s; se deshizo", cuenta.codigo)
+        raise
+    if not activo:
+        CodigoRecuperacion.objects.filter(correo=cuenta.correo).delete()  # un código pendiente ya no sirve
+    registro.info("Personal %s %s (por %s)", cuenta.codigo, "reactivado" if activo else "desactivado",
+                  realizado_por.codigo)
+    return cuenta
+
+
+# Eliminar (la cuenta sale de la lista; el documento y su historial se conservan)
+def eliminar(identificador, realizado_por) -> None:
+    """
+    Para corregir un registro equivocado (por ejemplo, un correo mal escrito) o dar de baja a alguien.
+    La cuenta deja de listarse, no puede iniciar sesión y se cierran sus sesiones. Su correo y su DNI quedan libres
+    para registrarla otra vez; los originales quedan en la bitácora junto con quién y cuándo la eliminó.
+    """
+    cuenta = _obtener(identificador)
+    _no_sobre_si_mismo(cuenta, realizado_por, "No puedes eliminar tu propia cuenta.")
+    anteriores = {campo: getattr(cuenta, campo) for campo in ("correo", "dni", "activo", "version_sesion")}
+
+    cuenta.eliminado = True
+    cuenta.fecha_eliminacion = timezone.now()
+    cuenta.activo = False
+    cuenta.version_sesion += 1  # invalida los tokens ya emitidos
+    cuenta.correo = f"eliminado-{cuenta.codigo}@{DOMINIO_ELIMINADAS}"  # libera el correo (único) sin perder el documento
+    cuenta.dni = ""
+    cuenta.save(update_fields=["eliminado", "fecha_eliminacion", "activo", "version_sesion", "correo", "dni"])
+    try:
+        bitacora.registrar(TipoEvento.ELIMINACION_CUENTA, realizado_por, cuenta.codigo,
+                           _recortar(f"correo: {anteriores['correo']}; dni: {anteriores['dni'] or '-'}"), "eliminada")
+    except Exception:
+        Administrador.objects.filter(pk=cuenta.pk).update(eliminado=False, fecha_eliminacion=None, **anteriores)
+        registro.exception("No se pudo registrar en la bitácora la eliminación de %s; se deshizo", cuenta.codigo)
+        raise
+    # Un código de activación o recuperación pendiente ya no sirve, y los intentos fallidos se olvidan
+    CodigoRecuperacion.objects.filter(correo=anteriores["correo"]).delete()
+    IntentoInicioSesion.objects.filter(correo=anteriores["correo"]).delete()
+    registro.info("Personal %s eliminado de la lista (por %s)", cuenta.codigo, realizado_por.codigo)
+
+
+# Reenvío del código de activación
+def reenviar_activacion(identificador, realizado_por) -> dict[str, int]:
+    """Nuevo código para una cuenta activa que aún no se activó (por ejemplo, porque el anterior venció)."""
+    cuenta = _obtener(identificador)
+    if not cuenta.activo:
+        raise OperacionNoPermitida("La cuenta está desactivada. Reactívala antes de reenviar el código.")
+    if not cuenta.pendiente_activacion:
+        raise OperacionNoPermitida("Esta cuenta ya está activada.")
+    tiempos = cuenta_services.enviar_codigo_activacion_cuenta(cuenta)
+    bitacora.registrar(TipoEvento.REENVIO_ACTIVACION, realizado_por, cuenta.codigo, "", "código enviado")
+    return tiempos

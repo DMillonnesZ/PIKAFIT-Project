@@ -8,6 +8,8 @@ mientras su módulo no exista y el front muestra esa tarjeta vacía; al terminar
 from typing import Any
 
 from bitacora.models import RegistroBitacora, TipoEvento
+from cuenta.models import Administrador
+from cuenta.roles import Rol
 from parametros.catalogo import CATALOGO_POR_CLAVE
 
 LIMITE_ACTIVIDAD = 5
@@ -25,8 +27,33 @@ BLOQUES_PENDIENTES = (
 )
 
 
-def describir(registro: RegistroBitacora) -> str:
-    """Texto corto de lo que se hizo, para la tabla de actividad reciente."""
+def _nombre_rol(valor: str) -> str:
+    return Rol(valor).label if valor in Rol.values else valor
+
+
+# Eventos del personal: el texto lleva el nombre de la cuenta afectada (en la bitácora se guarda su código)
+TEXTOS_PERSONAL = {
+    TipoEvento.ALTA_PERSONAL: lambda nombre, r: f"Registró a {nombre} como {_nombre_rol(r.valor_nuevo)}",
+    TipoEvento.CAMBIO_ROL: lambda nombre, r: (
+        f"Cambió el rol de {nombre} de {_nombre_rol(r.valor_anterior)} a {_nombre_rol(r.valor_nuevo)}"
+    ),
+    TipoEvento.CAMBIO_DATOS_PERSONAL: lambda nombre, r: f"Actualizó los datos de {nombre}",
+    TipoEvento.DESACTIVACION_CUENTA: lambda nombre, r: f"Desactivó la cuenta de {nombre}",
+    TipoEvento.REACTIVACION_CUENTA: lambda nombre, r: f"Reactivó la cuenta de {nombre}",
+    TipoEvento.ELIMINACION_CUENTA: lambda nombre, r: f"Eliminó la cuenta de {nombre}",
+    TipoEvento.REENVIO_ACTIVACION: lambda nombre, r: f"Reenvió el código de activación a {nombre}",
+    TipoEvento.ACTIVACION_CUENTA: lambda nombre, r: "Activó su cuenta",
+}
+
+
+def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None) -> str:
+    """
+    Texto corto de lo que se hizo, para la tabla de actividad reciente.
+    nombres: código de cuenta -> nombre actual, para los eventos del personal.
+    """
+    if registro.tipo in TEXTOS_PERSONAL:
+        nombre = (nombres or {}).get(registro.afectado, "una cuenta")
+        return TEXTOS_PERSONAL[TipoEvento(registro.tipo)](nombre, registro)
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
         definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
         # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
@@ -40,9 +67,13 @@ def describir(registro: RegistroBitacora) -> str:
 
 def actividad_reciente() -> list[dict[str, Any]]:
     """Últimos eventos de la bitácora, del más nuevo al más antiguo."""
-    registros = RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD]
+    registros = list(RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD])
+    codigos = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PERSONAL}
+    nombres = {
+        cuenta.codigo: cuenta.nombre_completo for cuenta in Administrador.objects.filter(codigo__in=codigos)
+    } if codigos else {}
     return [
-        {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro)}
+        {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro, nombres)}
         for registro in registros
     ]
 

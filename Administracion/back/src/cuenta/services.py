@@ -1,4 +1,4 @@
-"""Reglas de negocio de autenticación del personal. No conoce HTTP: recibe datos validados y lanza excepciones de dominio."""
+"""Reglas de negocio de autenticación del personal (sesión, recuperación y activación de la cuenta). No conoce HTTP."""
 import logging
 import secrets
 from datetime import timedelta
@@ -13,11 +13,13 @@ from django.utils import timezone
 from rest_framework.exceptions import Throttled, ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
 
+from bitacora import services as bitacora
+from bitacora.models import TipoEvento
 from core.identificadores import extraer_codigo
 from parametros.catalogo import CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, CLAVE_INTENTOS_INICIO_SESION
 from parametros.services import obtener_valor
 
-from .correos import enviar_codigo_recuperacion
+from .correos import enviar_codigo_activacion, enviar_codigo_recuperacion
 from .excepciones import (
     CodigoInvalido,
     CredencialesInvalidas,
@@ -69,6 +71,11 @@ def _vigencia_segundos():
     return settings.PASSWORD_RESET_TIMEOUT
 
 
+def _vigencia_activacion_segundos():
+    """Vigencia del código de activación de una cuenta nueva, en segundos (ACTIVACION_HORAS del .env)."""
+    return settings.ACTIVACION_HORAS * 3600
+
+
 def _intentos_inicio_maximos():
     return obtener_valor(CLAVE_INTENTOS_INICIO_SESION)
 
@@ -118,6 +125,13 @@ def iniciar_sesion(correo, contrasena):
     if administrador is None:
         make_password(contrasena)  # mismo tiempo de respuesta exista o no el correo
         seguridad.warning("Inicio de sesión fallido: correo no registrado (%s)", _enmascarar(correo))
+        _registrar_fallo(correo, registro)
+        raise CredencialesInvalidas()
+    if administrador.pendiente_activacion:
+        # Sin contraseña todavía: mismo mensaje y mismo tiempo que una contraseña incorrecta, para no revelar qué
+        # correos tienen una cuenta por activar. La pantalla de acceso ofrece "Activar mi cuenta".
+        make_password(contrasena)
+        seguridad.warning("Inicio de sesión fallido: cuenta pendiente de activación (cuenta %s)", administrador.codigo)
         _registrar_fallo(correo, registro)
         raise CredencialesInvalidas()
     if not administrador.check_password(contrasena):
@@ -193,7 +207,38 @@ def solicitar_recuperacion(correo):
     return {"vigencia_segundos": _vigencia_segundos(), "reenvio_segundos": REENVIO_SEGUNDOS}
 
 
-# Recuperación de contraseña, paso 2: verificar el código
+# Activación de una cuenta nueva (HU-007): mismo código y mismos pasos 2 y 3 que la recuperación
+def enviar_codigo_activacion_cuenta(administrador):
+    """
+    Envía el código de activación a una cuenta creada desde el panel y aún sin contraseña.
+    La persona lo verifica y define su contraseña con los pasos 2 y 3 de la recuperación.
+    Respeta la misma espera mínima entre dos códigos (429 si se pide antes).
+    """
+    ahora = timezone.now()
+    anterior = CodigoRecuperacion.objects.filter(correo=administrador.correo).first()
+    if anterior is not None:
+        transcurridos = (ahora - anterior.fecha_envio).total_seconds()
+        if transcurridos < REENVIO_SEGUNDOS:
+            raise Throttled(wait=REENVIO_SEGUNDOS - transcurridos)
+
+    codigo = _generar_codigo_numerico()
+    vigencia = _vigencia_activacion_segundos()
+    fecha_expiracion = ahora + timedelta(seconds=vigencia)
+    CodigoRecuperacion.objects.update_or_create(
+        correo=administrador.correo,
+        defaults={
+            "codigo_hash": make_password(codigo),
+            "intentos": 0,
+            "fecha_envio": ahora,
+            "fecha_expiracion": fecha_expiracion,
+        },
+    )
+    enviar_codigo_activacion(administrador, codigo, fecha_expiracion, settings.ACTIVACION_HORAS)
+    seguridad.info("Código de activación enviado (cuenta %s)", administrador.codigo)
+    return {"vigencia_segundos": vigencia, "reenvio_segundos": REENVIO_SEGUNDOS}
+
+
+# Recuperación de contraseña (o activación), paso 2: verificar el código
 def verificar_codigo(correo, codigo):
     """Si el código es correcto lo consume y entrega una autorización firmada para cambiar la contraseña."""
     correo = _normalizar(correo)
@@ -229,7 +274,7 @@ def verificar_codigo(correo, codigo):
     }
 
 
-# Recuperación de contraseña, paso 3: definir la nueva contraseña
+# Recuperación de contraseña (o activación), paso 3: definir la nueva contraseña
 def restablecer_contrasena(token_restablecimiento, nueva_contrasena):
     try:
         autorizacion = signing.loads(token_restablecimiento, salt=SAL_RESTABLECIMIENTO, max_age=_vigencia_segundos())
@@ -249,9 +294,14 @@ def restablecer_contrasena(token_restablecimiento, nueva_contrasena):
         validate_password(nueva_contrasena, user=administrador)
     except DjangoValidationError as error:
         raise ValidationError({"nueva_contrasena": error.messages})
+    activacion = administrador.pendiente_activacion  # primera contraseña de una cuenta creada desde el panel
     administrador.set_password(nueva_contrasena)
     administrador.version_sesion += 1  # cierra las sesiones abiertas con la contraseña anterior
     administrador.save(update_fields=["password", "version_sesion"])
     # Con la contraseña nueva se levanta un bloqueo por intentos fallidos
     IntentoInicioSesion.objects.filter(correo=administrador.correo).delete()
-    seguridad.info("Contraseña restablecida y sesiones cerradas (cuenta %s)", administrador.codigo)
+    if activacion:
+        bitacora.registrar(TipoEvento.ACTIVACION_CUENTA, administrador, administrador.codigo, "pendiente", "activo")
+        seguridad.info("Cuenta activada con su código (cuenta %s)", administrador.codigo)
+    else:
+        seguridad.info("Contraseña restablecida y sesiones cerradas (cuenta %s)", administrador.codigo)

@@ -44,6 +44,7 @@ services:
       JWT_ACCESO_MINUTOS: ${JWT_ACCESO_MINUTOS:?Duración del token de acceso}
       JWT_RENOVACION_DIAS: ${JWT_RENOVACION_DIAS:?Duración del token de renovación}
       RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del código de recuperación}
+      ACTIVACION_HORAS: ${ACTIVACION_HORAS:?Vigencia del código de activación de las cuentas nuevas}
       # --- Límites de solicitudes por IP (formato cantidad/periodo)
       LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
       LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
