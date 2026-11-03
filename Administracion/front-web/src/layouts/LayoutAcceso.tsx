@@ -12,9 +12,10 @@ import estilos from "./LayoutAcceso.module.css";
  */
 export function LayoutAcceso() {
   const { pathname } = useLocation();
-  // Los pasos de la recuperación comparten un padre con datos: aquí se tratan como una sola pantalla
-  // para no volver a montarlo (FlujoRecuperacion anima cada paso por su cuenta)
-  const clavePantalla = pathname.startsWith(RUTAS.recuperar) ? RUTAS.recuperar : pathname;
+  // Los pasos de la recuperación (y los de la activación) comparten un padre con datos: aquí se tratan como una sola
+  // pantalla para no volver a montarlo y perder la autorización (FlujoRecuperacion anima cada paso por su cuenta)
+  const flujo = [RUTAS.recuperar, RUTAS.activar].find((ruta) => pathname.startsWith(ruta));
+  const clavePantalla = flujo ?? pathname;
 
   return (
     <div className={estilos.escena}>

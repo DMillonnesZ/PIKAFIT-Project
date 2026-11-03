@@ -13,9 +13,27 @@ import { validarConfirmacion, validarNuevaContrasena } from "@/utils/validacione
 import estilos from "../Acceso.module.css";
 import { useRecuperacion } from "./contextoRecuperacion";
 
-/** Paso 3: define la nueva contraseña con la autorización del paso anterior. */
+const TEXTOS = {
+  recuperacion: {
+    titulo: "Ingresa tu nueva",
+    descripcion: "Elige una contraseña segura. Al guardarla se cerrarán las sesiones abiertas en otros dispositivos.",
+    boton: "Actualizar contraseña",
+    inicio: RUTAS.recuperar,
+    fin: RUTAS.contrasenaActualizada,
+  },
+  activacion: {
+    titulo: "Crea tu",
+    descripcion: "Es la contraseña con la que entrarás al panel. Elige una segura y no la compartas.",
+    boton: "Activar cuenta",
+    inicio: RUTAS.activar,
+    fin: RUTAS.cuentaActivada,
+  },
+} as const;
+
+/** Paso 3: define la nueva contraseña (o la primera, al activar la cuenta) con la autorización del paso anterior. */
 export function NuevaContrasena() {
-  const { token } = useRecuperacion();
+  const { token, modo } = useRecuperacion();
+  const textos = TEXTOS[modo];
   const navegar = useNavigate();
   const [nueva, setNueva] = useState("");
   const [confirmacion, setConfirmacion] = useState("");
@@ -27,7 +45,7 @@ export function NuevaContrasena() {
   const [sacudir, setSacudir] = useState(false);
 
   // Sin autorización (recargó la página o entró directo): vuelve al paso 1
-  if (!token) return <Navigate to={RUTAS.recuperar} replace />;
+  if (!token) return <Navigate to={textos.inicio} replace />;
 
   // Mensajes rojos bajo cada campo. El back puede rechazar además una contraseña muy común
   // o parecida al correo: ese motivo aparece en el mismo lugar
@@ -54,7 +72,7 @@ export function NuevaContrasena() {
         token_restablecimiento: token,
         nueva_contrasena: nueva,
       });
-      navegar(RUTAS.contrasenaActualizada, { replace: true });
+      navegar(textos.fin, { replace: true });
     } catch (e) {
       const fallo = ErrorApi.desde(e);
       if (fallo.codigo === "RESTABLECIMIENTO_INVALIDO_O_VENCIDO") {
@@ -80,9 +98,9 @@ export function NuevaContrasena() {
       noValidate
     >
       <TituloAcceso
-        texto="Ingresa tu nueva"
+        texto={textos.titulo}
         resaltado="contraseña"
-        descripcion="Elige una contraseña segura. Al guardarla se cerrarán las sesiones abiertas en otros dispositivos."
+        descripcion={textos.descripcion}
       />
 
       {mostrarAlertaError && <Alerta>{mensajeParaMostrar(error)}</Alerta>}
@@ -114,7 +132,7 @@ export function NuevaContrasena() {
       />
 
       <Boton tipo="submit" cargando={cargando}>
-        {cargando ? "Guardando…" : "Actualizar contraseña"}
+        {cargando ? "Guardando…" : textos.boton}
       </Boton>
 
       <EnlaceVolver />
