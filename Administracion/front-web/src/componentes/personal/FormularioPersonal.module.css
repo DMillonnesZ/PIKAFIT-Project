@@ -1,0 +1,216 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+/* Nombres y apellidos lado a lado; en el celular uno debajo del otro */
+.fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+@media (max-width: 599px) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Correo de solo lectura en la edición: misma forma que los campos, con rayas, borde punteado y candado */
+.correoFijo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  height: 58px;
+  padding: 0 var(--espacio-4) 0 var(--espacio-3);
+  border: 1.5px dashed var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.035) 0 8px,
+      transparent 8px 16px
+    ),
+    var(--color-fondo);
+  color: var(--color-texto-secundario);
+  cursor: not-allowed;
+}
+
+.correoFijo > svg {
+  flex-shrink: 0;
+}
+
+.zonaFija {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.etiquetaFija {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.valorFijo {
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.candado {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-texto-secundario);
+}
+
+/* Roles como tarjetas seleccionables */
+.roles {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.leyenda {
+  margin-bottom: var(--espacio-2);
+  padding: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.rol {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida);
+}
+
+.rol:hover {
+  border-color: var(--color-borde);
+}
+
+.rol input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-primario);
+}
+
+.rol:has(input:focus-visible) {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.elegido {
+  border-color: var(--color-primario-borde);
+  background: var(--color-primario-suave);
+}
+
+.bloqueado,
+.roles:disabled .rol {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.textoRol {
+  display: grid;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.textoRol small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.nota {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.error {
+  color: var(--color-peligro);
+  font-size: var(--texto-xs);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-4);
+  margin-top: var(--espacio-2);
+}
+
+/* Interruptor "Cuenta activa" (solo en la edición) */
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  cursor: pointer;
+}
+
+.textoInterruptor {
+  display: grid;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.textoInterruptor small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.interruptor input {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+  appearance: none;
+  cursor: pointer;
+  transition: background var(--duracion-rapida);
+}
+
+.interruptor input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  transition: transform var(--duracion-rapida) var(--curva-salida);
+}
+
+.interruptor input:checked {
+  background: var(--color-exito);
+}
+
+.interruptor input:checked::after {
+  transform: translateX(20px);
+}
+
+.interruptor input:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}

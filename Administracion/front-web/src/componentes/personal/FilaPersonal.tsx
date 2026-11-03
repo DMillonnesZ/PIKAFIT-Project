@@ -1,0 +1,72 @@
+import { IconoTacho } from "@/componentes/ui/Iconos";
+import { TEXTO_ESTADO } from "@/constantes/personal";
+import type { MiembroPersonal } from "@/tipos/personal";
+import { iniciales } from "@/utils/nombres";
+import estilos from "./FilaPersonal.module.css";
+
+interface Props {
+  miembro: MiembroPersonal;
+  /** La cuenta con la sesión abierta: no puede eliminarse. */
+  esUsted: boolean;
+  /** Se está reenviando su código. */
+  reenviando: boolean;
+  onEditar: () => void;
+  onEliminar: () => void;
+  onReenviar: () => void;
+}
+
+/** Una cuenta del personal: avatar con iniciales, nombre y correo, DNI, estado y acciones. */
+export function FilaPersonal({ miembro, esUsted, reenviando, onEditar, onEliminar, onReenviar }: Props) {
+  const nombre = `${miembro.nombres} ${miembro.apellidos}`;
+  const inactivo = miembro.estado === "inactivo";
+
+  return (
+    <li className={`${estilos.fila} ${inactivo ? estilos.inactiva : ""}`}>
+      <div className={estilos.persona}>
+        <span className={estilos.avatar} aria-hidden="true">
+          {iniciales(miembro.nombres, miembro.apellidos)}
+        </span>
+        <div className={estilos.textos}>
+          <p className={estilos.nombre}>
+            {nombre}
+            {esUsted && <span className={estilos.usted}>Tú</span>}
+          </p>
+          <p className={estilos.correo}>{miembro.correo}</p>
+        </div>
+      </div>
+
+      {/* Dato con su etiqueta arriba, como en una ficha */}
+      <p className={estilos.dni}>
+        <span className={estilos.etiqueta}>DNI</span>
+        <span className={estilos.valor}>{miembro.dni || "—"}</span>
+      </p>
+
+      <p className={`${estilos.estado} ${estilos[miembro.estado]}`}>
+        <span className={estilos.punto} aria-hidden="true" />
+        {TEXTO_ESTADO[miembro.estado]}
+      </p>
+
+      <div className={estilos.acciones}>
+        {miembro.estado === "pendiente" && (
+          <button type="button" className={estilos.accion} onClick={onReenviar} disabled={reenviando}>
+            {reenviando ? "Enviando…" : "Reenviar código"}
+          </button>
+        )}
+        <button type="button" className={estilos.accion} onClick={onEditar} aria-label={`Editar a ${nombre}`}>
+          Editar
+        </button>
+        {!esUsted && (
+          <button
+            type="button"
+            className={`${estilos.accion} ${estilos.eliminar}`}
+            onClick={onEliminar}
+            aria-label={`Eliminar a ${nombre}`}
+            title="Eliminar"
+          >
+            <IconoTacho tamano={16} />
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

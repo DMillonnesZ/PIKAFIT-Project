@@ -11,6 +11,8 @@ interface Props {
   /** % frente al mes anterior (positivo sube, negativo baja). */
   variacion?: number | null;
   serie?: readonly number[];
+  /** Línea gris bajo el número cuando no hay variación (ej. "3 nuevos este mes"). */
+  detalle?: string;
   /** Texto de la tarjeta vacía. */
   vacio: string;
   retraso?: number;
@@ -19,7 +21,16 @@ interface Props {
 const NUMERO = new Intl.NumberFormat("es-PE");
 
 /** Número principal de Inicio: total, variación frente al mes anterior y minigráfica. */
-export function TarjetaIndicador({ titulo, Icono, valor, variacion = null, serie = [], vacio, retraso = 0 }: Props) {
+export function TarjetaIndicador({
+  titulo,
+  Icono,
+  valor,
+  variacion = null,
+  serie = [],
+  detalle,
+  vacio,
+  retraso = 0,
+}: Props) {
   const sube = (variacion ?? 0) >= 0;
 
   return (
@@ -51,6 +62,7 @@ export function TarjetaIndicador({ titulo, Icono, valor, variacion = null, serie
                 vs. mes anterior
               </p>
             )}
+            {variacion === null && detalle && <p className={estilos.pie}>{detalle}</p>}
           </div>
           <Minigrafica valores={serie} />
         </div>

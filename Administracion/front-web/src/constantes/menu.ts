@@ -51,7 +51,7 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     opciones: [
       { etiqueta: "Socios", Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
       { etiqueta: "Planes", Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
-      { etiqueta: "Personal", Icono: IconoPersonal, roles: GIMNASIO }, // HU-005, HU-007
+      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO }, // HU-005, HU-007
     ],
   },
   {

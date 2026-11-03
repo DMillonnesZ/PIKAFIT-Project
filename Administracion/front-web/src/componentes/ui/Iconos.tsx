@@ -351,3 +351,47 @@ export function IconoFlechaDerecha({ tamano = 16 }: PropsIcono) {
     </svg>
   );
 }
+
+// Personal
+export function IconoEscudo({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z" {...TRAZO} />
+      <path d="m9 12 2 2 4-4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoMaletin({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="7" width="17" height="12.5" rx="2" {...TRAZO} />
+      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoMas({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" {...TRAZO} strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+export function IconoBuscar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" {...TRAZO} />
+      <path d="m16 16 4 4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoTacho({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v6M14 11v6" {...TRAZO} />
+    </svg>
+  );
+}

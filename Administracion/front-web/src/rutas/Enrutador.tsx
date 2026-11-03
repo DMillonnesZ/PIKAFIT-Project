@@ -3,6 +3,7 @@ import { LayoutAcceso } from "@/layouts/LayoutAcceso";
 import { LayoutPanel } from "@/layouts/LayoutPanel";
 import { ContrasenaActualizada } from "@/paginas/acceso/ContrasenaActualizada";
 import { IniciarSesion } from "@/paginas/acceso/IniciarSesion";
+import { ActivarCuenta } from "@/paginas/acceso/recuperacion/ActivarCuenta";
 import { AutorizacionVencida } from "@/paginas/acceso/recuperacion/AutorizacionVencida";
 import { FlujoRecuperacion } from "@/paginas/acceso/recuperacion/FlujoRecuperacion";
 import { NuevaContrasena } from "@/paginas/acceso/recuperacion/NuevaContrasena";
@@ -11,6 +12,7 @@ import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
 import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
+import { Personal } from "@/paginas/personal/Personal";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
 import { RutaPorRol } from "./RutaPorRol";
@@ -44,6 +46,16 @@ const enrutador = createBrowserRouter([
                 ],
               },
               { path: RUTAS.contrasenaActualizada, element: <ContrasenaActualizada /> },
+              {
+                // Activación de una cuenta nueva (HU-007): mismos pasos que la recuperación, con el código ya enviado
+                path: RUTAS.activar,
+                element: <FlujoRecuperacion modo="activacion" />,
+                children: [
+                  { index: true, element: <ActivarCuenta /> },
+                  { path: RUTAS.activarContrasena, element: <NuevaContrasena /> },
+                ],
+              },
+              { path: RUTAS.cuentaActivada, element: <ContrasenaActualizada modo="activacion" /> },
             ],
           },
         ],
@@ -56,9 +68,12 @@ const enrutador = createBrowserRouter([
             children: [
               { path: RUTAS.panel, element: <Inicio /> },
               {
-                // Solo el administrador del gimnasio (HU-060); el back también responde 403 a los demás
+                // Solo el administrador del gimnasio (HU-060, HU-005); el back también responde 403 a los demás
                 element: <RutaPorRol roles={["administrador_gimnasio"]} />,
-                children: [{ path: RUTAS.configuracion, element: <Configuracion /> }],
+                children: [
+                  { path: RUTAS.configuracion, element: <Configuracion /> },
+                  { path: RUTAS.personal, element: <Personal /> }, // HU-005 y HU-007
+                ],
               },
             ],
           },

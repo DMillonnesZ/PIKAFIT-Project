@@ -4,8 +4,8 @@ import estilos from "./Boton.module.css";
 interface Props {
   children: ReactNode;
   tipo?: "button" | "submit";
-  /** primario: botón amarillo · enlace: texto amarillo · discreto: texto gris subrayado */
-  variante?: "primario" | "enlace" | "discreto";
+  /** primario: botón amarillo · peligro: botón rojo (acción que no se deshace) · enlace: texto amarillo · discreto: texto gris subrayado */
+  variante?: "primario" | "peligro" | "enlace" | "discreto";
   /** compacto: botón primario de ancho automático y menor alto (acciones dentro de una sección) */
   tamano?: "normal" | "compacto";
   cargando?: boolean;

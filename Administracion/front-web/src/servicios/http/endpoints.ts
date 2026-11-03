@@ -16,4 +16,11 @@ export const ENDPOINTS = {
   panel: {
     resumen: "/panel/resumen",
   },
+  personal: {
+    lista: "/personal",
+    miembro: (identificador: string) => `/personal/${encodeURIComponent(identificador)}`,
+    estado: (identificador: string) => `/personal/${encodeURIComponent(identificador)}/estado`,
+    codigoActivacion: (identificador: string) =>
+      `/personal/${encodeURIComponent(identificador)}/codigo-activacion`,
+  },
 } as const;

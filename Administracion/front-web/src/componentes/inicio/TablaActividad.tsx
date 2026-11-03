@@ -1,5 +1,6 @@
 import { IconoReloj } from "@/componentes/ui/Iconos";
 import type { EventoActividad } from "@/tipos/panel";
+import { iniciales } from "@/utils/nombres";
 import { formatearHace } from "@/utils/tiempo";
 import { EstadoVacio } from "./EstadoVacio";
 import estilos from "./TablaActividad.module.css";
@@ -7,13 +8,6 @@ import estilos from "./TablaActividad.module.css";
 interface Props {
   eventos: readonly EventoActividad[];
   vacio: string;
-}
-
-/** "Ana María Torres Ríos" → "AT" */
-function iniciales(nombre: string): string {
-  const partes = nombre.trim().split(/\s+/);
-  const ultima = partes.length > 2 ? partes[partes.length - 2] : partes[partes.length - 1];
-  return `${partes[0]?.[0] ?? ""}${partes.length > 1 ? (ultima?.[0] ?? "") : ""}`.toUpperCase();
 }
 
 /** Últimos eventos de la bitácora: quién, qué y hace cuánto. */
