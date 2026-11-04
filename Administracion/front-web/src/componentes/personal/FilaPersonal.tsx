@@ -1,4 +1,4 @@
-import { IconoTacho } from "@/componentes/ui/Iconos";
+import { IconoSedes, IconoTacho } from "@/componentes/ui/Iconos";
 import { TEXTO_ESTADO } from "@/constantes/personal";
 import type { MiembroPersonal } from "@/tipos/personal";
 import { iniciales } from "@/utils/nombres";
@@ -32,6 +32,15 @@ export function FilaPersonal({ miembro, esUsted, reenviando, onEditar, onElimina
             {esUsted && <span className={estilos.usted}>Tú</span>}
           </p>
           <p className={estilos.correo}>{miembro.correo}</p>
+          {miembro.sede && (
+            <p className={`${estilos.sede} ${miembro.sede.principal ? estilos.sedePrincipal : ""}`}>
+              <IconoSedes tamano={13} />
+              <span>
+                {miembro.sede.nombre}
+                {miembro.sede.principal && " · acceso total"}
+              </span>
+            </p>
+          )}
         </div>
       </div>
 

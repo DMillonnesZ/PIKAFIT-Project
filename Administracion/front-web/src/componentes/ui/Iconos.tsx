@@ -395,3 +395,42 @@ export function IconoTacho({ tamano = 18 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoPuntos({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="5.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="18.5" cy="12" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconoCerrar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" {...TRAZO} strokeWidth={2.2} />
+    </svg>
+  );
+}
+
+export function IconoTelefono({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M6.6 3.5h2.6l1.4 4.1-2 1.4a12 12 0 0 0 6.4 6.4l1.4-2 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"
+        {...TRAZO}
+      />
+    </svg>
+  );
+}
+
+export function IconoImagen({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" {...TRAZO} />
+      <circle cx="9" cy="9.5" r="1.6" {...TRAZO} />
+      <path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5" {...TRAZO} />
+    </svg>
+  );
+}

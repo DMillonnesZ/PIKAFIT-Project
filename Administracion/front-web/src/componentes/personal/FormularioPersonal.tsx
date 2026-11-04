@@ -3,13 +3,16 @@ import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
 import { Dialogo } from "@/componentes/ui/Dialogo";
-import { IconoCandado, IconoCorreo } from "@/componentes/ui/Iconos";
+import { IconoCorreo } from "@/componentes/ui/Iconos";
+import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
 import { CLINICAS_DISPONIBLES } from "@/constantes/personal";
 import { NOMBRES_ROL, ROLES_CLINICA, TODOS_LOS_ROLES } from "@/constantes/roles";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { personalServicio } from "@/servicios/personalServicio";
 import type { Rol } from "@/tipos/autenticacion";
 import type { MiembroPersonal, PeticionEditarPersonal } from "@/tipos/personal";
+import type { Sede } from "@/tipos/sedes";
+import { codigoDe } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { validarCorreo, validarDni, validarNombre } from "@/utils/validaciones";
 import estilos from "./FormularioPersonal.module.css";
@@ -17,8 +20,10 @@ import estilos from "./FormularioPersonal.module.css";
 interface Props {
   /** Sin miembro: alta (HU-007). Con miembro: edición de datos, rol (HU-005) y si la cuenta está activa. */
   miembro?: MiembroPersonal;
-  /** La cuenta con la sesión abierta: no puede cambiar su propio rol ni desactivarse. */
+  /** La cuenta con la sesión abierta: no puede cambiar su propio rol ni su sede, ni desactivarse. */
   esUsted?: boolean;
+  /** Sedes activas para asignar a un administrador del gimnasio (HU-006). Vacío: aún no hay sedes. */
+  sedes: readonly Sede[];
   /** Cada vez que el back confirma un cambio (para actualizar la lista aunque el siguiente falle). */
   onActualizado: (miembro: MiembroPersonal) => void;
   /** Todo se guardó: se cierra la ventana. */
@@ -39,7 +44,7 @@ const ERRORES_DE_CAMPO = new Set(["DATOS_INVALIDOS", "DATO_DUPLICADO"]);
  * Al registrar, la cuenta queda pendiente y el back envía el código de activación al correo.
  * El correo no se edita: es con lo que la persona inicia sesión.
  */
-export function FormularioPersonal({ miembro, esUsted = false, onActualizado, onGuardado, onCerrar }: Props) {
+export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualizado, onGuardado, onCerrar }: Props) {
   const editando = miembro !== undefined;
   const [nombres, setNombres] = useState(miembro?.nombres ?? "");
   const [apellidos, setApellidos] = useState(miembro?.apellidos ?? "");
@@ -47,6 +52,8 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
   const [correo, setCorreo] = useState("");
   const [rol, setRol] = useState<Rol>(miembro?.rol ?? "administrador_gimnasio");
   const [activa, setActiva] = useState(miembro?.estado !== "inactivo");
+  // Identificador de la sede elegida; vacío = sin elegir (o sin sede en una cuenta anterior a las sedes)
+  const [sede, setSede] = useState(miembro?.sede?.identificador ?? "");
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
@@ -58,7 +65,24 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
     dni: (intentado && (!editando || dni) ? validarDni(dni) : undefined) ?? error?.errorDe("dni"),
     correo: (intentado && !editando ? validarCorreoEmpresa(correo) : undefined) ?? error?.errorDe("correo"),
     rol: error?.errorDe("rol") ?? error?.errorDe("clinica_id"),
+    sede: (intentado ? validarSede() : undefined) ?? error?.errorDe("sede"),
   };
+  const conSede = rol === "administrador_gimnasio" && sedes.length > 0;
+  const opcionesSede = sedes.map((opcion) => ({
+    valor: opcion.identificador,
+    texto: opcion.principal ? `${opcion.nombre} (principal · acceso total)` : opcion.nombre,
+  }));
+
+  /** La sede es obligatoria para un administrador del gimnasio cuando ya hay sedes (salvo que no la cambie). */
+  function validarSede(): string | undefined {
+    if (rol !== "administrador_gimnasio" || sedes.length === 0 || sede) return undefined;
+    if (miembro && !miembro.sede && miembro.rol === rol) return undefined;
+    return "Elige la sede de este administrador.";
+  }
+
+  function mismaSede(a: string, b: string | undefined): boolean {
+    return (a ? codigoDe(a) : "") === (b ? codigoDe(b) : "");
+  }
   const mostrarAlerta = error !== null && !ERRORES_DE_CAMPO.has(error.codigo);
 
   /** Al escribir en un campo se borra el error del back de ese campo. */
@@ -77,6 +101,7 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
     if (apellidos.trim() !== miembro.apellidos) datos.apellidos = apellidos.trim();
     if (dni.trim() !== miembro.dni) datos.dni = dni.trim();
     if (rol !== miembro.rol) datos.rol = rol;
+    if (conSede && sede && !mismaSede(sede, miembro.sede?.identificador)) datos.sede = sede;
     return datos;
   }
 
@@ -88,7 +113,8 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
       validarNombre(nombres, "nombres") ||
       validarNombre(apellidos, "apellidos") ||
       ((!editando || dni) && validarDni(dni)) ||
-      (!editando && validarCorreoEmpresa(correo));
+      (!editando && validarCorreoEmpresa(correo)) ||
+      validarSede();
     if (invalido) return;
 
     setGuardando(true);
@@ -115,6 +141,7 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
             dni: dni.trim(),
             correo: correo.trim(),
             rol,
+            ...(conSede ? { sede } : {}),
           }),
         );
       }
@@ -168,16 +195,10 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
 
         {editando ? (
           // El correo no se edita: es con lo que inicia sesión
-          <div className={estilos.correoFijo} title="El correo no se puede editar" aria-disabled="true">
+          <p className={estilos.correoFijo} title="El correo no se puede editar" aria-disabled="true">
             <IconoCorreo />
-            <span className={estilos.zonaFija}>
-              <span className={estilos.etiquetaFija}>Correo electrónico</span>
-              <span className={estilos.valorFijo}>{miembro.correo}</span>
-            </span>
-            <span className={estilos.candado}>
-              <IconoCandado />
-            </span>
-          </div>
+            <span>{miembro.correo}</span>
+          </p>
         ) : (
           <CampoTexto
             etiqueta="Correo de la empresa"
@@ -221,6 +242,26 @@ export function FormularioPersonal({ miembro, esUsted = false, onActualizado, on
           {esUsted && <p className={estilos.nota}>No puedes cambiar tu propio rol.</p>}
           {errores.rol && <p className={estilos.error}>{errores.rol}</p>}
         </fieldset>
+
+        {conSede && (
+          <CampoSeleccion
+            etiqueta="Sede"
+            valor={sede}
+            onCambiar={(valor) => {
+              setSede(valor);
+              if (error?.errorDe("sede")) setError(null);
+            }}
+            opciones={opcionesSede}
+            vacio={miembro && !miembro.sede ? "Sin sede (acceso total)" : "Elige la sede…"}
+            deshabilitado={esUsted || guardando}
+            error={errores.sede}
+            ayuda={
+              esUsted
+                ? "No puedes cambiar tu propia sede."
+                : "En la sede principal ve todo el panel; en otra sede, solo la información de esa sede."
+            }
+          />
+        )}
 
         {/* Desactivar es temporal (vacaciones, licencia): la cuenta sigue en la lista y se puede volver a activar */}
         {editando && !esUsted && (

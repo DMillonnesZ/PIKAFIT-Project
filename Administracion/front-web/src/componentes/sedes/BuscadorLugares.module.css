@@ -1,0 +1,95 @@
+.buscador {
+  position: relative;
+}
+
+.caja {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 44px;
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+  transition: border-color var(--duracion-rapida);
+}
+
+.caja:focus-within {
+  border-color: var(--color-primario);
+}
+
+.ocupada {
+  opacity: 0.7;
+}
+
+.caja input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  outline: none;
+}
+
+.caja input::placeholder {
+  color: var(--color-texto-secundario);
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-borde);
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+}
+
+/* Sugerencias sobre el mapa */
+.lista {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow-y: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  list-style: none;
+}
+
+.opcion {
+  display: grid;
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.opcion:hover,
+.activa {
+  background: var(--color-superficie-hover);
+}
+
+.principal {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.secundario {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+/* La X para borrar del navegador, en el gris del panel */
+.caja input::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(1.6);
+  cursor: pointer;
+}

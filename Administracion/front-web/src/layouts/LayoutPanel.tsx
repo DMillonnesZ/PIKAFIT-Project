@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { BarraLateral } from "@/componentes/panel/BarraLateral";
 import { CabeceraPanel } from "@/componentes/panel/CabeceraPanel";
-import { menuParaRol } from "@/constantes/menu";
+import { menuPara } from "@/constantes/menu";
 import { useSesion } from "@/hooks/useSesion";
 import estilos from "./LayoutPanel.module.css";
 
@@ -52,7 +52,7 @@ export function LayoutPanel() {
   return (
     <div className={estilos.panel}>
       <BarraLateral
-        grupos={menuParaRol(administrador.rol)}
+        grupos={menuPara(administrador)}
         oculta={barraOculta}
         abiertaMovil={menuMovilAbierto}
         onAlternar={alternarBarra}

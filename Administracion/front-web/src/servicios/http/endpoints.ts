@@ -23,4 +23,12 @@ export const ENDPOINTS = {
     codigoActivacion: (identificador: string) =>
       `/personal/${encodeURIComponent(identificador)}/codigo-activacion`,
   },
+  sedes: {
+    lista: "/sedes",
+    sede: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}`,
+    estado: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}/estado`,
+    principal: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}/principal`,
+    foto: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}/foto`,
+    ubigeo: "/ubigeo",
+  },
 } as const;

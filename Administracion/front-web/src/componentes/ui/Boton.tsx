@@ -12,6 +12,8 @@ interface Props {
   deshabilitado?: boolean;
   icono?: ReactNode;
   onClick?: () => void;
+  /** id del formulario que envía cuando el botón está fuera de él (pie de un PanelLateral). */
+  formulario?: string;
 }
 
 export function Boton({
@@ -23,10 +25,12 @@ export function Boton({
   deshabilitado = false,
   icono,
   onClick,
+  formulario,
 }: Props) {
   return (
     <button
       type={tipo}
+      form={formulario}
       className={`${estilos.boton} ${estilos[variante]} ${tamano === "compacto" ? estilos.compacto : ""}`}
       disabled={deshabilitado || cargando}
       aria-busy={cargando || undefined}

@@ -55,3 +55,22 @@ export function validarDni(dni: string): string | undefined {
   if (!/^\d{8}$/.test(dni.trim())) return "El DNI tiene 8 dígitos.";
   return undefined;
 }
+
+// Sedes (HU-010): mismas reglas que sedes/serializers.py
+const FORMATO_TELEFONO = /^(\+51)?\d{6,9}$/;
+
+/** Texto obligatorio con tope de largo. mensaje: "Ingresa el nombre de la sede." */
+export function validarTexto(texto: string, mensaje: string, maximo: number): string | undefined {
+  const limpio = texto.trim();
+  if (!limpio) return mensaje;
+  if (limpio.length > maximo) return `Puede tener como máximo ${maximo} caracteres.`;
+  return undefined;
+}
+
+/** Fijo o celular peruano, con o sin +51; los espacios, guiones y paréntesis no cuentan. */
+export function validarTelefono(telefono: string, obligatorio: boolean): string | undefined {
+  const limpio = telefono.replace(/[\s\-()]/g, "");
+  if (!limpio) return obligatorio ? "Ingresa el teléfono principal." : undefined;
+  if (!FORMATO_TELEFONO.test(limpio)) return "Ingresa un teléfono válido (6 a 9 dígitos, con o sin +51).";
+  return undefined;
+}

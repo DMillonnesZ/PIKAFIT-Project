@@ -25,11 +25,12 @@ export interface SerieMembresias {
   vencidas: number[];
 }
 
+/** Cada conteo llega en null mientras su módulo no exista. */
 export interface Estadisticas {
-  sedes_activas: number;
-  clinicas_afiliadas: number;
-  maquinas_mantenimiento: number;
-  planes_activos: number;
+  sedes_activas: number | null;
+  clinicas_afiliadas: number | null;
+  maquinas_mantenimiento: number | null;
+  planes_activos: number | null;
 }
 
 export interface EstadoMembresias {

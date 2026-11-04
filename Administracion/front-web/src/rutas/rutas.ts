@@ -13,4 +13,5 @@ export const RUTAS = {
   panel: "/panel",
   configuracion: "/panel/configuracion",
   personal: "/panel/personal",
+  sedes: "/panel/sedes",
 } as const;

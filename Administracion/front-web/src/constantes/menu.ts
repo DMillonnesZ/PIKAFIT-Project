@@ -14,7 +14,8 @@ import {
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
 import { RUTAS } from "@/rutas/rutas";
-import type { Rol } from "@/tipos/autenticacion";
+import type { Administrador, Rol } from "@/tipos/autenticacion";
+import { esGeneral } from "@/utils/alcance";
 import { TODOS_LOS_ROLES } from "./roles";
 
 export interface OpcionMenu {
@@ -26,6 +27,8 @@ export interface OpcionMenu {
   roles: readonly Rol[];
   /** true: solo se marca activa en su ruta exacta (Inicio no se marca dentro de /panel/configuracion). */
   exacta?: boolean;
+  /** true: solo la administración general (sede principal); un administrador de sede no la ve (HU-006). */
+  soloGeneral?: boolean;
 }
 
 const GIMNASIO: readonly Rol[] = ["administrador_gimnasio"];
@@ -51,14 +54,15 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     opciones: [
       { etiqueta: "Socios", Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
       { etiqueta: "Planes", Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
-      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO }, // HU-005, HU-007
+      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO, soloGeneral: true }, // HU-005, HU-007
     ],
   },
   {
     titulo: "Instalaciones",
     opciones: [
-      { etiqueta: "Sedes", Icono: IconoSedes, roles: GIMNASIO }, // HU-010
-      { etiqueta: "Clínicas", Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
+      // El administrador de sede la ve solo con su sede y sin poder editarla
+      { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
+      { etiqueta: "Clínicas", Icono: IconoClinicas, roles: GIMNASIO, soloGeneral: true }, // HU-010
       { etiqueta: "Máquinas", Icono: IconoPesa, roles: GIMNASIO }, // HU-015
     ],
   },
@@ -75,14 +79,25 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   },
   {
     titulo: "Sistema",
-    opciones: [{ etiqueta: "Configuración", ruta: RUTAS.configuracion, Icono: IconoConfiguracion, roles: GIMNASIO }], // HU-060
+    opciones: [
+      {
+        etiqueta: "Configuración",
+        ruta: RUTAS.configuracion,
+        Icono: IconoConfiguracion,
+        roles: GIMNASIO,
+        soloGeneral: true,
+      }, // HU-060
+    ],
   },
 ];
 
-/** Grupos con solo las opciones del rol; un grupo sin opciones para ese rol no se muestra. */
-export function menuParaRol(rol: Rol): GrupoMenu[] {
+/** Grupos con solo las opciones de la cuenta (rol y alcance); un grupo sin opciones no se muestra. */
+export function menuPara(administrador: Administrador): GrupoMenu[] {
+  const general = esGeneral(administrador);
   return GRUPOS_MENU.map((grupo) => ({
     ...grupo,
-    opciones: grupo.opciones.filter((opcion) => opcion.roles.includes(rol)),
+    opciones: grupo.opciones.filter(
+      (opcion) => opcion.roles.includes(administrador.rol) && (!opcion.soloGeneral || general),
+    ),
   })).filter((grupo) => grupo.opciones.length > 0);
 }

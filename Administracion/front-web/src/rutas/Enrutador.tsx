@@ -13,6 +13,7 @@ import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Personal } from "@/paginas/personal/Personal";
+import { Sedes } from "@/paginas/sedes/Sedes";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
 import { RutaPorRol } from "./RutaPorRol";
@@ -68,8 +69,13 @@ const enrutador = createBrowserRouter([
             children: [
               { path: RUTAS.panel, element: <Inicio /> },
               {
-                // Solo el administrador del gimnasio (HU-060, HU-005); el back también responde 403 a los demás
+                // Cualquier administrador del gimnasio; el de sede solo ve la suya y sin editar (HU-010)
                 element: <RutaPorRol roles={["administrador_gimnasio"]} />,
+                children: [{ path: RUTAS.sedes, element: <Sedes /> }],
+              },
+              {
+                // Solo la administración general (HU-060, HU-005, HU-006); el back también responde 403 a los demás
+                element: <RutaPorRol roles={["administrador_gimnasio"]} soloGeneral />,
                 children: [
                   { path: RUTAS.configuracion, element: <Configuracion /> },
                   { path: RUTAS.personal, element: <Personal /> }, // HU-005 y HU-007

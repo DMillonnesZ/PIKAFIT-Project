@@ -5,8 +5,21 @@
 
 export type Rol = "administrador_gimnasio" | "administrador_clinica" | "recepcionista_clinica";
 
+/** Sede asignada a un administrador del gimnasio. */
+export interface SedeDeCuenta {
+  identificador: string;
+  nombre: string;
+  principal: boolean;
+}
+
+/**
+ * Alcance del administrador del gimnasio (HU-006): "general" (sede principal o sin sede) ve todo el panel;
+ * "sede" solo ve lo de su sede y no entra a Personal, Clínicas ni Configuración.
+ */
+export type Alcance = "general" | "sede";
+
 type Organizacion =
-  | { tipo: "gimnasio"; clinica_id: null }
+  | { tipo: "gimnasio"; clinica_id: null; alcance: Alcance; sede: SedeDeCuenta | null }
   | { tipo: "clinica"; clinica_id: string };
 
 export interface Administrador {
@@ -67,4 +80,4 @@ export interface RespuestaRecuperacion {
 export interface RespuestaVerificacion {
   token_restablecimiento: string;
   expira_en_segundos: number;
-}
+}

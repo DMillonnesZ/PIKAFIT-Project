@@ -71,6 +71,33 @@
   white-space: nowrap;
 }
 
+/* Sede del administrador del gimnasio; en la principal, en amarillo */
+.sede {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.sede > svg {
+  flex-shrink: 0;
+  color: var(--color-texto-secundario);
+}
+
+.sede span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sedePrincipal,
+.sedePrincipal > svg {
+  color: var(--color-primario);
+}
+
 .dni {
   display: grid;
   gap: 2px;

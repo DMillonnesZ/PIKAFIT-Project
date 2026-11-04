@@ -21,12 +21,14 @@ import {
   IconoUsuarios,
 } from "@/componentes/ui/Iconos";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { RUTAS } from "@/rutas/rutas";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { panelServicio } from "@/servicios/panelServicio";
 import type { Periodo, ResumenGimnasio } from "@/tipos/panel";
+import { esGeneral } from "@/utils/alcance";
 import estilos from "./Inicio.module.css";
 
 // Al terminar cada módulo se le agrega su ruta y deja de verse como "Próximamente"
@@ -36,6 +38,11 @@ const ACCESOS: readonly Acceso[] = [
   { etiqueta: "Registrar máquina", Icono: IconoPesa },
   { etiqueta: "Configuración", Icono: IconoConfiguracion, ruta: RUTAS.configuracion },
 ];
+// El administrador de sede no entra a Configuración: en su lugar ve su sede
+const ACCESOS_SEDE: readonly Acceso[] = [
+  ...ACCESOS.slice(0, 3),
+  { etiqueta: "Mi sede", Icono: IconoSedes, ruta: RUTAS.sedes },
+];
 
 const SERIES: readonly Pick<Serie, "nombre" | "tono">[] = [
   { nombre: "Nuevas membresías", tono: "primario" },
@@ -44,6 +51,8 @@ const SERIES: readonly Pick<Serie, "nombre" | "tono">[] = [
 
 /** Inicio del administrador del gimnasio (mismo orden que el diseño): carga el resumen y lo muestra. */
 export function InicioGimnasio() {
+  const { administrador } = useSesion();
+  const general = esGeneral(administrador);
   const [resumen, setResumen] = useState<ResumenGimnasio | null>(null);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
@@ -76,11 +85,11 @@ export function InicioGimnasio() {
   }
 
   if (!resumen) return <PantallaCarga mensaje="Cargando el resumen…" />;
-  return <Resumen resumen={resumen} />;
+  return <Resumen resumen={resumen} general={general} />;
 }
 
 /** Los bloques del resumen ya cargado. */
-function Resumen({ resumen }: { resumen: ResumenGimnasio }) {
+function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>("30_dias");
   const evolucion = resumen.evolucion_membresias?.[periodo] ?? null;
   const { estadisticas, estado_membresias: estado } = resumen;
@@ -146,7 +155,7 @@ function Resumen({ resumen }: { resumen: ResumenGimnasio }) {
       </Bloque>
 
       <Bloque className={estilos.accesos} titulo="Accesos rápidos" retraso={360}>
-        <AccesosRapidos accesos={ACCESOS} />
+        <AccesosRapidos accesos={general ? ACCESOS : ACCESOS_SEDE} />
       </Bloque>
 
       <Bloque
@@ -157,7 +166,11 @@ function Resumen({ resumen }: { resumen: ResumenGimnasio }) {
       >
         <TablaActividad
           eventos={resumen.actividad_reciente}
-          vacio="Aún no hay actividad. Aquí verás los cambios que se hagan en el panel."
+          vacio={
+            general
+              ? "Aún no hay actividad. Aquí verás los cambios que se hagan en el panel."
+              : "La actividad del panel la revisa la administración general."
+          }
         />
       </Bloque>
 
@@ -173,7 +186,11 @@ function Resumen({ resumen }: { resumen: ResumenGimnasio }) {
             },
             { etiqueta: "Planes activos", Icono: IconoPlanes, valor: estadisticas?.planes_activos ?? null },
           ]}
-          vacio={estadisticas ? undefined : "Se completan al activar Sedes, Clínicas, Máquinas y Planes."}
+          vacio={
+            estadisticas && Object.values(estadisticas).every((valor) => valor !== null)
+              ? undefined
+              : "Clínicas, máquinas y planes se completan al activar sus módulos."
+          }
         />
       </Bloque>
 

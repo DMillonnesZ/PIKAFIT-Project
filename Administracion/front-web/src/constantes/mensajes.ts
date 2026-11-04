@@ -20,6 +20,7 @@ const MENSAJES_ERROR: Partial<Record<CodigoError, string>> = {
   SESION_INVALIDA: "Tu sesión venció. Inicia sesión de nuevo.",
   SIN_PERMISO: "No tienes permiso para realizar esta acción.",
   NO_ENCONTRADO: "No encontramos lo que buscabas.",
+  ARCHIVO_MUY_GRANDE: "El archivo es demasiado grande. Elige uno más liviano.",
 };
 
 export function mensajeDe(codigo: CodigoError): string {

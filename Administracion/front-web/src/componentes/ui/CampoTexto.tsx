@@ -15,6 +15,8 @@ export interface PropsCampoTexto {
   error?: string;
   autoComplete?: string;
   autoFocus?: boolean;
+  /** Al salir del campo (ej. ubicar en el mapa la dirección escrita). */
+  onSalir?: () => void;
 }
 
 export function CampoTexto({
@@ -28,6 +30,7 @@ export function CampoTexto({
   error,
   autoComplete,
   autoFocus,
+  onSalir,
 }: PropsCampoTexto) {
   const id = useId();
   const idError = `${id}-error`;
@@ -56,6 +59,7 @@ export function CampoTexto({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
             onChange={(e) => onCambiar(e.target.value)}
+            onBlur={onSalir}
           />
           <label htmlFor={id} className={estilos.etiqueta}>
             {etiqueta}
@@ -70,4 +74,4 @@ export function CampoTexto({
       )}
     </div>
   );
-}
+}
