@@ -60,6 +60,9 @@ services:
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?Remitente de los correos}
     ports:
       - "8000:8000"
+    volumes:
+      # Fotos de las sedes: se conservan aunque se reconstruya el contenedor
+      - admin_media:/app/media
     depends_on:
       mongo:
         condition: service_healthy
@@ -89,6 +92,9 @@ services:
       context: ./Administracion/front-web
       args:
         VITE_API_URL: ${ADMIN_API_URL:?URL de la API de Administración}
+        # Mapa de las sedes (opcionales: sin clave el panel muestra el aviso "Falta configurar el mapa")
+        VITE_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+        VITE_GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
     container_name: pikafit-admin-front
     restart: unless-stopped
     ports:
@@ -115,6 +121,7 @@ services:
 
 volumes:
   mongo_data:
+  admin_media:
 
 networks:
   plataforma-net:
