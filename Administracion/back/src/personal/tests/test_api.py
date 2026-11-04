@@ -15,7 +15,7 @@ from cuenta.tests import datos
 from cuenta.tests.test_api import PruebaApi
 
 URL_PERSONAL = "/api/v1/personal"
-CLAVES_PERSONAL = {"identificador", "nombres", "apellidos", "correo", "dni", "rol", "clinica_id", "estado",
+CLAVES_PERSONAL = {"identificador", "nombres", "apellidos", "correo", "dni", "rol", "clinica_id", "sede", "estado",
                    "ultimo_acceso", "fecha_creacion"}
 NUEVO = {
     "nombres": "  Laura   Sofía ",

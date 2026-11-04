@@ -1,0 +1,248 @@
+[
+  {"nombre": "Amazonas", "provincias": [
+    {"nombre": "Bagua", "distritos": ["Aramango", "Bagua", "Copallín", "El Parco", "Imaza", "La Peca"]},
+    {"nombre": "Bongará", "distritos": ["Chisquilla", "Churuja", "Corosha", "Cuispes", "Florida", "Jazan", "Jumbilla", "Recta", "San Carlos", "Shipasbamba", "Valera", "Yambrasbamba"]},
+    {"nombre": "Chachapoyas", "distritos": ["Asunción", "Balsas", "Chachapoyas", "Cheto", "Chiliquín", "Chuquibamba", "Granada", "Huancas", "La Jalca", "Leimebamba", "Levanto", "Magdalena", "Mariscal Castilla", "Molinopampa", "Montevideo", "Olleros", "Quinjalca", "San Francisco de Daguas", "San Isidro de Maino", "Soloco", "Sonche"]},
+    {"nombre": "Condorcanqui", "distritos": ["El Cenepa", "Nieva", "Río Santiago"]},
+    {"nombre": "Luya", "distritos": ["Camporredondo", "Cocabamba", "Colcamar", "Conila", "Inguilpata", "Lámud", "Longuita", "Lonya Chico", "Luya", "Luya Viejo", "María", "Ocalli", "Ocumal", "Pisuquia", "Providencia", "San Cristóbal", "San Francisco del Yeso", "San Jerónimo", "San Juan de Lopecancha", "Santa Catalina", "Santo Tomás", "Tingo", "Trita"]},
+    {"nombre": "Rodríguez de Mendoza", "distritos": ["Chirimoto", "Cochamal", "Huambo", "Limabamba", "Longar", "Mariscal Benavides", "Milpuc", "Omia", "San Nicolás", "Santa Rosa", "Totora", "Vista Alegre"]},
+    {"nombre": "Utcubamba", "distritos": ["Bagua Grande", "Cajaruro", "Cumba", "El Milagro", "Jamalca", "Lonya Grande", "Yamón"]}
+  ]},
+  {"nombre": "Áncash", "provincias": [
+    {"nombre": "Aija", "distritos": ["Aija", "Coris", "Huacllán", "La Merced", "Succha"]},
+    {"nombre": "Antonio Raymondi", "distritos": ["Aczo", "Chaccho", "Chingas", "Llamellín", "Mirgas", "San Juan de Rontoy"]},
+    {"nombre": "Asunción", "distritos": ["Acochaca", "Chacas"]},
+    {"nombre": "Bolognesi", "distritos": ["Abelardo Pardo Lezameta", "Antonio Raymondi", "Aquia", "Cajacay", "Canis", "Chiquián", "Colquioc", "Huallanca", "Huasta", "Huayllacayán", "La Primavera", "Mangas", "Pacllón", "San Miguel de Corpanqui", "Ticllos"]},
+    {"nombre": "Carhuaz", "distritos": ["Acopampa", "Amashca", "Anta", "Ataquero", "Carhuaz", "Marcará", "Pariahuanca", "San Miguel de Aco", "Shilla", "Tinco", "Yungar"]},
+    {"nombre": "Carlos Fermín Fitzcarrald", "distritos": ["San Luis", "San Nicolás", "Yauya"]},
+    {"nombre": "Casma", "distritos": ["Buena Vista Alta", "Casma", "Comandante Noel", "Yaután"]},
+    {"nombre": "Corongo", "distritos": ["Aco", "Bambas", "Corongo", "Cusca", "La Pampa", "Yánac", "Yupán"]},
+    {"nombre": "Huaraz", "distritos": ["Cochabamba", "Colcabamba", "Huanchay", "Huaraz", "Independencia", "Jangas", "La Libertad", "Olleros", "Pampas", "Pariacoto", "Pira", "Tarica"]},
+    {"nombre": "Huari", "distritos": ["Anra", "Cajay", "Chavín de Huántar", "Huacachi", "Huacchis", "Huachis", "Huántar", "Huari", "Masín", "Paucas", "Ponto", "Rahuapampa", "Rapayán", "San Marcos", "San Pedro de Chana", "Uco"]},
+    {"nombre": "Huarmey", "distritos": ["Cochapeti", "Culebras", "Huarmey", "Huayán", "Malvas"]},
+    {"nombre": "Huaylas", "distritos": ["Caraz", "Huallanca", "Huata", "Huaylas", "Mato", "Pamparomás", "Pueblo Libre", "Santa Cruz", "Santo Toribio", "Yuracmarca"]},
+    {"nombre": "Mariscal Luzuriaga", "distritos": ["Casca", "Eleazar Guzmán Barron", "Fidel Olivas Escudero", "Llama", "Llumpa", "Lucma", "Musga", "Piscobamba"]},
+    {"nombre": "Ocros", "distritos": ["Acas", "Cajamarquilla", "Carhuapampa", "Cochas", "Congas", "Llipa", "Ocros", "San Cristóbal de Rajan", "San Pedro", "Santiago de Chilcas"]},
+    {"nombre": "Pallasca", "distritos": ["Bolognesi", "Cabana", "Conchucos", "Huacaschuque", "Huandoval", "Lacabamba", "Llapo", "Pallasca", "Pampas", "Santa Rosa", "Tauca"]},
+    {"nombre": "Pomabamba", "distritos": ["Huayllán", "Parobamba", "Pomabamba", "Quinuabamba"]},
+    {"nombre": "Recuay", "distritos": ["Cátac", "Cotaparaco", "Huayllapampa", "Llacllín", "Marca", "Pampas Chico", "Pararín", "Recuay", "Tapacocha", "Ticapampa"]},
+    {"nombre": "Santa", "distritos": ["Cáceres del Perú", "Chimbote", "Coishco", "Macate", "Moro", "Nepeña", "Nuevo Chimbote", "Samanco", "Santa"]},
+    {"nombre": "Sihuas", "distritos": ["Acobamba", "Alfonso Ugarte", "Cashapampa", "Chingalpo", "Huayllabamba", "Quiches", "Ragash", "San Juan", "Sicsibamba", "Sihuas"]},
+    {"nombre": "Yungay", "distritos": ["Cascapara", "Mancos", "Matacoto", "Quillo", "Ranrahirca", "Shupluy", "Yanama", "Yungay"]}
+  ]},
+  {"nombre": "Apurímac", "provincias": [
+    {"nombre": "Abancay", "distritos": ["Abancay", "Chacoche", "Circa", "Curahuasi", "Huanipaca", "Lambrama", "Pichirhua", "San Pedro de Cachora", "Tamburco"]},
+    {"nombre": "Andahuaylas", "distritos": ["Andahuaylas", "Andarapa", "Chiara", "Huancarama", "Huancaray", "Huayana", "José María Arguedas", "Kaquiabamba", "Kishuara", "Pacobamba", "Pacucha", "Pampachiri", "Pomacocha", "San Antonio de Cachi", "San Jerónimo", "San Miguel de Chaccrampa", "Santa María de Chicmo", "Talavera", "Tumay Huaraca", "Turpo"]},
+    {"nombre": "Antabamba", "distritos": ["Antabamba", "El Oro", "Huaquirca", "Juan Espinoza Medrano", "Oropesa", "Pachaconas", "Sabaino"]},
+    {"nombre": "Aymaraes", "distritos": ["Capaya", "Caraybamba", "Chalhuanca", "Chapimarca", "Colcabamba", "Cotaruse", "Huayllo", "Justo Apu Sahuaraura", "Lucre", "Pocohuanca", "San Juan de Chacña", "Sañayca", "Soraya", "Tapairihua", "Tintay", "Toraya", "Yanaca"]},
+    {"nombre": "Chincheros", "distritos": ["Ahuayro", "Anco-Huallo", "Chincheros", "Cocharcas", "El Porvenir", "Huaccana", "Los Chankas", "Ocobamba", "Ongoy", "Ranracancha", "Rocchacc", "Uranmarca"]},
+    {"nombre": "Cotabambas", "distritos": ["Challhuahuacho", "Cotabambas", "Coyllurqui", "Haquira", "Mara", "Tambobamba"]},
+    {"nombre": "Grau", "distritos": ["Chuquibambilla", "Curasco", "Curpahuasi", "Gamarra", "Huayllati", "Mamara", "Micaela Bastidas", "Pataypampa", "Progreso", "San Antonio", "Santa Rosa", "Turpay", "Vilcabamba", "Virundo"]}
+  ]},
+  {"nombre": "Arequipa", "provincias": [
+    {"nombre": "Arequipa", "distritos": ["Alto Selva Alegre", "Arequipa", "Cayma", "Cerro Colorado", "Characato", "Chiguata", "Jacobo Hunter", "José Luis Bustamante y Rivero", "La Joya", "Mariano Melgar", "Miraflores", "Mollebaya", "Paucarpata", "Pocsi", "Polobaya", "Quequeña", "Sabandia", "Sachaca", "San Juan de Siguas", "San Juan de Tarucani", "Santa Isabel de Siguas", "Santa Rita de Siguas", "Socabaya", "Tiabaya", "Uchumayo", "Vítor", "Yanahuara", "Yarabamba", "Yura"]},
+    {"nombre": "Camaná", "distritos": ["Camaná", "José María Quimper", "Mariano Nicolás Valcárcel", "Mariscal Cáceres", "Nicolás de Pierola", "Ocoña", "Quilca", "Samuel Pastor"]},
+    {"nombre": "Caravelí", "distritos": ["Acarí", "Atico", "Atiquipa", "Bella Unión", "Cahuacho", "Caravelí", "Chala", "Chaparra", "Huanuhuanu", "Jaqui", "Lomas", "Quicacha", "Yauca"]},
+    {"nombre": "Castilla", "distritos": ["Andagua", "Aplao", "Ayo", "Chachas", "Chilcaymarca", "Choco", "Huancarqui", "Machaguay", "Orcopampa", "Pampacolca", "Tipán", "Uñón", "Uraca", "Viraco"]},
+    {"nombre": "Caylloma", "distritos": ["Achoma", "Cabanaconde", "Callalli", "Caylloma", "Chivay", "Coporaque", "Huambo", "Huanca", "Ichupampa", "Lari", "Lluta", "Maca", "Madrigal", "Majes", "San Antonio de Chuca", "Sibayo", "Tapay", "Tisco", "Tuti", "Yanque"]},
+    {"nombre": "Condesuyos", "distritos": ["Andaray", "Cayarani", "Chichas", "Chuquibamba", "Iray", "Río Grande", "Salamanca", "Yanaquihua"]},
+    {"nombre": "Islay", "distritos": ["Cocachacra", "Dean Valdivia", "Islay", "Mejía", "Mollendo", "Punta de Bombón"]},
+    {"nombre": "La Unión", "distritos": ["Alca", "Charcana", "Cotahuasi", "Huaynacotas", "Pampamarca", "Puyca", "Quechualla", "Sayla", "Tauria", "Tomepampa", "Toro"]}
+  ]},
+  {"nombre": "Ayacucho", "provincias": [
+    {"nombre": "Cangallo", "distritos": ["Cangallo", "Chuschi", "Los Morochucos", "María Parado de Bellido", "Paras", "Totos"]},
+    {"nombre": "Huamanga", "distritos": ["Acocro", "Acos Vinchos", "Andrés Avelino Cáceres Dorregaray", "Ayacucho", "Carmen Alto", "Chiara", "Jesús Nazareno", "Ocros", "Pacaycasa", "Quinua", "San José de Ticllas", "San Juan Bautista", "Santiago de Pischa", "Socos", "Tambillo", "Vinchos"]},
+    {"nombre": "Huanca Sancos", "distritos": ["Carapo", "Sacsamarca", "Sancos", "Santiago de Lucanamarca"]},
+    {"nombre": "Huanta", "distritos": ["Ayahuanco", "Canayre", "Chaca", "Huamanguilla", "Huanta", "Iguain", "Llochegua", "Luricocha", "Pucacolpa", "Putis", "Santillana", "Sivia", "Uchuraccay"]},
+    {"nombre": "La Mar", "distritos": ["Anchihuay", "Anco", "Ayna", "Chilcas", "Chungui", "Luis Carranza", "Ninabamba", "Oronccoy", "Patibamba", "Río Magdalena", "Samugari", "San Miguel", "Santa Rosa", "Tambo", "Unión Progreso"]},
+    {"nombre": "Lucanas", "distritos": ["Aucara", "Cabana", "Carmen Salcedo", "Chaviña", "Chipao", "Huac-Huas", "Laramate", "Leoncio Prado", "Llauta", "Lucanas", "Ocaña", "Otoca", "Puquio", "Saisa", "San Cristóbal", "San Juan", "San Pedro", "San Pedro de Palco", "Sancos", "Santa Ana de Huaycahuacho", "Santa Lucía"]},
+    {"nombre": "Parinacochas", "distritos": ["Chumpi", "Coracora", "Coronel Castañeda", "Pacapausa", "Pullo", "Puyusca", "San Francisco de Ravacayco", "Upahuacho"]},
+    {"nombre": "Pàucar del Sara Sara", "distritos": ["Colta", "Corculla", "Lampa", "Marcabamba", "Oyolo", "Pararca", "Pausa", "San Javier de Alpabamba", "San José de Ushua", "Sara Sara"]},
+    {"nombre": "Sucre", "distritos": ["Belén", "Chalcos", "Chilcayoc", "Huacaña", "Morcolla", "Paico", "Querobamba", "San Pedro de Larcay", "San Salvador de Quije", "Santiago de Paucaray", "Soras"]},
+    {"nombre": "Víctor Fajardo", "distritos": ["Alcamenca", "Apongo", "Asquipata", "Canaria", "Cayara", "Colca", "Huamanquiquia", "Huancapi", "Huancaraylla", "Huaya", "Sarhua", "Vilcanchos"]},
+    {"nombre": "Vilcas Huamán", "distritos": ["Accomarca", "Carhuanca", "Concepción", "Huambalpa", "Independencia", "Saurama", "Vilcas Huamán", "Vischongo"]}
+  ]},
+  {"nombre": "Cajamarca", "provincias": [
+    {"nombre": "Cajabamba", "distritos": ["Cachachi", "Cajabamba", "Condebamba", "Sitacocha"]},
+    {"nombre": "Cajamarca", "distritos": ["Asunción", "Cajamarca", "Chetilla", "Cospán", "Encañada", "Jesús", "Llacanora", "Los Baños del Inca", "Magdalena", "Matara", "Namora", "San Juan"]},
+    {"nombre": "Celendín", "distritos": ["Celendín", "Chumuch", "Cortegana", "Huasmín", "Jorge Chávez", "José Gálvez", "La Libertad de Pallán", "Miguel Iglesias", "Oxamarca", "Sorochuco", "Sucre", "Utco"]},
+    {"nombre": "Chota", "distritos": ["Anguia", "Chadín", "Chalamarca", "Chiguirip", "Chimbán", "Choropampa", "Chota", "Cochabamba", "Conchán", "Huambos", "Lajas", "Llama", "Miracosta", "Paccha", "Pión", "Querocoto", "San Juan de Licupis", "Tacabamba", "Tocmoche"]},
+    {"nombre": "Contumazá", "distritos": ["Chilete", "Contumazá", "Cupisnique", "Guzmango", "San Benito", "Santa Cruz de Toledo", "Tantarica", "Yonan"]},
+    {"nombre": "Cutervo", "distritos": ["Callayuc", "Choros", "Cujillo", "Cutervo", "La Ramada", "Pimpingos", "Querocotillo", "San Andrés de Cutervo", "San Juan de Cutervo", "San Luis de Lucma", "Santa Cruz", "Santo Domingo de la Capilla", "Santo Tomás", "Socota", "Toribio Casanova"]},
+    {"nombre": "Hualgayoc", "distritos": ["Bambamarca", "Chugur", "Hualgayoc"]},
+    {"nombre": "Jaén", "distritos": ["Bellavista", "Chontali", "Colasay", "Huabal", "Jaén", "Las Pirias", "Pomahuaca", "Pucará", "Sallique", "San Felipe", "San José del Alto", "Santa Rosa"]},
+    {"nombre": "San Ignacio", "distritos": ["Chirinos", "Huarango", "La Coipa", "Namballe", "San Ignacio", "San José de Lourdes", "Tabaconas"]},
+    {"nombre": "San Marcos", "distritos": ["Chancay", "Eduardo Villanueva", "Gregorio Pita", "Ichocán", "José Manuel Quiroz", "José Sabogal", "Pedro Gálvez"]},
+    {"nombre": "San Miguel", "distritos": ["Bolívar", "Calquis", "Catilluc", "El Prado", "La Florida", "Llapa", "Nanchoc", "Niepos", "San Gregorio", "San Miguel", "San Silvestre de Cochán", "Tongod", "Unión Agua Blanca"]},
+    {"nombre": "San Pablo", "distritos": ["San Bernardino", "San Luis", "San Pablo", "Tumbadén"]},
+    {"nombre": "Santa Cruz", "distritos": ["Andabamba", "Catache", "Chancaybaños", "La Esperanza", "Ninabamba", "Pulán", "Santa Cruz", "Saucepampa", "Sexi", "Uticyacu", "Yauyucán"]}
+  ]},
+  {"nombre": "Callao", "provincias": [
+    {"nombre": "Callao", "distritos": ["Bellavista", "Callao", "Carmen de la Legua Reynoso", "La Perla", "La Punta", "Mi Perú", "Ventanilla"]}
+  ]},
+  {"nombre": "Cusco", "provincias": [
+    {"nombre": "Acomayo", "distritos": ["Acomayo", "Acopia", "Acos", "Mosoc Llacta", "Pomacanchi", "Rondocán", "Sangarará"]},
+    {"nombre": "Anta", "distritos": ["Ancahuasi", "Anta", "Cachimayo", "Chinchaypujio", "Huarocondo", "Limatambo", "Mollepata", "Pucyura", "Zurite"]},
+    {"nombre": "Calca", "distritos": ["Calca", "Coya", "Lamay", "Lares", "Pisac", "San Salvador", "Taray", "Yanatile"]},
+    {"nombre": "Canas", "distritos": ["Checca", "Kunturkanki", "Langui", "Layo", "Pampamarca", "Quehue", "Túpac Amaru", "Yanaoca"]},
+    {"nombre": "Canchis", "distritos": ["Checacupe", "Combapata", "Marangani", "Pitumarca", "San Pablo", "San Pedro", "Sicuani", "Tinta"]},
+    {"nombre": "Chumbivilcas", "distritos": ["Capacmarca", "Chamaca", "Colquemarca", "Livitaca", "Llusco", "Quiñota", "Santo Tomás", "Velille"]},
+    {"nombre": "Cusco", "distritos": ["Ccorca", "Cusco", "Poroy", "San Jerónimo", "San Sebastián", "Santiago", "Saylla", "Wanchaq"]},
+    {"nombre": "Espinar", "distritos": ["Alto Pichigua", "Condoroma", "Coporaque", "Espinar", "Ocoruro", "Pallpata", "Pichigua", "Suyckutambo"]},
+    {"nombre": "La Convención", "distritos": ["Cielo Punco", "Echarate", "Huayopata", "Inkawasi", "Kumpirushiato", "Manitea", "Maranura", "Megantoni", "Ocobamba", "Pichari", "Quellouno", "Quimbiri", "Santa Ana", "Santa Teresa", "Unión Asháninka", "Vilcabamba", "Villa Kintiarina", "Villa Virgen"]},
+    {"nombre": "Paruro", "distritos": ["Accha", "Ccapi", "Colcha", "Huanoquite", "Omacha", "Paccaritambo", "Paruro", "Pillpinto", "Yaurisque"]},
+    {"nombre": "Paucartambo", "distritos": ["Caicay", "Challabamba", "Colquepata", "Huancarani", "Kosñipata", "Paucartambo"]},
+    {"nombre": "Quispicanchi", "distritos": ["Andahuaylillas", "Camanti", "Ccarhuayo", "Ccatca", "Cusipata", "Huaro", "Lucre", "Marcapata", "Ocongate", "Oropesa", "Quiquijana", "Urcos"]},
+    {"nombre": "Urubamba", "distritos": ["Chinchero", "Huayllabamba", "Machupicchu", "Maras", "Ollantaytambo", "Urubamba", "Yucay"]}
+  ]},
+  {"nombre": "Huancavelica", "provincias": [
+    {"nombre": "Acobamba", "distritos": ["Acobamba", "Andabamba", "Anta", "Caja", "Marcas", "Paucara", "Pomacocha", "Rosario"]},
+    {"nombre": "Angaraes", "distritos": ["Anchonga", "Callanmarca", "Ccochaccasa", "Chincho", "Congalla", "Huanca-Huanca", "Huayllay Grande", "Julcamarca", "Lircay", "San Antonio de Antaparco", "Santo Tomás de Pata", "Secclla"]},
+    {"nombre": "Castrovirreyna", "distritos": ["Arma", "Aurahua", "Capillas", "Castrovirreyna", "Chupamarca", "Cocas", "Huachos", "Huamatambo", "Mollepampa", "San Juan", "Santa Ana", "Tantara", "Ticrapo"]},
+    {"nombre": "Churcampa", "distritos": ["Anco", "Chinchihuasi", "Churcampa", "Cosme", "El Carmen", "La Merced", "Locroja", "Pachamarca", "Paucarbamba", "San Miguel de Mayocc", "San Pedro de Coris"]},
+    {"nombre": "Huancavelica", "distritos": ["Acobambilla", "Acoria", "Ascensión", "Conayca", "Cuenca", "Huachocolpa", "Huancavelica", "Huando", "Huayllahuara", "Izcuchaca", "Laria", "Manta", "Mariscal Cáceres", "Moya", "Nuevo Occoro", "Palca", "Pilchaca", "Vilca", "Yauli"]},
+    {"nombre": "Huaytará", "distritos": ["Ayavi", "Córdova", "Huayacundo Arma", "Huaytará", "Laramarca", "Ocoyo", "Pilpichaca", "Querco", "Quito-Arma", "San Antonio de Cusicancha", "San Francisco de Sangayaico", "San Isidro", "Santiago de Chocorvos", "Santiago de Quirahuara", "Santo Domingo de Capillas", "Tambo"]},
+    {"nombre": "Tayacaja", "distritos": ["Acostambo", "Acraquia", "Ahuaycha", "Andaymarca", "Cochabamba", "Colcabamba", "Daniel Hernández", "Huachocolpa", "Huaribamba", "Lambras", "Ñahuimpuquio", "Pampas", "Pazos", "Pichos", "Quichuas", "Quishuar", "Roble", "Salcabamba", "Salcahuasi", "San Marcos de Rocchac", "Santiago de Tucuma", "Surcubamba", "Tintay Puncu"]}
+  ]},
+  {"nombre": "Huánuco", "provincias": [
+    {"nombre": "Ambo", "distritos": ["Ambo", "Cayna", "Colpas", "Conchamarca", "Huacar", "San Francisco", "San Rafael", "Tomay Kichwa"]},
+    {"nombre": "Dos de Mayo", "distritos": ["Chuquis", "La Unión", "Marías", "Pachas", "Quivilla", "Ripan", "Shunqui", "Sillapata", "Yanas"]},
+    {"nombre": "Huacaybamba", "distritos": ["Canchabamba", "Cochabamba", "Huacaybamba", "Pinra"]},
+    {"nombre": "Huamalíes", "distritos": ["Arancay", "Chavín de Pariarca", "Jacas Grande", "Jircan", "Llata", "Miraflores", "Monzón", "Punchao", "Puños", "Singa", "Tantamayo"]},
+    {"nombre": "Huánuco", "distritos": ["Amarilis", "Chinchao", "Churubamba", "Huánuco", "Margos", "Pillco Marca", "Quisqui", "San Francisco de Cayrán", "San Pablo de Pillao", "San Pedro de Chaulán", "Santa María del Valle", "Yacus", "Yarumayo"]},
+    {"nombre": "Lauricocha", "distritos": ["Baños", "Jesús", "Jivia", "Queropalca", "Rondos", "San Francisco de Asís", "San Miguel de Cauri"]},
+    {"nombre": "Leoncio Prado", "distritos": ["Castillo Grande", "Daniel Alomias Robles", "Hermílio Valdizán", "José Crespo y Castillo", "Luyando", "Mariano Damaso Beraun", "Pucayacu", "Pueblo Nuevo", "Rupa-Rupa", "Santo Domingo de Anda"]},
+    {"nombre": "Marañón", "distritos": ["Cholon", "Huacrachuco", "La Morada", "San Buenaventura", "Santa Rosa de Alto Yanajanca"]},
+    {"nombre": "Pachitea", "distritos": ["Chaglla", "Molino", "Panao", "Umari"]},
+    {"nombre": "Puerto Inca", "distritos": ["Codo del Pozuzo", "Honoria", "Puerto Inca", "Tournavista", "Yuyapichis"]},
+    {"nombre": "Yarowilca", "distritos": ["Aparicio Pomares", "Cahuac", "Chacabamba", "Chavinillo", "Choras", "Jacas Chico", "Obas", "Pampamarca"]}
+  ]},
+  {"nombre": "Ica", "provincias": [
+    {"nombre": "Chincha", "distritos": ["Alto Larán", "Chavín", "Chincha Alta", "Chincha Baja", "El Carmen", "Grocio Prado", "Pueblo Nuevo", "San Juan de Yánac", "San Pedro de Huacarpana", "Sunampe", "Tambo de Mora"]},
+    {"nombre": "Ica", "distritos": ["Ica", "La Tinguiña", "Los Aquijes", "Ocucaje", "Pachacutec", "Parcona", "Pueblo Nuevo", "Salas", "San José de los Molinos", "San Juan Bautista", "Santiago", "Subtanjalla", "Tate", "Yauca del Rosario"]},
+    {"nombre": "Nazca", "distritos": ["Changuillo", "El Ingenio", "Marcona", "Nazca", "Vista Alegre"]},
+    {"nombre": "Palpa", "distritos": ["Llipata", "Palpa", "Río Grande", "Santa Cruz", "Tibillo"]},
+    {"nombre": "Pisco", "distritos": ["Huancano", "Humay", "Independencia", "Paracas", "Pisco", "San Andrés", "San Clemente", "Túpac Amaru Inca"]}
+  ]},
+  {"nombre": "Junín", "provincias": [
+    {"nombre": "Chanchamayo", "distritos": ["Chanchamayo", "Perené", "Pichanaqui", "San Luis de Shuaro", "San Ramón", "Vitoc"]},
+    {"nombre": "Chupaca", "distritos": ["Ahuac", "Chongos Bajo", "Chupaca", "Huáchac", "Huamancaca Chico", "San Juan de Jarpa", "San Juan de Yscos", "Tres de Diciembre", "Yanacancha"]},
+    {"nombre": "Concepción", "distritos": ["Aco", "Andamarca", "Chambará", "Cochas", "Comas", "Concepción", "Heroínas Toledo", "Manzanares", "Mariscal Castilla", "Matahuasi", "Mito", "Nueve de Julio", "Orcotuna", "San José de Quero", "Santa Rosa de Ocopa"]},
+    {"nombre": "Huancayo", "distritos": ["Carhuacallanga", "Chacapampa", "Chicche", "Chilca", "Chongos Alto", "Chupuro", "Colca", "Cullhuas", "El Tambo", "Huacrapuquio", "Hualhuas", "Huancán", "Huancayo", "Huasicancha", "Huayucachi", "Ingenio", "Pariahuanca", "Pilcomayo", "Pucará", "Quichuay", "Quilcas", "San Agustín", "San Jerónimo de Tunán", "Saño", "Santo Domingo de Acobamba", "Sapallanga", "Sicaya", "Viques"]},
+    {"nombre": "Jauja", "distritos": ["Acolla", "Apata", "Ataura", "Canchayllo", "Curicaca", "El Mantaro", "Huamalí", "Huaripampa", "Huertas", "Janjaillo", "Jauja", "Julcán", "Leonor Ordóñez", "Llocllapampa", "Marco", "Masma", "Masma Chicche", "Molinos", "Monobamba", "Muqui", "Muquiyauyo", "Paca", "Paccha", "Pancán", "Parco", "Pomacancha", "Ricrán", "San Lorenzo", "San Pedro de Chunán", "Sausa", "Sincos", "Tunán Marca", "Yauli", "Yauyos"]},
+    {"nombre": "Junín", "distritos": ["Carhuamayo", "Junín", "Ondores", "Ulcumayo"]},
+    {"nombre": "Satipo", "distritos": ["Coviriali", "Llaylla", "Mazamari", "Pampa Hermosa", "Pangoa", "Río Negro", "Río Tambo", "Satipo", "Vizcatan del Ene"]},
+    {"nombre": "Tarma", "distritos": ["Acobamba", "Huaricolca", "Huasahuasi", "La Unión", "Palca", "Palcamayo", "San Pedro de Cajas", "Tapo", "Tarma"]},
+    {"nombre": "Yauli", "distritos": ["Chacapalpa", "Huay-Huay", "La Oroya", "Marcapomacocha", "Morococha", "Paccha", "Santa Bárbara de Carhuacayán", "Santa Rosa de Sacco", "Suitucancha", "Yauli"]}
+  ]},
+  {"nombre": "La Libertad", "provincias": [
+    {"nombre": "Ascope", "distritos": ["Ascope", "Casa Grande", "Chicama", "Chocope", "Magdalena de Cao", "Paiján", "Rázuri", "Santiago de Cao"]},
+    {"nombre": "Bolívar", "distritos": ["Bambamarca", "Bolívar", "Condormarca", "Longotea", "Uchumarca", "Ucuncha"]},
+    {"nombre": "Chepén", "distritos": ["Chepén", "Pacanga", "Pueblo Nuevo"]},
+    {"nombre": "Gran Chimú", "distritos": ["Cascas", "Lucma", "Marmot", "Sayapullo"]},
+    {"nombre": "Julcán", "distritos": ["Calamarca", "Carabamba", "Huaso", "Julcán"]},
+    {"nombre": "Otuzco", "distritos": ["Agallpampa", "Charat", "Huaranchal", "La Cuesta", "Mache", "Otuzco", "Paranday", "Salpo", "Sinsicap", "Usquil"]},
+    {"nombre": "Pacasmayo", "distritos": ["Guadalupe", "Jequetepeque", "Pacasmayo", "San José", "San Pedro de Lloc"]},
+    {"nombre": "Pataz", "distritos": ["Buldibuyo", "Chillia", "Huancaspata", "Huaylillas", "Huayo", "Ongón", "Parcoy", "Pataz", "Pias", "Santiago de Challas", "Taurija", "Tayabamba", "Urpay"]},
+    {"nombre": "Sánchez Carrión", "distritos": ["Chugay", "Cochorco", "Curgos", "Huamachuco", "Marcabal", "Sanagoran", "Sarín", "Sartimbamba"]},
+    {"nombre": "Santiago de Chuco", "distritos": ["Angasmarca", "Cachicadan", "Mollebamba", "Mollepata", "Quiruvilca", "Santa Cruz de Chuca", "Santiago de Chuco", "Sitabamba"]},
+    {"nombre": "Trujillo", "distritos": ["El Porvenir", "Florencia de Mora", "Huanchaco", "La Esperanza", "Laredo", "Moche", "Poroto", "Salaverry", "Simbal", "Trujillo", "Víctor Larco Herrera"]},
+    {"nombre": "Virú", "distritos": ["Chao", "Guadalupito", "Virú"]}
+  ]},
+  {"nombre": "Lambayeque", "provincias": [
+    {"nombre": "Chiclayo", "distritos": ["Cayaltí", "Chiclayo", "Chongoyape", "Etén", "Etén Puerto", "José Leonardo Ortiz", "La Victoria", "Lagunas", "Monsefú", "Nueva Arica", "Oyotún", "Patapo", "Picsi", "Pimentel", "Pomalca", "Pucalá", "Reque", "Saña", "Santa Rosa", "Tumán"]},
+    {"nombre": "Ferreñafe", "distritos": ["Cañaris", "Ferreñafe", "Incahuasi", "Manuel Antonio Mesones Muro", "Pitipo", "Pueblo Nuevo"]},
+    {"nombre": "Lambayeque", "distritos": ["Chochope", "Illimo", "Jayanca", "Lambayeque", "Mochumi", "Mórrope", "Motupe", "Olmos", "Pacora", "Salas", "San José", "Túcume"]}
+  ]},
+  {"nombre": "Lima", "provincias": [
+    {"nombre": "Barranca", "distritos": ["Barranca", "Paramonga", "Pativilca", "Supe", "Supe Puerto"]},
+    {"nombre": "Cajatambo", "distritos": ["Cajatambo", "Copa", "Gorgor", "Huancapón", "Manas"]},
+    {"nombre": "Cañete", "distritos": ["Asia", "Calango", "Cerro Azul", "Chilca", "Coayllo", "Imperial", "Lunahuana", "Mala", "Nuevo Imperial", "Pacarán", "Quilmana", "San Antonio", "San Luis", "San Vicente de Cañete", "Santa Cruz de Flores", "Zúñiga"]},
+    {"nombre": "Canta", "distritos": ["Arahuay", "Canta", "Huamantanga", "Huaros", "Lachaqui", "San Buenaventura", "Santa Rosa de Quives"]},
+    {"nombre": "Huaral", "distritos": ["Atavillos Alto", "Atavillos Bajo", "Aucallama", "Chancay", "Huaral", "Ihuari", "Lampián", "Pacaraos", "San Miguel de Acos", "Santa Cruz de Andamarca", "Sumbilca", "Veintisiete de Noviembre"]},
+    {"nombre": "Huarochirí", "distritos": ["Antioquía", "Callahuanca", "Carampoma", "Chicla", "Cuenca", "Huachupampa", "Huanza", "Huarochirí", "Lahuaytambo", "Langa", "Laraos", "Mariatana", "Matucana", "Ricardo Palma", "San Andrés de Tupicocha", "San Antonio", "San Bartolomé", "San Damián", "San Juan de Iris", "San Juan de Tantaranche", "San Lorenzo de Quinti", "San Mateo", "San Mateo de Otao", "San Pedro de Casta", "San Pedro de Huancayre", "Sangallaya", "Santa Cruz de Cocachacra", "Santa Eulalia", "Santiago de Anchucaya", "Santiago de Tuna", "Santo Domingo de los Olleros", "Surco"]},
+    {"nombre": "Huaura", "distritos": ["Ámbar", "Caleta de Carquín", "Checras", "Huacho", "Hualmay", "Huaura", "Leoncio Prado", "Paccho", "Santa Leonor", "Santa María", "Sayán", "Vegueta"]},
+    {"nombre": "Lima", "distritos": ["Ancón", "Ate", "Barranco", "Breña", "Carabayllo", "Chaclacayo", "Chorrillos", "Cieneguilla", "Comas", "El Agustino", "Independencia", "Jesús María", "La Molina", "La Victoria", "Lima", "Lince", "Los Olivos", "Lurigancho", "Lurín", "Magdalena del Mar", "Miraflores", "Pachacámac", "Pucusana", "Pueblo Libre", "Puente Piedra", "Punta Hermosa", "Punta Negra", "Rímac", "San Bartolo", "San Borja", "San Isidro", "San Juan de Lurigancho", "San Juan de Miraflores", "San Luis", "San Martín de Porres", "San Miguel", "Santa Anita", "Santa María de Huachipa", "Santa María del Mar", "Santa Rosa", "Santiago de Surco", "Surquillo", "Villa El Salvador", "Villa María del Triunfo"]},
+    {"nombre": "Oyón", "distritos": ["Andajes", "Caujul", "Cochamarca", "Naván", "Oyón", "Pachangara"]},
+    {"nombre": "Yauyos", "distritos": ["Alis", "Ayauca", "Ayaviri", "Azángaro", "Cacra", "Carania", "Catahuasi", "Chocos", "Cochas", "Colonia", "Hongos", "Huampara", "Huancaya", "Huañec", "Huangascar", "Huantan", "Laraos", "Lincha", "Madean", "Miraflores", "Omas", "Putinza", "Quinches", "Quinocay", "San Joaquín", "San Pedro de Pilas", "Tanta", "Tauripampa", "Tomás", "Tupe", "Viñac", "Vitis", "Yauyos"]}
+  ]},
+  {"nombre": "Loreto", "provincias": [
+    {"nombre": "Alto Amazonas", "distritos": ["Balsapuerto", "Jeberos", "Lagunas", "Santa Cruz", "Teniente Cesar López Rojas", "Yurimaguas"]},
+    {"nombre": "Datem del Marañón", "distritos": ["Andoas", "Barranca", "Cahuapanas", "Manseriche", "Morona", "Pastaza"]},
+    {"nombre": "Loreto", "distritos": ["Nauta", "Parinari", "Tigre", "Trompeteros", "Urarinas"]},
+    {"nombre": "Mariscal Ramón Castilla", "distritos": ["Pebas", "Ramón Castilla", "San Pablo", "Yavari"]},
+    {"nombre": "Maynas", "distritos": ["Alto Nanay", "Belén", "Fernando Lores", "Indiana", "Iquitos", "Las Amazonas", "Mazán", "Napo", "Punchana", "Putumayo", "San Juan Bautista", "Teniente Manuel Clavero", "Torres Causana"]},
+    {"nombre": "Putumayo", "distritos": ["Putumayo", "Rosa Panduro", "Teniente Manuel Clavero", "Yaguas"]},
+    {"nombre": "Requena", "distritos": ["Alto Tapiche", "Capelo", "Emilio San Martín", "Jenaro Herrera", "Maquia", "Puinahua", "Requena", "Saquena", "Soplin", "Tapiche", "Yaquerana"]},
+    {"nombre": "Ucayali", "distritos": ["Contamana", "Inahuaya", "Padre Márquez", "Pampa Hermosa", "Sarayacu", "Vargas Guerra"]}
+  ]},
+  {"nombre": "Madre de Dios", "provincias": [
+    {"nombre": "Manu", "distritos": ["Fitzcarrald", "Huepetuhe", "Madre de Dios", "Manu"]},
+    {"nombre": "Tahuamanu", "distritos": ["Iberia", "Iñapari", "Tahuamanu"]},
+    {"nombre": "Tambopata", "distritos": ["Inambari", "Laberinto", "Las Piedras", "Tambopata"]}
+  ]},
+  {"nombre": "Moquegua", "provincias": [
+    {"nombre": "General Sánchez Cerro", "distritos": ["Chojata", "Coalaque", "Ichuña", "La Capilla", "Lloque", "Matalaque", "Omate", "Puquina", "Quinistaquillas", "Ubinas", "Yunga"]},
+    {"nombre": "Ilo", "distritos": ["El Algarrobal", "Ilo", "Pacocha"]},
+    {"nombre": "Mariscal Nieto", "distritos": ["Carumas", "Cuchumbaya", "Moquegua", "Samegua", "San Antonio", "San Cristóbal", "Torata"]}
+  ]},
+  {"nombre": "Pasco", "provincias": [
+    {"nombre": "Daniel Alcides Carrión", "distritos": ["Chacayán", "Goyllarisquizga", "Pàucar", "San Pedro de Pillao", "Santa Ana de Tusi", "Tapuc", "Vilcabamba", "Yanahuanca"]},
+    {"nombre": "Oxapampa", "distritos": ["Chontabamba", "Constitución", "Huancabamba", "Oxapampa", "Palcazu", "Pozuzo", "Puerto Bermúdez", "Villa Rica"]},
+    {"nombre": "Pasco", "distritos": ["Chaupimarca", "Huachón", "Huariaca", "Huayllay", "Ninacaca", "Pallanchacra", "Paucartambo", "San Francisco de Asís de Yarusyacán", "Simon Bolívar", "Ticlacayán", "Tinyahuarco", "Vicco", "Yanacancha"]}
+  ]},
+  {"nombre": "Piura", "provincias": [
+    {"nombre": "Ayabaca", "distritos": ["Ayabaca", "Frías", "Jilili", "Lagunas", "Montero", "Pacaipampa", "Paimas", "Sapillica", "Sicchez", "Suyo"]},
+    {"nombre": "Huancabamba", "distritos": ["Canchaque", "El Carmen de la Frontera", "Huancabamba", "Huarmaca", "Lalaquiz", "San Miguel de El Faique", "Sondor", "Sondorillo"]},
+    {"nombre": "Morropón", "distritos": ["Buenos Aires", "Chalaco", "Chulucanas", "La Matanza", "Morropón", "Salitral", "San Juan de Bigote", "Santa Catalina de Mossa", "Santo Domingo", "Yamango"]},
+    {"nombre": "Paita", "distritos": ["Amotape", "Arenal", "Colán", "La Huaca", "Paita", "Tamarindo", "Vichayal"]},
+    {"nombre": "Piura", "distritos": ["Castilla", "Catacaos", "Cura Mori", "El Tallan", "La Arena", "La Unión", "Las Lomas", "Piura", "Tambo Grande", "Veintiseis de Octubre"]},
+    {"nombre": "Sechura", "distritos": ["Bellavista de la Unión", "Bernal", "Cristo Nos Valga", "Rinconada Llicuar", "Sechura", "Vice"]},
+    {"nombre": "Sullana", "distritos": ["Bellavista", "Ignacio Escudero", "Lancones", "Marcavelica", "Miguel Checa", "Querecotillo", "Salitral", "Sullana"]},
+    {"nombre": "Talara", "distritos": ["El Alto", "La Brea", "Lobitos", "Los Órganos", "Máncora", "Pariñas"]}
+  ]},
+  {"nombre": "Puno", "provincias": [
+    {"nombre": "Azángaro", "distritos": ["Achaya", "Arapa", "Asillo", "Azángaro", "Caminaca", "Chupa", "José Domingo Choquehuanca", "Muñani", "Potoni", "Samán", "San Antón", "San José", "San Juan de Salinas", "Santiago de Pupuja", "Tirapata"]},
+    {"nombre": "Carabaya", "distritos": ["Ajoyani", "Ayapata", "Coasa", "Corani", "Crucero", "Ituata", "Macusani", "Ollachea", "San Gaban", "Usicayos"]},
+    {"nombre": "Chucuito", "distritos": ["Desaguadero", "Huacullani", "Juli", "Kelluyo", "Pisacoma", "Pomata", "Zepita"]},
+    {"nombre": "El Collao", "distritos": ["Capazo", "Conduriri", "Ilave", "Pilcuyo", "Santa Rosa"]},
+    {"nombre": "Huancané", "distritos": ["Cojata", "Huancané", "Huatasani", "Inchupalla", "Pusi", "Rosaspata", "Taraco", "Vilque Chico"]},
+    {"nombre": "Lampa", "distritos": ["Cabanilla", "Calapuja", "Lampa", "Nicasio", "Ocuviri", "Palca", "Paratia", "Pucará", "Santa Lucía", "Vilavila"]},
+    {"nombre": "Melgar", "distritos": ["Antauta", "Ayaviri", "Cupi", "Llalli", "Macari", "Nuñoa", "Orurillo", "Santa Rosa", "Umachiri"]},
+    {"nombre": "Moho", "distritos": ["Conima", "Huayrapata", "Moho", "Tilali"]},
+    {"nombre": "Puno", "distritos": ["Acora", "Amantani", "Atuncolla", "Capachica", "Chucuito", "Coata", "Huata", "Mañazo", "Paucarcolla", "Pichacani", "Platería", "Puno", "San Antonio", "Tiquillaca", "Vilque"]},
+    {"nombre": "San Antonio de Putina", "distritos": ["Ananea", "Pedro Vilca Apaza", "Putina", "Quilcapuncu", "Sina"]},
+    {"nombre": "San Román", "distritos": ["Cabana", "Cabanillas", "Caracoto", "Juliaca", "San Miguel"]},
+    {"nombre": "Sandia", "distritos": ["Alto Inambari", "Cuyocuyo", "Limbani", "Patambuco", "Phara", "Quiaca", "San Juan del Oro", "San Pedro de Putina Punco", "Sandia", "Yanahuaya"]},
+    {"nombre": "Yunguyo", "distritos": ["Anapia", "Copani", "Cuturapi", "Ollaraya", "Tinicachi", "Unicachi", "Yunguyo"]}
+  ]},
+  {"nombre": "San Martín", "provincias": [
+    {"nombre": "Bellavista", "distritos": ["Alto Biavo", "Bajo Biavo", "Bellavista", "Huallaga", "San Pablo", "San Rafael"]},
+    {"nombre": "El Dorado", "distritos": ["Agua Blanca", "San José de Sisa", "San Martín", "Santa Rosa", "Shatoja"]},
+    {"nombre": "Huallaga", "distritos": ["Alto Saposoa", "El Eslabón", "Piscoyacu", "Sacanche", "Saposoa", "Tingo de Saposoa"]},
+    {"nombre": "Lamas", "distritos": ["Alonso de Alvarado", "Barranquita", "Caynarachi", "Cuñumbuqui", "Lamas", "Pinto Recodo", "Rumisapa", "San Roque de Cumbaza", "Shanao", "Tabalosos", "Zapatero"]},
+    {"nombre": "Mariscal Cáceres", "distritos": ["Campanilla", "Huicungo", "Juanjuí", "Pachiza", "Pajarillo"]},
+    {"nombre": "Moyobamba", "distritos": ["Calzada", "Habana", "Jepelacio", "Moyobamba", "Soritor", "Yantalo"]},
+    {"nombre": "Picota", "distritos": ["Buenos Aires", "Caspisapa", "Picota", "Pilluana", "Pucacaca", "San Cristóbal", "San Hilarión", "Shamboyacu", "Tingo de Ponasa", "Tres Unidos"]},
+    {"nombre": "Rioja", "distritos": ["Awajun", "Elías Soplin Vargas", "Nueva Cajamarca", "Pardo Miguel", "Posic", "Rioja", "San Fernando", "Yorongos", "Yuracyacu"]},
+    {"nombre": "San Martín", "distritos": ["Alberto Leveau", "Cacatachi", "Chazuta", "Chipurana", "El Porvenir", "Huimbayoc", "Juan Guerra", "La Banda de Shilcayo", "Morales", "Papaplaya", "San Antonio", "Sauce", "Shapaja", "Tarapoto"]},
+    {"nombre": "Tocache", "distritos": ["Nuevo Progreso", "Pólvora", "Santa Lucía", "Shunte", "Tocache", "Uchiza"]}
+  ]},
+  {"nombre": "Tacna", "provincias": [
+    {"nombre": "Candarave", "distritos": ["Cairani", "Camilaca", "Candarave", "Curibaya", "Huanuara", "Quilahuani"]},
+    {"nombre": "Jorge Basadre", "distritos": ["Ilabaya", "Ite", "Locumba"]},
+    {"nombre": "Tacna", "distritos": ["Alto de la Alianza", "Calana", "Ciudad Nueva", "Coronel Gregorio Albarracín Lanchipa", "Inclan", "La Yarada los Palos", "Pachia", "Palca", "Pocollay", "Sama", "Tacna"]},
+    {"nombre": "Tarata", "distritos": ["Estique", "Estique-Pampa", "Héroes Albarracín Chucatamani", "Sitajara", "Susapaya", "Tarata", "Tarucachi", "Ticaco"]}
+  ]},
+  {"nombre": "Tumbes", "provincias": [
+    {"nombre": "Contralmirante Villar", "distritos": ["Canoas de Punta Sal", "Casitas", "Zorritos"]},
+    {"nombre": "Tumbes", "distritos": ["Corrales", "La Cruz", "Pampas de Hospital", "San Jacinto", "San Juan de la Virgen", "Tumbes"]},
+    {"nombre": "Zarumilla", "distritos": ["Aguas Verdes", "Matapalo", "Papayal", "Zarumilla"]}
+  ]},
+  {"nombre": "Ucayali", "provincias": [
+    {"nombre": "Atalaya", "distritos": ["Raymondi", "Sepahua", "Tahuania", "Yurua"]},
+    {"nombre": "Coronel Portillo", "distritos": ["Calleria", "Campoverde", "Iparia", "Manantay", "Masisea", "Nueva Requena", "Yarinacocha"]},
+    {"nombre": "Padre Abad", "distritos": ["Alexander Von Humboldt", "Boqueron", "Curimaná", "Huipoca", "Irazola", "Neshuya", "Padre Abad"]},
+    {"nombre": "Purús", "distritos": ["Purús"]}
+  ]}
+]

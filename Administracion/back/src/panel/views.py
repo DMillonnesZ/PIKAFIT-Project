@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from cuenta.alcance import es_general
 from cuenta.permisos import EsAdministradorGimnasio
 
 from . import services
@@ -19,6 +20,6 @@ class ResumenPanelView(APIView):
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
     def get(self, request):
-        datos = services.resumen()
+        datos = services.resumen(general=es_general(request.user))
         datos["actividad_reciente"] = ActividadSerializer(datos["actividad_reciente"], many=True).data
         return Response(datos, status=status.HTTP_200_OK)

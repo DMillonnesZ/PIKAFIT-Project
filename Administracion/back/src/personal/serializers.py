@@ -57,6 +57,8 @@ class CrearPersonalSerializer(serializers.Serializer):
     )
     rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
     clinica_id = ClinicaIdField(required=False, allow_null=True)
+    # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
+    sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
     def validate(self, attrs):
         attrs["nombres"] = " ".join(attrs["nombres"].split())
@@ -72,6 +74,8 @@ class EditarPersonalSerializer(serializers.Serializer):
     dni = serializers.RegexField(r"^\d{8}$", error_messages=DNI)
     rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
     clinica_id = ClinicaIdField(required=False, allow_null=True)
+    # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
+    sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -106,5 +110,14 @@ class PersonalSerializer(serializers.Serializer):
     ultimo_acceso = FechaHoraUTCField(source="last_login", read_only=True)
     fecha_creacion = FechaHoraUTCField(read_only=True)
 
+    sede = serializers.SerializerMethodField()
+
     def get_clinica_id(self, obj):
         return str(obj.clinica_id) if obj.clinica_id else None
+
+    def get_sede(self, obj):
+        """{identificador, nombre, principal} de su sede, o null. Las sedes llegan en el contexto (una consulta)."""
+        sede = self.context.get("sedes", {}).get(obj.sede_id) if obj.sede_id else None
+        if sede is None:
+            return None
+        return {"identificador": sede.identificador, "nombre": sede.nombre, "principal": sede.principal}

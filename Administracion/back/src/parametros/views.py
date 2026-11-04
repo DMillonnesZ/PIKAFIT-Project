@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.permisos import EsAdministradorGimnasio
+from cuenta.permisos import EsAdministradorGeneral
 
 from . import services
 from .serializers import ActualizarParametroSerializer, ActualizarParametrosSerializer, ParametroSerializer
@@ -16,10 +16,10 @@ class ParametrosView(APIView):
     """
     GET   /api/v1/parametros   Lista los parámetros con su valor vigente y su grupo.
     PATCH /api/v1/parametros   Guarda varios a la vez, todo o nada (el "Guardar" de una sección).
-    Solo el administrador del gimnasio.
+    Solo la administración general del gimnasio.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def get(self, request):
         return Response(ParametroSerializer(services.listar_parametros(), many=True).data, status=status.HTTP_200_OK)
@@ -35,7 +35,7 @@ class ParametrosView(APIView):
 class ParametroView(APIView):
     """PATCH /api/v1/parametros/<clave>   Cambia el valor de un parámetro dentro de su rango (solo administrador del gimnasio)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def patch(self, request, clave):
         definicion = services.obtener_definicion(clave)  # clave inexistente: 404 antes de revisar el cuerpo

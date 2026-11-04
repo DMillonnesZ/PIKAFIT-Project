@@ -9,6 +9,7 @@ import logging
 
 from rest_framework.permissions import BasePermission
 
+from .alcance import es_general
 from .roles import Rol
 
 # Los accesos denegados quedan en el log de seguridad: solo código de cuenta, rol, método y ruta
@@ -35,6 +36,23 @@ class TieneRol(BasePermission):
 
 
 class EsAdministradorGimnasio(TieneRol):
-    """Solo el administrador del gimnasio: parámetros, cuentas, planes, máquinas, sedes y clínicas."""
+    """Cualquier administrador del gimnasio, general o de sede (cada servicio filtra por su sede)."""
 
     roles_permitidos = frozenset({Rol.ADMINISTRADOR_GIMNASIO})
+
+
+class EsAdministradorGeneral(EsAdministradorGimnasio):
+    """Solo la administración general (sede principal): parámetros, personal, gestión de sedes y clínicas."""
+
+    message = "Esta sección es solo para la administración general del gimnasio."
+
+    def has_permission(self, request, view) -> bool:
+        if not super().has_permission(request, view):
+            return False
+        if es_general(request.user):
+            return True
+        seguridad.warning(
+            "Acceso denegado: la cuenta %s (administrador de sede) intentó %s %s",
+            request.user.codigo, request.method, request.path,
+        )
+        return False

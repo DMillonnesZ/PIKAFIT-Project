@@ -19,6 +19,15 @@ class TipoEvento(models.TextChoices):
     DESACTIVACION_CUENTA = "desactivacion_cuenta", "Desactivación de cuenta"
     REACTIVACION_CUENTA = "reactivacion_cuenta", "Reactivación de cuenta"
     ELIMINACION_CUENTA = "eliminacion_cuenta", "Eliminación de cuenta"  # se quita de la lista; el historial queda
+    ASIGNACION_SEDE = "asignacion_sede", "Asignación de sede"  # sede (alcance) de un administrador del gimnasio
+    # Sedes (HU-010): en estos eventos "afectado" es el código público de la sede
+    ALTA_SEDE = "alta_sede", "Alta de sede"
+    CAMBIO_DATOS_SEDE = "cambio_datos_sede", "Cambio de datos de sede"
+    CAMBIO_FOTO_SEDE = "cambio_foto_sede", "Cambio de foto de sede"
+    DESACTIVACION_SEDE = "desactivacion_sede", "Desactivación de sede"
+    REACTIVACION_SEDE = "reactivacion_sede", "Reactivación de sede"
+    CAMBIO_SEDE_PRINCIPAL = "cambio_sede_principal", "Cambio de sede principal"
+    ELIMINACION_SEDE = "eliminacion_sede", "Eliminación de sede"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 
@@ -33,7 +42,7 @@ class RegistroBitacora(models.Model):
     # Quién lo hizo: código público fijo y una copia del nombre de ese momento (aunque después cambie)
     realizado_por = models.CharField(max_length=LONGITUD_CODIGO)
     realizado_por_nombre = models.CharField(max_length=170)
-    # Qué se afectó: la clave del parámetro o el código público de la cuenta del personal
+    # Qué se afectó: la clave del parámetro o el código público de la cuenta del personal o de la sede
     afectado = models.CharField(max_length=100)
     valor_anterior = models.CharField(max_length=200, blank=True)
     valor_nuevo = models.CharField(max_length=200)

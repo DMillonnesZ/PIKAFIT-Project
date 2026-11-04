@@ -9,6 +9,7 @@ from cuenta.roles import Rol
 from cuenta.tests import datos as datos_cuenta
 from panel import services
 from parametros.catalogo import CLAVE_INTENTOS_INICIO_SESION
+from sedes.models import Sede
 
 
 def cambio(afectado=CLAVE_INTENTOS_INICIO_SESION, anterior="5", nuevo="3", hace_minutos=0,
@@ -62,6 +63,15 @@ class ActividadRecienteTests(TestCase):
             "Registró a Laura Martínez como Administrador del gimnasio",
         ])
 
+    def test_describe_los_eventos_de_sedes_con_el_nombre_actual(self):
+        sede = Sede.objects.create(nombre="Surco", direccion="Av. 1", departamento="Lima", provincia="Lima",
+                                   distrito="Surco", telefono="987654321", hora_apertura="06:00",
+                                   hora_cierre="22:00")
+        cambio(afectado=sede.codigo, anterior="", nuevo="Surco", tipo=TipoEvento.ALTA_SEDE, hace_minutos=1)
+        cambio(afectado=sede.codigo, anterior="Surco", nuevo="Surco", tipo=TipoEvento.CAMBIO_SEDE_PRINCIPAL)
+        acciones = [evento["accion"] for evento in services.actividad_reciente()]
+        self.assertEqual(acciones, ["Marcó la sede Surco como principal", "Registró la sede Surco"])
+
     def test_sin_eventos_la_lista_esta_vacia(self):
         self.assertEqual(services.actividad_reciente(), [])
 
@@ -69,6 +79,19 @@ class ActividadRecienteTests(TestCase):
 class ResumenTests(TestCase):
     def test_los_bloques_sin_modulo_llegan_vacios(self):
         datos = services.resumen()
-        self.assertEqual(set(datos), {"actividad_reciente", *services.BLOQUES_PENDIENTES})
+        self.assertEqual(set(datos), {"actividad_reciente", "estadisticas", *services.BLOQUES_PENDIENTES})
         for bloque in services.BLOQUES_PENDIENTES:
             self.assertIsNone(datos[bloque])
+
+    def test_las_estadisticas_cuentan_las_sedes_activas(self):
+        Sede.objects.create(nombre="Centro", direccion="Av. 1", departamento="Lima", provincia="Lima",
+                            distrito="Lima", telefono="987654321", hora_apertura="06:00", hora_cierre="22:00")
+        Sede.objects.create(nombre="Norte", direccion="Av. 2", departamento="Lima", provincia="Lima",
+                            distrito="Comas", telefono="987654321", hora_apertura="06:00", hora_cierre="22:00",
+                            activa=False)
+        estadisticas = services.resumen()["estadisticas"]
+        self.assertEqual(estadisticas["sedes_activas"], 1)
+        self.assertIsNone(estadisticas["planes_activos"])
+
+    def test_el_admin_de_sede_no_recibe_la_actividad(self):
+        self.assertEqual(services.resumen(general=False)["actividad_reciente"], [])

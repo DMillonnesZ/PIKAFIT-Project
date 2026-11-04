@@ -6,7 +6,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.permisos import EsAdministradorGimnasio
+from cuenta.permisos import EsAdministradorGeneral
+from sedes.models import Sede
 
 from . import services
 from .serializers import (
@@ -17,6 +18,12 @@ from .serializers import (
 )
 
 MENSAJE_REENVIO = "Enviamos un nuevo código de activación al correo de la cuenta."
+
+
+def _salida(cuentas, many=False):
+    """Serializa con el nombre de su sede (todas las sedes en una sola consulta)."""
+    contexto = {"sedes": {sede.pk: sede for sede in Sede.objects.filter(eliminada=False)}}
+    return PersonalSerializer(cuentas, many=many, context=contexto).data
 
 
 def _validar(serializer_class, request) -> dict[str, Any]:
@@ -30,31 +37,31 @@ class PersonalView(APIView):
     """
     GET  /api/v1/personal   Lista el personal del gimnasio y de las clínicas.
     POST /api/v1/personal   Registra una cuenta y envía su código de activación (HU-007).
-    Solo el administrador del gimnasio.
+    Solo la administración general del gimnasio.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def get(self, request):
-        return Response(PersonalSerializer(services.listar(), many=True).data, status=status.HTTP_200_OK)
+        return Response(_salida(services.listar(), many=True), status=status.HTTP_200_OK)
 
     def post(self, request):
         cuenta = services.crear(_validar(CrearPersonalSerializer, request), request.user)
-        return Response(PersonalSerializer(cuenta).data, status=status.HTTP_201_CREATED)
+        return Response(_salida(cuenta), status=status.HTTP_201_CREATED)
 
 
 class MiembroPersonalView(APIView):
     """
     PATCH  /api/v1/personal/<identificador>   Cambia datos o rol (HU-005).
     DELETE /api/v1/personal/<identificador>   La quita de la lista y le impide entrar; el historial se conserva.
-    Solo el administrador del gimnasio.
+    Solo la administración general del gimnasio.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def patch(self, request, identificador):
         cuenta = services.editar(identificador, _validar(EditarPersonalSerializer, request), request.user)
-        return Response(PersonalSerializer(cuenta).data, status=status.HTTP_200_OK)
+        return Response(_salida(cuenta), status=status.HTTP_200_OK)
 
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
@@ -64,18 +71,18 @@ class MiembroPersonalView(APIView):
 class EstadoPersonalView(APIView):
     """PATCH /api/v1/personal/<identificador>/estado   Activa o desactiva la cuenta (nunca se elimina)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoSerializer, request)
         cuenta = services.cambiar_estado(identificador, datos["activo"], request.user)
-        return Response(PersonalSerializer(cuenta).data, status=status.HTTP_200_OK)
+        return Response(_salida(cuenta), status=status.HTTP_200_OK)
 
 
 class CodigoActivacionView(APIView):
     """POST /api/v1/personal/<identificador>/codigo-activacion   Reenvía el código a una cuenta pendiente."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
     def post(self, request, identificador):
         tiempos = services.reenviar_activacion(identificador, request.user)

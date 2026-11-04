@@ -52,6 +52,37 @@ class ConflictoException(NegocioException):
     mensaje = "La operación entra en conflicto con el estado actual del recurso."
 
 
+class DatoDuplicado(ConflictoException):
+    """Un dato que debe ser único (correo, DNI, nombre de sede…) ya está registrado: el mensaje va bajo ese campo."""
+
+    codigo = "DATO_DUPLICADO"
+    mensaje = "Ya existe un registro con ese dato. Revisa los campos indicados."
+
+    def __init__(self, campo, mensaje_campo):
+        super().__init__(errores={campo: [mensaje_campo]})
+
+
+class OperacionNoPermitida(NegocioException):
+    """La acción es válida en general pero no sobre este registro (la propia cuenta, la sede principal…)."""
+
+    estado = 409
+    codigo = "OPERACION_NO_PERMITIDA"
+
+
+class SinPermiso(NegocioException):
+    """Con sesión y con el rol, pero el registro es de otra sede o clínica (HU-006)."""
+
+    estado = 403
+    codigo = "SIN_PERMISO"
+    mensaje = "No tienes permisos para realizar esta acción."
+
+
+class ArchivoMuyGrande(NegocioException):
+    estado = 413
+    codigo = "ARCHIVO_MUY_GRANDE"
+    mensaje = "El archivo es demasiado grande."
+
+
 class ServicioNoDisponible(NegocioException):
     """Un servicio externo (correo, LLM, push) no respondió. Nunca se devuelven datos parciales."""
 
@@ -152,4 +183,4 @@ def ruta_no_encontrada(request, exception=None):
 def error_interno(request):
     """Error no controlado fuera de DRF: responde JSON sin exponer detalles internos."""
     cuerpo = _cuerpo(500, "ERROR_INTERNO", MENSAJE_ERROR_INTERNO, request)
-    return JsonResponse(cuerpo, status=500, json_dumps_params={"ensure_ascii": False})
+    return JsonResponse(cuerpo, status=500, json_dumps_params={"ensure_ascii": False})

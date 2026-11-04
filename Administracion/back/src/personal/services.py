@@ -21,6 +21,9 @@ from core.identificadores import extraer_codigo
 from cuenta import services as cuenta_services
 from cuenta.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
 from cuenta.roles import ROLES_CLINICA, Rol
+from sedes.models import Sede
+
+from sedes import services as sedes
 
 from .excepciones import DatoDuplicado, OperacionNoPermitida
 
@@ -64,6 +67,29 @@ def _validar_clinica(rol, clinica_id):
     raise ValidationError({"clinica_id": [MENSAJE_SIN_CLINICAS]})
 
 
+def _resolver_sede(rol, identificador_sede):
+    """
+    Sede (alcance) de un administrador del gimnasio. Obligatoria cuando ya hay sedes activas; mientras no existan,
+    la cuenta queda sin sede (acceso total). El personal de clínica no tiene sede.
+    """
+    if rol != Rol.ADMINISTRADOR_GIMNASIO:
+        if identificador_sede:
+            raise ValidationError({"sede": ["Solo los administradores del gimnasio tienen sede."]})
+        return None
+    if not identificador_sede:
+        if sedes.hay_sedes_activas():
+            raise ValidationError({"sede": ["Elige la sede de este administrador."]})
+        return None
+    return sedes.sede_asignable(identificador_sede)
+
+
+def _nombre_sede(sede_id):
+    if sede_id is None:
+        return "Sin sede (acceso total)"
+    sede = Sede.objects.filter(pk=sede_id).first()
+    return sede.nombre if sede else "Sede eliminada"
+
+
 def _no_sobre_si_mismo(cuenta, realizado_por, mensaje):
     if cuenta.pk == realizado_por.pk:
         raise OperacionNoPermitida(mensaje)
@@ -88,6 +114,7 @@ def crear(datos: dict[str, Any], realizado_por) -> Administrador:
     correo = datos["correo"].strip().lower()
     _validar_unicos(correo=correo, dni=datos["dni"])
     _validar_clinica(datos["rol"], datos.get("clinica_id"))
+    sede = _resolver_sede(datos["rol"], datos.get("sede"))
 
     cuenta = Administrador.objects.create_user(
         correo=correo,
@@ -97,6 +124,7 @@ def crear(datos: dict[str, Any], realizado_por) -> Administrador:
         dni=datos["dni"],
         rol=datos["rol"],
         clinica_id=datos.get("clinica_id"),
+        sede_id=sede.pk if sede else None,
     )
     try:
         bitacora.registrar(TipoEvento.ALTA_PERSONAL, realizado_por, cuenta.codigo, "", cuenta.rol)
@@ -113,11 +141,11 @@ def crear(datos: dict[str, Any], realizado_por) -> Administrador:
 # Edición: datos y rol (HU-005)
 def editar(identificador, datos: dict[str, Any], realizado_por) -> Administrador:
     """
-    Cambia nombres, apellidos, DNI, rol o clínica. El correo no se edita: es con lo que se inicia sesión.
+    Cambia nombres, apellidos, DNI, rol, clínica o sede. El correo no se edita: es con lo que se inicia sesión.
     El nuevo rol rige desde la siguiente petición de esa persona: los permisos leen el rol de la base, no del token.
     """
     cuenta = _obtener(identificador)
-    anteriores = {campo: getattr(cuenta, campo) for campo in (*CAMPOS_DATOS, "rol", "clinica_id")}
+    anteriores = {campo: getattr(cuenta, campo) for campo in (*CAMPOS_DATOS, "rol", "clinica_id", "sede_id")}
 
     nuevo_rol = datos.get("rol", cuenta.rol)
     cambia_rol = nuevo_rol != cuenta.rol
@@ -128,6 +156,18 @@ def editar(identificador, datos: dict[str, Any], realizado_por) -> Administrador
         _validar_clinica(nuevo_rol, datos.get("clinica_id", cuenta.clinica_id))
     if datos.get("dni") and datos["dni"] != cuenta.dni:
         _validar_unicos(dni=datos["dni"], excluir=cuenta)
+    # Sede: se resuelve si la envían o si cambia el rol (al pasar a clínica se quita)
+    nueva_sede_id = cuenta.sede_id
+    if "sede" in datos or cambia_rol:
+        identificador_sede = datos.get("sede") if "sede" in datos else None
+        if nuevo_rol == Rol.ADMINISTRADOR_GIMNASIO and "sede" not in datos:
+            nueva_sede_id = cuenta.sede_id  # sigue con la que tenía
+        else:
+            sede = _resolver_sede(nuevo_rol, identificador_sede)
+            nueva_sede_id = sede.pk if sede else None
+    cambia_sede = nueva_sede_id != cuenta.sede_id
+    if cambia_sede:
+        _no_sobre_si_mismo(cuenta, realizado_por, "No puedes cambiar tu propia sede.")
 
     for campo in CAMPOS_DATOS:
         if campo in datos:
@@ -137,9 +177,11 @@ def editar(identificador, datos: dict[str, Any], realizado_por) -> Administrador
         cuenta.clinica_id = None
     elif "clinica_id" in datos:
         cuenta.clinica_id = datos["clinica_id"]
+    cuenta.sede_id = nueva_sede_id
 
     datos_cambiados = [campo for campo in CAMPOS_DATOS if getattr(cuenta, campo) != anteriores[campo]]
-    if not cambia_rol and not datos_cambiados and cuenta.clinica_id == anteriores["clinica_id"]:
+    if (not cambia_rol and not cambia_sede and not datos_cambiados
+            and cuenta.clinica_id == anteriores["clinica_id"]):
         return cuenta  # nada que guardar ni registrar
 
     cuenta.full_clean(exclude=["password"])
@@ -147,6 +189,9 @@ def editar(identificador, datos: dict[str, Any], realizado_por) -> Administrador
     try:
         if cambia_rol:
             bitacora.registrar(TipoEvento.CAMBIO_ROL, realizado_por, cuenta.codigo, anteriores["rol"], cuenta.rol)
+        if cambia_sede:
+            bitacora.registrar(TipoEvento.ASIGNACION_SEDE, realizado_por, cuenta.codigo,
+                               _nombre_sede(anteriores["sede_id"]), _nombre_sede(cuenta.sede_id))
         if datos_cambiados:
             antes = "; ".join(f"{campo}: {anteriores[campo]}" for campo in datos_cambiados)
             despues = "; ".join(f"{campo}: {getattr(cuenta, campo)}" for campo in datos_cambiados)

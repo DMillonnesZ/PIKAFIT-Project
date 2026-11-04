@@ -24,6 +24,8 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     rol = models.CharField(max_length=30, choices=Rol.choices)
     # Referencia a "clinicas". Su existencia la valida el módulo clinica.
     clinica_id = ObjectIdField(null=True, blank=True)
+    # Solo administradores del gimnasio: su sede define su alcance (ver cuenta.alcance). Vacía = acceso total.
+    sede_id = ObjectIdField(null=True, blank=True)
     activo = models.BooleanField(default=True)
     # Eliminada desde el panel (HU-007): ya no se lista ni puede entrar, pero el documento y su historial se conservan.
     # Al eliminarla se liberan su correo y su DNI para poder registrar de nuevo a la persona (ver personal.services).
@@ -99,6 +101,8 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
             raise ValidationError({"clinica_id": "El rol seleccionado requiere una clínica asignada."})
         if self.rol == Rol.ADMINISTRADOR_GIMNASIO and self.clinica_id:
             raise ValidationError({"clinica_id": "El administrador del gimnasio no puede estar asignado a una clínica."})
+        if self.rol in ROLES_CLINICA and self.sede_id:
+            raise ValidationError({"sede": "El personal de clínica no tiene sede del gimnasio."})
 
 
 class CodigoRecuperacion(models.Model):
