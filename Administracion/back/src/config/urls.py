@@ -9,6 +9,7 @@ urlpatterns = [
     path("api/v1/", include("panel.urls")),
     path("api/v1/", include("personal.urls")),
     path("api/v1/", include("sedes.urls")),
+    path("api/v1/", include("clinicas.urls")),
 ]
 
 # Errores fuera de DRF (URL inexistente o fallo no controlado) con el mismo formato JSON de la API

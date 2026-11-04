@@ -10,6 +10,7 @@ from typing import Any
 from bitacora.models import RegistroBitacora, TipoEvento
 from cuenta.models import Administrador
 from cuenta.roles import Rol
+from clinicas.models import Clinica
 from sedes.models import Sede
 from parametros.catalogo import CATALOGO_POR_CLAVE
 
@@ -42,6 +43,7 @@ TEXTOS_PERSONAL = {
     TipoEvento.REACTIVACION_CUENTA: lambda nombre, r: f"Reactivó la cuenta de {nombre}",
     TipoEvento.ELIMINACION_CUENTA: lambda nombre, r: f"Eliminó la cuenta de {nombre}",
     TipoEvento.ASIGNACION_SEDE: lambda nombre, r: f"Asignó a {nombre} a {r.valor_nuevo}",
+    TipoEvento.ASIGNACION_CLINICA: lambda nombre, r: f"Asignó a {nombre} a la clínica {r.valor_nuevo}",
     TipoEvento.REENVIO_ACTIVACION: lambda nombre, r: f"Reenvió el código de activación a {nombre}",
     TipoEvento.ACTIVACION_CUENTA: lambda nombre, r: "Activó su cuenta",
 }
@@ -57,11 +59,21 @@ TEXTOS_SEDE = {
     TipoEvento.ELIMINACION_SEDE: lambda nombre, r: f"Eliminó la sede {nombre}",
 }
 
+# Eventos de clínicas: el texto lleva el nombre actual de la clínica (en la bitácora se guarda su código)
+TEXTOS_CLINICA = {
+    TipoEvento.ALTA_CLINICA: lambda nombre, r: f"Registró la clínica {nombre}",
+    TipoEvento.CAMBIO_DATOS_CLINICA: lambda nombre, r: f"Actualizó la clínica {nombre}",
+    TipoEvento.CAMBIO_FOTO_CLINICA: lambda nombre, r: f"Cambió la foto de la clínica {nombre}",
+    TipoEvento.DESACTIVACION_CLINICA: lambda nombre, r: f"Desactivó la clínica {nombre}",
+    TipoEvento.REACTIVACION_CLINICA: lambda nombre, r: f"Reactivó la clínica {nombre}",
+    TipoEvento.ELIMINACION_CLINICA: lambda nombre, r: f"Eliminó la clínica {nombre}",
+}
+
 
 def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None) -> str:
     """
     Texto corto de lo que se hizo, para la tabla de actividad reciente.
-    nombres: código de cuenta o de sede -> nombre actual, para los eventos del personal y de las sedes.
+    nombres: código de cuenta, sede o clínica -> nombre actual, para los eventos del personal, sedes y clínicas.
     """
     if registro.tipo in TEXTOS_PERSONAL:
         nombre = (nombres or {}).get(registro.afectado, "una cuenta")
@@ -69,6 +81,9 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     if registro.tipo in TEXTOS_SEDE:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_SEDE[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_CLINICA:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_CLINICA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
         definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
         # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
@@ -85,11 +100,14 @@ def actividad_reciente() -> list[dict[str, Any]]:
     registros = list(RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD])
     codigos = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PERSONAL}
     codigos_sedes = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SEDE}
+    codigos_clinicas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_CLINICA}
     nombres = {
         cuenta.codigo: cuenta.nombre_completo for cuenta in Administrador.objects.filter(codigo__in=codigos)
     } if codigos else {}
     if codigos_sedes:
         nombres.update({sede.codigo: sede.nombre for sede in Sede.objects.filter(codigo__in=codigos_sedes)})
+    if codigos_clinicas:
+        nombres.update({c.codigo: c.nombre for c in Clinica.objects.filter(codigo__in=codigos_clinicas)})
     return [
         {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro, nombres)}
         for registro in registros
@@ -103,7 +121,7 @@ def estadisticas() -> dict[str, int | None]:
     """
     return {
         "sedes_activas": Sede.objects.filter(eliminada=False, activa=True).count(),
-        "clinicas_afiliadas": None,  # HU-010 (clínicas)
+        "clinicas_afiliadas": Clinica.objects.filter(eliminada=False, activa=True).count(),
         "maquinas_mantenimiento": None,  # HU-015
         "planes_activos": None,  # HU-057
     }

@@ -48,3 +48,19 @@ def normalizar(departamento: str, provincia: str, distrito: str) -> tuple[str, s
     if encontrado_dist is None:
         raise ValueError("distrito", f"Elige un distrito de la provincia {encontrada_prov['nombre']}.")
     return encontrado_dep["nombre"], encontrada_prov["nombre"], encontrado_dist
+
+
+def aplicar(objeto) -> None:
+    """
+    Deja departamento, provincia y distrito del objeto (sede o clínica) con su nombre oficial,
+    o lanza un error de datos bajo el campo que no corresponde.
+    """
+    from rest_framework.exceptions import ValidationError
+
+    try:
+        objeto.departamento, objeto.provincia, objeto.distrito = normalizar(
+            objeto.departamento, objeto.provincia, objeto.distrito
+        )
+    except ValueError as error:
+        campo, mensaje = error.args
+        raise ValidationError({campo: [mensaje]}) from None

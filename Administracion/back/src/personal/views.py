@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from cuenta.permisos import EsAdministradorGeneral
+from clinicas.models import Clinica
 from sedes.models import Sede
 
 from . import services
@@ -21,8 +22,11 @@ MENSAJE_REENVIO = "Enviamos un nuevo código de activación al correo de la cuen
 
 
 def _salida(cuentas, many=False):
-    """Serializa con el nombre de su sede (todas las sedes en una sola consulta)."""
-    contexto = {"sedes": {sede.pk: sede for sede in Sede.objects.filter(eliminada=False)}}
+    """Serializa con el nombre de su sede o clínica (cada colección en una sola consulta)."""
+    contexto = {
+        "sedes": {sede.pk: sede for sede in Sede.objects.filter(eliminada=False)},
+        "clinicas": {clinica.pk: clinica for clinica in Clinica.objects.all()},
+    }
     return PersonalSerializer(cuentas, many=many, context=contexto).data
 
 

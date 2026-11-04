@@ -67,7 +67,9 @@ class AdministradorSerializer(serializers.Serializer):
 
     def get_organizacion(self, obj):
         if obj.clinica_id:
-            return {"tipo": "clinica", "clinica_id": str(obj.clinica_id)}
+            from clinicas.services import resumen_de  # import tardío: clinicas también usa cuenta
+
+            return {"tipo": "clinica", "clinica_id": str(obj.clinica_id), "clinica": resumen_de(obj.clinica_id)}
         # Gimnasio: alcance general (sede principal o sin sede) o de una sede; el front arma el menú con esto
         principal = sede_principal()
         sede = None

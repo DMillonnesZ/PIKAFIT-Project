@@ -20,6 +20,7 @@ class TipoEvento(models.TextChoices):
     REACTIVACION_CUENTA = "reactivacion_cuenta", "Reactivación de cuenta"
     ELIMINACION_CUENTA = "eliminacion_cuenta", "Eliminación de cuenta"  # se quita de la lista; el historial queda
     ASIGNACION_SEDE = "asignacion_sede", "Asignación de sede"  # sede (alcance) de un administrador del gimnasio
+    ASIGNACION_CLINICA = "asignacion_clinica", "Asignación de clínica"  # clínica del personal de clínica
     # Sedes (HU-010): en estos eventos "afectado" es el código público de la sede
     ALTA_SEDE = "alta_sede", "Alta de sede"
     CAMBIO_DATOS_SEDE = "cambio_datos_sede", "Cambio de datos de sede"
@@ -28,6 +29,13 @@ class TipoEvento(models.TextChoices):
     REACTIVACION_SEDE = "reactivacion_sede", "Reactivación de sede"
     CAMBIO_SEDE_PRINCIPAL = "cambio_sede_principal", "Cambio de sede principal"
     ELIMINACION_SEDE = "eliminacion_sede", "Eliminación de sede"
+    # Clínicas afiliadas (HU-010): en estos eventos "afectado" es el código público de la clínica
+    ALTA_CLINICA = "alta_clinica", "Alta de clínica"
+    CAMBIO_DATOS_CLINICA = "cambio_datos_clinica", "Cambio de datos de clínica"
+    CAMBIO_FOTO_CLINICA = "cambio_foto_clinica", "Cambio de foto de clínica"
+    DESACTIVACION_CLINICA = "desactivacion_clinica", "Desactivación de clínica"
+    REACTIVACION_CLINICA = "reactivacion_clinica", "Reactivación de clínica"
+    ELIMINACION_CLINICA = "eliminacion_clinica", "Eliminación de clínica"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 

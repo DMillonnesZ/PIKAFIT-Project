@@ -9,13 +9,14 @@ import re
 from unittest import mock
 
 from bitacora.models import RegistroBitacora, TipoEvento
+from clinicas.models import Clinica
 from cuenta.models import Administrador
 from cuenta.roles import Rol
 from cuenta.tests import datos
 from cuenta.tests.test_api import PruebaApi
 
 URL_PERSONAL = "/api/v1/personal"
-CLAVES_PERSONAL = {"identificador", "nombres", "apellidos", "correo", "dni", "rol", "clinica_id", "sede", "estado",
+CLAVES_PERSONAL = {"identificador", "nombres", "apellidos", "correo", "dni", "rol", "clinica", "sede", "estado",
                    "ultimo_acceso", "fecha_creacion"}
 NUEVO = {
     "nombres": "  Laura   Sofía ",
@@ -52,6 +53,15 @@ class PruebaPersonalApi(PruebaApi):
     def otro_administrador(self, **cambios):
         valores = {"correo": "otro.admin@pikafit.pe", "nombres": "Carlos", "apellidos": "Ramírez", "dni": "11223344"}
         return datos.guardar(datos.administrador(**{**valores, **cambios}))
+
+    def clinica(self, nombre="Clínica Vida", activa=True):
+        """Clínica afiliada guardada directo en la base (HU-010)."""
+        return Clinica.objects.create(
+            nombre=nombre, ruc="20100047218", direccion="Av. Arequipa 100", departamento="Lima", provincia="Lima",
+            distrito="Lince", telefono="014445555", activa=activa,
+            horario=[{"dia": d, "abierto": True, "apertura": "08:00", "cierre": "18:00"} for d in
+                     ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo")],
+        )
 
     def eventos(self, tipo):
         return list(RegistroBitacora.objects.filter(tipo=tipo))
@@ -134,8 +144,32 @@ class AltaPersonalApiTests(PruebaPersonalApi):
     def test_un_rol_de_clinica_necesita_una_clinica_registrada(self):
         cuerpo = self.assertError(self.post(URL_PERSONAL, {**NUEVO, "rol": Rol.RECEPCIONISTA_CLINICA}),
                                   400, "DATOS_INVALIDOS")
-        self.assertIn("clinica_id", cuerpo["errors"])
+        self.assertIn("Primero registra la clínica", cuerpo["errors"]["clinica"][0])
         self.assertFalse(Administrador.objects.filter(dni=NUEVO["dni"]).exists())
+
+    def test_registra_personal_de_clinica_con_su_clinica(self):
+        clinica = self.clinica()
+        respuesta = self.post(URL_PERSONAL, {**NUEVO, "rol": Rol.RECEPCIONISTA_CLINICA,
+                                             "clinica": clinica.identificador})
+        self.assertEqual(respuesta.status_code, 201, respuesta.content)
+        self.assertEqual(respuesta.json()["clinica"], {"identificador": clinica.identificador, "nombre": "Clínica Vida"})
+        self.assertIsNone(respuesta.json()["sede"])
+
+    def test_con_clinicas_pide_elegir_una_activa(self):
+        self.clinica()
+        inactiva = self.clinica("Clínica Cerrada", activa=False)
+        cuerpo = self.assertError(self.post(URL_PERSONAL, {**NUEVO, "rol": Rol.ADMINISTRADOR_CLINICA}),
+                                  400, "DATOS_INVALIDOS")
+        self.assertEqual(cuerpo["errors"]["clinica"], ["Elige la clínica."])
+        cuerpo = self.assertError(self.post(URL_PERSONAL, {**NUEVO, "rol": Rol.ADMINISTRADOR_CLINICA,
+                                                           "clinica": inactiva.identificador}), 400, "DATOS_INVALIDOS")
+        self.assertIn("inactiva", cuerpo["errors"]["clinica"][0])
+
+    def test_el_administrador_del_gimnasio_no_tiene_clinica(self):
+        clinica = self.clinica()
+        cuerpo = self.assertError(self.post(URL_PERSONAL, {**NUEVO, "clinica": clinica.identificador}),
+                                  400, "DATOS_INVALIDOS")
+        self.assertIn("clinica", cuerpo["errors"])
 
 
 class EdicionPersonalApiTests(PruebaPersonalApi):
@@ -156,10 +190,12 @@ class EdicionPersonalApiTests(PruebaPersonalApi):
         self.assertEqual(self.get("/api/v1/parametros").status_code, 200)
 
         self.entrar(self.cuenta)
-        with mock.patch("personal.services._validar_clinica"):  # simula una clínica registrada (HU-010)
-            respuesta = self.patch(url(otro), {"rol": Rol.RECEPCIONISTA_CLINICA, "clinica_id": str(datos.CLINICA_ID)})
+        clinica = self.clinica()
+        respuesta = self.patch(url(otro), {"rol": Rol.RECEPCIONISTA_CLINICA, "clinica": clinica.identificador})
         self.assertEqual(respuesta.status_code, 200, respuesta.content)
-        self.assertEqual(respuesta.json()["clinica_id"], str(datos.CLINICA_ID))
+        self.assertEqual(respuesta.json()["clinica"]["nombre"], "Clínica Vida")
+        asignacion = self.eventos(TipoEvento.ASIGNACION_CLINICA)[0]
+        self.assertEqual((asignacion.valor_anterior, asignacion.valor_nuevo), ("", "Clínica Vida"))
 
         self.autenticar(token_otro)
         self.assertError(self.get("/api/v1/parametros"), 403, "SIN_PERMISO")
@@ -167,9 +203,8 @@ class EdicionPersonalApiTests(PruebaPersonalApi):
         self.assertEqual((rol.valor_anterior, rol.valor_nuevo), (Rol.ADMINISTRADOR_GIMNASIO, Rol.RECEPCIONISTA_CLINICA))
 
     def test_nadie_cambia_su_propio_rol(self):
-        with mock.patch("personal.services._validar_clinica"):
-            respuesta = self.patch(url(self.cuenta), {"rol": Rol.ADMINISTRADOR_CLINICA,
-                                                      "clinica_id": str(datos.CLINICA_ID)})
+        clinica = self.clinica()
+        respuesta = self.patch(url(self.cuenta), {"rol": Rol.ADMINISTRADOR_CLINICA, "clinica": clinica.identificador})
         self.assertError(respuesta, 409, "OPERACION_NO_PERMITIDA")
         self.assertFalse(RegistroBitacora.objects.exists())
 

@@ -1,6 +1,4 @@
 """Entrada y salida JSON del módulo personal. Validan forma y tipo; las reglas de negocio van en services.py."""
-from bson import ObjectId
-from bson.errors import InvalidId
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
@@ -21,17 +19,6 @@ def _texto(campo, maximo=80):
             "max_length": f"Los {campo} pueden tener como máximo {maximo} caracteres.",
         },
     )
-
-
-class ClinicaIdField(serializers.CharField):
-    """Id de la clínica (24 caracteres hexadecimales) convertido a ObjectId."""
-
-    def to_internal_value(self, data):
-        texto = super().to_internal_value(data)
-        try:
-            return ObjectId(texto)
-        except InvalidId:
-            raise serializers.ValidationError("La clínica indicada no es válida.")
 
 
 DNI = {
@@ -56,7 +43,8 @@ class CrearPersonalSerializer(serializers.Serializer):
                         "invalid": "Ingresa un correo electrónico válido."},
     )
     rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
-    clinica_id = ClinicaIdField(required=False, allow_null=True)
+    # Identificador de la clínica (solo personal de clínica)
+    clinica = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
     # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
     sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
@@ -73,7 +61,8 @@ class EditarPersonalSerializer(serializers.Serializer):
     apellidos = _texto("apellidos")
     dni = serializers.RegexField(r"^\d{8}$", error_messages=DNI)
     rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
-    clinica_id = ClinicaIdField(required=False, allow_null=True)
+    # Identificador de la clínica (solo personal de clínica)
+    clinica = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
     # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
     sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
@@ -105,15 +94,19 @@ class PersonalSerializer(serializers.Serializer):
     correo = serializers.EmailField(read_only=True)
     dni = serializers.CharField(read_only=True)
     rol = serializers.CharField(read_only=True)
-    clinica_id = serializers.SerializerMethodField()
+    clinica = serializers.SerializerMethodField()
     estado = serializers.CharField(read_only=True)
     ultimo_acceso = FechaHoraUTCField(source="last_login", read_only=True)
     fecha_creacion = FechaHoraUTCField(read_only=True)
 
     sede = serializers.SerializerMethodField()
 
-    def get_clinica_id(self, obj):
-        return str(obj.clinica_id) if obj.clinica_id else None
+    def get_clinica(self, obj):
+        """{identificador, nombre} de su clínica, o null. Las clínicas llegan en el contexto (una consulta)."""
+        clinica = self.context.get("clinicas", {}).get(obj.clinica_id) if obj.clinica_id else None
+        if clinica is None:
+            return None
+        return {"identificador": clinica.identificador, "nombre": clinica.nombre}
 
     def get_sede(self, obj):
         """{identificador, nombre, principal} de su sede, o null. Las sedes llegan en el contexto (una consulta)."""

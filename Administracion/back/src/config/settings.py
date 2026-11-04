@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'panel',
     'personal',
     'sedes',
+    'clinicas',
 ]
 
 MIDDLEWARE = [

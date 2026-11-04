@@ -44,14 +44,37 @@ def _hora(nombre):
     )
 
 
+def validar_ubicacion(attrs) -> None:
+    """Textos sin espacios de más, correo en minúsculas y el punto del mapa completo y dentro del Perú."""
+    for campo in ("nombre", "direccion", "provincia", "distrito", "descripcion"):
+        if campo in attrs:
+            attrs[campo] = " ".join(attrs[campo].split())
+    if "correo" in attrs:
+        attrs["correo"] = attrs["correo"].strip().lower()
+    # El punto del mapa va completo o no va
+    if ("latitud" in attrs) != ("longitud" in attrs) or (
+        "latitud" in attrs and (attrs["latitud"] is None) != (attrs["longitud"] is None)
+    ):
+        raise serializers.ValidationError({"ubicacion": ["Marca la ubicación en el mapa."]})
+    latitud, longitud = attrs.get("latitud"), attrs.get("longitud")
+    if latitud is not None and longitud is not None and not (
+        LATITUD_PERU[0] <= latitud <= LATITUD_PERU[1] and LONGITUD_PERU[0] <= longitud <= LONGITUD_PERU[1]
+    ):
+        raise serializers.ValidationError({"ubicacion": ["El punto del mapa debe estar en el Perú."]})
+
+
+def campo_departamento():
+    return serializers.ChoiceField(
+        choices=DEPARTAMENTOS,
+        error_messages={"required": "Elige el departamento.", "invalid_choice": "Elige un departamento de la lista."},
+    )
+
+
 class _DatosSede(serializers.Serializer):
     nombre = _texto("el nombre de la sede", 80)
     descripcion = _texto("una descripción", 300, requerido=False)
     direccion = _texto("la dirección", 150)
-    departamento = serializers.ChoiceField(
-        choices=DEPARTAMENTOS,
-        error_messages={"required": "Elige el departamento.", "invalid_choice": "Elige un departamento de la lista."},
-    )
+    departamento = campo_departamento()
     provincia = _texto("la provincia", 60)
     distrito = _texto("el distrito", 60)
     latitud = serializers.FloatField(required=False, allow_null=True, min_value=-90, max_value=90)
@@ -65,21 +88,7 @@ class _DatosSede(serializers.Serializer):
     hora_cierre = _hora("cierre")
 
     def validate(self, attrs):
-        for campo in ("nombre", "direccion", "provincia", "distrito", "descripcion"):
-            if campo in attrs:
-                attrs[campo] = " ".join(attrs[campo].split())
-        if "correo" in attrs:
-            attrs["correo"] = attrs["correo"].strip().lower()
-        # El punto del mapa va completo o no va
-        if ("latitud" in attrs) != ("longitud" in attrs) or (
-            "latitud" in attrs and (attrs["latitud"] is None) != (attrs["longitud"] is None)
-        ):
-            raise serializers.ValidationError({"ubicacion": ["Marca la ubicación en el mapa."]})
-        latitud, longitud = attrs.get("latitud"), attrs.get("longitud")
-        if latitud is not None and longitud is not None and not (
-            LATITUD_PERU[0] <= latitud <= LATITUD_PERU[1] and LONGITUD_PERU[0] <= longitud <= LONGITUD_PERU[1]
-        ):
-            raise serializers.ValidationError({"ubicacion": ["El punto del mapa debe estar en el Perú."]})
+        validar_ubicacion(attrs)
         # Si solo llega una de las dos horas (edición), services la compara con la guardada
         apertura, cierre = attrs.get("hora_apertura"), attrs.get("hora_cierre")
         if apertura and cierre and apertura >= cierre:

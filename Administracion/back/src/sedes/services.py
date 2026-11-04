@@ -93,13 +93,7 @@ def administradores_por_sede(sedes) -> dict[Any, list[dict[str, str]]]:
 # Alta
 def _ubigeo_oficial(sede: Sede) -> None:
     """Deja departamento, provincia y distrito con su nombre oficial o lanza error bajo el campo que no corresponde."""
-    try:
-        sede.departamento, sede.provincia, sede.distrito = ubigeo.normalizar(
-            sede.departamento, sede.provincia, sede.distrito
-        )
-    except ValueError as error:
-        campo, mensaje = error.args
-        raise ValidationError({campo: [mensaje]}) from None
+    ubigeo.aplicar(sede)
 
 
 def crear(datos: dict[str, Any], cuenta) -> Sede:

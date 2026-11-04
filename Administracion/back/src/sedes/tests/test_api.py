@@ -444,5 +444,5 @@ class AlcancePorSedeApiTests(PruebaSedesApi):
 
     def test_el_personal_de_clinica_no_tiene_sede(self):
         respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "rol": Rol.ADMINISTRADOR_CLINICA,
-                                             "clinica_id": str(datos.CLINICA_ID), "sede": self.surco["identificador"]})
+                                             "sede": self.surco["identificador"]})
         self.assertEqual(respuesta.status_code, 400)
