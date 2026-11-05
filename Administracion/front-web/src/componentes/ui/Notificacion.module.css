@@ -51,7 +51,7 @@
 /* Barra que se vacía: marca el tiempo que queda; se pausa al pasar el mouse */
 .progreso {
   position: absolute;
-  left: var(--espacio-5);
+  left: calc(var(--espacio-5) + 40px + var(--espacio-4)); /* alineada con el texto, después del check */
   right: var(--espacio-5);
   bottom: var(--espacio-3);
   height: 4px;
@@ -101,4 +101,15 @@
   .saliendo {
     animation-duration: 1ms;
   }
+}
+
+/* Variante de error: ícono y barra en rojo */
+.error .icono {
+  background: var(--color-peligro);
+  color: var(--color-texto-fuerte);
+  box-shadow: 0 0 14px rgba(255, 77, 79, 0.45);
+}
+
+.error .progreso {
+  background: var(--color-peligro);
 }

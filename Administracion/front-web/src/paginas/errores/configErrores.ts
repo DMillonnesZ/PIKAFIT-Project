@@ -74,3 +74,12 @@ export function tipoDeError(error: ErrorApi): TipoError {
   if (error.status === 503) return "503";
   return "500";
 }
+
+/**
+ * Error al cargar los datos de una pantalla que sí existe. Un 404 aquí no es una dirección mal escrita por la
+ * persona sino un recurso que el back no encontró: se muestra como "Algo salió mal" (500), con su id de solicitud.
+ */
+export function tipoDeErrorDeCarga(error: ErrorApi): TipoError {
+  const tipo = tipoDeError(error);
+  return tipo === "404" ? "500" : tipo;
+}

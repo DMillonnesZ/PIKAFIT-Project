@@ -11,5 +11,9 @@ dist/
 .venv/
 *.sqlite3
 
+# Archivos subidos en desarrollo (fotos de las sedes) y variables locales del front
+Administracion/back/src/media/
+*.local
+
 # Registros de errores de la JVM y otros logs locales
 *.log

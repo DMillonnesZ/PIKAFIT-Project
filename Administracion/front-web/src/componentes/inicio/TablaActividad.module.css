@@ -1,0 +1,104 @@
+.desplazable {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla th {
+  padding: 0 var(--espacio-3) var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-3) var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-suave);
+  vertical-align: middle;
+}
+
+.tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  white-space: nowrap;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  color: var(--color-texto-suave);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.accion {
+  line-height: 1.4;
+}
+
+.fecha {
+  color: var(--color-texto-secundario);
+  white-space: nowrap;
+}
+
+/* Celular: cada evento en dos líneas (quién y cuándo arriba, la acción abajo) */
+@media (max-width: 599px) {
+  .tabla {
+    min-width: 0;
+  }
+
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espacio-3);
+    padding: var(--espacio-3) 0;
+    border-bottom: 1px solid var(--color-borde-suave);
+  }
+
+  .tabla tr:last-child {
+    border-bottom: none;
+  }
+
+  .tabla td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .tabla .accion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: var(--espacio-2) 0 0 calc(30px + var(--espacio-3));
+  }
+
+  .persona {
+    white-space: normal;
+  }
+}

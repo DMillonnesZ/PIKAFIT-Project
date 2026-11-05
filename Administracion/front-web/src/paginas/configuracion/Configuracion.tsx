@@ -4,11 +4,10 @@ import { BarraCambiosPendientes } from "@/componentes/configuracion/BarraCambios
 import { BarraRpe } from "@/componentes/configuracion/BarraRpe";
 import { SeccionParametros, type AvisoSeccion } from "@/componentes/configuracion/SeccionParametros";
 import { TarjetaParametro } from "@/componentes/configuracion/TarjetaParametro";
-import { Alerta } from "@/componentes/ui/Alerta";
-import { Boton } from "@/componentes/ui/Boton";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { iconoDeParametro } from "@/constantes/iconosParametros";
+import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { RUTAS } from "@/rutas/rutas";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -160,15 +159,13 @@ export function Configuracion() {
 
   if (errorCarga) {
     return (
-      <section className={estilos.pagina}>
-        <h1 className={estilos.titulo}>Configuración</h1>
-        <Alerta tipo="error">{mensajeParaMostrar(errorCarga)}</Alerta>
-        <div>
-          <Boton tamano="compacto" onClick={() => setIntentoCarga((intento) => intento + 1)}>
-            Reintentar
-          </Boton>
-        </div>
-      </section>
+      <ErrorDeCarga
+        error={errorCarga}
+        onReintentar={() => {
+          setErrorCarga(null);
+          setIntentoCarga((intento) => intento + 1);
+        }}
+      />
     );
   }
 

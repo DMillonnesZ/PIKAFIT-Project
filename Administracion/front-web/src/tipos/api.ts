@@ -12,6 +12,9 @@ export type CodigoErrorApi =
   | "NO_ENCONTRADO"
   | "METODO_NO_PERMITIDO"
   | "CONFLICTO"
+  | "DATO_DUPLICADO"
+  | "OPERACION_NO_PERMITIDA"
+  | "ARCHIVO_MUY_GRANDE"
   | "CODIGO_INVALIDO_O_VENCIDO"
   | "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
   | "DEMASIADAS_SOLICITUDES"
@@ -35,4 +38,4 @@ export interface CuerpoError {
   path: string;
   codigo: CodigoErrorApi;
   errors: ErroresPorCampo;
-}
+}

@@ -117,6 +117,7 @@ function codigoPorEstado(status: number): CodigoErrorApi | "ERROR_DESCONOCIDO" {
   if (status === 401) return "NO_AUTENTICADO";
   if (status === 403) return "SIN_PERMISO";
   if (status === 404) return "NO_ENCONTRADO";
+  if (status === 413) return "ARCHIVO_MUY_GRANDE"; // el proxy corta la subida antes de llegar al back
   if (status === 429) return "DEMASIADAS_SOLICITUDES";
   if (status === 503) return "SERVICIO_NO_DISPONIBLE";
   if (status >= 500) return "ERROR_INTERNO";
@@ -130,4 +131,4 @@ function textoDe(cabecera: unknown): string | null {
 function segundosDe(cabecera: unknown): number | null {
   const segundos = Number(cabecera);
   return Number.isFinite(segundos) && segundos > 0 ? segundos : null;
-}
+}

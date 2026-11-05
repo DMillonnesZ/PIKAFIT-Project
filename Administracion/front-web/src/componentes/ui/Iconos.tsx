@@ -323,3 +323,122 @@ export function IconoCheck({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+// Inicio
+export function IconoRayo({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z" fill="currentColor" stroke="currentColor" strokeWidth={1.2} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IconoHerramienta({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"
+        {...TRAZO}
+      />
+    </svg>
+  );
+}
+
+export function IconoFlechaDerecha({ tamano = 16 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" {...TRAZO} strokeWidth={2} />
+    </svg>
+  );
+}
+
+// Personal
+export function IconoEscudo({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6z" {...TRAZO} />
+      <path d="m9 12 2 2 4-4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoMaletin({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="7" width="17" height="12.5" rx="2" {...TRAZO} />
+      <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoMas({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" {...TRAZO} strokeWidth={2.4} />
+    </svg>
+  );
+}
+
+export function IconoBuscar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" {...TRAZO} />
+      <path d="m16 16 4 4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoTacho({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v6M14 11v6" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoPuntos({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="5.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="18.5" cy="12" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconoCerrar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" {...TRAZO} strokeWidth={2.2} />
+    </svg>
+  );
+}
+
+export function IconoTelefono({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M6.6 3.5h2.6l1.4 4.1-2 1.4a12 12 0 0 0 6.4 6.4l1.4-2 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"
+        {...TRAZO}
+      />
+    </svg>
+  );
+}
+
+export function IconoImagen({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" {...TRAZO} />
+      <circle cx="9" cy="9.5" r="1.6" {...TRAZO} />
+      <path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoEditar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" {...TRAZO} />
+    </svg>
+  );
+}

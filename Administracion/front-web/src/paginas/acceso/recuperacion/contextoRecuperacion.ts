@@ -1,8 +1,15 @@
 import { useOutletContext } from "react-router-dom";
 import type { RespuestaRecuperacion, RespuestaVerificacion } from "@/tipos/autenticacion";
 
+/**
+ * recuperacion: olvidó su contraseña (pide el código en el paso 1).
+ * activacion: cuenta nueva creada desde el panel; el código ya le llegó por correo al registrarla (HU-007).
+ */
+export type ModoFlujo = "recuperacion" | "activacion";
+
 /** Lo que FlujoRecuperacion (el padre) comparte con sus pasos. */
 export interface ContextoRecuperacion {
+  modo: ModoFlujo;
   /** Correo al que se envió el código (vacío si todavía no se pidió). */
   correo: string;
   /** Minutos que dura el código, según el back. */

@@ -1,0 +1,136 @@
+"""
+Resumen de la pantalla de Inicio del administrador del gimnasio.
+
+Son datos del gimnasio (socios, membresías, máquinas, bitácora), así que solo lo recibe ese rol; el personal de
+clínica no llama a este endpoint. No tiene colección propia: lee de los demás módulos. Cada bloque viene en null
+mientras su módulo no exista y el front muestra esa tarjeta vacía; al terminar cada HU se llena aquí su bloque.
+"""
+from typing import Any
+
+from bitacora.models import RegistroBitacora, TipoEvento
+from cuenta.models import Administrador
+from cuenta.roles import Rol
+from clinicas.models import Clinica
+from sedes.models import Sede
+from parametros.catalogo import CATALOGO_POR_CLAVE
+
+LIMITE_ACTIVIDAD = 5
+
+# Bloques que aún no tienen módulo (null). Al terminar la HU indicada, el bloque se arma con sus datos.
+BLOQUES_PENDIENTES = (
+    "socios",  # HU-057, HU-003
+    "membresias_activas",  # HU-057
+    "maquinas",  # HU-015
+    "evolucion_membresias",  # HU-057: nuevas y vencidas por día (gráfica de líneas)
+    "estado_membresias",  # HU-057: activas, por vencer y vencidas (gráfica de dona)
+    "proximos_vencimientos",  # HU-057
+    "comunicados",  # comunicados
+)
+
+
+def _nombre_rol(valor: str) -> str:
+    return Rol(valor).label if valor in Rol.values else valor
+
+
+# Eventos del personal: el texto lleva el nombre de la cuenta afectada (en la bitácora se guarda su código)
+TEXTOS_PERSONAL = {
+    TipoEvento.ALTA_PERSONAL: lambda nombre, r: f"Registró a {nombre} como {_nombre_rol(r.valor_nuevo)}",
+    TipoEvento.CAMBIO_ROL: lambda nombre, r: (
+        f"Cambió el rol de {nombre} de {_nombre_rol(r.valor_anterior)} a {_nombre_rol(r.valor_nuevo)}"
+    ),
+    TipoEvento.CAMBIO_DATOS_PERSONAL: lambda nombre, r: f"Actualizó los datos de {nombre}",
+    TipoEvento.DESACTIVACION_CUENTA: lambda nombre, r: f"Desactivó la cuenta de {nombre}",
+    TipoEvento.REACTIVACION_CUENTA: lambda nombre, r: f"Reactivó la cuenta de {nombre}",
+    TipoEvento.ELIMINACION_CUENTA: lambda nombre, r: f"Eliminó la cuenta de {nombre}",
+    TipoEvento.ASIGNACION_SEDE: lambda nombre, r: f"Asignó a {nombre} a {r.valor_nuevo}",
+    TipoEvento.ASIGNACION_CLINICA: lambda nombre, r: f"Asignó a {nombre} a la clínica {r.valor_nuevo}",
+    TipoEvento.REENVIO_ACTIVACION: lambda nombre, r: f"Reenvió el código de activación a {nombre}",
+    TipoEvento.ACTIVACION_CUENTA: lambda nombre, r: "Activó su cuenta",
+}
+
+# Eventos de sedes: el texto lleva el nombre actual de la sede (en la bitácora se guarda su código)
+TEXTOS_SEDE = {
+    TipoEvento.ALTA_SEDE: lambda nombre, r: f"Registró la sede {nombre}",
+    TipoEvento.CAMBIO_DATOS_SEDE: lambda nombre, r: f"Actualizó la sede {nombre}",
+    TipoEvento.CAMBIO_FOTO_SEDE: lambda nombre, r: f"Cambió la foto de la sede {nombre}",
+    TipoEvento.DESACTIVACION_SEDE: lambda nombre, r: f"Desactivó la sede {nombre}",
+    TipoEvento.REACTIVACION_SEDE: lambda nombre, r: f"Reactivó la sede {nombre}",
+    TipoEvento.CAMBIO_SEDE_PRINCIPAL: lambda nombre, r: f"Marcó la sede {nombre} como principal",
+    TipoEvento.ELIMINACION_SEDE: lambda nombre, r: f"Eliminó la sede {nombre}",
+}
+
+# Eventos de clínicas: el texto lleva el nombre actual de la clínica (en la bitácora se guarda su código)
+TEXTOS_CLINICA = {
+    TipoEvento.ALTA_CLINICA: lambda nombre, r: f"Registró la clínica {nombre}",
+    TipoEvento.CAMBIO_DATOS_CLINICA: lambda nombre, r: f"Actualizó la clínica {nombre}",
+    TipoEvento.CAMBIO_FOTO_CLINICA: lambda nombre, r: f"Cambió la foto de la clínica {nombre}",
+    TipoEvento.DESACTIVACION_CLINICA: lambda nombre, r: f"Desactivó la clínica {nombre}",
+    TipoEvento.REACTIVACION_CLINICA: lambda nombre, r: f"Reactivó la clínica {nombre}",
+    TipoEvento.ELIMINACION_CLINICA: lambda nombre, r: f"Eliminó la clínica {nombre}",
+}
+
+
+def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None) -> str:
+    """
+    Texto corto de lo que se hizo, para la tabla de actividad reciente.
+    nombres: código de cuenta, sede o clínica -> nombre actual, para los eventos del personal, sedes y clínicas.
+    """
+    if registro.tipo in TEXTOS_PERSONAL:
+        nombre = (nombres or {}).get(registro.afectado, "una cuenta")
+        return TEXTOS_PERSONAL[TipoEvento(registro.tipo)](nombre, registro)
+    if registro.tipo in TEXTOS_SEDE:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_SEDE[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_CLINICA:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_CLINICA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
+        definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
+        # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
+        nombre = definicion.nombre if definicion else registro.afectado
+        unidad = f" {definicion.unidad}" if definicion else ""
+        if registro.valor_anterior:
+            return f"Cambió «{nombre}» de {registro.valor_anterior} a {registro.valor_nuevo}{unidad}"
+        return f"Cambió «{nombre}» a {registro.valor_nuevo}{unidad}"
+    return registro.get_tipo_display()
+
+
+def actividad_reciente() -> list[dict[str, Any]]:
+    """Últimos eventos de la bitácora, del más nuevo al más antiguo."""
+    registros = list(RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD])
+    codigos = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PERSONAL}
+    codigos_sedes = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SEDE}
+    codigos_clinicas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_CLINICA}
+    nombres = {
+        cuenta.codigo: cuenta.nombre_completo for cuenta in Administrador.objects.filter(codigo__in=codigos)
+    } if codigos else {}
+    if codigos_sedes:
+        nombres.update({sede.codigo: sede.nombre for sede in Sede.objects.filter(codigo__in=codigos_sedes)})
+    if codigos_clinicas:
+        nombres.update({c.codigo: c.nombre for c in Clinica.objects.filter(codigo__in=codigos_clinicas)})
+    return [
+        {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro, nombres)}
+        for registro in registros
+    ]
+
+
+def estadisticas() -> dict[str, int | None]:
+    """
+    Conteos de Estadísticas clave. Cada uno queda en None mientras su módulo no exista.
+    Las sedes activas son de toda la empresa.
+    """
+    return {
+        "sedes_activas": Sede.objects.filter(eliminada=False, activa=True).count(),
+        "clinicas_afiliadas": Clinica.objects.filter(eliminada=False, activa=True).count(),
+        "maquinas_mantenimiento": None,  # HU-015
+        "planes_activos": None,  # HU-057
+    }
+
+
+def resumen(general: bool = True) -> dict[str, Any]:
+    """
+    Todos los bloques de Inicio del gimnasio. La actividad reciente (bitácora de toda la empresa) solo la ve la
+    administración general; un administrador de sede la recibe vacía.
+    """
+    actividad = actividad_reciente() if general else []
+    return {"actividad_reciente": actividad, "estadisticas": estadisticas(), **dict.fromkeys(BLOQUES_PENDIENTES)}

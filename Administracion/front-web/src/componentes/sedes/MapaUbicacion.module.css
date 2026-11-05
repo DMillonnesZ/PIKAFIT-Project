@@ -1,0 +1,95 @@
+.marco {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.mapa {
+  width: 100%;
+  height: 240px;
+}
+
+.cargando {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-borde);
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+}
+
+/* Pista sobre el mapa vacío, sin tapar los controles */
+.pista {
+  position: absolute;
+  top: var(--espacio-3);
+  left: 50%;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  background: rgba(10, 10, 10, 0.85);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* En lugar del mapa: sin clave, clave rechazada o sin internet */
+.aviso {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+}
+
+.aviso > svg {
+  margin-bottom: var(--espacio-1);
+  color: var(--color-primario);
+}
+
+.tituloAviso {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.detalleAviso {
+  max-width: 34ch;
+  font-size: var(--texto-xs);
+}
+
+.reintentar,
+.enlace {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.reintentar {
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-primario);
+}
+
+.reintentar:hover {
+  background: var(--color-primario-suave);
+}

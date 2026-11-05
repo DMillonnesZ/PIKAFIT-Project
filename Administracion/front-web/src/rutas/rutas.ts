@@ -7,6 +7,12 @@ export const RUTAS = {
   nuevaContrasena: "/acceso/recuperar/nueva-contrasena",
   autorizacionVencida: "/acceso/recuperar/autorizacion-vencida",
   contrasenaActualizada: "/acceso/contrasena-actualizada",
+  activar: "/acceso/activar",
+  activarContrasena: "/acceso/activar/contrasena",
+  cuentaActivada: "/acceso/cuenta-activada",
   panel: "/panel",
   configuracion: "/panel/configuracion",
+  personal: "/panel/personal",
+  sedes: "/panel/sedes",
+  clinicas: "/panel/clinicas",
 } as const;

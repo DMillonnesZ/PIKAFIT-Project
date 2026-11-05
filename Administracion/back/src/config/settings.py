@@ -51,6 +51,10 @@ INSTALLED_APPS = [
     'cuenta',
     'parametros',
     'bitacora',
+    'panel',
+    'personal',
+    'sedes',
+    'clinicas',
 ]
 
 MIDDLEWARE = [
@@ -133,6 +137,10 @@ AUTH_PASSWORD_VALIDATORS = [
 # Es una medida de seguridad del acceso, por eso va en el .env y no en los parámetros del administrador.
 PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 
+# Activación de las cuentas del personal registradas desde el panel: vigencia del código, en horas.
+# Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
+ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -150,6 +158,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Archivos que sube el personal (fotos de sedes…). En Docker es un volumen: no se pierden al reconstruir la imagen
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

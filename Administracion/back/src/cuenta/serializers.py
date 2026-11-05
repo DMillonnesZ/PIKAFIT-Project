@@ -3,6 +3,8 @@ from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
 
+from .alcance import es_general, sede_principal
+
 CORREO_ERRORES = {
     "required": "Ingresa tu correo electrónico.",
     "blank": "Ingresa tu correo electrónico.",
@@ -65,5 +67,22 @@ class AdministradorSerializer(serializers.Serializer):
 
     def get_organizacion(self, obj):
         if obj.clinica_id:
-            return {"tipo": "clinica", "clinica_id": str(obj.clinica_id)}
-        return {"tipo": "gimnasio", "clinica_id": None}
+            from clinicas.services import resumen_de  # import tardío: clinicas también usa cuenta
+
+            return {"tipo": "clinica", "clinica_id": str(obj.clinica_id), "clinica": resumen_de(obj.clinica_id)}
+        # Gimnasio: alcance general (sede principal o sin sede) o de una sede; el front arma el menú con esto
+        principal = sede_principal()
+        sede = None
+        if obj.sede_id:
+            from sedes.models import Sede  # import tardío: sedes también usa cuenta
+
+            encontrada = Sede.objects.filter(pk=obj.sede_id, eliminada=False).first()
+            if encontrada:
+                sede = {"identificador": encontrada.identificador, "nombre": encontrada.nombre,
+                        "principal": encontrada.principal}
+        return {
+            "tipo": "gimnasio",
+            "clinica_id": None,
+            "alcance": "general" if es_general(obj, principal) else "sede",
+            "sede": sede,
+        }

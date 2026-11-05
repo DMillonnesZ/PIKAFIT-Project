@@ -89,3 +89,10 @@
   align-items: center;
   text-align: center;
 }
+
+/* Línea centrada bajo el botón: "¿Primera vez en el panel? Activar mi cuenta" */
+.pie {
+  font-size: var(--texto-sm);
+  text-align: center;
+  color: var(--color-texto-suave);
+}

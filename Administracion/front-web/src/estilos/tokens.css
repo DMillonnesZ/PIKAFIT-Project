@@ -31,6 +31,7 @@
   --color-error-borde: rgba(255, 106, 61, 0.38);
   --color-aviso-texto: #fff9b8;
   --color-peligro: #ff4d4f;
+  --color-exito: #3ddc84;
 
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;

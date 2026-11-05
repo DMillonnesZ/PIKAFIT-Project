@@ -136,6 +136,13 @@ export function IniciarSesion() {
       <Boton tipo="submit" cargando={cargando}>
         {cargando ? "Verificando…" : "Iniciar sesión"}
       </Boton>
+
+      <p className={estilos.pie}>
+        ¿Primera vez en el panel?{" "}
+        <Link className={estilos.enlace} to={RUTAS.activar}>
+          Activar mi cuenta
+        </Link>
+      </p>
     </form>
   );
 }

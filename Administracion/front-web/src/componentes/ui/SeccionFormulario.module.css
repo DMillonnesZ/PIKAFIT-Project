@@ -1,0 +1,32 @@
+.seccion {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.seccion + .seccion {
+  padding-top: var(--espacio-6);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.tituloSeccion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+/* Número amarillo de cada paso */
+.numero {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}

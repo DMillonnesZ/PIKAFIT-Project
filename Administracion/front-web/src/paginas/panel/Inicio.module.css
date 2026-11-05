@@ -1,0 +1,84 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-8);
+}
+
+.bienvenida {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-md);
+}
+
+/*
+ * Cuadrícula de 12 columnas, como el diseño:
+ * indicadores (3 + acción) · gráfica + accesos · actividad + estadísticas · dona + vencimientos + comunicados
+ */
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espacio-5);
+}
+
+.indicador {
+  grid-column: span 3;
+}
+
+.grafica {
+  grid-column: span 8;
+}
+
+.accesos {
+  grid-column: span 4;
+}
+
+.actividad {
+  grid-column: span 7;
+}
+
+.estadisticas {
+  grid-column: span 5;
+}
+
+.tercio {
+  grid-column: span 4;
+}
+
+/* Tableta: dos columnas */
+@media (max-width: 1199px) {
+  .indicador,
+  .accesos,
+  .estadisticas,
+  .tercio {
+    grid-column: span 6;
+  }
+
+  .grafica,
+  .actividad {
+    grid-column: span 12;
+  }
+}
+
+/* Celular: una columna */
+@media (max-width: 699px) {
+  .cuadricula {
+    gap: var(--espacio-4);
+  }
+
+  .indicador,
+  .accesos,
+  .estadisticas,
+  .tercio {
+    grid-column: span 12;
+  }
+}

@@ -1,0 +1,59 @@
+.dialogo {
+  width: min(520px, calc(100vw - 2 * var(--espacio-4)));
+  max-height: calc(100dvh - 2 * var(--espacio-4));
+  padding: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: aparecer var(--duracion-media) var(--curva-salida) both;
+}
+
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+  animation: oscurecer var(--duracion-media) ease both;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+}
+
+.cabecera {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+.descripcion {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes oscurecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .contenido {
+    padding: var(--espacio-5);
+  }
+}
