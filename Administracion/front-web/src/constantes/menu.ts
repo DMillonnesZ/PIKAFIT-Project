@@ -52,8 +52,10 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Gestión",
     opciones: [
-      { etiqueta: "Socios", Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
-      { etiqueta: "Planes", Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
+      // El administrador de sede ve y registra solo los socios de su sede
+      { etiqueta: "Socios", ruta: RUTAS.socios, Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
+      // El administrador de sede consulta el catálogo sin editarlo
+      { etiqueta: "Planes", ruta: RUTAS.planes, Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
       { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO, soloGeneral: true }, // HU-005, HU-007
     ],
   },

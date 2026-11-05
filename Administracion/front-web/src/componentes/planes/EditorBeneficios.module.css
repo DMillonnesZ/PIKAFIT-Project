@@ -1,0 +1,128 @@
+.editor {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+/* Check verde de cada beneficio, como en el detalle */
+.check {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(61, 220, 132, 0.16);
+  color: var(--color-exito);
+}
+
+.texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.texto small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.quitar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-texto-secundario);
+}
+
+.quitar:hover:not(:disabled) {
+  background: var(--color-superficie-hover);
+  color: var(--color-peligro);
+}
+
+.agregar {
+  display: flex;
+  gap: var(--espacio-2);
+  padding: var(--espacio-1);
+  border: 1.5px solid rgba(252, 244, 0, 0.6);
+  border-radius: var(--radio-lg);
+  background: rgba(20, 20, 20, 0.7);
+}
+
+.agregar:focus-within {
+  border-color: var(--color-primario);
+}
+
+.conError {
+  border-color: var(--color-error-borde);
+}
+
+.agregar input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--espacio-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-sm);
+  outline: none;
+}
+
+.agregar input::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.agregar button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio-md);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.agregar button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.ayuda {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.error {
+  color: var(--color-error-texto);
+  font-size: var(--texto-sm);
+}

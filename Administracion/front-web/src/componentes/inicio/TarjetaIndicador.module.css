@@ -39,6 +39,12 @@
   color: var(--color-texto-secundario);
 }
 
+/* Importes ("S/ 48,750.00"): en una sola línea y algo más chicos */
+.valorTexto {
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
 .pie {
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);

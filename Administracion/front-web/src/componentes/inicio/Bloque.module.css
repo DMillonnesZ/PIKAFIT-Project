@@ -30,3 +30,21 @@
   opacity: 0.55;
   cursor: default;
 }
+
+.enlace {
+  white-space: nowrap;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}
+
+.enlace:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}

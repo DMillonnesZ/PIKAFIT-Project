@@ -38,4 +38,20 @@ export const ENDPOINTS = {
     foto: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}/foto`,
     ubigeo: "/ubigeo",
   },
+  planes: {
+    lista: "/planes",
+    resumen: "/planes/resumen",
+    plan: (identificador: string) => `/planes/${encodeURIComponent(identificador)}`,
+    estado: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/estado`,
+    foto: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/foto`,
+    suscripciones: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/suscripciones`,
+    historial: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/historial`,
+  },
+  socios: {
+    lista: "/socios",
+    resumen: "/socios/resumen",
+    socio: (identificador: string) => `/socios/${encodeURIComponent(identificador)}`,
+    estado: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/estado`,
+    membresias: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/membresias`,
+  },
 } as const;

@@ -110,6 +110,33 @@ export function CampoHora({ etiqueta, error, valor, onCambiar }: PropsHora) {
   );
 }
 
+interface PropsFecha extends PropsBase {
+  /** "AAAA-MM-DD" o vacío. */
+  valor: string;
+  onCambiar: (valor: string) => void;
+  minimo?: string;
+  maximo?: string;
+}
+
+export function CampoFecha({ etiqueta, error, ayuda, valor, onCambiar, minimo, maximo }: PropsFecha) {
+  const id = useId();
+  return (
+    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <input
+        id={id}
+        type="date"
+        className={estilos.control}
+        value={valor}
+        min={minimo}
+        max={maximo}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(evento) => onCambiar(evento.target.value)}
+      />
+    </Envoltura>
+  );
+}
+
 interface PropsInterruptor {
   titulo: string;
   detalle: string;

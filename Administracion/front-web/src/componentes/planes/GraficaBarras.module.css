@@ -1,0 +1,82 @@
+.contenedor {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cuadricula {
+  stroke: var(--color-borde-suave);
+  stroke-width: 1;
+}
+
+.eje {
+  fill: var(--color-texto-secundario);
+  font-size: 10px;
+}
+
+.zona {
+  fill: transparent;
+}
+
+/* Al marcar una barra, las demás se apagan un poco */
+.atenuada rect:not(.zona) {
+  opacity: 0.35;
+}
+
+.vacio {
+  position: absolute;
+  inset: 0 0 14% 8%;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-4);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.globo {
+  position: absolute;
+  top: 8%;
+  z-index: 1;
+  min-width: 140px;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  background: rgba(10, 10, 10, 0.92);
+  pointer-events: none;
+  transform: translateX(10px);
+}
+
+.globoIzquierda {
+  transform: translateX(calc(-100% - 10px));
+}
+
+.globoTitulo {
+  margin-bottom: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.globoFila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.globoFila strong {
+  color: var(--color-texto-fuerte);
+}
+
+.punto {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

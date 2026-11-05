@@ -40,6 +40,8 @@ export interface EstadoMembresias {
 }
 
 export interface Vencimiento {
+  /** Para abrir su detalle en Socios. */
+  identificador: string;
   socio: string;
   plan: string;
   dias_restantes: number;

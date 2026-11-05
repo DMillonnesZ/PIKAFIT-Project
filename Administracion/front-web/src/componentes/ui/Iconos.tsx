@@ -442,3 +442,44 @@ export function IconoEditar({ tamano = 18 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoUsuarioMas({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10" cy="8" r="3.5" {...TRAZO} />
+      <path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2" {...TRAZO} />
+      <path d="M19 13v6M16 16h6" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoBillete({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="6" width="19" height="12" rx="2" {...TRAZO} />
+      <circle cx="12" cy="12" r="2.5" {...TRAZO} />
+      <path d="M6 9.5v5M18 9.5v5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoRenovar({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" {...TRAZO} />
+      <path d="M4 4v4h4" {...TRAZO} />
+      <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" {...TRAZO} />
+      <path d="M20 20v-4h-4" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoUsuarioMenos({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10" cy="8" r="3.5" {...TRAZO} />
+      <path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2" {...TRAZO} />
+      <path d="M16 16h6" {...TRAZO} />
+    </svg>
+  );
+}

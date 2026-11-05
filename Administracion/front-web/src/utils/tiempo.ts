@@ -38,3 +38,53 @@ function haceCuanto(iso: string, ahora: Date): string {
   if (Math.abs(dias) < 7) return RELATIVO.format(dias, "day");
   return formatearFecha(iso);
 }
+
+const ZONA_LIMA = "America/Lima";
+
+/** "2026-11-23" → "23/11/2026" (fecha sin hora: se lee tal cual, sin zona horaria). */
+export function formatearDia(fecha: string): string {
+  const [anio, mes, dia] = fecha.split("-");
+  return `${dia}/${mes}/${anio}`;
+}
+
+/** "2026-11-21T20:05:00Z" → "21/11/2026" (hora de Lima). */
+export function formatearDiaDe(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-PE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: ZONA_LIMA,
+  });
+}
+
+/** Hoy en Lima como "AAAA-MM-DD" (valor inicial de un campo de fecha). */
+export function hoyEnLima(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: ZONA_LIMA });
+}
+
+/** "2026-11-23T15:24:00Z" → "Hoy 10:24", "Ayer 18:40" o "21/11/2026" (hora de Lima). */
+export function formatearMomento(iso: string): string {
+  const fecha = new Date(iso);
+  const dia = (momento: Date) => momento.toLocaleDateString("en-CA", { timeZone: ZONA_LIMA });
+  const hora = fecha.toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: ZONA_LIMA,
+  });
+  const hoy = new Date();
+  const ayer = new Date(hoy.getTime() - 86_400_000);
+  if (dia(fecha) === dia(hoy)) return `Hoy ${hora}`;
+  if (dia(fecha) === dia(ayer)) return `Ayer ${hora}`;
+  return formatearDiaDe(iso);
+}
+
+/** "2025-01-10T…" → "10 ene. 2025" (hora de Lima). */
+export function formatearFechaCorta(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-PE", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: ZONA_LIMA,
+  });
+}
