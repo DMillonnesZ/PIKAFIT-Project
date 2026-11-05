@@ -4,6 +4,7 @@ Resumen de la pantalla de Inicio del administrador del gimnasio.
 Son datos del gimnasio (socios, membresías, máquinas, bitácora), así que solo lo recibe ese rol; el personal de
 clínica no llama a este endpoint. No tiene colección propia: lee de los demás módulos. Cada bloque viene en null
 mientras su módulo no exista y el front muestra esa tarjeta vacía; al terminar cada HU se llena aquí su bloque.
+Los números de socios y membresías los calcula socios.estadisticas.
 """
 from typing import Any
 
@@ -13,17 +14,16 @@ from cuenta.roles import Rol
 from clinicas.models import Clinica
 from sedes.models import Sede
 from parametros.catalogo import CATALOGO_POR_CLAVE
+from planes import services as planes
+from planes.models import Plan
+from socios import estadisticas as estadisticas_socios
+from socios.models import Socio
 
 LIMITE_ACTIVIDAD = 5
 
 # Bloques que aún no tienen módulo (null). Al terminar la HU indicada, el bloque se arma con sus datos.
 BLOQUES_PENDIENTES = (
-    "socios",  # HU-057, HU-003
-    "membresias_activas",  # HU-057
     "maquinas",  # HU-015
-    "evolucion_membresias",  # HU-057: nuevas y vencidas por día (gráfica de líneas)
-    "estado_membresias",  # HU-057: activas, por vencer y vencidas (gráfica de dona)
-    "proximos_vencimientos",  # HU-057
     "comunicados",  # comunicados
 )
 
@@ -69,6 +69,23 @@ TEXTOS_CLINICA = {
     TipoEvento.ELIMINACION_CLINICA: lambda nombre, r: f"Eliminó la clínica {nombre}",
 }
 
+# Eventos de planes y socios (HU-057): el texto lleva el nombre actual del plan o del socio
+TEXTOS_PLAN = {
+    TipoEvento.ALTA_PLAN: lambda nombre, r: f"Creó el plan {nombre}",
+    TipoEvento.CAMBIO_DATOS_PLAN: lambda nombre, r: f"Actualizó el plan {nombre}",
+    TipoEvento.DESACTIVACION_PLAN: lambda nombre, r: f"Desactivó el plan {nombre}",
+    TipoEvento.REACTIVACION_PLAN: lambda nombre, r: f"Reactivó el plan {nombre}",
+    TipoEvento.ELIMINACION_PLAN: lambda nombre, r: f"Eliminó el plan {nombre}",
+    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la foto del plan {nombre}",
+}
+TEXTOS_SOCIO = {
+    TipoEvento.ALTA_SOCIO: lambda nombre, r: f"Registró al socio {nombre}",
+    TipoEvento.CAMBIO_DATOS_SOCIO: lambda nombre, r: f"Actualizó los datos del socio {nombre}",
+    TipoEvento.RENOVACION_MEMBRESIA: lambda nombre, r: f"Renovó la membresía de {nombre}",
+    TipoEvento.DESACTIVACION_SOCIO: lambda nombre, r: f"Desactivó la cuenta del socio {nombre}",
+    TipoEvento.REACTIVACION_SOCIO: lambda nombre, r: f"Reactivó la cuenta del socio {nombre}",
+}
+
 
 def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None) -> str:
     """
@@ -84,6 +101,13 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     if registro.tipo in TEXTOS_CLINICA:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_CLINICA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_PLAN:
+        # Un plan eliminado ya no está en la lista: su nombre queda en valor_anterior
+        nombre = (nombres or {}).get(registro.afectado, registro.valor_anterior)
+        return TEXTOS_PLAN[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_SOCIO:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_SOCIO[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
         definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
         # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
@@ -108,6 +132,12 @@ def actividad_reciente() -> list[dict[str, Any]]:
         nombres.update({sede.codigo: sede.nombre for sede in Sede.objects.filter(codigo__in=codigos_sedes)})
     if codigos_clinicas:
         nombres.update({c.codigo: c.nombre for c in Clinica.objects.filter(codigo__in=codigos_clinicas)})
+    codigos_planes = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PLAN}
+    if codigos_planes:
+        nombres.update({plan.codigo: plan.nombre for plan in Plan.objects.filter(codigo__in=codigos_planes)})
+    codigos_socios = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SOCIO}
+    if codigos_socios:
+        nombres.update({s.codigo: s.nombre_completo for s in Socio.objects.filter(codigo__in=codigos_socios)})
     return [
         {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro, nombres)}
         for registro in registros
@@ -123,14 +153,20 @@ def estadisticas() -> dict[str, int | None]:
         "sedes_activas": Sede.objects.filter(eliminada=False, activa=True).count(),
         "clinicas_afiliadas": Clinica.objects.filter(eliminada=False, activa=True).count(),
         "maquinas_mantenimiento": None,  # HU-015
-        "planes_activos": None,  # HU-057
+        "planes_activos": planes.activos(),
     }
 
 
-def resumen(general: bool = True) -> dict[str, Any]:
+def resumen(general: bool = True, sede_id=None) -> dict[str, Any]:
     """
     Todos los bloques de Inicio del gimnasio. La actividad reciente (bitácora de toda la empresa) solo la ve la
-    administración general; un administrador de sede la recibe vacía.
+    administración general; un administrador de sede la recibe vacía. Los socios y membresías son de todas las sedes
+    para la administración general y solo de su sede (sede_id) para un administrador de sede.
     """
     actividad = actividad_reciente() if general else []
-    return {"actividad_reciente": actividad, "estadisticas": estadisticas(), **dict.fromkeys(BLOQUES_PENDIENTES)}
+    return {
+        "actividad_reciente": actividad,
+        "estadisticas": estadisticas(),
+        **estadisticas_socios.panel(None if general else sede_id),
+        **dict.fromkeys(BLOQUES_PENDIENTES),
+    }
