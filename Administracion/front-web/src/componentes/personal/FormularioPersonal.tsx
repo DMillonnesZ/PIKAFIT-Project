@@ -5,12 +5,12 @@ import { CampoTexto } from "@/componentes/ui/CampoTexto";
 import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
-import { CLINICAS_DISPONIBLES } from "@/constantes/personal";
 import { NOMBRES_ROL, ROLES_CLINICA, TODOS_LOS_ROLES } from "@/constantes/roles";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { personalServicio } from "@/servicios/personalServicio";
 import type { Rol } from "@/tipos/autenticacion";
 import type { MiembroPersonal, PeticionEditarPersonal } from "@/tipos/personal";
+import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
 import { codigoDe } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
@@ -24,6 +24,8 @@ interface Props {
   esUsted?: boolean;
   /** Sedes activas para asignar a un administrador del gimnasio (HU-006). Vacío: aún no hay sedes. */
   sedes: readonly Sede[];
+  /** Clínicas activas para asignar al personal de clínica. Vacío: aún no hay (esos roles quedan bloqueados). */
+  clinicas: readonly Clinica[];
   /** Cada vez que el back confirma un cambio (para actualizar la lista aunque el siguiente falle). */
   onActualizado: (miembro: MiembroPersonal) => void;
   /** Todo se guardó: se cierra la ventana. */
@@ -39,12 +41,25 @@ function validarCorreoEmpresa(correo: string): string | undefined {
 /** Errores del back que van bajo un campo y no en la alerta. */
 const ERRORES_DE_CAMPO = new Set(["DATOS_INVALIDOS", "DATO_DUPLICADO"]);
 
+/** Mismo registro aunque el slug haya cambiado (se compara el código del final). */
+function mismoCodigo(a: string | undefined, b: string | undefined): boolean {
+  return (a ? codigoDe(a) : "") === (b ? codigoDe(b) : "");
+}
+
 /**
  * Ventana para registrar o editar una cuenta del personal.
  * Al registrar, la cuenta queda pendiente y el back envía el código de activación al correo.
  * El correo no se edita: es con lo que la persona inicia sesión.
  */
-export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualizado, onGuardado, onCerrar }: Props) {
+export function FormularioPersonal({
+  miembro,
+  esUsted = false,
+  sedes,
+  clinicas,
+  onActualizado,
+  onGuardado,
+  onCerrar,
+}: Props) {
   const editando = miembro !== undefined;
   const [nombres, setNombres] = useState(miembro?.nombres ?? "");
   const [apellidos, setApellidos] = useState(miembro?.apellidos ?? "");
@@ -54,6 +69,8 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
   const [activa, setActiva] = useState(miembro?.estado !== "inactivo");
   // Identificador de la sede elegida; vacío = sin elegir (o sin sede en una cuenta anterior a las sedes)
   const [sede, setSede] = useState(miembro?.sede?.identificador ?? "");
+  // Identificador de la clínica elegida (personal de clínica)
+  const [clinica, setClinica] = useState(miembro?.clinica?.identificador ?? "");
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
@@ -64,9 +81,22 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
     apellidos: (intentado ? validarNombre(apellidos, "apellidos") : undefined) ?? error?.errorDe("apellidos"),
     dni: (intentado && (!editando || dni) ? validarDni(dni) : undefined) ?? error?.errorDe("dni"),
     correo: (intentado && !editando ? validarCorreoEmpresa(correo) : undefined) ?? error?.errorDe("correo"),
-    rol: error?.errorDe("rol") ?? error?.errorDe("clinica_id"),
+    rol: error?.errorDe("rol"),
     sede: (intentado ? validarSede() : undefined) ?? error?.errorDe("sede"),
+    clinica: (intentado ? validarClinica() : undefined) ?? error?.errorDe("clinica"),
   };
+  const deClinica = ROLES_CLINICA.includes(rol);
+  const opcionesClinica = clinicas.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }));
+  // Si su clínica actual ya no está activa, igual se muestra para no perderla al editar
+  if (miembro?.clinica && !clinicas.some((opcion) => mismoCodigo(opcion.identificador, miembro.clinica?.identificador))) {
+    opcionesClinica.unshift({ valor: miembro.clinica.identificador, texto: `${miembro.clinica.nombre} (inactiva)` });
+  }
+
+  /** El personal de clínica necesita su clínica. */
+  function validarClinica(): string | undefined {
+    if (!ROLES_CLINICA.includes(rol) || clinica) return undefined;
+    return "Elige la clínica.";
+  }
   const conSede = rol === "administrador_gimnasio" && sedes.length > 0;
   const opcionesSede = sedes.map((opcion) => ({
     valor: opcion.identificador,
@@ -81,7 +111,7 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
   }
 
   function mismaSede(a: string, b: string | undefined): boolean {
-    return (a ? codigoDe(a) : "") === (b ? codigoDe(b) : "");
+    return mismoCodigo(a, b);
   }
   const mostrarAlerta = error !== null && !ERRORES_DE_CAMPO.has(error.codigo);
 
@@ -102,6 +132,7 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
     if (dni.trim() !== miembro.dni) datos.dni = dni.trim();
     if (rol !== miembro.rol) datos.rol = rol;
     if (conSede && sede && !mismaSede(sede, miembro.sede?.identificador)) datos.sede = sede;
+    if (deClinica && clinica && !mismoCodigo(clinica, miembro.clinica?.identificador)) datos.clinica = clinica;
     return datos;
   }
 
@@ -114,7 +145,8 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
       validarNombre(apellidos, "apellidos") ||
       ((!editando || dni) && validarDni(dni)) ||
       (!editando && validarCorreoEmpresa(correo)) ||
-      validarSede();
+      validarSede() ||
+      validarClinica();
     if (invalido) return;
 
     setGuardando(true);
@@ -142,6 +174,7 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
             correo: correo.trim(),
             rol,
             ...(conSede ? { sede } : {}),
+            ...(deClinica ? { clinica } : {}),
           }),
         );
       }
@@ -214,8 +247,8 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
         <fieldset className={estilos.roles} disabled={esUsted || guardando}>
           <legend className={estilos.leyenda}>Rol</legend>
           {TODOS_LOS_ROLES.map((opcion) => {
-            const deClinica = ROLES_CLINICA.includes(opcion);
-            const sinClinicas = deClinica && !CLINICAS_DISPONIBLES;
+            // Sin clínicas activas no hay a cuál asignar: esos roles quedan bloqueados (salvo el que ya tiene)
+            const sinClinicas = ROLES_CLINICA.includes(opcion) && clinicas.length === 0 && miembro?.rol !== opcion;
             return (
               <label
                 key={opcion}
@@ -229,12 +262,12 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
                   disabled={sinClinicas}
                   onChange={() => {
                     setRol(opcion);
-                    if (error?.errorDe("rol") || error?.errorDe("clinica_id")) setError(null);
+                    if (error?.errorDe("rol") || error?.errorDe("clinica")) setError(null);
                   }}
                 />
                 <span className={estilos.textoRol}>
                   {NOMBRES_ROL[opcion]}
-                  {sinClinicas && <small>Disponible cuando se active Clínicas</small>}
+                  {sinClinicas && <small>Primero registra una clínica en Clínicas</small>}
                 </span>
               </label>
             );
@@ -260,6 +293,21 @@ export function FormularioPersonal({ miembro, esUsted = false, sedes, onActualiz
                 ? "No puedes cambiar tu propia sede."
                 : "En la sede principal ve todo el panel; en otra sede, solo la información de esa sede."
             }
+          />
+        )}
+
+        {deClinica && opcionesClinica.length > 0 && (
+          <CampoSeleccion
+            etiqueta="Clínica"
+            valor={clinica}
+            onCambiar={(valor) => {
+              setClinica(valor);
+              if (error?.errorDe("clinica")) setError(null);
+            }}
+            opciones={opcionesClinica}
+            vacio="Elige la clínica…"
+            deshabilitado={guardando}
+            error={errores.clinica}
           />
         )}
 

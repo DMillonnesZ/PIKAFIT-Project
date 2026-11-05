@@ -128,7 +128,7 @@ export function MapaUbicacion({ posicion, onCambiar, titulo }: Props) {
   if (estado === "sin-clave" || estado === "clave-rechazada" || estado === "error") {
     // Mensaje simple: los detalles técnicos (clave, servicios) no se muestran en la interfaz
     const textos = {
-      "sin-clave": { titulo: "El mapa no está disponible", detalle: "Puedes guardar la sede sin marcar su ubicación." },
+      "sin-clave": { titulo: "El mapa no está disponible", detalle: "Puedes guardar sin marcar la ubicación." },
       "clave-rechazada": { titulo: "No se pudo cargar el mapa", detalle: "Inténtalo más tarde." },
       error: { titulo: "No se pudo cargar el mapa", detalle: "Revisa tu conexión a internet." },
     }[estado];

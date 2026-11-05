@@ -62,7 +62,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     opciones: [
       // El administrador de sede la ve solo con su sede y sin poder editarla
       { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
-      { etiqueta: "Clínicas", Icono: IconoClinicas, roles: GIMNASIO, soloGeneral: true }, // HU-010
+      // El administrador de sede la consulta sin editar (la guía le sirve para orientar al socio)
+      { etiqueta: "Clínicas", ruta: RUTAS.clinicas, Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
       { etiqueta: "Máquinas", Icono: IconoPesa, roles: GIMNASIO }, // HU-015
     ],
   },

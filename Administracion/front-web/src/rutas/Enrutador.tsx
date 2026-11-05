@@ -13,6 +13,7 @@ import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Personal } from "@/paginas/personal/Personal";
+import { Clinicas } from "@/paginas/clinicas/Clinicas";
 import { Sedes } from "@/paginas/sedes/Sedes";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
@@ -71,7 +72,10 @@ const enrutador = createBrowserRouter([
               {
                 // Cualquier administrador del gimnasio; el de sede solo ve la suya y sin editar (HU-010)
                 element: <RutaPorRol roles={["administrador_gimnasio"]} />,
-                children: [{ path: RUTAS.sedes, element: <Sedes /> }],
+                children: [
+                  { path: RUTAS.sedes, element: <Sedes /> },
+                  { path: RUTAS.clinicas, element: <Clinicas /> }, // HU-010
+                ],
               },
               {
                 // Solo la administración general (HU-060, HU-005, HU-006); el back también responde 403 a los demás

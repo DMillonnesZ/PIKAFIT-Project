@@ -4,6 +4,8 @@
  * Los textos coinciden con los del back; las reglas que solo conoce el back
  * (contraseña común o parecida al correo) llegan en su respuesta y se muestran en el mismo lugar.
  */
+import { DIAS_SEMANA } from "@/constantes/clinicas";
+import type { HorarioDia } from "@/tipos/clinicas";
 
 const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -72,5 +74,33 @@ export function validarTelefono(telefono: string, obligatorio: boolean): string 
   const limpio = telefono.replace(/[\s\-()]/g, "");
   if (!limpio) return obligatorio ? "Ingresa el teléfono principal." : undefined;
   if (!FORMATO_TELEFONO.test(limpio)) return "Ingresa un teléfono válido (6 a 9 dígitos, con o sin +51).";
+  return undefined;
+}
+
+// Clínicas (HU-010): RUC con el dígito verificador de SUNAT (la misma regla de clinicas/ruc.py)
+const PREFIJOS_RUC = ["10", "15", "16", "17", "20"];
+const FACTORES_RUC = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+
+export function validarRuc(ruc: string): string | undefined {
+  const limpio = ruc.replace(/\s/g, "");
+  if (!limpio) return "Ingresa el RUC.";
+  if (!/^\d{11}$/.test(limpio) || !PREFIJOS_RUC.includes(limpio.slice(0, 2))) {
+    return "Ingresa un RUC válido de 11 dígitos.";
+  }
+  const suma = FACTORES_RUC.reduce((total, factor, i) => total + Number(limpio[i]) * factor, 0);
+  const resto = 11 - (suma % 11);
+  const verificador = resto === 10 ? 0 : resto === 11 ? 1 : resto;
+  return verificador === Number(limpio[10]) ? undefined : "Ingresa un RUC válido de 11 dígitos.";
+}
+
+// Horario por día de las clínicas (las mismas reglas de clinicas/serializers.py)
+/** Problema del horario o undefined (las mismas reglas del back). */
+export function validarHorario(horario: HorarioDia[]): string | undefined {
+  if (!horario.some((dia) => dia.abierto)) return "Marca al menos un día de atención.";
+  const mal = horario.find((dia) => dia.abierto && (!dia.apertura || !dia.cierre || dia.cierre <= dia.apertura));
+  if (mal) {
+    const nombre = DIAS_SEMANA.find((d) => d.dia === mal.dia)?.nombre.toLowerCase();
+    return `El ${nombre} la hora de cierre debe ser después de la apertura.`;
+  }
   return undefined;
 }

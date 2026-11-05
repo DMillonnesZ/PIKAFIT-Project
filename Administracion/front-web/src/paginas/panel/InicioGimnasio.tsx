@@ -189,7 +189,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
           vacio={
             estadisticas && Object.values(estadisticas).every((valor) => valor !== null)
               ? undefined
-              : "Clínicas, máquinas y planes se completan al activar sus módulos."
+              : "Máquinas y planes se completan al activar sus módulos."
           }
         />
       </Bloque>

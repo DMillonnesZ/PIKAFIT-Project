@@ -20,7 +20,7 @@ export type Alcance = "general" | "sede";
 
 type Organizacion =
   | { tipo: "gimnasio"; clinica_id: null; alcance: Alcance; sede: SedeDeCuenta | null }
-  | { tipo: "clinica"; clinica_id: string };
+  | { tipo: "clinica"; clinica_id: string; clinica: { identificador: string; nombre: string } | null };
 
 export interface Administrador {
   identificador: string;

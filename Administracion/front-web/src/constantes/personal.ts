@@ -3,12 +3,6 @@ import { IconoClinicas, IconoEscudo, IconoMaletin, type PropsIcono } from "@/com
 import type { Rol } from "@/tipos/autenticacion";
 import type { EstadoPersonal } from "@/tipos/personal";
 
-/**
- * Las clínicas llegan con la HU-010. Mientras no existan, los roles de clínica no se pueden asignar
- * (el back responde que no hay clínicas registradas). Al terminar esa HU se cambia a true y se agrega el selector.
- */
-export const CLINICAS_DISPONIBLES = false;
-
 export interface GrupoPersonal {
   rol: Rol;
   titulo: string;
@@ -32,14 +26,14 @@ export const GRUPOS_PERSONAL: readonly GrupoPersonal[] = [
     titulo: "Recepcionistas de clínica",
     corto: "Recepcionistas",
     Icono: IconoMaletin,
-    vacio: "Aún no hay recepcionistas. Podrás registrarlos cuando se active Clínicas.",
+    vacio: "Aún no hay recepcionistas de clínica.",
   },
   {
     rol: "administrador_clinica",
     titulo: "Administradores de clínica",
     corto: "Admin. de clínica",
     Icono: IconoClinicas,
-    vacio: "Aún no hay administradores de clínica. Podrás registrarlos cuando se active Clínicas.",
+    vacio: "Aún no hay administradores de clínica.",
   },
 ];
 

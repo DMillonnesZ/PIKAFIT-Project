@@ -434,3 +434,11 @@ export function IconoImagen({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoEditar({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" {...TRAZO} />
+    </svg>
+  );
+}

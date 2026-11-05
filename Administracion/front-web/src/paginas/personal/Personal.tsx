@@ -14,8 +14,10 @@ import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { personalServicio } from "@/servicios/personalServicio";
+import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { sedesServicio } from "@/servicios/sedesServicio";
 import type { MiembroPersonal } from "@/tipos/personal";
+import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
 import { codigoDe, normalizarBusqueda } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
@@ -58,6 +60,8 @@ export function Personal() {
   const [personal, setPersonal] = useState<MiembroPersonal[] | null>(null);
   // Sedes activas: para elegir la sede de un administrador del gimnasio (HU-006)
   const [sedes, setSedes] = useState<Sede[]>([]);
+  // Clínicas activas: para elegir la clínica del personal de clínica (HU-010)
+  const [clinicas, setClinicas] = useState<Clinica[]>([]);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
   const [busqueda, setBusqueda] = useState("");
@@ -69,11 +73,13 @@ export function Personal() {
     const control = new AbortController();
     async function cargar() {
       try {
-        const [lista, todas] = await Promise.all([
+        const [lista, todas, afiliadas] = await Promise.all([
           personalServicio.listar({ signal: control.signal }),
           sedesServicio.listar({ signal: control.signal }),
+          clinicasServicio.listar({ signal: control.signal }),
         ]);
         setSedes(todas.filter((sede) => sede.activa));
+        setClinicas(afiliadas.filter((clinica) => clinica.activa));
         setPersonal(lista);
         setErrorCarga(null);
       } catch (error) {
@@ -91,7 +97,7 @@ export function Personal() {
     if (!personal || !texto) return personal ?? [];
     return personal.filter((miembro) =>
       normalizarBusqueda(
-        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni} ${miembro.sede?.nombre ?? ""}`,
+        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni} ${miembro.sede?.nombre ?? ""} ${miembro.clinica?.nombre ?? ""}`,
       ).includes(texto),
     );
   }, [personal, busqueda]);
@@ -160,7 +166,7 @@ export function Personal() {
               type="search"
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
-              placeholder="Buscar por nombre, correo, DNI o sede…"
+              placeholder="Buscar por nombre, correo, DNI, sede o clínica…"
             />
           </label>
           <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
@@ -223,6 +229,7 @@ export function Personal() {
           miembro={ventana.tipo === "edicion" ? ventana.miembro : undefined}
           esUsted={ventana.tipo === "edicion" && codigoDe(ventana.miembro.identificador) === miCodigo}
           sedes={sedes}
+          clinicas={clinicas}
           onCerrar={() => setVentana(null)}
           onActualizado={(miembro) => setPersonal((lista) => conMiembro(lista ?? [], miembro))}
           onGuardado={(miembro) => {

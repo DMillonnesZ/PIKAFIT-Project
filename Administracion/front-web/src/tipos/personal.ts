@@ -12,7 +12,8 @@ export interface MiembroPersonal {
   /** Vacío en las cuentas creadas antes por comando. */
   dni: string;
   rol: Rol;
-  clinica_id: string | null;
+  /** Solo personal de clínica: su clínica afiliada. */
+  clinica: { identificador: string; nombre: string } | null;
   /** Solo administradores del gimnasio; null = sin sede (acceso total, cuentas anteriores a las sedes). */
   sede: SedeDeCuenta | null;
   estado: EstadoPersonal;
@@ -26,7 +27,8 @@ export interface PeticionCrearPersonal {
   dni: string;
   correo: string;
   rol: Rol;
-  clinica_id?: string | null;
+  /** Identificador de la clínica (personal de clínica). Obligatoria para esos roles. */
+  clinica?: string | null;
   /** Identificador de la sede (administradores del gimnasio). Obligatoria cuando ya hay sedes activas. */
   sede?: string | null;
 }

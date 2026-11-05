@@ -23,6 +23,13 @@ export const ENDPOINTS = {
     codigoActivacion: (identificador: string) =>
       `/personal/${encodeURIComponent(identificador)}/codigo-activacion`,
   },
+  clinicas: {
+    lista: "/clinicas",
+    clinica: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}`,
+    estado: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/estado`,
+    foto: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/foto`,
+    historial: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/historial`,
+  },
   sedes: {
     lista: "/sedes",
     sede: (identificador: string) => `/sedes/${encodeURIComponent(identificador)}`,
