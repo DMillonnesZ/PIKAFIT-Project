@@ -3,7 +3,7 @@ Máquinas de cada sede (HU-014, HU-015 y HU-019). Colección: maquinas.
 
 Contrato con el back del socio (Spring Boot): solo Django escribe; Spring Boot lee. Una máquina está disponible para
 el socio y para las rutinas de la IA si "estado" es "operativa", "eliminada" es false y es de la sede del socio
-("sede_id"). Su QR lleva "pikafit:maquina:<qr_token>" (HU-033). La categoría y los grupos musculares son _id de la
+("sede_id"). Su QR lleva "pikafit:maquina:<qr_token>" (HU-033). "categoria_id" y "grupos_ids" (1 a 5) son _id de la
 colección opciones_maquina (su "nombre" es lo que se le pasa a la IA); "impacto" es bajo, moderado o alto.
 """
 import secrets
@@ -57,8 +57,7 @@ class Maquina(ConIdentificadorPublico):
     numero_serie = models.CharField(max_length=40)  # del fabricante (único entre las vigentes)
     marca = models.CharField(max_length=60, blank=True, default="")
     categoria_id = ObjectIdField()  # OpcionMaquina de tipo categoría
-    grupo_principal_id = ObjectIdField()  # OpcionMaquina de tipo grupo muscular: el que más trabaja
-    grupos_secundarios_ids = ArrayField(ObjectIdField(), default=list, blank=True)  # los que además trabaja
+    grupos_ids = ArrayField(ObjectIdField(), default=list)  # OpcionMaquina de tipo grupo muscular: 1 a 5
     impacto = models.CharField(max_length=10, choices=Impacto.choices, default=Impacto.BAJO)
     sede_id = ObjectIdField()
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.OPERATIVA)

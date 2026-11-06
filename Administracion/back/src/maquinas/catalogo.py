@@ -58,7 +58,7 @@ def _validar_nombre_unico(tipo, nombre, excluir=None):
 def _filtro_uso(opcion: OpcionMaquina) -> Q:
     if opcion.tipo == TipoOpcion.CATEGORIA:
         return Q(categoria_id=opcion.pk)
-    return Q(grupo_principal_id=opcion.pk) | Q(grupos_secundarios_ids__contains=[opcion.pk])
+    return Q(grupos_ids__contains=[opcion.pk])
 
 
 def en_uso(opcion: OpcionMaquina) -> int:

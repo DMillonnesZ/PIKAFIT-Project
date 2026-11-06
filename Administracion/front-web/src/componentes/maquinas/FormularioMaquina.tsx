@@ -22,6 +22,7 @@ import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { AgregarOpcion } from "./AgregarOpcion";
 import estilos from "./FormularioMaquina.module.css";
 import { SelectorGrupos } from "./SelectorGrupos";
+import { SelectorImpacto } from "./SelectorImpacto";
 
 interface Props {
   /** Sin máquina: alta. Con máquina: edición. */
@@ -47,8 +48,7 @@ interface Campos {
   numero_serie: string;
   marca: string;
   categoria: string;
-  grupo_principal: string;
-  grupos_secundarios: string[];
+  grupos_musculares: string[];
   impacto: ImpactoMaquina | "";
   sede: string;
   estado: EstadoMaquina;
@@ -62,8 +62,7 @@ function camposDe(maquina: Maquina | undefined, sedes: readonly Sede[] | null): 
     numero_serie: maquina?.numero_serie ?? "",
     marca: maquina?.marca ?? "",
     categoria: maquina?.categoria?.identificador ?? "",
-    grupo_principal: maquina?.grupo_principal?.identificador ?? "",
-    grupos_secundarios: maquina?.grupos_secundarios.map((grupo) => grupo.identificador) ?? [],
+    grupos_musculares: maquina?.grupos_musculares.map((grupo) => grupo.identificador) ?? [],
     impacto: maquina?.impacto ?? "",
     sede: maquina?.sede?.identificador ?? (sedes?.length === 1 ? sedes[0].identificador : ""),
     estado: maquina?.estado ?? "operativa",
@@ -77,7 +76,7 @@ function validar(campos: Campos, eligeSede: boolean): Errores {
     codigo_equipo: campos.codigo_equipo.trim() ? undefined : "Ingresa el código de la máquina.",
     numero_serie: campos.numero_serie.trim() ? undefined : "Ingresa el número de serie.",
     categoria: campos.categoria ? undefined : "Elige la categoría.",
-    grupo_principal: campos.grupo_principal ? undefined : "Elige el grupo muscular principal.",
+    grupos_musculares: campos.grupos_musculares.length ? undefined : "Elige al menos un grupo muscular.",
     impacto: campos.impacto ? undefined : "Elige el nivel de impacto.",
     sede: eligeSede && !campos.sede ? "Elige la sede." : undefined,
   };
@@ -91,11 +90,8 @@ function cambios(campos: Campos, maquina: Maquina, eligeSede: boolean): Peticion
     if (campos[clave].trim() !== maquina[clave]) resultado[clave] = campos[clave].trim();
   }
   if (campos.categoria !== maquina.categoria?.identificador) resultado.categoria = campos.categoria;
-  if (campos.grupo_principal !== maquina.grupo_principal?.identificador) {
-    resultado.grupo_principal = campos.grupo_principal;
-  }
-  const secundarios = maquina.grupos_secundarios.map((grupo) => grupo.identificador);
-  if (campos.grupos_secundarios.join() !== secundarios.join()) resultado.grupos_secundarios = campos.grupos_secundarios;
+  const grupos = maquina.grupos_musculares.map((grupo) => grupo.identificador);
+  if (campos.grupos_musculares.join() !== grupos.join()) resultado.grupos_musculares = campos.grupos_musculares;
   if (campos.impacto && campos.impacto !== maquina.impacto) resultado.impacto = campos.impacto;
   if (eligeSede && campos.sede !== maquina.sede?.identificador) resultado.sede = campos.sede;
   return resultado;
@@ -116,8 +112,8 @@ const comoOpcion = (opcion: OpcionCatalogo): Opcion => ({
 });
 
 /**
- * Panel para registrar o editar una máquina: datos y foto, clasificación (categoría, grupo principal, los que además
- * trabaja e impacto: lo que usa la IA para armar rutinas) y sede. Se guarda por pasos (datos → foto). El back valida,
+ * Panel para registrar o editar una máquina: datos y foto, clasificación (categoría, grupos musculares e impacto: lo
+ * que usa la IA para armar rutinas) y sede. Se guarda por pasos (datos → foto). El back valida,
  * asigna la sede y crea el QR. La administración general puede agregar al catálogo una categoría o grupo que falte.
  */
 export function FormularioMaquina({
@@ -149,12 +145,7 @@ export function FormularioMaquina({
 
   const actuales = camposDe(maquina, sedes);
   const categorias = ofrecidas(opciones.categorias, categoriasNuevas, [actuales.categoria]);
-  const grupos = ofrecidas(opciones.grupos_musculares, gruposNuevos, [
-    actuales.grupo_principal,
-    ...actuales.grupos_secundarios,
-  ]);
-  const secundariosPosibles = grupos.filter((grupo) => grupo.valor !== campos.grupo_principal);
-  const impacto = opciones.impactos.find((opcion) => opcion.valor === campos.impacto);
+  const grupos = ofrecidas(opciones.grupos_musculares, gruposNuevos, actuales.grupos_musculares);
 
   function cambiar(nuevos: Partial<Campos>) {
     setCampos((actuales) => ({ ...actuales, ...nuevos }));
@@ -302,7 +293,6 @@ export function FormularioMaquina({
             onCambiar={(categoria) => cambiar({ categoria })}
             opciones={categorias}
             vacio="Elige la categoría"
-            ayuda={categorias.find((opcion) => opcion.valor === campos.categoria)?.descripcion || undefined}
             error={errorDe("categoria")}
           />
           {puedeAgregarOpciones && (
@@ -316,50 +306,36 @@ export function FormularioMaquina({
               }}
             />
           )}
-          <CampoSeleccion
-            etiqueta="Grupo muscular principal"
-            valor={campos.grupo_principal}
-            onCambiar={(grupo_principal) =>
-              cambiar({
-                grupo_principal,
-                grupos_secundarios: campos.grupos_secundarios.filter((grupo) => grupo !== grupo_principal),
-              })
-            }
-            opciones={grupos}
-            vacio="Elige el grupo que más trabaja"
-            ayuda={grupos.find((opcion) => opcion.valor === campos.grupo_principal)?.descripcion || undefined}
-            error={errorDe("grupo_principal")}
-          />
-          {puedeAgregarOpciones && (
-            <AgregarOpcion
-              tipo="grupo_muscular"
-              texto="Agregar grupo muscular"
-              onAgregada={(nuevo) => {
-                setGruposNuevos((lista) => [...lista, comoOpcion(nuevo)]);
-                if (!campos.grupo_principal) cambiar({ grupo_principal: nuevo.identificador });
-                onActualizado();
-              }}
-            />
-          )}
           <SelectorGrupos
-            opciones={secundariosPosibles}
-            elegidos={campos.grupos_secundarios}
-            maximo={opciones.maximo_secundarios}
-            onCambiar={(grupos_secundarios) => cambiar({ grupos_secundarios })}
-            error={errorDe("grupos_secundarios")}
+            etiqueta="Grupos musculares"
+            opciones={grupos}
+            elegidos={campos.grupos_musculares}
+            maximo={opciones.maximo_grupos}
+            onCambiar={(grupos_musculares) => cambiar({ grupos_musculares })}
+            error={errorDe("grupos_musculares")}
+            pie={
+              puedeAgregarOpciones && (
+                <AgregarOpcion
+                  tipo="grupo_muscular"
+                  texto="Agregar grupo muscular"
+                  enLista
+                  onAgregada={(nuevo) => {
+                    setGruposNuevos((lista) => [...lista, comoOpcion(nuevo)]);
+                    if (campos.grupos_musculares.length < opciones.maximo_grupos) {
+                      cambiar({ grupos_musculares: [...campos.grupos_musculares, nuevo.identificador] });
+                    }
+                    onActualizado();
+                  }}
+                />
+              )
+            }
           />
-          <CampoSeleccion
-            etiqueta="Nivel de impacto"
-            valor={campos.impacto}
-            onCambiar={(nivel) => cambiar({ impacto: nivel as ImpactoMaquina })}
+          <SelectorImpacto
             opciones={opciones.impactos}
-            vacio="Elige el nivel de impacto"
-            ayuda={impacto?.descripcion ?? "Las rutinas evitan las de alto impacto si el socio reporta molestias."}
+            valor={campos.impacto}
+            onCambiar={(impacto) => cambiar({ impacto })}
             error={errorDe("impacto")}
           />
-          {!puedeAgregarOpciones && (
-            <p className={estilos.nota}>¿Falta una categoría o un grupo? Pídelo a la administración general.</p>
-          )}
         </Seccion>
 
         <Seccion numero={3} titulo={editando ? "Sede" : "Sede y estado"}>
@@ -387,7 +363,6 @@ export function FormularioMaquina({
               error={errorDe("estado")}
             />
           )}
-          {editando && <p className={estilos.nota}>El estado se cambia desde el menú ⋯ de la tarjeta.</p>}
         </Seccion>
       </form>
     </PanelLateral>

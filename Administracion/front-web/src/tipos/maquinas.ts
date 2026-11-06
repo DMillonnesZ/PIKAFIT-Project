@@ -26,8 +26,8 @@ export interface Maquina {
   numero_serie: string;
   marca: string;
   categoria: Referencia | null;
-  grupo_principal: Referencia | null;
-  grupos_secundarios: Referencia[];
+  /** De 1 a 5. */
+  grupos_musculares: Referencia[];
   impacto: ImpactoMaquina;
   impacto_texto: string;
   estado: EstadoMaquina;
@@ -75,7 +75,7 @@ export interface ResumenMaquinas {
     grupos_musculares: Opcion[];
     impactos: Opcion[];
     estados: Opcion[];
-    maximo_secundarios: number;
+    maximo_grupos: number;
   };
 }
 
@@ -86,8 +86,7 @@ export interface DatosMaquina {
   numero_serie: string;
   marca: string;
   categoria: string;
-  grupo_principal: string;
-  grupos_secundarios: string[];
+  grupos_musculares: string[];
   impacto: ImpactoMaquina;
 }
 

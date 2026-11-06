@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
 
-from .constantes import MAXIMO_SECUNDARIOS, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion
+from .constantes import MAXIMO_GRUPOS, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion
 
 
 def _texto(nombre, largo, requerido=True):
@@ -36,11 +36,13 @@ class _DatosMaquina(serializers.Serializer):
     marca = _texto("la marca", 60, requerido=False)
     # Identificadores del catálogo (services valida que existan y estén activos)
     categoria = _texto("la categoría", 120)
-    grupo_principal = _texto("el grupo muscular principal", 120)
-    grupos_secundarios = serializers.ListField(
-        child=serializers.CharField(max_length=120), required=False, default=list, max_length=MAXIMO_SECUNDARIOS,
-        error_messages={"max_length": f"Elige hasta {MAXIMO_SECUNDARIOS} grupos secundarios.",
-                        "not_a_list": "Elige los grupos secundarios de la lista."},
+    grupos_musculares = serializers.ListField(
+        child=serializers.CharField(max_length=120), min_length=1, max_length=MAXIMO_GRUPOS,
+        error_messages={"required": "Elige al menos un grupo muscular.",
+                        "empty": "Elige al menos un grupo muscular.",
+                        "min_length": "Elige al menos un grupo muscular.",
+                        "max_length": f"Elige hasta {MAXIMO_GRUPOS} grupos musculares.",
+                        "not_a_list": "Elige los grupos musculares de la lista."},
     )
     impacto = _opcion(Impacto.choices, "Elige el nivel de impacto.")
 
@@ -73,7 +75,6 @@ class EditarMaquinaSerializer(_DatosMaquina):
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             campo.required = False
-        self.fields["grupos_secundarios"].default = serializers.empty  # sin enviar: no se tocan
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -101,7 +102,7 @@ class FiltrosMaquinasSerializer(serializers.Serializer):
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
     estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True)
     categoria = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    grupo = serializers.CharField(max_length=120, required=False, allow_blank=True)  # principal o secundario
+    grupo = serializers.CharField(max_length=120, required=False, allow_blank=True)  # uno de sus grupos
 
 
 # Salida
@@ -114,8 +115,7 @@ class MaquinaSerializer(serializers.Serializer):
     numero_serie = serializers.CharField(read_only=True)
     marca = serializers.CharField(read_only=True)
     categoria = serializers.SerializerMethodField()
-    grupo_principal = serializers.SerializerMethodField()
-    grupos_secundarios = serializers.SerializerMethodField()
+    grupos_musculares = serializers.SerializerMethodField()
     impacto = serializers.CharField(read_only=True)
     impacto_texto = serializers.CharField(source="get_impacto_display", read_only=True)
     estado = serializers.CharField(read_only=True)
@@ -133,11 +133,8 @@ class MaquinaSerializer(serializers.Serializer):
     def get_categoria(self, obj):
         return self._opcion(obj.categoria_id)
 
-    def get_grupo_principal(self, obj):
-        return self._opcion(obj.grupo_principal_id)
-
-    def get_grupos_secundarios(self, obj):
-        return [grupo for grupo in (self._opcion(pk) for pk in obj.grupos_secundarios_ids) if grupo]
+    def get_grupos_musculares(self, obj):
+        return [grupo for grupo in (self._opcion(pk) for pk in obj.grupos_ids) if grupo]
 
     def get_sede(self, obj):
         sede = self.context.get("sedes", {}).get(obj.sede_id)

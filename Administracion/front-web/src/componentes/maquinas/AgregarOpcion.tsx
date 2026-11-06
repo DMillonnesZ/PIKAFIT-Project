@@ -11,13 +11,15 @@ interface Props {
   /** "Agregar categoría" / "Agregar grupo muscular". */
   texto: string;
   onAgregada: (opcion: OpcionCatalogo) => void;
+  /** Dentro de una lista desplegable: sin el margen que lo pega al campo de arriba. */
+  enLista?: boolean;
 }
 
 /**
  * Enlace "+ Agregar…" bajo un selector: se abre un campo corto y el back crea la opción en el catálogo (solo la
  * administración general lo ve). No es un <form>: vive dentro del formulario de la máquina.
  */
-export function AgregarOpcion({ tipo, texto, onAgregada }: Props) {
+export function AgregarOpcion({ tipo, texto, onAgregada, enLista = false }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -60,7 +62,11 @@ export function AgregarOpcion({ tipo, texto, onAgregada }: Props) {
 
   if (!abierto) {
     return (
-      <button type="button" className={estilos.enlace} onClick={() => setAbierto(true)}>
+      <button
+        type="button"
+        className={`${estilos.enlace} ${enLista ? estilos.enLista : ""}`}
+        onClick={() => setAbierto(true)}
+      >
         <IconoMas tamano={14} />
         {texto}
       </button>
@@ -68,7 +74,7 @@ export function AgregarOpcion({ tipo, texto, onAgregada }: Props) {
   }
 
   return (
-    <div className={estilos.caja}>
+    <div className={`${estilos.caja} ${enLista ? estilos.enLista : ""}`}>
       <div className={estilos.fila}>
         <input
           className={estilos.campo}

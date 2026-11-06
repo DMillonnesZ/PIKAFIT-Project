@@ -43,7 +43,7 @@ export function TarjetaMaquina({ maquina, acciones, onVerDetalles, onEditar, ret
           {maquina.nombre}
         </h3>
         <p className={estilos.categoria}>
-          {[maquina.categoria?.nombre, maquina.grupo_principal?.nombre].filter(Boolean).join(" · ")}
+          {[maquina.categoria?.nombre, textoGrupos(maquina)].filter(Boolean).join(" · ")}
         </p>
         <p className={estilos.dato}>
           <IconoSedes tamano={14} />
@@ -66,4 +66,10 @@ export function TarjetaMaquina({ maquina, acciones, onVerDetalles, onEditar, ret
       </div>
     </article>
   );
+}
+
+/** "Piernas, Glúteos" o, con más de dos, "Piernas, Glúteos +2". */
+function textoGrupos(maquina: Maquina): string {
+  const nombres = maquina.grupos_musculares.map((grupo) => grupo.nombre);
+  return nombres.length > 2 ? `${nombres.slice(0, 2).join(", ")} +${nombres.length - 2}` : nombres.join(", ");
 }

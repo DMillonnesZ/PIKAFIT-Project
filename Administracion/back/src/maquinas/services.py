@@ -33,17 +33,17 @@ from socios import fechas
 
 from . import catalogo
 from .constantes import (
-    CARPETA_FOTOS, DESCRIPCION_IMPACTO, MAXIMO_SECUNDARIOS, PREFIJO_QR, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion,
+    CARPETA_FOTOS, DESCRIPCION_IMPACTO, MAXIMO_GRUPOS, PREFIJO_QR, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion,
 )
 from .models import Maquina
 
 registro = logging.getLogger("maquinas")
 
 CAMPOS_DATOS = ("nombre", "codigo_equipo", "numero_serie", "marca", "impacto")
-CAMPOS_CLASIFICACION = ("categoria_id", "grupo_principal_id", "grupos_secundarios_ids")
+CAMPOS_CLASIFICACION = ("categoria_id", "grupos_ids")
 NOMBRES_CAMPOS = {"nombre": "nombre", "codigo_equipo": "código", "numero_serie": "número de serie", "marca": "marca",
-                  "impacto": "impacto", "categoria_id": "categoría", "grupo_principal_id": "grupo principal",
-                  "grupos_secundarios_ids": "grupos secundarios", "sede_id": "sede"}
+                  "impacto": "impacto", "categoria_id": "categoría", "grupos_ids": "grupos musculares",
+                  "sede_id": "sede"}
 MENSAJE_SIN_SEDES = "Aún no hay sedes activas. Primero registra una sede en Sedes."
 LIMITE_HISTORIAL = 50
 MESES_SERIE = 6
@@ -112,26 +112,23 @@ def _texto_estado(estado: str) -> str:
 
 def _clasificar(maquina: Maquina, datos: dict[str, Any]) -> None:
     """
-    Aplica categoría, grupo principal y secundarios elegidos. Deben estar activos, salvo los que la máquina ya tenía
+    Aplica la categoría y los grupos musculares elegidos. Deben estar activos, salvo los que la máquina ya tenía
     (si se desactivó una opción, la máquina la conserva hasta que se cambie).
     """
-    actuales = {maquina.categoria_id, maquina.grupo_principal_id, *maquina.grupos_secundarios_ids}
+    actuales = {maquina.categoria_id, *maquina.grupos_ids}
     if "categoria" in datos:
         maquina.categoria_id = catalogo.resolver(datos["categoria"], TipoOpcion.CATEGORIA, "categoria", actuales).pk
-    if "grupo_principal" in datos:
-        maquina.grupo_principal_id = catalogo.resolver(
-            datos["grupo_principal"], TipoOpcion.GRUPO_MUSCULAR, "grupo_principal", actuales).pk
-    if "grupos_secundarios" in datos:
-        secundarios = []
-        for identificador in datos["grupos_secundarios"]:
-            pk = catalogo.resolver(identificador, TipoOpcion.GRUPO_MUSCULAR, "grupos_secundarios", actuales).pk
-            if pk not in secundarios:
-                secundarios.append(pk)
-        maquina.grupos_secundarios_ids = secundarios
-    # El principal no se repite como secundario
-    maquina.grupos_secundarios_ids = [pk for pk in maquina.grupos_secundarios_ids if pk != maquina.grupo_principal_id]
-    if len(maquina.grupos_secundarios_ids) > MAXIMO_SECUNDARIOS:
-        raise ValidationError({"grupos_secundarios": [f"Elige hasta {MAXIMO_SECUNDARIOS} grupos secundarios."]})
+    if "grupos_musculares" in datos:
+        grupos = []
+        for identificador in datos["grupos_musculares"]:
+            pk = catalogo.resolver(identificador, TipoOpcion.GRUPO_MUSCULAR, "grupos_musculares", actuales).pk
+            if pk not in grupos:
+                grupos.append(pk)
+        if not grupos:
+            raise ValidationError({"grupos_musculares": ["Elige al menos un grupo muscular."]})
+        if len(grupos) > MAXIMO_GRUPOS:
+            raise ValidationError({"grupos_musculares": [f"Elige hasta {MAXIMO_GRUPOS} grupos musculares."]})
+        maquina.grupos_ids = grupos
 
 
 def sede_de_consulta(cuenta, identificador_sede):
@@ -149,7 +146,7 @@ def sede_de_consulta(cuenta, identificador_sede):
 def contexto(maquinas) -> dict[str, Any]:
     """Las sedes y las opciones del catálogo de las máquinas, en una consulta cada una (para el serializer)."""
     sedes_ids = {maquina.sede_id for maquina in maquinas}
-    opciones = [pk for m in maquinas for pk in (m.categoria_id, m.grupo_principal_id, *m.grupos_secundarios_ids)]
+    opciones = [pk for m in maquinas for pk in (m.categoria_id, *m.grupos_ids)]
     return {
         "sedes": {sede.pk: sede for sede in Sede.objects.filter(pk__in=list(sedes_ids))} if sedes_ids else {},
         "opciones": catalogo.mapa(opciones),
@@ -169,7 +166,7 @@ def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
         maquinas = maquinas.filter(categoria_id=catalogo.buscar(filtros["categoria"], TipoOpcion.CATEGORIA).pk)
     if filtros.get("grupo"):
         grupo = catalogo.buscar(filtros["grupo"], TipoOpcion.GRUPO_MUSCULAR).pk
-        maquinas = maquinas.filter(Q(grupo_principal_id=grupo) | Q(grupos_secundarios_ids__contains=[grupo]))
+        maquinas = maquinas.filter(grupos_ids__contains=[grupo])
     for palabra in filtros.get("busqueda", "").split():
         maquinas = maquinas.filter(
             Q(nombre__icontains=palabra) | Q(codigo_equipo__icontains=palabra) | Q(numero_serie__icontains=palabra)
@@ -210,7 +207,7 @@ def resumen(cuenta, identificador_sede=None) -> dict[str, Any]:
             "impactos": [{"valor": v, "texto": t, "descripcion": DESCRIPCION_IMPACTO[Impacto(v)]}
                          for v, t in Impacto.choices],
             "estados": [{"valor": v, "texto": t} for v, t in Estado.choices],
-            "maximo_secundarios": MAXIMO_SECUNDARIOS,
+            "maximo_grupos": MAXIMO_GRUPOS,
         },
     }
 
@@ -265,7 +262,7 @@ def crear(datos: dict[str, Any], cuenta) -> Maquina:
 def editar(identificador, datos: dict[str, Any], cuenta) -> Maquina:
     maquina = _obtener(identificador, cuenta)
     anteriores = {campo: getattr(maquina, campo) for campo in (*CAMPOS_DATOS, *CAMPOS_CLASIFICACION, "sede_id")}
-    anteriores["grupos_secundarios_ids"] = list(maquina.grupos_secundarios_ids)
+    anteriores["grupos_ids"] = list(maquina.grupos_ids)
     _validar_unicos(
         datos.get("codigo_equipo") if datos.get("codigo_equipo") != maquina.codigo_equipo else None,
         datos.get("numero_serie") if datos.get("numero_serie") != maquina.numero_serie else None,

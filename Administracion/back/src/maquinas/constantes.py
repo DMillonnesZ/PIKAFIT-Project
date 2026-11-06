@@ -24,9 +24,9 @@ class Impacto(models.TextChoices):
 
 
 DESCRIPCION_IMPACTO = {
-    Impacto.BAJO: "Guiada, sin carga sobre la columna ni saltos.",
-    Impacto.MODERADO: "Algo de carga o impacto controlado.",
-    Impacto.ALTO: "Carga sobre la columna (axial) o impacto en las articulaciones.",
+    Impacto.BAJO: "Guiada, sin carga en la columna",
+    Impacto.MODERADO: "Carga o impacto controlado",
+    Impacto.ALTO: "Carga en la columna o saltos",
 }
 
 # Lo que trae una base nueva; luego la administración general lo ajusta desde el panel
@@ -64,4 +64,4 @@ CARPETA_FOTOS = "maquinas"
 TAMANOS_PAGINA = (6, 12, 24)  # "Mostrar por" de la lista de tarjetas
 PREFIJO_QR = "pikafit:maquina:"  # lo que lleva el QR: la app del socio busca la máquina por el token (HU-033)
 MAXIMO_OPCIONES = 30  # por catálogo: el formulario sigue siendo un selector usable
-MAXIMO_SECUNDARIOS = 4  # grupos musculares que además trabaja la máquina
+MAXIMO_GRUPOS = 5  # grupos musculares que trabaja una máquina (se marcan en una lista)
