@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Paginacion } from "@/componentes/socios/Paginacion";
+import { Paginacion } from "@/componentes/ui/Paginacion";
 import {
   IconoCalendarioCheck,
   IconoCheck,

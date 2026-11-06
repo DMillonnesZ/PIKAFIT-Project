@@ -483,3 +483,32 @@ export function IconoUsuarioMenos({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoProhibido({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" {...TRAZO} />
+      <path d="M6 6l12 12" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoQr({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" {...TRAZO} />
+      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" {...TRAZO} />
+      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" {...TRAZO} />
+      <path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1M20.5 14v1.5" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoEtiqueta({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z" {...TRAZO} />
+      <circle cx="8.3" cy="8.3" r="1.4" {...TRAZO} />
+    </svg>
+  );
+}

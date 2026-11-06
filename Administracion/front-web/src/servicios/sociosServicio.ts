@@ -24,10 +24,15 @@ function parametros(filtros: Partial<FiltrosSocios>, extra: Record<string, strin
 
 /** Llamadas a la API de socios y membresías (HU-057). Devuelven los datos listos o lanzan un ErrorApi. */
 export const sociosServicio = {
-  /** GET socios: una página (10) con los filtros; el back aplica el alcance por sede. */
-  async listar(filtros: FiltrosSocios, pagina: number, { signal }: Opciones = {}): Promise<PaginaSocios> {
+  /** GET socios: una página (10, 20 o 50) con los filtros; el back aplica el alcance por sede. */
+  async listar(
+    filtros: FiltrosSocios,
+    pagina: number,
+    porPagina: number,
+    { signal }: Opciones = {},
+  ): Promise<PaginaSocios> {
     const { data } = await clienteHttp.get<PaginaSocios>(rutas.lista, {
-      params: parametros(filtros, { pagina }),
+      params: parametros(filtros, { pagina, por_pagina: porPagina }),
       signal,
     });
     return data;

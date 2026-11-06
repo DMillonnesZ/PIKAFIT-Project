@@ -66,7 +66,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
       { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
       // El administrador de sede la consulta sin editar (la guía le sirve para orientar al socio)
       { etiqueta: "Clínicas", ruta: RUTAS.clinicas, Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
-      { etiqueta: "Máquinas", Icono: IconoPesa, roles: GIMNASIO }, // HU-015
+      // Cada sede registra y ve solo sus máquinas; la administración general, las de todas
+      { etiqueta: "Máquinas", ruta: RUTAS.maquinas, Icono: IconoPesa, roles: GIMNASIO }, // HU-015
     ],
   },
   {

@@ -5,6 +5,8 @@ interface Props {
   pagina: number;
   paginas: number;
   onCambiar: (pagina: number) => void;
+  /** También con una sola página (el pie de la lista siempre muestra la barra). */
+  siempre?: boolean;
 }
 
 /** Números a mostrar: siempre la primera y la última, y dos a cada lado de la actual ("…" en los saltos). */
@@ -21,8 +23,8 @@ function numeros(pagina: number, paginas: number): (number | "…")[] {
 }
 
 /** Botones de página: ‹ 1 2 3 … 25 ›. */
-export function Paginacion({ pagina, paginas, onCambiar }: Props) {
-  if (paginas <= 1) return null;
+export function Paginacion({ pagina, paginas, onCambiar, siempre = false }: Props) {
+  if (paginas <= 1 && !siempre) return null;
   return (
     <nav className={estilos.paginacion} aria-label="Páginas">
       <button

@@ -22,3 +22,6 @@ export const FILTROS_VACIOS: FiltrosSocios = {
   alta_desde: "",
   alta_hasta: "",
 };
+
+/** "Mostrar por" de la tabla (los mismos que acepta el back). */
+export const TAMANOS_PAGINA = [10, 20, 50] as const;

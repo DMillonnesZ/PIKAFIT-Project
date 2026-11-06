@@ -4,7 +4,7 @@ import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { DetalleSocio } from "@/componentes/socios/DetalleSocio";
 import { FiltrosSocios } from "@/componentes/socios/FiltrosSocios";
 import { FormularioSocio, type PropuestaRenovacion } from "@/componentes/socios/FormularioSocio";
-import { Paginacion } from "@/componentes/socios/Paginacion";
+import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { RenovarMembresia } from "@/componentes/socios/RenovarMembresia";
 import { TablaSocios } from "@/componentes/socios/TablaSocios";
 import { Alerta } from "@/componentes/ui/Alerta";
@@ -13,7 +13,7 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBillete, IconoCalendarioCheck, IconoMas, IconoUsuarioMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { FILTROS_VACIOS, OPCIONES_ESTADO } from "@/constantes/socios";
+import { FILTROS_VACIOS, OPCIONES_ESTADO, TAMANOS_PAGINA } from "@/constantes/socios";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -75,6 +75,7 @@ export function Socios() {
   const [parametros, setParametros] = useSearchParams();
   const [filtros, setFiltros] = useState<Filtros>(() => filtrosDeUrl(parametros));
   const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState<number>(TAMANOS_PAGINA[0]);
   const [version, setVersion] = useState(0); // sube tras cada cambio: recarga tabla y tarjetas
   const [versionDetalle, setVersionDetalle] = useState(0);
   const [planes, setPlanes] = useState<Plan[] | null>(null);
@@ -114,13 +115,13 @@ export function Socios() {
   }, [general, intentoCatalogos]);
 
   // Página de la tabla
-  const consulta = JSON.stringify([filtros, pagina, version]);
+  const consulta = JSON.stringify([filtros, pagina, porPagina, version]);
   const cargandoLista = consulta !== consultaRespondida;
   useEffect(() => {
     const control = new AbortController();
-    const actual = JSON.stringify([filtros, pagina, version]);
+    const actual = JSON.stringify([filtros, pagina, porPagina, version]);
     sociosServicio
-      .listar(filtros, pagina, { signal: control.signal })
+      .listar(filtros, pagina, porPagina, { signal: control.signal })
       .then((datos) => {
         setLista(datos);
         setErrorLista(null);
@@ -132,7 +133,7 @@ export function Socios() {
         setConsultaRespondida(actual);
       });
     return () => control.abort();
-  }, [filtros, pagina, version]);
+  }, [filtros, pagina, porPagina, version]);
 
   // Tarjetas (de la sede filtrada, si la administración general eligió una)
   useEffect(() => {
@@ -289,13 +290,23 @@ export function Socios() {
             onCambiarEstado={(socio) => setVentana({ tipo: "estado", socio, desdeDetalle: false })}
           />
         )}
-        {lista && lista.total > 0 && !errorLista && (
-          <footer className={estilos.pie}>
-            <p className={estilos.rango}>
-              Mostrando {lista.desde}–{lista.hasta} de {lista.total} {lista.total === 1 ? "socio" : "socios"}
-            </p>
-            <Paginacion pagina={lista.pagina} paginas={lista.paginas} onCambiar={setPagina} />
-          </footer>
+        {lista && !errorLista && (
+          <PiePaginacion
+            pagina={lista.pagina}
+            paginas={lista.paginas}
+            total={lista.total}
+            desde={lista.desde}
+            hasta={lista.hasta}
+            porPagina={porPagina}
+            tamanos={TAMANOS_PAGINA}
+            singular="socio"
+            plural="socios"
+            onCambiarPagina={setPagina}
+            onCambiarPorPagina={(tamano) => {
+              setPorPagina(tamano);
+              setPagina(1);
+            }}
+          />
         )}
       </div>
 

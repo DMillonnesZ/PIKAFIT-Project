@@ -44,22 +44,6 @@
   --retraso: 120ms;
 }
 
-/* "Mostrando 1–10 de 248 socios" a la izquierda y las páginas a la derecha */
-.pie {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-  padding-top: var(--espacio-3);
-  border-top: 1px solid var(--color-borde-suave);
-}
-
-.rango {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
-}
-
 .reintentar {
   padding: 0;
   border: 0;

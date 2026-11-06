@@ -17,4 +17,5 @@ export const RUTAS = {
   clinicas: "/panel/clinicas",
   socios: "/panel/socios",
   planes: "/panel/planes",
+  maquinas: "/panel/maquinas",
 } as const;

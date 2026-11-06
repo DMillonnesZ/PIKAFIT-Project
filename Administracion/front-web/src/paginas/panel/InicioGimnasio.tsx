@@ -35,7 +35,7 @@ import estilos from "./Inicio.module.css";
 const ACCESOS: readonly Acceso[] = [
   { etiqueta: "Gestionar socios", Icono: IconoUsuarios, ruta: RUTAS.socios },
   { etiqueta: "Crear plan", Icono: IconoPlanes, ruta: `${RUTAS.planes}?nuevo` },
-  { etiqueta: "Registrar máquina", Icono: IconoPesa },
+  { etiqueta: "Registrar máquina", Icono: IconoPesa, ruta: `${RUTAS.maquinas}?nuevo` },
   { etiqueta: "Configuración", Icono: IconoConfiguracion, ruta: RUTAS.configuracion },
 ];
 // El administrador de sede no crea planes ni entra a Configuración: ve el catálogo y su sede
@@ -189,11 +189,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
             },
             { etiqueta: "Planes activos", Icono: IconoPlanes, valor: estadisticas?.planes_activos ?? null },
           ]}
-          vacio={
-            estadisticas && Object.values(estadisticas).every((valor) => valor !== null)
-              ? undefined
-              : "Máquinas se completa al activar su módulo."
-          }
+          vacio={estadisticas ? undefined : "No se pudieron cargar las estadísticas."}
         />
       </Bloque>
 

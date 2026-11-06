@@ -1,0 +1,173 @@
+.tarjeta {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida);
+}
+
+.tarjeta:hover {
+  border-color: var(--color-borde);
+}
+
+.marco {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-fondo);
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform var(--duracion-media, 240ms) var(--curva-salida, ease),
+    filter var(--duracion-rapida);
+}
+
+.tarjeta:hover .foto {
+  transform: scale(1.03);
+}
+
+.sinFoto {
+  display: grid;
+  place-items: center;
+  color: var(--color-texto-secundario);
+}
+
+.insignia {
+  position: absolute;
+  top: var(--espacio-3);
+  left: var(--espacio-3);
+}
+
+.cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--espacio-4) var(--espacio-4) var(--espacio-3);
+}
+
+.nombre {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md, 1rem);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.categoria {
+  margin-bottom: 2px;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.dato > svg {
+  flex-shrink: 0;
+}
+
+.dato > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4) var(--espacio-4);
+}
+
+.detalles,
+.editar {
+  height: 36px;
+  padding: 0 var(--espacio-3);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.detalles {
+  border: 1px solid var(--color-borde-suave);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+}
+
+.detalles:hover {
+  border-color: var(--color-borde);
+  color: var(--color-texto-fuerte);
+}
+
+.editar {
+  border: 1px solid var(--color-primario-borde);
+  background: transparent;
+  color: var(--color-primario);
+}
+
+.editar:hover {
+  background: var(--color-primario-suave);
+}
+
+/* En mantenimiento: fondo gris y foto apagada, como deshabilitada (no se ofrece al socio) */
+.mantenimiento {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: #1e1e21;
+}
+
+.mantenimiento .marco {
+  background: #26262a;
+}
+
+.mantenimiento .foto {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.mantenimiento .sinFoto {
+  opacity: 0.5;
+}
+
+.mantenimiento .categoria {
+  color: var(--color-texto-secundario);
+}
+
+/* Fuera de servicio: igual de gris y con el texto atenuado */
+.fuera .nombre,
+.fuera .categoria,
+.fuera .dato {
+  color: #6b6b70;
+}
+
+.fuera .foto {
+  filter: grayscale(1) brightness(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta:hover .foto {
+    transform: none;
+  }
+}
