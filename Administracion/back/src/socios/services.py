@@ -215,11 +215,12 @@ def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
         )
 
     total = socios.count()
-    paginas = max(1, math.ceil(total / POR_PAGINA))
+    por_pagina = filtros.get("por_pagina") or POR_PAGINA
+    paginas = max(1, math.ceil(total / por_pagina))
     pagina = min(filtros.get("pagina", 1), paginas)
-    inicio = (pagina - 1) * POR_PAGINA
-    resultados = list(socios.order_by("-fecha_creacion")[inicio: inicio + POR_PAGINA])
-    return {"resultados": resultados, "total": total, "pagina": pagina, "paginas": paginas, "por_pagina": POR_PAGINA,
+    inicio = (pagina - 1) * por_pagina
+    resultados = list(socios.order_by("-fecha_creacion")[inicio: inicio + por_pagina])
+    return {"resultados": resultados, "total": total, "pagina": pagina, "paginas": paginas, "por_pagina": por_pagina,
             "desde": inicio + 1 if total else 0, "hasta": inicio + len(resultados)}
 
 

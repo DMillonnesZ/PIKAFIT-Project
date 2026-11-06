@@ -92,9 +92,11 @@ class CambiarEstadoSocioSerializer(serializers.Serializer):
 
 
 class FiltrosSociosSerializer(serializers.Serializer):
-    """Parámetros de la lista: ?pagina, busqueda, estado, plan, sede, alta_desde y alta_hasta (todos opcionales)."""
+    """Parámetros de la lista: ?pagina, por_pagina, busqueda, estado, plan, sede, alta_desde y alta_hasta."""
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
+    por_pagina = serializers.ChoiceField(choices=[10, 20, 50], required=False, default=10,
+                                         error_messages={"invalid_choice": "Muestra 10, 20 o 50 por página."})
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
                                      error_messages={"invalid_choice": "Elige un estado de la lista."})

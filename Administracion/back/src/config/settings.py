@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'clinicas',
     'planes',
     'socios',
+    'maquinas',
 ]
 
 MIDDLEWARE = [

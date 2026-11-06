@@ -207,9 +207,10 @@ def establecer_principal(identificador, cuenta) -> Sede:
 def eliminar(identificador, cuenta) -> None:
     """
     Para una sede registrada por error. Se rechaza si es la principal, tiene administradores asignados o socios
-    inscritos (HU-057): en ese caso se desactiva. Pendiente: también se rechazará si tiene máquinas (HU-015).
+    inscritos (HU-057) o máquinas registradas (HU-015): en ese caso se desactiva.
     """
-    from socios.services import socios_en_sede  # import tardío: socios usa sedes
+    from maquinas.services import maquinas_en_sede  # imports tardíos: socios y máquinas usan sedes
+    from socios.services import socios_en_sede
 
     sede = _obtener(identificador)
     if sede.principal:
@@ -223,6 +224,12 @@ def eliminar(identificador, cuenta) -> None:
     if inscritos:
         raise OperacionNoPermitida(
             f"La sede tiene {inscritos} socio(s) inscrito(s). Desactívala para que no reciba socios nuevos; "
+            "su historial se conserva."
+        )
+    registradas = maquinas_en_sede(sede)
+    if registradas:
+        raise OperacionNoPermitida(
+            f"La sede tiene {registradas} máquina(s) registrada(s). Desactívala para que no reciba máquinas nuevas; "
             "su historial se conserva."
         )
     foto = sede.foto

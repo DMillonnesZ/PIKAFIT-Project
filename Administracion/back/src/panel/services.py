@@ -18,12 +18,13 @@ from planes import services as planes
 from planes.models import Plan
 from socios import estadisticas as estadisticas_socios
 from socios.models import Socio
+from maquinas import services as maquinas
+from maquinas.models import Maquina
 
 LIMITE_ACTIVIDAD = 5
 
 # Bloques que aún no tienen módulo (null). Al terminar la HU indicada, el bloque se arma con sus datos.
 BLOQUES_PENDIENTES = (
-    "maquinas",  # HU-015
     "comunicados",  # comunicados
 )
 
@@ -78,6 +79,29 @@ TEXTOS_PLAN = {
     TipoEvento.ELIMINACION_PLAN: lambda nombre, r: f"Eliminó el plan {nombre}",
     TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la foto del plan {nombre}",
 }
+TEXTOS_MAQUINA = {
+    TipoEvento.ALTA_MAQUINA: lambda nombre, r: f"Registró la máquina {nombre}",
+    TipoEvento.CAMBIO_DATOS_MAQUINA: lambda nombre, r: f"Actualizó la máquina {nombre}",
+    TipoEvento.CAMBIO_ESTADO_MAQUINA: lambda nombre, r: f"Marcó la máquina {nombre} como {r.valor_nuevo}",
+    TipoEvento.CAMBIO_FOTO_MAQUINA: lambda nombre, r: f"Cambió la foto de la máquina {nombre}",
+    # Una máquina eliminada ya no está en la lista: su nombre queda en valor_anterior
+    TipoEvento.ELIMINACION_MAQUINA: lambda nombre, r: f"Eliminó la máquina {r.valor_anterior}",
+}
+
+
+def _texto_cambio_opcion(registro) -> str:
+    """valor_nuevo: "la categoría Cardio: desactivada" → "Desactivó la categoría de máquinas Cardio"."""
+    texto, _, accion = registro.valor_nuevo.partition(": ")
+    verbo = {"activada": "Activó", "desactivada": "Desactivó"}.get(accion, "Actualizó")
+    return f"{verbo} {texto}"
+
+
+# Catálogo de máquinas: el texto ya viene armado ("la categoría Cardio", "el grupo muscular Pecho")
+TEXTOS_OPCION_MAQUINA = {
+    TipoEvento.ALTA_OPCION_MAQUINA: lambda r: f"Agregó {r.valor_nuevo} de máquinas",
+    TipoEvento.CAMBIO_OPCION_MAQUINA: _texto_cambio_opcion,
+    TipoEvento.ELIMINACION_OPCION_MAQUINA: lambda r: f"Eliminó {r.valor_anterior} de máquinas",
+}
 TEXTOS_SOCIO = {
     TipoEvento.ALTA_SOCIO: lambda nombre, r: f"Registró al socio {nombre}",
     TipoEvento.CAMBIO_DATOS_SOCIO: lambda nombre, r: f"Actualizó los datos del socio {nombre}",
@@ -105,9 +129,14 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
         # Un plan eliminado ya no está en la lista: su nombre queda en valor_anterior
         nombre = (nombres or {}).get(registro.afectado, registro.valor_anterior)
         return TEXTOS_PLAN[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_MAQUINA:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_MAQUINA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
     if registro.tipo in TEXTOS_SOCIO:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_SOCIO[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_OPCION_MAQUINA:
+        return TEXTOS_OPCION_MAQUINA[TipoEvento(registro.tipo)](registro)
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
         definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
         # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
@@ -135,6 +164,9 @@ def actividad_reciente() -> list[dict[str, Any]]:
     codigos_planes = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PLAN}
     if codigos_planes:
         nombres.update({plan.codigo: plan.nombre for plan in Plan.objects.filter(codigo__in=codigos_planes)})
+    codigos_maquinas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_MAQUINA}
+    if codigos_maquinas:
+        nombres.update({m.codigo: m.nombre for m in Maquina.objects.filter(codigo__in=codigos_maquinas)})
     codigos_socios = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SOCIO}
     if codigos_socios:
         nombres.update({s.codigo: s.nombre_completo for s in Socio.objects.filter(codigo__in=codigos_socios)})
@@ -144,15 +176,15 @@ def actividad_reciente() -> list[dict[str, Any]]:
     ]
 
 
-def estadisticas() -> dict[str, int | None]:
+def estadisticas(en_mantenimiento: int | None = None) -> dict[str, int | None]:
     """
-    Conteos de Estadísticas clave. Cada uno queda en None mientras su módulo no exista.
-    Las sedes activas son de toda la empresa.
+    Conteos de Estadísticas clave. Las sedes, clínicas y planes son de toda la empresa; las máquinas en
+    mantenimiento llegan ya contadas según el alcance (todas las sedes o la del administrador).
     """
     return {
         "sedes_activas": Sede.objects.filter(eliminada=False, activa=True).count(),
         "clinicas_afiliadas": Clinica.objects.filter(eliminada=False, activa=True).count(),
-        "maquinas_mantenimiento": None,  # HU-015
+        "maquinas_mantenimiento": en_mantenimiento,
         "planes_activos": planes.activos(),
     }
 
@@ -160,13 +192,16 @@ def estadisticas() -> dict[str, int | None]:
 def resumen(general: bool = True, sede_id=None) -> dict[str, Any]:
     """
     Todos los bloques de Inicio del gimnasio. La actividad reciente (bitácora de toda la empresa) solo la ve la
-    administración general; un administrador de sede la recibe vacía. Los socios y membresías son de todas las sedes
-    para la administración general y solo de su sede (sede_id) para un administrador de sede.
+    administración general; un administrador de sede la recibe vacía. Los socios, membresías y máquinas son de todas
+    las sedes para la administración general y solo de su sede (sede_id) para un administrador de sede.
     """
     actividad = actividad_reciente() if general else []
+    alcance = None if general else sede_id
+    numeros_maquinas = maquinas.indicadores(alcance)
     return {
         "actividad_reciente": actividad,
-        "estadisticas": estadisticas(),
-        **estadisticas_socios.panel(None if general else sede_id),
+        "estadisticas": estadisticas(numeros_maquinas["en_mantenimiento"]),
+        **estadisticas_socios.panel(alcance),
+        "maquinas": numeros_maquinas["maquinas"],
         **dict.fromkeys(BLOQUES_PENDIENTES),
     }

@@ -2,7 +2,8 @@
 Bitácora de auditoría (RNF-10). Colección: bitacora.
 
 Solo se agregan registros: el modelo impide editarlos y eliminarlos (CA-008.2). La usan los cambios de parámetros
-(HU-060), del personal (HU-005 y HU-007), de sedes y clínicas (HU-010) y de planes y socios (HU-057).
+(HU-060), del personal (HU-005 y HU-007), de sedes y clínicas (HU-010), de planes y socios (HU-057) y de
+máquinas (HU-015).
 La consulta con filtros es la HU-008.
 """
 from django.db import models
@@ -50,6 +51,16 @@ class TipoEvento(models.TextChoices):
     RENOVACION_MEMBRESIA = "renovacion_membresia", "Renovación de membresía"
     DESACTIVACION_SOCIO = "desactivacion_socio", "Desactivación de socio"
     REACTIVACION_SOCIO = "reactivacion_socio", "Reactivación de socio"
+    # Máquinas (HU-015 y HU-019): en estos eventos "afectado" es el código público de la máquina
+    ALTA_MAQUINA = "alta_maquina", "Alta de máquina"
+    CAMBIO_DATOS_MAQUINA = "cambio_datos_maquina", "Cambio de datos de máquina"
+    CAMBIO_ESTADO_MAQUINA = "cambio_estado_maquina", "Cambio de estado de máquina"
+    CAMBIO_FOTO_MAQUINA = "cambio_foto_maquina", "Cambio de foto de máquina"
+    ELIMINACION_MAQUINA = "eliminacion_maquina", "Eliminación de máquina"
+    # Catálogo de categorías y grupos musculares de máquinas: "afectado" es el código de la opción
+    ALTA_OPCION_MAQUINA = "alta_opcion_maquina", "Alta de opción de máquina"
+    CAMBIO_OPCION_MAQUINA = "cambio_opcion_maquina", "Cambio de opción de máquina"
+    ELIMINACION_OPCION_MAQUINA = "eliminacion_opcion_maquina", "Eliminación de opción de máquina"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 

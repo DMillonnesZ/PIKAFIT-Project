@@ -81,7 +81,7 @@ class ResumenTests(TestCase):
         datos = services.resumen()
         self.assertEqual(set(datos), {
             "actividad_reciente", "estadisticas", "socios", "membresias_activas", "evolucion_membresias",
-            "estado_membresias", "proximos_vencimientos", *services.BLOQUES_PENDIENTES,
+            "estado_membresias", "proximos_vencimientos", "maquinas", *services.BLOQUES_PENDIENTES,
         })
         for bloque in services.BLOQUES_PENDIENTES:
             self.assertIsNone(datos[bloque])
@@ -95,7 +95,7 @@ class ResumenTests(TestCase):
         estadisticas = services.resumen()["estadisticas"]
         self.assertEqual(estadisticas["sedes_activas"], 1)
         self.assertEqual(estadisticas["planes_activos"], 0)
-        self.assertIsNone(estadisticas["maquinas_mantenimiento"])
+        self.assertEqual(estadisticas["maquinas_mantenimiento"], 0)
 
     def test_el_admin_de_sede_no_recibe_la_actividad(self):
         self.assertEqual(services.resumen(general=False)["actividad_reciente"], [])

@@ -211,6 +211,9 @@ class ListaTests(PruebaSociosApi):
         segunda = self.get(f"{URL_SOCIOS}?pagina=2").json()
         self.assertEqual(len(segunda["resultados"]), 2)
         self.assertEqual((segunda["desde"], segunda["hasta"]), (11, 12))
+        todos = self.get(f"{URL_SOCIOS}?por_pagina=20").json()
+        self.assertEqual((todos["paginas"], todos["por_pagina"], len(todos["resultados"])), (1, 20, 12))
+        self.assertEqual(self.get(f"{URL_SOCIOS}?por_pagina=7").status_code, 400)
 
     def test_filtros_por_estado_plan_y_busqueda(self):
         vencido = self.crear_socio()
