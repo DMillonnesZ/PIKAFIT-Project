@@ -20,13 +20,11 @@ from socios import estadisticas as estadisticas_socios
 from socios.models import Socio
 from maquinas import services as maquinas
 from maquinas.models import Maquina
+from comunicados import services as comunicados
+from comunicados import textos as textos_comunicados
 
 LIMITE_ACTIVIDAD = 5
 
-# Bloques que aún no tienen módulo (null). Al terminar la HU indicada, el bloque se arma con sus datos.
-BLOQUES_PENDIENTES = (
-    "comunicados",  # comunicados
-)
 
 
 def _nombre_rol(valor: str) -> str:
@@ -135,6 +133,8 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     if registro.tipo in TEXTOS_SOCIO:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_SOCIO[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in textos_comunicados.TIPOS:
+        return textos_comunicados.actividad(registro)
     if registro.tipo in TEXTOS_OPCION_MAQUINA:
         return TEXTOS_OPCION_MAQUINA[TipoEvento(registro.tipo)](registro)
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
@@ -203,5 +203,5 @@ def resumen(general: bool = True, sede_id=None) -> dict[str, Any]:
         "estadisticas": estadisticas(numeros_maquinas["en_mantenimiento"]),
         **estadisticas_socios.panel(alcance),
         "maquinas": numeros_maquinas["maquinas"],
-        **dict.fromkeys(BLOQUES_PENDIENTES),
+        "comunicados": comunicados.recientes(alcance),
     }

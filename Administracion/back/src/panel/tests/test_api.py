@@ -49,7 +49,7 @@ class ResumenPanelApiTests(APITestCase):
         self.assertIn("de 5 a 4 intentos", evento["accion"])
         self.assertEqual(respuesta.json()["socios"]["total"], 0)  # sin socios aún
         self.assertEqual(respuesta.json()["maquinas"]["total"], 0)  # sin máquinas aún
-        self.assertIsNone(respuesta.json()["comunicados"])
+        self.assertEqual(respuesta.json()["comunicados"], [])
 
     def test_el_personal_de_clinica_recibe_403(self):
         """El resumen tiene datos del gimnasio: la clínica no puede pedirlo (HU-006)."""

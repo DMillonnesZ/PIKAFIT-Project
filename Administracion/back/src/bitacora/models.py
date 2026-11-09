@@ -61,6 +61,12 @@ class TipoEvento(models.TextChoices):
     ALTA_OPCION_MAQUINA = "alta_opcion_maquina", "Alta de opción de máquina"
     CAMBIO_OPCION_MAQUINA = "cambio_opcion_maquina", "Cambio de opción de máquina"
     ELIMINACION_OPCION_MAQUINA = "eliminacion_opcion_maquina", "Eliminación de opción de máquina"
+    # Comunicados: "afectado" es el código del comunicado y "valor_anterior" su título
+    ALTA_COMUNICADO = "alta_comunicado", "Alta de comunicado"
+    CAMBIO_COMUNICADO = "cambio_comunicado", "Cambio de comunicado"
+    PUBLICACION_COMUNICADO = "publicacion_comunicado", "Publicación de comunicado"
+    ARCHIVO_COMUNICADO = "archivo_comunicado", "Archivo de comunicado"
+    ELIMINACION_COMUNICADO = "eliminacion_comunicado", "Eliminación de comunicado"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 

@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'planes',
     'socios',
     'maquinas',
+    'comunicados',
 ]
 
 MIDDLEWARE = [
