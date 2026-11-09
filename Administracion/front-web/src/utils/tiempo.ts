@@ -88,3 +88,26 @@ export function formatearFechaCorta(iso: string): string {
     timeZone: ZONA_LIMA,
   });
 }
+
+/** "25 nov 2026, 09:00" (hora de Lima). */
+export function formatearFechaHora(iso: string): string {
+  const fecha = new Date(iso);
+  const dia = fecha
+    .toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Lima" })
+    .replace(".", "");
+  const hora = fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Lima" });
+  return `${dia}, ${hora}`;
+}
+
+/** ISO del back → "2026-11-25T09:00" para un input datetime-local (hora del equipo). */
+export function aFechaHoraLocal(iso: string | null): string {
+  if (!iso) return "";
+  const fecha = new Date(iso);
+  const dos = (numero: number) => String(numero).padStart(2, "0");
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
+}
+
+/** "2026-11-25T09:00" del input → ISO en UTC para el back (vacío: null). */
+export function desdeFechaHoraLocal(valor: string): string | null {
+  return valor ? new Date(valor).toISOString() : null;
+}

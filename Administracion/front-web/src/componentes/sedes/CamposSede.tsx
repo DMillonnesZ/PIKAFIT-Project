@@ -67,9 +67,10 @@ interface PropsAreaTexto extends PropsBase {
   onCambiar: (valor: string) => void;
   maximo: number;
   pista?: string;
+  filas?: number;
 }
 
-export function CampoAreaTexto({ etiqueta, error, valor, onCambiar, maximo, pista }: PropsAreaTexto) {
+export function CampoAreaTexto({ etiqueta, error, valor, onCambiar, maximo, pista, filas = 3 }: PropsAreaTexto) {
   const id = useId();
   return (
     <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={`${valor.length}/${maximo} caracteres`}>
@@ -77,7 +78,7 @@ export function CampoAreaTexto({ etiqueta, error, valor, onCambiar, maximo, pist
         id={id}
         className={`${estilos.control} ${estilos.area}`}
         value={valor}
-        rows={3}
+        rows={filas}
         maxLength={maximo}
         placeholder={pista}
         aria-invalid={error ? true : undefined}
@@ -129,6 +130,32 @@ export function CampoFecha({ etiqueta, error, ayuda, valor, onCambiar, minimo, m
         value={valor}
         min={minimo}
         max={maximo}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(evento) => onCambiar(evento.target.value)}
+      />
+    </Envoltura>
+  );
+}
+
+interface PropsFechaHora extends PropsBase {
+  /** "2026-11-25T09:00" en la hora local (lo que maneja el input). */
+  valor: string;
+  onCambiar: (valor: string) => void;
+  minimo?: string;
+}
+
+/** Fecha y hora juntas (programar un comunicado, su fecha de fin). */
+export function CampoFechaHora({ etiqueta, error, ayuda, valor, onCambiar, minimo }: PropsFechaHora) {
+  const id = useId();
+  return (
+    <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <input
+        id={id}
+        type="datetime-local"
+        className={estilos.control}
+        value={valor}
+        min={minimo}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(evento) => onCambiar(evento.target.value)}

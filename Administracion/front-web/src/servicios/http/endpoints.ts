@@ -54,6 +54,13 @@ export const ENDPOINTS = {
     estado: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/estado`,
     membresias: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/membresias`,
   },
+  comunicados: {
+    lista: "/comunicados",
+    resumen: "/comunicados/resumen",
+    comunicado: (identificador: string) => `/comunicados/${encodeURIComponent(identificador)}`,
+    accion: (identificador: string, accion: "publicar" | "archivar" | "duplicar" | "foto" | "historial") =>
+      `/comunicados/${encodeURIComponent(identificador)}/${accion}`,
+  },
   maquinas: {
     lista: "/maquinas",
     resumen: "/maquinas/resumen",

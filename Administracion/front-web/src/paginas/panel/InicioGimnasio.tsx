@@ -221,7 +221,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.tercio}
         titulo="Comunicados recientes"
         retraso={660}
-        accion={<EnlacePendiente texto="Ver todos" />}
+        accion={<EnlaceBloque texto="Ver todos" ruta={RUTAS.comunicados} />}
       >
         <ListaComunicados
           comunicados={resumen.comunicados}

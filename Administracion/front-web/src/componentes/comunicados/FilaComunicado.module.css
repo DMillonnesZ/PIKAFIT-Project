@@ -1,0 +1,132 @@
+.fila {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition: border-color var(--duracion-rapida);
+}
+
+.fila:hover {
+  border-color: var(--color-borde);
+}
+
+.abrir {
+  display: flex;
+  flex: 1;
+  gap: var(--espacio-4);
+  min-width: 0;
+  padding: var(--espacio-4);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: -2px;
+}
+
+.miniatura {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-primario);
+}
+
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cuerpo {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding-right: var(--espacio-8);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extracto {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.tipo {
+  color: var(--color-primario);
+  font-weight: 600;
+}
+
+.aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.menu {
+  position: absolute;
+  top: var(--espacio-3);
+  right: var(--espacio-3);
+}
+
+.apagado .miniatura img {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.apagado .titulo,
+.apagado .extracto {
+  color: var(--color-texto-secundario);
+}
+
+@media (max-width: 519px) {
+  .miniatura {
+    width: 56px;
+    height: 56px;
+  }
+
+  .abrir {
+    gap: var(--espacio-3);
+  }
+}

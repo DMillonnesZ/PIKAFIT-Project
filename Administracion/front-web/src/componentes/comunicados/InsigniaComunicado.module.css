@@ -1,0 +1,44 @@
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--espacio-2);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.publicado {
+  border-color: rgba(61, 220, 132, 0.35);
+  background: rgba(61, 220, 132, 0.1);
+  color: var(--color-exito);
+}
+
+.programado {
+  border-color: rgba(245, 165, 36, 0.4);
+  background: rgba(245, 165, 36, 0.1);
+  color: #f5a524;
+}
+
+.borrador {
+  border-color: var(--color-borde);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-texto-suave);
+}
+
+.finalizado,
+.archivado {
+  border-color: var(--color-borde-suave);
+  background: transparent;
+  color: var(--color-texto-secundario);
+}

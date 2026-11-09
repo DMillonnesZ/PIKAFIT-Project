@@ -512,3 +512,12 @@ export function IconoEtiqueta({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoMensaje({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z" {...TRAZO} />
+      <path d="M8 9h8M8 12.5h5" {...TRAZO} />
+    </svg>
+  );
+}

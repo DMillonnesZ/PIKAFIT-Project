@@ -77,7 +77,7 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Seguimiento",
     opciones: [
-      { etiqueta: "Comunicados", Icono: IconoComunicados, roles: GIMNASIO },
+      { etiqueta: "Comunicados", ruta: RUTAS.comunicados, Icono: IconoComunicados, roles: GIMNASIO },
       { etiqueta: "Reportes", Icono: IconoReportes, roles: GIMNASIO },
     ],
   },
