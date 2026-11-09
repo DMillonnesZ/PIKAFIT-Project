@@ -12,13 +12,23 @@ interface Props {
   onQuitar: () => void;
   error?: string;
   onError: (mensaje: string) => void;
+  /** Título del campo: "Foto del local", "Foto de la máquina", "Imagen"… */
+  titulo?: string;
 }
 
 /**
  * Foto del local con vista previa. Solo revisa el tipo: el tamaño máximo lo valida el back con el parámetro
  * del sistema (y la reduce y la guarda en WebP).
  */
-export function SelectorFoto({ actual, vistaNueva, onElegir, onQuitar, error, onError }: Props) {
+export function SelectorFoto({
+  actual,
+  vistaNueva,
+  onElegir,
+  onQuitar,
+  error,
+  onError,
+  titulo = "Foto del local",
+}: Props) {
   const entrada = useRef<HTMLInputElement>(null);
   const id = useId();
   const imagen = vistaNueva ?? actual;
@@ -41,7 +51,7 @@ export function SelectorFoto({ actual, vistaNueva, onElegir, onQuitar, error, on
   return (
     <div className={estilos.grupo}>
       <span className={estilos.etiqueta} id={`${id}-etiqueta`}>
-        Foto del local <small>(opcional)</small>
+        {titulo} <small>(opcional)</small>
       </span>
       <div
         className={`${estilos.zona} ${error ? estilos.conError : ""}`}
@@ -52,14 +62,14 @@ export function SelectorFoto({ actual, vistaNueva, onElegir, onQuitar, error, on
         }}
       >
         {imagen ? (
-          <img className={estilos.vista} src={imagen} alt="Vista previa de la foto de la sede" />
+          <img className={estilos.vista} src={imagen} alt={`Vista previa: ${titulo.toLowerCase()}`} />
         ) : (
           <span className={estilos.marcador} aria-hidden="true">
             <IconoImagen tamano={30} />
           </span>
         )}
         <div className={estilos.textos}>
-          <p className={estilos.titulo}>{imagen ? "Foto de la sede" : "Arrastra una foto o elígela"}</p>
+          <p className={estilos.titulo}>{imagen ? (vistaNueva ? "Lista para guardar" : "Imagen guardada") : "Arrastra una foto o elígela"}</p>
           <p className={estilos.detalle}>JPG, PNG o WebP.</p>
           <div className={estilos.acciones}>
             <button type="button" className={estilos.boton} onClick={() => entrada.current?.click()}>

@@ -269,6 +269,7 @@ export function FormularioMaquina({
             error={errorDe("marca")}
           />
           <SelectorFoto
+            titulo="Foto de la máquina"
             actual={quitarFoto ? null : (base?.foto_url ?? null)}
             vistaNueva={fotoNueva?.vista ?? null}
             onElegir={(archivo, vista) => {
