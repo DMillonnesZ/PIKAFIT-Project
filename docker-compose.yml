@@ -76,6 +76,8 @@ services:
     restart: unless-stopped
     environment:
       SPRING_DATA_MONGODB_URI: mongodb://${USUARIO_DB_USER:?Usuario BD de Spring Boot}:${USUARIO_DB_PASSWORD:?Contraseña BD de Spring Boot}@mongo:27017/${MONGO_DB:?Nombre de la base de datos}?authSource=${MONGO_DB:?Nombre de la base de datos}
+      # dev: contrato visible en /swagger-ui.html · prod: en el servidor EC2
+      SPRING_PROFILES_ACTIVE: ${USUARIO_PERFIL:-dev}
       SERVER_ADDRESS: 0.0.0.0
       CORS_ALLOWED_ORIGINS: ${USUARIO_FRONT_URL:?URL del front de Usuario}
     ports:
