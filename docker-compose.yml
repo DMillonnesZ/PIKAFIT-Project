@@ -49,6 +49,11 @@ services:
       LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
       LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
       LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
+      # Proxies de confianza delante de la API (0 en local, 1 detrás de Nginx): de ellos sale la IP real
+      PROXIES_CONFIABLES: ${PROXIES_CONFIABLES:-0}
+      # --- Bloqueo temporal por cuenta tras fallos seguidos de inicio de sesión
+      BLOQUEO_INTENTOS: ${BLOQUEO_INTENTOS:-5}
+      BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
       # --- Correo (EMAIL_HOST..EMAIL_USE_TLS solo se usan con EMAIL_MODO=smtp)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
       EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}
@@ -80,6 +85,30 @@ services:
       SPRING_PROFILES_ACTIVE: ${USUARIO_PERFIL:-dev}
       SERVER_ADDRESS: 0.0.0.0
       CORS_ALLOWED_ORIGINS: ${USUARIO_FRONT_URL:?URL del front de Usuario}
+      # --- Sesiones del socio (JWT propio, distinto del panel)
+      USUARIO_JWT_SECRET: ${USUARIO_JWT_SECRET:?Clave de firma JWT del back de Usuario}
+      # --- Códigos de activación y recuperación (mismas vigencias que el panel)
+      ACTIVACION_HORAS: ${ACTIVACION_HORAS:?Vigencia del código de activación}
+      RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del código de recuperación}
+      # --- Inicio con Google (IDs de cliente OAuth separados por comas; vacío lo desactiva)
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      # --- Límites por IP y bloqueo por cuenta (los mismos valores que el panel)
+      LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
+      LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
+      LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
+      BLOQUEO_INTENTOS: ${BLOQUEO_INTENTOS:-5}
+      BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
+      # none en local · native detrás de Nginx (toma la IP real de X-Forwarded-For)
+      USUARIO_CABECERAS_PROXY: ${USUARIO_CABECERAS_PROXY:-none}
+      # --- Correo (el mismo servidor que usa el panel)
+      EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      EMAIL_USE_TLS: ${EMAIL_USE_TLS:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?Remitente de los correos}
     ports:
       - "8080:8080"
     depends_on:

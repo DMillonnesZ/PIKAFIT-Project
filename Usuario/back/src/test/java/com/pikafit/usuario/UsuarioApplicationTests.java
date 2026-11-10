@@ -1,12 +1,8 @@
 package com.pikafit.usuario;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class UsuarioApplicationTests {
+class UsuarioApplicationTests extends PruebaIntegracion {
 
     @Test
     void laAplicacionArranca() {

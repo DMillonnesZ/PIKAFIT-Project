@@ -1,39 +1,20 @@
 package com.pikafit.usuario.shared.security;
 
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.BeforeEach;
+import com.pikafit.usuario.PruebaIntegracion;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
 /** Reglas de acceso de la API completa (con la cadena de seguridad real). */
-@SpringBootTest
-@ActiveProfiles("test")
-class SeguridadTests {
-
-    @Autowired
-    private WebApplicationContext contexto;
-
-    private MockMvc mvc;
-
-    @BeforeEach
-    void preparar() {
-        mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
-    }
+class SeguridadTests extends PruebaIntegracion {
 
     @Test
     void sinSesionRespondeNoAutenticadoConElFormatoUnico() throws Exception {
-        mvc.perform(get("/api/v1/socios/yo"))
+        mvc.perform(MockMvcRequestBuilders.get("/api/v1/socios/yo"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("NO_AUTENTICADO"))
                 .andExpect(jsonPath("$.path").value("/api/v1/socios/yo"));
@@ -42,14 +23,14 @@ class SeguridadTests {
     @Test
     void laSaludDelServicioEsPublica() throws Exception {
         // La sonda de vida no depende de Mongo: el contenedor o el balanceador saben si la app está viva
-        mvc.perform(get("/actuator/health/liveness"))
+        mvc.perform(MockMvcRequestBuilders.get("/actuator/health/liveness"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
     }
 
     @Test
     void elContratoOpenApiEstaDisponible() throws Exception {
-        mvc.perform(get("/v3/api-docs"))
+        mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("PikaFit · API del socio"))
                 .andExpect(jsonPath("$.components.securitySchemes.sesion.scheme").value("bearer"));

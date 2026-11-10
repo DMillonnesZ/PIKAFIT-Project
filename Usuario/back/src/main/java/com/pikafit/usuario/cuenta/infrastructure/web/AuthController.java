@@ -1,0 +1,98 @@
+package com.pikafit.usuario.cuenta.infrastructure.web;
+
+import com.pikafit.usuario.cuenta.application.AccesoService;
+import com.pikafit.usuario.cuenta.application.ActivacionService;
+import com.pikafit.usuario.cuenta.application.RecuperacionService;
+import com.pikafit.usuario.cuenta.application.SesionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "Cuenta", description = "Activar la cuenta, entrar, renovar la sesión y recuperar la contraseña")
+@SecurityRequirements
+@RestController
+@RequestMapping("/api/v1/auth")
+class AuthController {
+
+    private static final String MENSAJE_RECUPERACION =
+            "Si el correo pertenece a una cuenta activa, te enviamos un código para restablecer tu contraseña.";
+
+    private final ActivacionService activacion;
+    private final AccesoService acceso;
+    private final SesionService sesiones;
+    private final RecuperacionService recuperacion;
+
+    AuthController(ActivacionService activacion, AccesoService acceso, SesionService sesiones,
+                   RecuperacionService recuperacion) {
+        this.activacion = activacion;
+        this.acceso = acceso;
+        this.sesiones = sesiones;
+        this.recuperacion = recuperacion;
+    }
+
+    @Operation(summary = "Activar cuenta · paso 1: verificar el código del correo de bienvenida")
+    @PostMapping("/activacion/verificacion")
+    AuthResponses.Autorizacion verificarActivacion(@Valid @RequestBody AuthRequests.Codigo peticion) {
+        return new AuthResponses.Autorizacion(activacion.verificarCodigo(peticion.correo(), peticion.codigo()));
+    }
+
+    @Operation(summary = "Activar cuenta · paso 2: crear la contraseña y aceptar los términos (abre sesión)")
+    @PostMapping("/activacion")
+    AuthResponses.Sesion activar(@Valid @RequestBody AuthRequests.Activacion peticion) {
+        return AuthResponses.Sesion.de(activacion.activar(peticion.autorizacion(), peticion.contrasena(),
+                peticion.aceptaTerminos()));
+    }
+
+    @Operation(summary = "Entrar con correo y contraseña")
+    @PostMapping("/sesion")
+    AuthResponses.Sesion entrar(@Valid @RequestBody AuthRequests.Acceso peticion) {
+        return AuthResponses.Sesion.de(acceso.entrar(peticion.correo(), peticion.contrasena()));
+    }
+
+    @Operation(summary = "Entrar con Google (solo cuentas ya activadas, mismo correo)")
+    @PostMapping("/sesion/google")
+    AuthResponses.Sesion entrarConGoogle(@Valid @RequestBody AuthRequests.Google peticion) {
+        return AuthResponses.Sesion.de(acceso.entrarConGoogle(peticion.idToken()));
+    }
+
+    @Operation(summary = "Renovar la sesión (el token de renovación cambia en cada uso)")
+    @PostMapping("/sesion/renovacion")
+    AuthResponses.Sesion renovar(@Valid @RequestBody AuthRequests.Renovacion peticion) {
+        return AuthResponses.Sesion.de(sesiones.renovar(peticion.tokenRenovacion()));
+    }
+
+    @Operation(summary = "Cerrar la sesión en este dispositivo")
+    @PostMapping("/sesion/cierre")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cerrar(@Valid @RequestBody AuthRequests.Renovacion peticion) {
+        sesiones.cerrar(peticion.tokenRenovacion());
+    }
+
+    @Operation(summary = "¿Olvidaste tu contraseña? · paso 1: pedir el código (respuesta igual exista o no)")
+    @PostMapping("/recuperacion")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    AuthResponses.Mensaje solicitarRecuperacion(@Valid @RequestBody AuthRequests.Correo peticion) {
+        recuperacion.solicitar(peticion.correo());
+        return new AuthResponses.Mensaje(MENSAJE_RECUPERACION);
+    }
+
+    @Operation(summary = "¿Olvidaste tu contraseña? · paso 2: verificar el código")
+    @PostMapping("/recuperacion/verificacion")
+    AuthResponses.Autorizacion verificarRecuperacion(@Valid @RequestBody AuthRequests.Codigo peticion) {
+        return new AuthResponses.Autorizacion(recuperacion.verificarCodigo(peticion.correo(), peticion.codigo()));
+    }
+
+    @Operation(summary = "¿Olvidaste tu contraseña? · paso 3: nueva contraseña (cierra todas las sesiones)")
+    @PostMapping("/recuperacion/contrasena")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cambiarContrasena(@Valid @RequestBody AuthRequests.NuevaContrasena peticion) {
+        recuperacion.cambiarContrasena(peticion.autorizacion(), peticion.contrasena());
+    }
+}
