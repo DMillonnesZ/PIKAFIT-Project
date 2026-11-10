@@ -17,6 +17,7 @@ import { Clinicas } from "@/paginas/clinicas/Clinicas";
 import { Comunicados } from "@/paginas/comunicados/Comunicados";
 import { Maquinas } from "@/paginas/maquinas/Maquinas";
 import { Planes } from "@/paginas/planes/Planes";
+import { Reportes } from "@/paginas/reportes/Reportes";
 import { Sedes } from "@/paginas/sedes/Sedes";
 import { Socios } from "@/paginas/socios/Socios";
 import { Inicio } from "@/paginas/panel/Inicio";
@@ -83,6 +84,7 @@ const enrutador = createBrowserRouter([
                   { path: RUTAS.planes, element: <Planes /> }, // HU-057 (el de sede solo consulta)
                   { path: RUTAS.maquinas, element: <Maquinas /> }, // HU-015 (cada sede, las suyas)
                   { path: RUTAS.comunicados, element: <Comunicados /> }, // cada sede publica en la suya
+                  { path: RUTAS.reportes, element: <Reportes /> }, // actividad y personal: solo la general
                 ],
               },
               {

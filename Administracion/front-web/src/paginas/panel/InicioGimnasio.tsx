@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccesosRapidos, type Acceso } from "@/componentes/inicio/AccesosRapidos";
-import { Bloque, EnlaceBloque, EnlacePendiente } from "@/componentes/inicio/Bloque";
+import { Bloque, EnlaceBloque } from "@/componentes/inicio/Bloque";
 import { EstadisticasClave } from "@/componentes/inicio/EstadisticasClave";
 import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries, type Serie } from "@/componentes/inicio/GraficaLineas";
@@ -165,7 +165,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.actividad}
         titulo="Actividad reciente"
         retraso={420}
-        accion={<EnlacePendiente texto="Ver todo" />}
+        accion={<EnlaceBloque texto="Ver todo" ruta={`${RUTAS.reportes}?pestana=actividad`} />}
       >
         <TablaActividad
           eventos={resumen.actividad_reciente}

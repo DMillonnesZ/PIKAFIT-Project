@@ -521,3 +521,11 @@ export function IconoMensaje({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+export function IconoDescargar({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15M12 4v11M7.5 10.5 12 15l4.5-4.5" {...TRAZO} />
+    </svg>
+  );
+}

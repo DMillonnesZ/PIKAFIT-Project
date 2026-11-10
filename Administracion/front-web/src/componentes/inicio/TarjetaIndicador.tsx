@@ -17,6 +17,8 @@ interface Props {
   vacio: string;
   /** Texto del número ya armado por el back (ej. "S/ 48,750.00"); sin él se muestra el número con separadores. */
   textoValor?: string;
+  /** Contra qué se compara la variación (en Reportes: "vs. periodo anterior"). */
+  comparacion?: string;
   retraso?: number;
 }
 
@@ -32,6 +34,7 @@ export function TarjetaIndicador({
   detalle,
   vacio,
   textoValor,
+  comparacion = "vs. mes anterior",
   retraso = 0,
 }: Props) {
   const sube = (variacion ?? 0) >= 0;
@@ -64,7 +67,7 @@ export function TarjetaIndicador({
                 <span className={sube ? estilos.sube : estilos.baja}>
                   {sube ? "↑" : "↓"} {Math.abs(variacion)}%
                 </span>{" "}
-                vs. mes anterior
+                {comparacion}
               </p>
             )}
             {detalle && <p className={estilos.pie}>{detalle}</p>}

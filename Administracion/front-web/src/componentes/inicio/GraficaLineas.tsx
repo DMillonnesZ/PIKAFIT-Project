@@ -1,4 +1,5 @@
 import { useId, useState, type PointerEvent } from "react";
+import { useAncho } from "@/hooks/useAncho";
 import { indicesEtiquetas, topeEje, trazoSuave, type Punto } from "@/utils/graficas";
 import estilos from "./GraficaLineas.module.css";
 
@@ -16,13 +17,12 @@ interface Props {
   vacio: string;
 }
 
-// Medidas internas del SVG (se escala al ancho del bloque)
-const ANCHO = 640;
+// Se dibuja a escala real (ancho medido del bloque): el texto no crece ni se encoge con la pantalla
 const ALTO = 240;
-const MARGEN = { arriba: 12, derecha: 16, abajo: 30, izquierda: 40 };
-const AREA_ANCHO = ANCHO - MARGEN.izquierda - MARGEN.derecha;
+const MARGEN = { arriba: 12, derecha: 16, abajo: 30, izquierda: 44 };
 const AREA_ALTO = ALTO - MARGEN.arriba - MARGEN.abajo;
 const DIVISIONES = 4;
+const ESPACIO_POR_ETIQUETA = 56;
 const COLORES = { primario: "var(--color-primario)", gris: "var(--color-texto-secundario)" };
 
 /**
@@ -31,31 +31,34 @@ const COLORES = { primario: "var(--color-primario)", gris: "var(--color-texto-se
  */
 export function GraficaLineas({ etiquetas, series, vacio }: Props) {
   const id = useId();
+  const [referencia, ancho] = useAncho<HTMLDivElement>();
+  const areaAncho = Math.max(1, ancho - MARGEN.izquierda - MARGEN.derecha);
   const [activo, setActivo] = useState<number | null>(null);
   const hayDatos = etiquetas.length > 0 && series.some((serie) => serie.valores.length > 0);
 
-  const tope = topeEje(Math.max(0, ...series.flatMap((serie) => serie.valores)));
-  const x = (i: number) => MARGEN.izquierda + (etiquetas.length > 1 ? (i / (etiquetas.length - 1)) * AREA_ANCHO : AREA_ANCHO / 2);
+  const tope = topeEje(Math.max(0, ...series.flatMap((serie) => serie.valores)), DIVISIONES);
+  const x = (i: number) => MARGEN.izquierda + (etiquetas.length > 1 ? (i / (etiquetas.length - 1)) * areaAncho : areaAncho / 2);
   const y = (valor: number) => MARGEN.arriba + AREA_ALTO - (valor / tope) * AREA_ALTO;
   const base = MARGEN.arriba + AREA_ALTO;
 
   function alMover(evento: PointerEvent<SVGRectElement>) {
     const caja = evento.currentTarget.ownerSVGElement?.getBoundingClientRect();
     if (!caja || etiquetas.length === 0) return;
-    const posicion = ((evento.clientX - caja.left) / caja.width) * ANCHO;
-    const relativo = (posicion - MARGEN.izquierda) / AREA_ANCHO;
+    const posicion = ((evento.clientX - caja.left) / caja.width) * ancho;
+    const relativo = (posicion - MARGEN.izquierda) / areaAncho;
     setActivo(Math.min(etiquetas.length - 1, Math.max(0, Math.round(relativo * (etiquetas.length - 1)))));
   }
 
   const conPuntos = etiquetas.length <= 12;
-  const visibles = new Set(indicesEtiquetas(etiquetas.length));
+  const cantidadEtiquetas = Math.min(7, Math.max(2, Math.floor(areaAncho / ESPACIO_POR_ETIQUETA)));
+  const visibles = new Set(indicesEtiquetas(etiquetas.length, cantidadEtiquetas));
   const valorMaximoActivo =
     activo === null ? 0 : Math.max(...series.map((serie) => serie.valores[activo] ?? 0));
 
   return (
-    <div className={estilos.desplazable}>
+    <div ref={referencia} className={estilos.desplazable}>
       <div className={estilos.contenedor}>
-        <svg className={estilos.svg} viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img" aria-labelledby={`${id}-tabla`}>
+        <svg className={estilos.svg} width={ancho} height={ALTO} viewBox={`0 0 ${ancho} ${ALTO}`} role="img" aria-labelledby={`${id}-tabla`}>
           <defs>
             <linearGradient id={`${id}-relleno`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-primario)" stopOpacity="0.28" />
@@ -72,10 +75,10 @@ export function GraficaLineas({ etiquetas, series, vacio }: Props) {
             const valor = (tope / DIVISIONES) * i;
             return (
               <g key={i}>
-                <line className={estilos.cuadricula} x1={MARGEN.izquierda} x2={ANCHO - MARGEN.derecha} y1={y(valor)} y2={y(valor)} />
+                <line className={estilos.cuadricula} x1={MARGEN.izquierda} x2={ancho - MARGEN.derecha} y1={y(valor)} y2={y(valor)} />
                 {hayDatos && (
                   <text className={estilos.eje} x={MARGEN.izquierda - 10} y={y(valor)} textAnchor="end" dominantBaseline="middle">
-                    {Number.isInteger(valor) ? valor : valor.toFixed(1)}
+                    {valor.toLocaleString("es-PE", { maximumFractionDigits: 1 })}
                   </text>
                 )}
               </g>
@@ -134,7 +137,7 @@ export function GraficaLineas({ etiquetas, series, vacio }: Props) {
               className={estilos.zonaPuntero}
               x={MARGEN.izquierda}
               y={MARGEN.arriba}
-              width={AREA_ANCHO}
+              width={areaAncho}
               height={AREA_ALTO}
               onPointerMove={alMover}
               onPointerLeave={() => setActivo(null)}
@@ -146,18 +149,20 @@ export function GraficaLineas({ etiquetas, series, vacio }: Props) {
 
         {hayDatos && activo !== null && (
           <div
-            className={`${estilos.globo} ${x(activo) > ANCHO * 0.6 ? estilos.globoIzquierda : ""}`}
-            style={{
-              left: `${(x(activo) / ANCHO) * 100}%`,
-              top: `${(y(valorMaximoActivo) / ALTO) * 100}%`,
-            }}
+            className={[
+              estilos.globo,
+              x(activo) > ancho * 0.6 ? estilos.globoIzquierda : "",
+              // En la mitad baja el globo se abre hacia arriba, así nunca se sale del bloque
+              y(valorMaximoActivo) > ALTO / 2 ? estilos.globoArriba : "",
+            ].join(" ")}
+            style={{ left: x(activo), top: y(valorMaximoActivo) }}
             aria-hidden="true"
           >
             <p className={estilos.globoTitulo}>{etiquetas[activo]}</p>
             {series.map((serie) => (
               <p key={serie.nombre} className={estilos.globoFila}>
                 <span className={estilos.punto} style={{ background: COLORES[serie.tono] }} />
-                {serie.nombre}: <strong>{serie.valores[activo] ?? 0}</strong>
+                {serie.nombre}: <strong>{(serie.valores[activo] ?? 0).toLocaleString("es-PE")}</strong>
               </p>
             ))}
           </div>
