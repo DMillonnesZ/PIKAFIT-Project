@@ -133,6 +133,8 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     if registro.tipo in TEXTOS_SOCIO:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_SOCIO[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo == TipoEvento.DESCARGA_REPORTE:
+        return f"Descargó el {registro.valor_nuevo}"
     if registro.tipo in textos_comunicados.TIPOS:
         return textos_comunicados.actividad(registro)
     if registro.tipo in TEXTOS_OPCION_MAQUINA:
@@ -148,9 +150,8 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     return registro.get_tipo_display()
 
 
-def actividad_reciente() -> list[dict[str, Any]]:
-    """Últimos eventos de la bitácora, del más nuevo al más antiguo."""
-    registros = list(RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD])
+def nombres_de(registros) -> dict[str, str]:
+    """Código de cuenta, sede, clínica, plan, máquina o socio afectado -> nombre actual (para describir)."""
     codigos = {registro.afectado for registro in registros if registro.tipo in TEXTOS_PERSONAL}
     codigos_sedes = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SEDE}
     codigos_clinicas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_CLINICA}
@@ -170,6 +171,13 @@ def actividad_reciente() -> list[dict[str, Any]]:
     codigos_socios = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SOCIO}
     if codigos_socios:
         nombres.update({s.codigo: s.nombre_completo for s in Socio.objects.filter(codigo__in=codigos_socios)})
+    return nombres
+
+
+def actividad_reciente() -> list[dict[str, Any]]:
+    """Últimos eventos de la bitácora, del más nuevo al más antiguo."""
+    registros = list(RegistroBitacora.objects.order_by("-fecha")[:LIMITE_ACTIVIDAD])
+    nombres = nombres_de(registros)
     return [
         {"fecha": registro.fecha, "responsable": registro.realizado_por_nombre, "accion": describir(registro, nombres)}
         for registro in registros

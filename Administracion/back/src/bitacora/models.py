@@ -67,6 +67,8 @@ class TipoEvento(models.TextChoices):
     PUBLICACION_COMUNICADO = "publicacion_comunicado", "Publicación de comunicado"
     ARCHIVO_COMUNICADO = "archivo_comunicado", "Archivo de comunicado"
     ELIMINACION_COMUNICADO = "eliminacion_comunicado", "Eliminación de comunicado"
+    # Reportes: "afectado" es el código del reporte generado y "valor_nuevo" su nombre y formato
+    DESCARGA_REPORTE = "descarga_reporte", "Descarga de reporte"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 

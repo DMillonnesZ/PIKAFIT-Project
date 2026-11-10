@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'socios',
     'maquinas',
     'comunicados',
+    'reportes',
 ]
 
 MIDDLEWARE = [

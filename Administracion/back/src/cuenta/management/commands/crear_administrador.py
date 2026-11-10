@@ -50,9 +50,15 @@ class Command(BaseCommand):
         if not valor:
             return None
         try:
-            return ObjectId(valor)
+            clinica_id = ObjectId(valor)
         except InvalidId:
             raise CommandError("El id de la clínica debe tener 24 caracteres hexadecimales.")
+        from clinicas.models import Clinica  # import tardío: clinicas también usa cuenta
+
+        # La cuenta debe quedar ligada a una clínica real y activa (si no, aparecería con una clínica inexistente)
+        if not Clinica.objects.filter(pk=clinica_id, eliminada=False, activa=True).exists():
+            raise CommandError("No hay una clínica activa con ese id. Regístrala primero en Clínicas.")
+        return clinica_id
 
     def _pedir_contrasena(self):
         contrasena = getpass.getpass("Contraseña: ")
