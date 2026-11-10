@@ -2,7 +2,9 @@
 Bitácora de auditoría (RNF-10). Colección: bitacora.
 
 Solo se agregan registros: el modelo impide editarlos y eliminarlos (CA-008.2). La usan los cambios de parámetros
-(HU-060) y del personal: altas, roles, datos, estados y activación (HU-005 y HU-007). La consulta con filtros es la HU-008.
+(HU-060), del personal (HU-005 y HU-007), de sedes y clínicas (HU-010), de planes y socios (HU-057) y de
+máquinas (HU-015).
+La consulta con filtros es la HU-008.
 """
 from django.db import models
 from django.utils import timezone
@@ -36,6 +38,37 @@ class TipoEvento(models.TextChoices):
     DESACTIVACION_CLINICA = "desactivacion_clinica", "Desactivación de clínica"
     REACTIVACION_CLINICA = "reactivacion_clinica", "Reactivación de clínica"
     ELIMINACION_CLINICA = "eliminacion_clinica", "Eliminación de clínica"
+    # Planes (HU-057): en estos eventos "afectado" es el código público del plan
+    ALTA_PLAN = "alta_plan", "Alta de plan"
+    CAMBIO_DATOS_PLAN = "cambio_datos_plan", "Cambio de datos de plan"
+    DESACTIVACION_PLAN = "desactivacion_plan", "Desactivación de plan"
+    REACTIVACION_PLAN = "reactivacion_plan", "Reactivación de plan"
+    ELIMINACION_PLAN = "eliminacion_plan", "Eliminación de plan"
+    CAMBIO_FOTO_PLAN = "cambio_foto_plan", "Cambio de foto de plan"
+    # Socios (HU-057): en estos eventos "afectado" es el código público del socio
+    ALTA_SOCIO = "alta_socio", "Alta de socio"
+    CAMBIO_DATOS_SOCIO = "cambio_datos_socio", "Cambio de datos de socio"
+    RENOVACION_MEMBRESIA = "renovacion_membresia", "Renovación de membresía"
+    DESACTIVACION_SOCIO = "desactivacion_socio", "Desactivación de socio"
+    REACTIVACION_SOCIO = "reactivacion_socio", "Reactivación de socio"
+    # Máquinas (HU-015 y HU-019): en estos eventos "afectado" es el código público de la máquina
+    ALTA_MAQUINA = "alta_maquina", "Alta de máquina"
+    CAMBIO_DATOS_MAQUINA = "cambio_datos_maquina", "Cambio de datos de máquina"
+    CAMBIO_ESTADO_MAQUINA = "cambio_estado_maquina", "Cambio de estado de máquina"
+    CAMBIO_FOTO_MAQUINA = "cambio_foto_maquina", "Cambio de foto de máquina"
+    ELIMINACION_MAQUINA = "eliminacion_maquina", "Eliminación de máquina"
+    # Catálogo de categorías y grupos musculares de máquinas: "afectado" es el código de la opción
+    ALTA_OPCION_MAQUINA = "alta_opcion_maquina", "Alta de opción de máquina"
+    CAMBIO_OPCION_MAQUINA = "cambio_opcion_maquina", "Cambio de opción de máquina"
+    ELIMINACION_OPCION_MAQUINA = "eliminacion_opcion_maquina", "Eliminación de opción de máquina"
+    # Comunicados: "afectado" es el código del comunicado y "valor_anterior" su título
+    ALTA_COMUNICADO = "alta_comunicado", "Alta de comunicado"
+    CAMBIO_COMUNICADO = "cambio_comunicado", "Cambio de comunicado"
+    PUBLICACION_COMUNICADO = "publicacion_comunicado", "Publicación de comunicado"
+    ARCHIVO_COMUNICADO = "archivo_comunicado", "Archivo de comunicado"
+    ELIMINACION_COMUNICADO = "eliminacion_comunicado", "Eliminación de comunicado"
+    # Reportes: "afectado" es el código del reporte generado y "valor_nuevo" su nombre y formato
+    DESCARGA_REPORTE = "descarga_reporte", "Descarga de reporte"
     REENVIO_ACTIVACION = "reenvio_activacion", "Reenvío del código de activación"
     ACTIVACION_CUENTA = "activacion_cuenta", "Activación de cuenta"  # la hace la propia persona con su código
 

@@ -14,7 +14,12 @@ import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Personal } from "@/paginas/personal/Personal";
 import { Clinicas } from "@/paginas/clinicas/Clinicas";
+import { Comunicados } from "@/paginas/comunicados/Comunicados";
+import { Maquinas } from "@/paginas/maquinas/Maquinas";
+import { Planes } from "@/paginas/planes/Planes";
+import { Reportes } from "@/paginas/reportes/Reportes";
 import { Sedes } from "@/paginas/sedes/Sedes";
+import { Socios } from "@/paginas/socios/Socios";
 import { Inicio } from "@/paginas/panel/Inicio";
 import { Raiz } from "./Raiz";
 import { RutaPorRol } from "./RutaPorRol";
@@ -75,6 +80,11 @@ const enrutador = createBrowserRouter([
                 children: [
                   { path: RUTAS.sedes, element: <Sedes /> },
                   { path: RUTAS.clinicas, element: <Clinicas /> }, // HU-010
+                  { path: RUTAS.socios, element: <Socios /> }, // HU-057 (cada administrador, su alcance)
+                  { path: RUTAS.planes, element: <Planes /> }, // HU-057 (el de sede solo consulta)
+                  { path: RUTAS.maquinas, element: <Maquinas /> }, // HU-015 (cada sede, las suyas)
+                  { path: RUTAS.comunicados, element: <Comunicados /> }, // cada sede publica en la suya
+                  { path: RUTAS.reportes, element: <Reportes /> }, // actividad y personal: solo la general
                 ],
               },
               {

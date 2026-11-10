@@ -77,11 +77,13 @@ class ActividadRecienteTests(TestCase):
 
 
 class ResumenTests(TestCase):
-    def test_los_bloques_sin_modulo_llegan_vacios(self):
+    def test_trae_todos_los_bloques(self):
         datos = services.resumen()
-        self.assertEqual(set(datos), {"actividad_reciente", "estadisticas", *services.BLOQUES_PENDIENTES})
-        for bloque in services.BLOQUES_PENDIENTES:
-            self.assertIsNone(datos[bloque])
+        self.assertEqual(set(datos), {
+            "actividad_reciente", "estadisticas", "socios", "membresias_activas", "evolucion_membresias",
+            "estado_membresias", "proximos_vencimientos", "maquinas", "comunicados",
+        })
+        self.assertEqual(datos["comunicados"], [])
 
     def test_las_estadisticas_cuentan_las_sedes_activas(self):
         Sede.objects.create(nombre="Centro", direccion="Av. 1", departamento="Lima", provincia="Lima",
@@ -91,7 +93,8 @@ class ResumenTests(TestCase):
                             activa=False)
         estadisticas = services.resumen()["estadisticas"]
         self.assertEqual(estadisticas["sedes_activas"], 1)
-        self.assertIsNone(estadisticas["planes_activos"])
+        self.assertEqual(estadisticas["planes_activos"], 0)
+        self.assertEqual(estadisticas["maquinas_mantenimiento"], 0)
 
     def test_el_admin_de_sede_no_recibe_la_actividad(self):
         self.assertEqual(services.resumen(general=False)["actividad_reciente"], [])

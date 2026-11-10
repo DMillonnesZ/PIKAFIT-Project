@@ -52,8 +52,10 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Gestión",
     opciones: [
-      { etiqueta: "Socios", Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
-      { etiqueta: "Planes", Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
+      // El administrador de sede ve y registra solo los socios de su sede
+      { etiqueta: "Socios", ruta: RUTAS.socios, Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
+      // El administrador de sede consulta el catálogo sin editarlo
+      { etiqueta: "Planes", ruta: RUTAS.planes, Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
       { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO, soloGeneral: true }, // HU-005, HU-007
     ],
   },
@@ -64,7 +66,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
       { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
       // El administrador de sede la consulta sin editar (la guía le sirve para orientar al socio)
       { etiqueta: "Clínicas", ruta: RUTAS.clinicas, Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
-      { etiqueta: "Máquinas", Icono: IconoPesa, roles: GIMNASIO }, // HU-015
+      // Cada sede registra y ve solo sus máquinas; la administración general, las de todas
+      { etiqueta: "Máquinas", ruta: RUTAS.maquinas, Icono: IconoPesa, roles: GIMNASIO }, // HU-015
     ],
   },
   {
@@ -74,8 +77,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Seguimiento",
     opciones: [
-      { etiqueta: "Comunicados", Icono: IconoComunicados, roles: GIMNASIO },
-      { etiqueta: "Reportes", Icono: IconoReportes, roles: GIMNASIO },
+      { etiqueta: "Comunicados", ruta: RUTAS.comunicados, Icono: IconoComunicados, roles: GIMNASIO },
+      { etiqueta: "Reportes", ruta: RUTAS.reportes, Icono: IconoReportes, roles: GIMNASIO },
     ],
   },
   {

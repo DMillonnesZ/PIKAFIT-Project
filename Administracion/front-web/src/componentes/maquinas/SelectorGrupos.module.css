@@ -1,0 +1,214 @@
+.grupo {
+  position: relative;
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* Misma caja que los selectores del formulario (CampoSeleccion) */
+.caja {
+  position: relative;
+  display: grid;
+  min-height: 58px;
+  padding: 8px 40px 8px 10px;
+  border: 1.5px solid rgba(252, 244, 0, 0.6);
+  border-radius: var(--radio-lg);
+  background: rgba(20, 20, 20, 0.7);
+  box-shadow:
+    0 0 12px rgba(252, 244, 0, 0.16),
+    inset 0 0 10px rgba(252, 244, 0, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.caja:focus-visible,
+.abierta {
+  border-color: var(--color-primario);
+  outline: none;
+  box-shadow:
+    0 0 20px rgba(252, 244, 0, 0.38),
+    inset 0 0 12px rgba(252, 244, 0, 0.08);
+}
+
+.conError {
+  border-color: var(--color-error-borde);
+}
+
+.etiqueta {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.abierta .etiqueta {
+  color: var(--color-primario);
+}
+
+.conError .etiqueta {
+  color: var(--color-error-texto);
+}
+
+.valor {
+  overflow: hidden;
+  color: var(--color-texto);
+  font-size: var(--texto-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Misma flecha que el select nativo */
+.flecha {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--color-texto-suave);
+  border-bottom: 1.6px solid var(--color-texto-suave);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform var(--duracion-rapida);
+}
+
+.abierta .flecha {
+  transform: translateY(-30%) rotate(-135deg);
+}
+
+.lista {
+  position: absolute;
+  top: 62px;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  overflow: hidden;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: abrir var(--duracion-rapida) var(--curva-salida) both;
+}
+
+.lista ul {
+  display: grid;
+  max-height: 264px;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-superficie-hover);
+}
+
+.opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.casilla {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 5px;
+  color: var(--color-texto-sobre-primario);
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.opcion input:checked + .casilla {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+}
+
+.opcion input:focus-visible + .casilla {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.texto {
+  display: grid;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.texto small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+/* Selección única (Nivel de impacto): la opción es un botón */
+.opcionBoton {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.radio {
+  border-radius: 50%;
+}
+
+.marcada {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+}
+
+.bloqueada {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bloqueada:hover {
+  background: transparent;
+}
+
+.pieLista {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.cuenta {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.error {
+  color: var(--color-error-texto);
+  font-size: var(--texto-sm);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lista {
+    animation: none;
+  }
+}

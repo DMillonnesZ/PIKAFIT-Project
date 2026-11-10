@@ -1,0 +1,137 @@
+.detalle {
+  display: grid;
+  gap: var(--espacio-5);
+}
+
+/* Vista previa: como lo verá el socio */
+.vista {
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.tipo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mensaje {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  margin: 0;
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+}
+
+.datos div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.datos dt {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.datos dd {
+  margin: 0;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bloque {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.subtitulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.historial {
+  display: grid;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial li {
+  display: flex;
+  gap: var(--espacio-3);
+}
+
+.marca {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border: 2px solid var(--color-primario);
+  border-radius: 50%;
+}
+
+.accion {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.meta,
+.vacio {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.vacio {
+  font-size: var(--texto-sm);
+}

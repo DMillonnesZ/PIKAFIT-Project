@@ -1,0 +1,167 @@
+.detalle {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+.vacio {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-weight: 800;
+}
+
+.titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.titulo h3 {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.titulo p {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.bloque {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.bloque h4 {
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.membresia {
+  display: grid;
+  gap: 2px;
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.membresia strong {
+  color: var(--color-texto-fuerte);
+}
+
+.membresia span {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.membresia .estadoDetalle {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+}
+
+.lista div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  font-size: var(--texto-sm);
+}
+
+.lista dt {
+  color: var(--color-texto-secundario);
+}
+
+.lista dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.historial {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historial li {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--espacio-4);
+  border-left: 2px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.historial li:first-child {
+  border-left-color: var(--color-primario);
+}
+
+.historial small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.filaHistorial {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.filaHistorial strong {
+  color: var(--color-texto-fuerte);
+}
+
+.precio {
+  color: var(--color-primario);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.filaPlan {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.membresia .verPlan {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.verPlan:hover {
+  text-decoration: underline;
+}

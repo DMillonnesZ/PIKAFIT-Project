@@ -25,16 +25,26 @@ export function trazoSuave(puntos: readonly Punto[], minY = -Infinity, maxY = In
   return trazo;
 }
 
-/** Tope del eje Y: el máximo redondeado hacia arriba a un número cómodo (5, 10, 25, 50, 100…). */
-export function topeEje(maximo: number): number {
-  if (maximo <= 0) return 4;
-  const potencia = 10 ** Math.floor(Math.log10(maximo));
-  const paso = [1, 2, 2.5, 5, 10].find((factor) => factor * potencia >= maximo) ?? 10;
-  return paso * potencia;
+/** Tope del eje Y: el máximo redondeado hacia arriba para que cada línea marque un número cómodo (4, 8, 12, 20, 40…). */
+export function topeEje(maximo: number, divisiones = 4): number {
+  if (maximo <= 0) return divisiones;
+  // Paso "redondo" entre líneas; con cantidades chicas va de 1 en 1 para que el eje no muestre decimales
+  const crudo = maximo / divisiones;
+  const potencia = 10 ** Math.floor(Math.log10(crudo));
+  const factores = potencia >= 10 ? [1, 1.5, 2, 2.5, 3, 5, 10] : [1, 2, 3, 5, 10];
+  const paso = Math.max(1, (factores.find((factor) => factor * potencia >= crudo) ?? 10) * potencia);
+  return paso * divisiones;
 }
 
 /** Índices de las etiquetas del eje X que se muestran (como máximo `cantidad`, repartidas parejo). */
 export function indicesEtiquetas(total: number, cantidad = 7): number[] {
   if (total <= cantidad) return Array.from({ length: total }, (_, i) => i);
   return Array.from({ length: cantidad }, (_, i) => Math.round((i * (total - 1)) / (cantidad - 1)));
+}
+
+/** Recorta una etiqueta del eje para que quepa en `ancho` px (texto de 12 px); el nombre completo va en el globo. */
+export function recortarEtiqueta(texto: string, ancho: number, anchoLetra = 6.6): string {
+  const caben = Math.floor(ancho / anchoLetra);
+  if (texto.length <= caben) return texto;
+  return caben <= 1 ? "…" : `${texto.slice(0, caben - 1).trimEnd()}…`;
 }

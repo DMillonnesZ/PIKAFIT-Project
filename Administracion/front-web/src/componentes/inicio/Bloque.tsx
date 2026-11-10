@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import estilos from "./Bloque.module.css";
 
 interface Props {
@@ -38,5 +39,14 @@ export function EnlacePendiente({ texto }: { texto: string }) {
     <span className={estilos.enlacePendiente} title="Próximamente" aria-disabled="true">
       {texto} →
     </span>
+  );
+}
+
+/** "Ver todos →" que lleva a la pantalla del módulo. */
+export function EnlaceBloque({ texto, ruta }: { texto: string; ruta: string }) {
+  return (
+    <Link className={estilos.enlace} to={ruta}>
+      {texto} →
+    </Link>
   );
 }

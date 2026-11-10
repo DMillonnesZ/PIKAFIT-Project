@@ -1,0 +1,10 @@
+# Desarrollo local: contrato visible en /swagger-ui.html para probar desde el navegador o Android Studio.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.pikafit: DEBUG

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccesosRapidos, type Acceso } from "@/componentes/inicio/AccesosRapidos";
-import { Bloque, EnlacePendiente } from "@/componentes/inicio/Bloque";
+import { Bloque, EnlaceBloque } from "@/componentes/inicio/Bloque";
 import { EstadisticasClave } from "@/componentes/inicio/EstadisticasClave";
 import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries, type Serie } from "@/componentes/inicio/GraficaLineas";
@@ -33,14 +33,16 @@ import estilos from "./Inicio.module.css";
 
 // Al terminar cada módulo se le agrega su ruta y deja de verse como "Próximamente"
 const ACCESOS: readonly Acceso[] = [
-  { etiqueta: "Gestionar socios", Icono: IconoUsuarios },
-  { etiqueta: "Crear plan", Icono: IconoPlanes },
-  { etiqueta: "Registrar máquina", Icono: IconoPesa },
+  { etiqueta: "Gestionar socios", Icono: IconoUsuarios, ruta: RUTAS.socios },
+  { etiqueta: "Crear plan", Icono: IconoPlanes, ruta: `${RUTAS.planes}?nuevo` },
+  { etiqueta: "Registrar máquina", Icono: IconoPesa, ruta: `${RUTAS.maquinas}?nuevo` },
   { etiqueta: "Configuración", Icono: IconoConfiguracion, ruta: RUTAS.configuracion },
 ];
-// El administrador de sede no entra a Configuración: en su lugar ve su sede
+// El administrador de sede no crea planes ni entra a Configuración: ve el catálogo y su sede
 const ACCESOS_SEDE: readonly Acceso[] = [
-  ...ACCESOS.slice(0, 3),
+  ACCESOS[0],
+  { etiqueta: "Ver planes", Icono: IconoPlanes, ruta: RUTAS.planes },
+  ACCESOS[2],
   { etiqueta: "Mi sede", Icono: IconoSedes, ruta: RUTAS.sedes },
 ];
 
@@ -133,6 +135,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         <TarjetaAccionRapida
           titulo="Acción rápida"
           texto="Registra un nuevo socio y asígnale su plan."
+          ruta={`${RUTAS.socios}?nuevo`}
           retraso={240}
         />
       </div>
@@ -162,7 +165,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.actividad}
         titulo="Actividad reciente"
         retraso={420}
-        accion={<EnlacePendiente texto="Ver todo" />}
+        accion={<EnlaceBloque texto="Ver todo" ruta={`${RUTAS.reportes}?pestana=actividad`} />}
       >
         <TablaActividad
           eventos={resumen.actividad_reciente}
@@ -186,11 +189,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
             },
             { etiqueta: "Planes activos", Icono: IconoPlanes, valor: estadisticas?.planes_activos ?? null },
           ]}
-          vacio={
-            estadisticas && Object.values(estadisticas).every((valor) => valor !== null)
-              ? undefined
-              : "Máquinas y planes se completan al activar sus módulos."
-          }
+          vacio={estadisticas ? undefined : "No se pudieron cargar las estadísticas."}
         />
       </Bloque>
 
@@ -210,7 +209,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.tercio}
         titulo="Próximos vencimientos"
         retraso={600}
-        accion={<EnlacePendiente texto="Ver todos" />}
+        accion={<EnlaceBloque texto="Ver todos" ruta={`${RUTAS.socios}?estado=por_vencer`} />}
       >
         <ListaVencimientos
           vencimientos={resumen.proximos_vencimientos}
@@ -222,7 +221,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.tercio}
         titulo="Comunicados recientes"
         retraso={660}
-        accion={<EnlacePendiente texto="Ver todos" />}
+        accion={<EnlaceBloque texto="Ver todos" ruta={RUTAS.comunicados} />}
       >
         <ListaComunicados
           comunicados={resumen.comunicados}

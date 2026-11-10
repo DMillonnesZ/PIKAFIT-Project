@@ -1,0 +1,11 @@
+# Producción (servidor EC2): sin documentación pública de la API y registros sin detalle de depuración.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.pikafit: INFO

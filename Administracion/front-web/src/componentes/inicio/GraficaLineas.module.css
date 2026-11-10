@@ -1,18 +1,15 @@
-/* En el celular la gráfica no se encoge más de 520 px (el texto sería ilegible): se desliza de lado */
+/* Se dibuja al ancho real del bloque; en pantallas chicas muestra menos fechas en el eje */
 .desplazable {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  min-width: 0;
 }
 
 .contenedor {
   position: relative;
-  min-width: 520px;
 }
 
 .svg {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
   overflow: visible;
 }
 
@@ -58,19 +55,28 @@
 /* Globo con los valores del punto marcado */
 .globo {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   min-width: 130px;
+  white-space: nowrap;
   padding: var(--espacio-2) var(--espacio-3);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-sm);
   background: rgba(10, 10, 10, 0.92);
   pointer-events: none;
-  transform: translate(12px, -50%);
+  transform: translate(12px, 12px);
 }
 
-/* Cerca del borde derecho el globo se abre hacia la izquierda */
+/* Cerca del borde derecho el globo se abre hacia la izquierda; en la mitad baja, hacia arriba */
 .globoIzquierda {
-  transform: translate(calc(-100% - 12px), -50%);
+  transform: translate(calc(-100% - 12px), 12px);
+}
+
+.globoArriba {
+  transform: translate(12px, calc(-100% - 12px));
+}
+
+.globoIzquierda.globoArriba {
+  transform: translate(calc(-100% - 12px), calc(-100% - 12px));
 }
 
 .globoTitulo {

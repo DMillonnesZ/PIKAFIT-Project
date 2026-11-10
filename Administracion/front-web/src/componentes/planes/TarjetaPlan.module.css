@@ -1,0 +1,146 @@
+.tarjeta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  width: 100%;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  color: inherit;
+  text-align: left;
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida);
+}
+
+.tarjeta {
+  align-items: center;
+  cursor: pointer;
+}
+
+.tarjeta:hover {
+  border-color: var(--color-borde);
+  background: var(--color-superficie-hover);
+}
+
+/* Elegida: borde amarillo como en el diseño */
+.elegida,
+.elegida:hover {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 1px var(--color-primario-borde);
+}
+
+.inactivo .foto,
+.inactivo .textos {
+  opacity: 0.6;
+}
+
+.foto {
+  flex-shrink: 0;
+  width: 72px;
+  height: 64px;
+  border-radius: var(--radio-sm);
+  object-fit: cover;
+}
+
+.sinFoto {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-borde-suave);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+}
+
+.textos {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nombre {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 0 var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.activo {
+  background: rgba(61, 220, 132, 0.12);
+  color: var(--color-exito);
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dato {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.dato > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.dato > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textos {
+  flex: 1;
+}
+
+.descripcion {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.precio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.precio > svg {
+  color: var(--color-texto-secundario);
+}
+
+.flecha {
+  flex-shrink: 0;
+  color: var(--color-texto-secundario);
+}

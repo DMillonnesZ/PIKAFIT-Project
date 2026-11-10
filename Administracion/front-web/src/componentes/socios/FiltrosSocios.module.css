@@ -1,0 +1,121 @@
+.barra {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  container-type: inline-size;
+}
+
+/* Estado · plan · (sede) · rango de alta */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--espacio-4);
+  align-items: start;
+}
+
+.rango {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column: span 2;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inferior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.buscador {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 220px;
+  height: 42px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+  transition: border-color var(--duracion-rapida);
+}
+
+.buscador:focus-within {
+  border-color: var(--color-primario);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  outline: none;
+}
+
+.buscador input::placeholder {
+  color: var(--color-texto-secundario);
+}
+
+.botones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* Limpiar: botón con borde, como en el diseño */
+.limpiar {
+  height: 40px;
+  padding: 0 var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.limpiar:hover:not(:disabled) {
+  border-color: var(--color-texto-secundario);
+  background: var(--color-superficie-hover);
+}
+
+.limpiar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.limpiar:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+@container (max-width: 560px) {
+  .rango {
+    grid-column: 1 / -1;
+  }
+
+  .botones {
+    width: 100%;
+  }
+
+  .botones > * {
+    flex: 1;
+  }
+}

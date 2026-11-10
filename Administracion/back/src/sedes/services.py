@@ -5,7 +5,7 @@ No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada camb
 - Siempre hay una sola sede principal (la primera que se crea lo es). Sus administradores tienen acceso total.
 - La principal no se desactiva ni se elimina; para cambiarla se marca otra como principal.
 - Una sede con administradores asignados no se desactiva ni se elimina: primero se los reasigna.
-- Eliminar solo quita de la lista una sede registrada por error: el documento y su historial se conservan.
+- Eliminar solo quita de la lista una sede registrada por error (sin socios): el documento y su historial se conservan.
 """
 import logging
 from typing import Any
@@ -206,9 +206,12 @@ def establecer_principal(identificador, cuenta) -> Sede:
 # Eliminar
 def eliminar(identificador, cuenta) -> None:
     """
-    Para una sede registrada por error. Se rechaza si es la principal o tiene administradores asignados.
-    Pendiente: también se rechazará si tiene socios (HU-057) o máquinas (HU-015) cuando existan esos módulos.
+    Para una sede registrada por error. Se rechaza si es la principal, tiene administradores asignados o socios
+    inscritos (HU-057) o máquinas registradas (HU-015): en ese caso se desactiva.
     """
+    from maquinas.services import maquinas_en_sede  # imports tardíos: socios y máquinas usan sedes
+    from socios.services import socios_en_sede
+
     sede = _obtener(identificador)
     if sede.principal:
         raise OperacionNoPermitida("La sede principal no se puede eliminar.")
@@ -216,6 +219,18 @@ def eliminar(identificador, cuenta) -> None:
     if asignados:
         raise OperacionNoPermitida(
             f"La sede tiene {asignados} administrador(es) asignado(s). Asígnalos a otra sede antes de eliminarla."
+        )
+    inscritos = socios_en_sede(sede)
+    if inscritos:
+        raise OperacionNoPermitida(
+            f"La sede tiene {inscritos} socio(s) inscrito(s). Desactívala para que no reciba socios nuevos; "
+            "su historial se conserva."
+        )
+    registradas = maquinas_en_sede(sede)
+    if registradas:
+        raise OperacionNoPermitida(
+            f"La sede tiene {registradas} máquina(s) registrada(s). Desactívala para que no reciba máquinas nuevas; "
+            "su historial se conserva."
         )
     foto = sede.foto
     sede.eliminada = True

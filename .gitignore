@@ -17,3 +17,7 @@ Administracion/back/src/media/
 
 # Registros de errores de la JVM y otros logs locales
 *.log
+
+# Dependencias de Maven del back de Usuario descargadas para compilar sin internet
+.m2-pikafit/
+m2-pikafit.zip

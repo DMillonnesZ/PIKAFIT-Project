@@ -20,6 +20,6 @@ class ResumenPanelView(APIView):
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
     def get(self, request):
-        datos = services.resumen(general=es_general(request.user))
+        datos = services.resumen(general=es_general(request.user), sede_id=request.user.sede_id)
         datos["actividad_reciente"] = ActividadSerializer(datos["actividad_reciente"], many=True).data
         return Response(datos, status=status.HTTP_200_OK)

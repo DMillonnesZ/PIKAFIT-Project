@@ -1,0 +1,58 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+/* Socio y su membresía actual */
+.resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.resumen div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resumen strong {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.resumen span {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.cargando {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.fila2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-4);
+}
+
+@media (max-width: 539px) {
+  .fila2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

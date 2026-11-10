@@ -1,0 +1,38 @@
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--espacio-2);
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.operativa {
+  border-color: rgba(61, 220, 132, 0.35);
+  background: rgba(14, 40, 26, 0.85);
+  color: var(--color-exito);
+}
+
+.mantenimiento {
+  border-color: rgba(245, 165, 36, 0.4);
+  background: rgba(46, 33, 8, 0.88);
+  color: #f5a524;
+}
+
+.fuera_servicio {
+  border-color: rgba(255, 77, 79, 0.4);
+  background: rgba(48, 14, 14, 0.88);
+  color: var(--color-peligro);
+}
