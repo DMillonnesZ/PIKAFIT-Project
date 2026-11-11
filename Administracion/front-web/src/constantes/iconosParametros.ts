@@ -6,10 +6,8 @@ import {
   IconoClinicas,
   IconoConfiguracion,
   IconoDocumento,
-  IconoLlave,
   IconoLuna,
   IconoPase,
-  IconoReloj,
   IconoSubir,
   IconoTendenciaBaja,
   IconoTendenciaSube,
@@ -20,8 +18,6 @@ import {
 
 /** Ícono de cada parámetro en la pantalla de configuración (clave del back → ícono). */
 const ICONOS: Record<string, ComponentType<PropsIcono>> = {
-  intentos_inicio_sesion: IconoLlave,
-  bloqueo_inicio_sesion_minutos: IconoReloj,
   dias_aviso_vencimiento_membresia: IconoCampana,
   socio_inactivo_dias: IconoUsuarioReloj,
   pase_medico_vigencia_minutos: IconoPase,
