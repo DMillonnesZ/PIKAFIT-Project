@@ -12,12 +12,11 @@ from rest_framework.test import APITestCase
 
 from cuenta.tests import datos as datos_cuenta
 from bitacora.models import RegistroBitacora
-from cuenta.models import IntentoInicioSesion
 from parametros.catalogo import (
     CATALOGO,
-    CLAVE_BLOQUEO_INICIO_SESION_MINUTOS,
-    CLAVE_INTENTOS_INICIO_SESION,
+    CLAVE_DIAS_AVISO_VENCIMIENTO,
     CLAVE_PASE_MEDICO_MINUTOS,
+    CLAVE_SOCIO_INACTIVO_DIAS,
 )
 
 URL_PARAMETROS = "/api/v1/parametros"
@@ -58,10 +57,13 @@ class ConsultaParametrosApiTests(PruebaParametrosApi):
         self.assertEqual(respuesta.status_code, 200)
         cuerpo = respuesta.json()
         self.assertEqual(len(cuerpo), len(CATALOGO))
-        intentos = next(p for p in cuerpo if p["clave"] == CLAVE_INTENTOS_INICIO_SESION)
-        self.assertEqual(intentos["valor"], intentos["por_defecto"])
-        self.assertIsNone(intentos["actualizado_por"])
-        self.assertEqual((intentos["grupo"], intentos["grupo_nombre"]), ("acceso", "Acceso al panel"))
+        aviso = next(p for p in cuerpo if p["clave"] == CLAVE_DIAS_AVISO_VENCIMIENTO)
+        self.assertEqual(aviso["valor"], aviso["por_defecto"])
+        self.assertIsNone(aviso["actualizado_por"])
+        self.assertEqual((aviso["grupo"], aviso["grupo_nombre"]), ("membresias", "Membresías"))
+        # El bloqueo de acceso es una regla de seguridad fija (.env), no un parámetro editable
+        self.assertNotIn("intentos_inicio_sesion", {p["clave"] for p in cuerpo})
+        self.assertNotIn("acceso", {p["grupo"] for p in cuerpo})
 
     def test_sin_sesion_responde_401(self):
         self.assertEqual(self.cliente.get(URL_PARAMETROS).status_code, 401)
@@ -86,12 +88,12 @@ class CambioParametrosApiTests(PruebaParametrosApi):
 
     def test_un_valor_rechazado_no_queda_en_la_bitacora(self):
         self.iniciar_sesion_como(self.administrador)
-        self.assertEqual(self.cambiar(CLAVE_INTENTOS_INICIO_SESION, 0).status_code, 400)
+        self.assertEqual(self.cambiar(CLAVE_DIAS_AVISO_VENCIMIENTO, 0).status_code, 400)
         self.assertFalse(RegistroBitacora.objects.exists())
 
     def test_valor_fuera_de_rango_responde_datos_invalidos_por_campo(self):
         self.iniciar_sesion_como(self.administrador)
-        respuesta = self.cambiar(CLAVE_INTENTOS_INICIO_SESION, 99)
+        respuesta = self.cambiar(CLAVE_DIAS_AVISO_VENCIMIENTO, 99)
         self.assertEqual(respuesta.status_code, 400)
         cuerpo = respuesta.json()
         self.assertEqual(cuerpo["codigo"], "DATOS_INVALIDOS")
@@ -99,50 +101,18 @@ class CambioParametrosApiTests(PruebaParametrosApi):
 
     def test_valor_que_no_es_entero_responde_datos_invalidos(self):
         self.iniciar_sesion_como(self.administrador)
-        respuesta = self.cliente.patch(url_parametro(CLAVE_INTENTOS_INICIO_SESION), {"valor": "abc"}, format="json")
+        respuesta = self.cliente.patch(url_parametro(CLAVE_DIAS_AVISO_VENCIMIENTO), {"valor": "abc"}, format="json")
         self.assertEqual(respuesta.json()["codigo"], "DATOS_INVALIDOS")
 
     def test_valor_vacio_responde_indicando_el_rango(self):
         self.iniciar_sesion_como(self.administrador)
-        respuesta = self.cliente.patch(url_parametro(CLAVE_INTENTOS_INICIO_SESION), {}, format="json")
+        respuesta = self.cliente.patch(url_parametro(CLAVE_DIAS_AVISO_VENCIMIENTO), {}, format="json")
         self.assertEqual(respuesta.status_code, 400)
-        self.assertIn("entre 3 y 10 intentos", respuesta.json()["errors"]["valor"][0])
-
-    def test_un_bloqueo_ya_emitido_no_cambia_al_modificar_el_parametro(self):
-        """CA-060.3: el bloqueo guarda su propio fin; el nuevo tiempo solo rige para los bloqueos siguientes."""
-        otro = datos_cuenta.guardar(datos_cuenta.administrador(correo="otro.admin@pikafit.pe", nombres="Luis"))
-        for _ in range(5):  # 5 intentos por defecto
-            self.cliente.post(datos_cuenta.URL_SESION, {"correo": otro.correo, "contrasena": "otra"}, format="json")
-        bloqueado_hasta = IntentoInicioSesion.objects.get(correo=otro.correo).bloqueado_hasta
-        self.assertIsNotNone(bloqueado_hasta)
-
-        self.iniciar_sesion_como(self.administrador)
-        self.assertEqual(self.cambiar(CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, 120).status_code, 200)
-
-        self.assertEqual(IntentoInicioSesion.objects.get(correo=otro.correo).bloqueado_hasta, bloqueado_hasta)
+        self.assertIn("entre 1 y 30 días", respuesta.json()["errors"]["valor"][0])
 
     def test_clave_inexistente_responde_404(self):
         self.iniciar_sesion_como(self.administrador)
         self.assertEqual(self.cambiar("no_existe", 1).status_code, 404)
-
-    def test_el_cambio_se_aplica_al_inicio_de_sesion(self):
-        """Con 3 intentos permitidos (el mínimo), el cuarto inicio (con la contraseña correcta) ya queda bloqueado."""
-        self.iniciar_sesion_como(self.administrador)
-        self.assertEqual(self.cambiar(CLAVE_INTENTOS_INICIO_SESION, 3).status_code, 200)
-        self.cliente.credentials()
-
-        for _ in range(3):
-            fallido = self.cliente.post(datos_cuenta.URL_SESION,
-                                       {"correo": self.administrador.correo, "contrasena": "otra"}, format="json")
-            self.assertEqual(fallido.status_code, 401)
-
-        bloqueado = self.cliente.post(
-            datos_cuenta.URL_SESION,
-            {"correo": self.administrador.correo, "contrasena": datos_cuenta.CONTRASENA_VALIDA},
-            format="json",
-        )
-        self.assertEqual(bloqueado.status_code, 429)
-        self.assertEqual(bloqueado.json()["codigo"], "INTENTOS_AGOTADOS")
 
 
 class GuardadoPorSeccionApiTests(PruebaParametrosApi):
@@ -153,23 +123,23 @@ class GuardadoPorSeccionApiTests(PruebaParametrosApi):
 
     def test_guarda_la_seccion_y_registra_cada_cambio_en_la_bitacora(self):
         self.iniciar_sesion_como(self.administrador)
-        respuesta = self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 30})
+        respuesta = self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 4, CLAVE_SOCIO_INACTIVO_DIAS: 30})
         self.assertEqual(respuesta.status_code, 200, respuesta.content)
         cuerpo = {p["clave"]: p for p in respuesta.json()}
         self.assertEqual(len(cuerpo), len(CATALOGO))
-        self.assertEqual(cuerpo[CLAVE_INTENTOS_INICIO_SESION]["valor"], 4)
-        self.assertEqual(cuerpo[CLAVE_BLOQUEO_INICIO_SESION_MINUTOS]["valor"], 30)
+        self.assertEqual(cuerpo[CLAVE_DIAS_AVISO_VENCIMIENTO]["valor"], 4)
+        self.assertEqual(cuerpo[CLAVE_SOCIO_INACTIVO_DIAS]["valor"], 30)
         self.assertEqual(RegistroBitacora.objects.count(), 2)
 
     def test_un_valor_invalido_no_guarda_ninguno_y_marca_su_campo(self):
         self.iniciar_sesion_como(self.administrador)
-        respuesta = self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 0})
+        respuesta = self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 4, CLAVE_SOCIO_INACTIVO_DIAS: 0})
         self.assertEqual(respuesta.status_code, 400)
-        self.assertIn(CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, respuesta.json()["errors"])
-        self.assertNotIn(CLAVE_INTENTOS_INICIO_SESION, respuesta.json()["errors"])
+        self.assertIn(CLAVE_SOCIO_INACTIVO_DIAS, respuesta.json()["errors"])
+        self.assertNotIn(CLAVE_DIAS_AVISO_VENCIMIENTO, respuesta.json()["errors"])
         self.assertFalse(RegistroBitacora.objects.exists())
         consulta = {p["clave"]: p for p in self.cliente.get(URL_PARAMETROS).json()}
-        self.assertEqual(consulta[CLAVE_INTENTOS_INICIO_SESION]["valor"], 5)  # sigue el de por defecto
+        self.assertEqual(consulta[CLAVE_DIAS_AVISO_VENCIMIENTO]["valor"], 7)  # sigue el de por defecto
 
     def test_sin_parametros_responde_400(self):
         self.iniciar_sesion_como(self.administrador)
@@ -187,11 +157,11 @@ class PermisosParametrosApiTests(PruebaParametrosApi):
 
     def test_personal_de_clinica_no_puede_cambiar_parametros(self):
         self.iniciar_sesion_como(self.clinica)
-        respuesta = self.cambiar(CLAVE_INTENTOS_INICIO_SESION, 4)
+        respuesta = self.cambiar(CLAVE_DIAS_AVISO_VENCIMIENTO, 4)
         self.assertEqual(respuesta.status_code, 403)
         self.assertEqual(respuesta.json()["codigo"], "SIN_PERMISO")
 
     def test_personal_de_clinica_no_puede_guardar_una_seccion(self):
         self.iniciar_sesion_como(self.clinica)
-        respuesta = self.cliente.patch(URL_PARAMETROS, {"valores": {CLAVE_INTENTOS_INICIO_SESION: 4}}, format="json")
+        respuesta = self.cliente.patch(URL_PARAMETROS, {"valores": {CLAVE_DIAS_AVISO_VENCIMIENTO: 4}}, format="json")
         self.assertEqual(respuesta.status_code, 403)

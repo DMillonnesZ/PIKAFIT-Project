@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from .campos import FORMATO_FECHA_HORA_UTC
 
 logger = logging.getLogger(__name__)
+seguridad = logging.getLogger("cuenta.seguridad")
 
 MENSAJE_ERROR_INTERNO = "Ocurrió un error inesperado. Inténtalo nuevamente más tarde."
 MENSAJE_NO_ENCONTRADO = "El recurso solicitado no existe."
@@ -166,6 +167,9 @@ def manejador_global(exc, context):
         espera = getattr(exc, "wait", None)
         if espera:
             cabeceras["Retry-After"] = str(int(espera))
+        if isinstance(exc, exceptions.Throttled) and request is not None:
+            seguridad.warning("Límite de solicitudes superado en %s %s (IP %s)", request.method, request.path,
+                              request.META.get("REMOTE_ADDR"))
         return Response(_cuerpo(exc.status_code, codigo, mensaje, request, errores),
                         status=exc.status_code, headers=cabeceras)
 

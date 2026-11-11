@@ -10,7 +10,6 @@ from dataclasses import dataclass
 
 # Grupos en el orden en que se muestran en la pantalla de configuración: clave -> nombre visible
 GRUPOS: dict[str, str] = {
-    "acceso": "Acceso al panel",
     "membresias": "Membresías",
     "evaluacion_medica": "Evaluación médica",
     "clinicas": "Clínicas cercanas",
@@ -37,8 +36,6 @@ class DefinicionParametro:
 
 
 # Claves: las usan los servicios de otros módulos para leer el valor vigente
-CLAVE_INTENTOS_INICIO_SESION = "intentos_inicio_sesion"
-CLAVE_BLOQUEO_INICIO_SESION_MINUTOS = "bloqueo_inicio_sesion_minutos"
 CLAVE_DIAS_AVISO_VENCIMIENTO = "dias_aviso_vencimiento_membresia"
 CLAVE_PASE_MEDICO_MINUTOS = "pase_medico_vigencia_minutos"
 CLAVE_RESULTADOS_MEDICOS_DIAS = "resultados_medicos_vigencia_dias"
@@ -53,16 +50,6 @@ CLAVE_RPE_DESCARGA = "rpe_descarga"
 CLAVE_RPE_SESIONES_MINIMAS = "rpe_sesiones_minimas"
 
 CATALOGO: tuple[DefinicionParametro, ...] = (
-    DefinicionParametro(
-        CLAVE_INTENTOS_INICIO_SESION, "Intentos de inicio de sesión",
-        "Intentos fallidos seguidos permitidos antes de bloquear temporalmente el acceso al correo.",
-        "intentos", 3, 10, 5, "acceso",
-    ),
-    DefinicionParametro(
-        CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, "Duración del bloqueo de acceso",
-        "Minutos que permanece bloqueado el acceso tras superar los intentos permitidos.",
-        "minutos", 5, 120, 15, "acceso",
-    ),
     DefinicionParametro(
         CLAVE_DIAS_AVISO_VENCIMIENTO, "Aviso de vencimiento de la membresía",
         "Días de anticipación con los que se avisa al socio, por notificación push, que su plan está por vencer.",
@@ -124,6 +111,14 @@ CATALOGO: tuple[DefinicionParametro, ...] = (
         "sesiones", 1, 14, 3, "entrenamiento",
     ),
 )
+
+# Parámetros que ya no se configuran desde el panel. Solo sirven para describir sus cambios antiguos en la
+# actividad reciente: clave -> (nombre visible, unidad). Los intentos y el bloqueo de inicio de sesión pasaron a
+# ser reglas fijas de seguridad (BLOQUEO_INTENTOS y BLOQUEO_MINUTOS del .env), iguales en el panel y en la app.
+RETIRADOS: dict[str, tuple[str, str]] = {
+    "intentos_inicio_sesion": ("Intentos de inicio de sesión", "intentos"),
+    "bloqueo_inicio_sesion_minutos": ("Duración del bloqueo de acceso", "minutos"),
+}
 
 # Pares que deben mantener su orden: el primero siempre menor que el segundo (zona de mantenimiento entre ambos)
 MENOR_QUE: tuple[tuple[str, str], ...] = ((CLAVE_RPE_SOBRECARGA, CLAVE_RPE_DESCARGA),)

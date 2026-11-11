@@ -16,8 +16,6 @@ from rest_framework_simplejwt.exceptions import TokenError
 from bitacora import services as bitacora
 from bitacora.models import TipoEvento
 from core.identificadores import extraer_codigo
-from parametros.catalogo import CLAVE_BLOQUEO_INICIO_SESION_MINUTOS, CLAVE_INTENTOS_INICIO_SESION
-from parametros.services import obtener_valor
 
 from .correos import enviar_codigo_activacion, enviar_codigo_recuperacion
 from .excepciones import (
@@ -77,12 +75,13 @@ def _vigencia_activacion_segundos():
 
 
 def _intentos_inicio_maximos():
-    return obtener_valor(CLAVE_INTENTOS_INICIO_SESION)
+    """Fallos seguidos permitidos por correo antes del bloqueo temporal (BLOQUEO_INTENTOS del .env)."""
+    return settings.BLOQUEO_INTENTOS
 
 
 def _bloqueo_inicio_minutos():
     """Minutos de bloqueo tras los intentos fallidos; también es la ventana: los fallos más antiguos no cuentan."""
-    return obtener_valor(CLAVE_BLOQUEO_INICIO_SESION_MINUTOS)
+    return settings.BLOQUEO_MINUTOS
 
 
 # Intentos fallidos de inicio de sesión

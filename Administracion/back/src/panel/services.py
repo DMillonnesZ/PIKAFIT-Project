@@ -13,7 +13,7 @@ from cuenta.models import Administrador
 from cuenta.roles import Rol
 from clinicas.models import Clinica
 from sedes.models import Sede
-from parametros.catalogo import CATALOGO_POR_CLAVE
+from parametros.catalogo import CATALOGO_POR_CLAVE, RETIRADOS
 from planes import services as planes
 from planes.models import Plan
 from socios import estadisticas as estadisticas_socios
@@ -106,6 +106,7 @@ TEXTOS_SOCIO = {
     TipoEvento.RENOVACION_MEMBRESIA: lambda nombre, r: f"Renovó la membresía de {nombre}",
     TipoEvento.DESACTIVACION_SOCIO: lambda nombre, r: f"Desactivó la cuenta del socio {nombre}",
     TipoEvento.REACTIVACION_SOCIO: lambda nombre, r: f"Reactivó la cuenta del socio {nombre}",
+    TipoEvento.ENVIO_CODIGO_SOCIO: lambda nombre, r: f"Envió un nuevo código de activación a {nombre}",
 }
 
 
@@ -141,9 +142,12 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
         return TEXTOS_OPCION_MAQUINA[TipoEvento(registro.tipo)](registro)
     if registro.tipo == TipoEvento.CAMBIO_PARAMETRO:
         definicion = CATALOGO_POR_CLAVE.get(registro.afectado)
-        # Si el parámetro se quitó del catálogo, se muestra su clave tal cual
-        nombre = definicion.nombre if definicion else registro.afectado
-        unidad = f" {definicion.unidad}" if definicion else ""
+        if definicion:
+            nombre, unidad = definicion.nombre, f" {definicion.unidad}"
+        elif registro.afectado in RETIRADOS:  # parámetro que ya no se configura: conserva su nombre
+            nombre, unidad = RETIRADOS[registro.afectado][0], f" {RETIRADOS[registro.afectado][1]}"
+        else:  # clave desconocida: se muestra tal cual
+            nombre, unidad = registro.afectado, ""
         if registro.valor_anterior:
             return f"Cambió «{nombre}» de {registro.valor_anterior} a {registro.valor_nuevo}{unidad}"
         return f"Cambió «{nombre}» a {registro.valor_nuevo}{unidad}"

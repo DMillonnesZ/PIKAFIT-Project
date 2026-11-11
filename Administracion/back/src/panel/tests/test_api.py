@@ -8,7 +8,6 @@ from rest_framework.test import APITestCase
 from bitacora import services as bitacora
 from bitacora.models import TipoEvento
 from cuenta.tests import datos as datos_cuenta
-from parametros.catalogo import CLAVE_INTENTOS_INICIO_SESION
 
 URL_RESUMEN = "/api/v1/panel/resumen"
 
@@ -37,7 +36,7 @@ class ResumenPanelApiTests(APITestCase):
         self.assertEqual(self.cliente.get(URL_RESUMEN).status_code, 401)
 
     def test_el_gimnasio_ve_la_actividad_reciente_de_la_bitacora(self):
-        bitacora.registrar(TipoEvento.CAMBIO_PARAMETRO, self.administrador, CLAVE_INTENTOS_INICIO_SESION, 5, 4)
+        bitacora.registrar(TipoEvento.CAMBIO_PARAMETRO, self.administrador, "intentos_inicio_sesion", 5, 4)
         self.iniciar_sesion_como(self.administrador)
 
         respuesta = self.cliente.get(URL_RESUMEN)

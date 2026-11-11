@@ -146,6 +146,12 @@ PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 # Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
 ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
 
+# Bloqueo temporal por cuenta (además del límite de solicitudes por IP de REST_FRAMEWORK): tras BLOQUEO_INTENTOS
+# fallos seguidos con el mismo correo, ese correo no puede entrar durante BLOQUEO_MINUTOS aunque acierte.
+# Es una regla de seguridad del sistema, no un parámetro editable desde el panel.
+BLOQUEO_INTENTOS = int(os.environ.get("BLOQUEO_INTENTOS", "5"))
+BLOQUEO_MINUTOS = int(os.environ.get("BLOQUEO_MINUTOS", "15"))
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -195,6 +201,9 @@ REST_FRAMEWORK = {
         "recuperacion": os.environ["LIMITE_RECUPERACION"],
         "verificacion": os.environ["LIMITE_VERIFICACION"],
     },
+    # Proxies de confianza delante de la API: 0 en local (la IP sale de la conexión y nadie puede falsearla con
+    # X-Forwarded-For); 1 detrás de Nginx en el servidor, para tomar la IP real del cliente.
+    "NUM_PROXIES": int(os.environ.get("PROXIES_CONFIABLES", "0")),
 }
 
 # Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.
