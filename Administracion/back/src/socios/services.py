@@ -30,8 +30,8 @@ from planes.models import Plan
 from sedes import services as sedes
 from sedes.models import Sede
 
-from . import estados, fechas
-from .models import Membresia, Socio, TipoMembresia
+from . import cuenta_app, estados, fechas
+from .models import Membresia, MotivoSolicitud, SolicitudCodigoSocio, Socio, TipoMembresia
 
 registro = logging.getLogger("socios")
 
@@ -174,6 +174,7 @@ def contexto(socios, hoy=None) -> dict[str, Any]:
         "dias_aviso": dias_aviso(),
         "sedes": {sede.pk: sede for sede in Sede.objects.filter(pk__in=sedes_ids)} if sedes_ids else {},
         "planes": {plan.pk: plan for plan in Plan.objects.filter(pk__in=planes_ids)} if planes_ids else {},
+        "cuentas_app": cuenta_app.estados_de(socio.pk for socio in socios),
     }
 
 
@@ -255,8 +256,11 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
     try:
         _membresia(socio, plan, inicio, fin, TipoMembresia.ALTA, cuenta)
         bitacora.registrar(TipoEvento.ALTA_SOCIO, cuenta, socio.codigo, "", _periodo(plan.nombre, inicio, fin))
+        # El back de Usuario le envía el correo con el código para activar su cuenta en la app
+        cuenta_app.solicitar_codigo(socio, MotivoSolicitud.ALTA, cuenta)
     except Exception:
         # Sin transacciones: no queda un socio sin su membresía ni sin registro en la bitácora (RNF-10)
+        SolicitudCodigoSocio.objects.filter(socio_id=socio.pk).delete()
         Membresia.objects.filter(socio_id=socio.pk).delete()
         Socio.objects.filter(pk=socio.pk).delete()
         registro.exception("No se pudo completar el alta del socio %s; se deshizo", socio.codigo)
@@ -368,5 +372,31 @@ def cambiar_estado(identificador, activo: bool, cuenta) -> Socio:
 
 
 # Para Sedes: una sede con socios no se elimina
+# Código de activación de la app
+def reenviar_codigo(identificador, cuenta) -> Socio:
+    """
+    Pide un código nuevo para activar la app (por ejemplo, porque venció). Lo usa el administrador cuando el socio
+    se acerca a su sede. No aplica si ya activó su cuenta, si está desactivado o si ya hay un envío en curso.
+    """
+    socio = _obtener(identificador, cuenta)
+    if not socio.activo:
+        raise OperacionNoPermitida("La cuenta del socio está desactivada. Reactívala antes de enviarle un código.")
+    estado = cuenta_app.estado_de(socio.pk)["estado"]
+    if estado == cuenta_app.EstadoCuenta.ACTIVA:
+        raise OperacionNoPermitida("El socio ya activó su cuenta en la app.")
+    if estado == cuenta_app.EstadoCuenta.ENVIANDO:
+        raise OperacionNoPermitida("Ya estamos enviando un código a este socio. Espera unos segundos.")
+    solicitud = cuenta_app.solicitar_codigo(socio, MotivoSolicitud.REENVIO, cuenta)
+    try:
+        bitacora.registrar(TipoEvento.ENVIO_CODIGO_SOCIO, cuenta, socio.codigo, "", socio.correo)
+    except Exception:
+        SolicitudCodigoSocio.objects.filter(pk=solicitud.pk).delete()
+        registro.exception("No se pudo registrar en la bitácora el envío de código al socio %s; se deshizo",
+                           socio.codigo)
+        raise
+    registro.info("Código de activación pedido para el socio %s (por %s)", socio.codigo, cuenta.codigo)
+    return socio
+
+
 def socios_en_sede(sede) -> int:
     return Socio.objects.filter(sede_id=sede.pk).count()

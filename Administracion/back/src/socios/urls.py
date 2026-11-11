@@ -1,6 +1,13 @@
 from django.urls import path
 
-from .views import EstadoSocioView, MembresiasSocioView, ResumenSociosView, SociosView, SocioView
+from .views import (
+    CodigoActivacionSocioView,
+    EstadoSocioView,
+    MembresiasSocioView,
+    ResumenSociosView,
+    SociosView,
+    SocioView,
+)
 
 app_name = "socios"
 
@@ -10,4 +17,6 @@ urlpatterns = [
     path("socios/<str:identificador>", SocioView.as_view(), name="detalle"),
     path("socios/<str:identificador>/estado", EstadoSocioView.as_view(), name="estado"),
     path("socios/<str:identificador>/membresias", MembresiasSocioView.as_view(), name="membresias"),
+    path("socios/<str:identificador>/codigo-activacion", CodigoActivacionSocioView.as_view(),
+         name="codigo_activacion"),
 ]

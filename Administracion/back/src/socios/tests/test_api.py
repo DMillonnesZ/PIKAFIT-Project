@@ -5,18 +5,21 @@ renovación, filtros y paginación, alcance por sede, tarjetas de resumen y bloq
 from datetime import timedelta
 from decimal import Decimal
 
+from django.db import connection
+from django.utils import timezone
+
 from bitacora.models import RegistroBitacora, TipoEvento
 from panel import services as panel
 from planes.tests.test_api import URL_PLANES, PruebaPlanesApi
 from sedes.models import Sede
 from sedes.tests.test_api import url as url_sede
 from socios import fechas
-from socios.models import Membresia, Socio
+from socios.models import Membresia, MotivoSolicitud, SolicitudCodigoSocio, Socio
 
 URL_SOCIOS = "/api/v1/socios"
 CLAVES_SOCIO = {
     "identificador", "nombres", "apellidos", "nombre_completo", "dni", "correo", "telefono", "sede", "membresia",
-    "estado", "estado_detalle", "activo", "fecha_alta", "membresias", "renovacion_inicio",
+    "estado", "estado_detalle", "activo", "fecha_alta", "membresias", "renovacion_inicio", "cuenta_app",
 }
 
 
@@ -351,3 +354,75 @@ class PlanesConSociosTests(PruebaSociosApi):
         self.assertEqual(detalle["socios"], 0)
         self.assertEqual(detalle["ultimas_suscripciones"], [])
         self.assertEqual(self.get(f"{URL_PLANES}/{self.mensual['identificador']}/historial").status_code, 403)
+
+
+class CodigoActivacionTests(PruebaSociosApi):
+    """Contrato con el back de Usuario (Spring): el panel pide el código y lee el estado de la cuenta."""
+
+    def socio_id(self, socio):
+        return Socio.objects.get(codigo=socio["identificador"].rsplit("-", 1)[-1]).pk
+
+    def atender(self, socio, estado_cuenta=None, vence_en=None):
+        """Simula a Spring: atiende la solicitud y deja la cuenta como la dejaría él."""
+        socio_id = self.socio_id(socio)
+        SolicitudCodigoSocio.objects.filter(socio_id=socio_id, atendida_en__isnull=True).update(
+            atendida_en=timezone.now(), resultado="enviado")
+        if estado_cuenta:
+            cuenta = {"socio_id": socio_id, "estado": estado_cuenta}
+            if vence_en:
+                cuenta["codigo"] = {"proposito": "ACTIVACION", "hash": "x", "intentos": 0, "vence_en": vence_en}
+            connection.database["cuentas_socio"].replace_one({"socio_id": socio_id}, cuenta, upsert=True)
+
+    def tearDown(self):
+        connection.database["cuentas_socio"].delete_many({})
+        super().tearDown()
+
+    def test_el_alta_pide_el_codigo_de_activacion(self):
+        socio = self.crear_socio()
+        solicitud = SolicitudCodigoSocio.objects.get(socio_id=self.socio_id(socio))
+        self.assertEqual((solicitud.motivo, solicitud.solicitada_por), (MotivoSolicitud.ALTA, self.cuenta.codigo))
+        self.assertEqual(socio["cuenta_app"]["estado"], "enviando")
+
+    def test_estados_de_la_cuenta_en_la_app(self):
+        socio = self.crear_socio()
+        self.atender(socio, "PENDIENTE", timezone.now() + timedelta(hours=20))
+        cuenta = self.get(url(socio)).json()["cuenta_app"]
+        self.assertEqual((cuenta["estado"], cuenta["estado_texto"]), ("pendiente", "Pendiente de activar"))
+        self.assertIsNotNone(cuenta["codigo_vence"])
+        self.atender(socio, "PENDIENTE", timezone.now() - timedelta(minutes=1))
+        self.assertEqual(self.get(url(socio)).json()["cuenta_app"]["estado"], "codigo_vencido")
+        self.atender(socio, "ACTIVA")
+        lista = self.get(URL_SOCIOS).json()["resultados"]
+        self.assertEqual(lista[0]["cuenta_app"]["estado"], "activa")
+
+    def test_reenviar_el_codigo_cuando_vencio(self):
+        socio = self.crear_socio()
+        respuesta = self.post(url(socio, "/codigo-activacion"), {})
+        self.assertError(respuesta, 409, "OPERACION_NO_PERMITIDA")  # aún se está enviando el primero
+        self.atender(socio, "PENDIENTE", timezone.now() - timedelta(hours=1))
+        respuesta = self.post(url(socio, "/codigo-activacion"), {})
+        self.assertEqual(respuesta.status_code, 202, respuesta.content)
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "enviando")
+        solicitudes = SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).order_by("fecha_solicitud")
+        self.assertEqual([s.motivo for s in solicitudes], ["alta", "reenvio"])
+        evento = RegistroBitacora.objects.get(tipo=TipoEvento.ENVIO_CODIGO_SOCIO)
+        self.assertEqual(evento.valor_nuevo, "carlos.r@gmail.com")
+
+    def test_no_se_reenvia_a_una_cuenta_activa_ni_desactivada(self):
+        socio = self.crear_socio()
+        self.atender(socio, "ACTIVA")
+        self.assertError(self.post(url(socio, "/codigo-activacion"), {}), 409, "OPERACION_NO_PERMITIDA")
+        self.patch(url(socio, "/estado"), {"activo": False})
+        self.assertError(self.post(url(socio, "/codigo-activacion"), {}), 409, "OPERACION_NO_PERMITIDA")
+
+    def test_socios_antiguos_sin_codigo(self):
+        socio = self.crear_socio()
+        SolicitudCodigoSocio.objects.all().delete()
+        self.assertEqual(self.get(url(socio)).json()["cuenta_app"]["estado"], "sin_codigo")
+        self.assertEqual(self.post(url(socio, "/codigo-activacion"), {}).status_code, 202)
+
+    def test_el_administrador_de_otra_sede_no_puede_reenviar(self):
+        socio = self.crear_socio()
+        surco = self.crear(nombre="PikaFit Surco")
+        self.entrar(self.admin_de(surco))
+        self.assertError(self.post(url(socio, "/codigo-activacion"), {}), 403, "SIN_PERMISO")
