@@ -79,13 +79,14 @@ class CuentaSocioTests extends PruebaIntegracion {
         }
 
         @Test
-        void activarCreaLaContrasenaAbreSesionYNoDejaPendientes() throws Exception {
+        void activarCreaLaContrasenaAbreSesionYSoloPideResultados() throws Exception {
             MvcResult sesion = activar();
             assertThat(estado(sesion)).as(sesion.getResponse().getContentAsString()).isEqualTo(200);
             assertThat((String) leer(sesion, "$.token_acceso")).isNotBlank();
             assertThat((String) leer(sesion, "$.token_renovacion")).isNotBlank();
             assertThat((String) leer(sesion, "$.socio.nombres")).isEqualTo("Ana");
-            assertThat((List<?>) leer(sesion, "$.socio.pendientes")).isEmpty();
+            // Sin resultados médicos todavía: es lo único que le falta antes de entrar al inicio
+            assertThat((List<String>) leer(sesion, "$.socio.pendientes")).containsExactly("resultados");
             Document cuenta = cuenta();
             assertThat(cuenta.getString("estado")).isEqualTo("ACTIVA");
             assertThat(cuenta.getString("contrasena_hash")).startsWith("{bcrypt}");
@@ -286,7 +287,7 @@ class CuentaSocioTests extends PruebaIntegracion {
             String acceso = leer(activar(), "$.token_acceso");
             MvcResult respuesta = get("/api/v1/sesion", acceso);
             assertThat((String) leer(respuesta, "$.correo")).isEqualTo(CORREO);
-            assertThat((List<?>) leer(respuesta, "$.pendientes")).isEmpty();
+            assertThat((List<String>) leer(respuesta, "$.pendientes")).containsExactly("resultados");
             assertThat(estado(post("/api/v1/sesion/terminos", "{\"version\":2}", acceso))).isEqualTo(400);
             assertThat(estado(post("/api/v1/sesion/terminos", "{\"version\":1}", acceso))).isEqualTo(200);
         }

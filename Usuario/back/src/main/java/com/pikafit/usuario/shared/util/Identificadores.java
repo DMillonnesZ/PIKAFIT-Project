@@ -1,5 +1,6 @@
 package com.pikafit.usuario.shared.util;
 
+import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.Locale;
@@ -17,8 +18,19 @@ public final class Identificadores {
     private static final Pattern CODIGO = Pattern.compile("^[0-9abcdefghjkmnpqrstvwxyz]{15}$");
     private static final Pattern NO_PERMITIDOS = Pattern.compile("[^\\w\\s-]");
     private static final Pattern SEPARADORES = Pattern.compile("[-\\s]+");
+    private static final String ALFABETO = "0123456789abcdefghjkmnpqrstvwxyz";
+    private static final SecureRandom AZAR = new SecureRandom();
 
     private Identificadores() {
+    }
+
+    /** Código público nuevo de 15 caracteres, con el mismo alfabeto que el panel (core/identificadores.py). */
+    public static String nuevoCodigo() {
+        StringBuilder codigo = new StringBuilder(15);
+        for (int i = 0; i < 15; i++) {
+            codigo.append(ALFABETO.charAt(AZAR.nextInt(ALFABETO.length())));
+        }
+        return codigo.toString();
     }
 
     /** Slug de las partes (como slugify de Django) más el código fijo. */

@@ -25,12 +25,14 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -47,7 +49,8 @@ import org.testcontainers.mongodb.MongoDBContainer;
 public abstract class PruebaIntegracion {
 
     private static final String[] COLECCIONES = {
-        "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros"};
+        "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
+        "resultados_medicos.files", "resultados_medicos.chunks"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -191,7 +194,20 @@ public abstract class PruebaIntegracion {
                 .header("Authorization", "Bearer " + token));
     }
 
-    private MvcResult ejecutar(MockHttpServletRequestBuilder peticion) throws Exception {
+    protected MvcResult delete(String ruta, String token) throws Exception {
+        return ejecutar(MockMvcRequestBuilders.delete(ruta).header("Authorization", "Bearer " + token));
+    }
+
+    /** Envío multipart/form-data, como lo hace la app al subir archivos. */
+    protected MvcResult subir(String ruta, String token, MockMultipartFile... archivos) throws Exception {
+        MockMultipartHttpServletRequestBuilder peticion = MockMvcRequestBuilders.multipart(ruta);
+        for (MockMultipartFile archivo : archivos) {
+            peticion.file(archivo);
+        }
+        return ejecutar(peticion.header("Authorization", "Bearer " + token));
+    }
+
+    private MvcResult ejecutar(RequestBuilder peticion) throws Exception {
         return mvc.perform(peticion).andReturn();
     }
 

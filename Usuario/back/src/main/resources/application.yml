@@ -26,6 +26,12 @@ spring:
     # Mismo estilo que la API del panel: fecha_fin, plan_nombre…
     property-naming-strategy: SNAKE_CASE
     default-property-inclusion: non_null
+  # Resultados médicos en PDF. El tope real por archivo lo pone el panel (Configuración, 1 a 50 MB); este es el
+  # máximo que acepta el servidor antes de leer el archivo. Detrás de Nginx: client_max_body_size igual o mayor.
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
   mvc:
     problemdetails:
       enabled: false  # los errores salen con nuestro formato (GlobalExceptionHandler)
@@ -68,9 +74,10 @@ app:
     acceso-minutos: ${USUARIO_JWT_ACCESO_MINUTOS:15}
     renovacion-dias: ${USUARIO_JWT_RENOVACION_DIAS:30}
     autorizacion-minutos: 10
-  # Las fotos (clínicas, sedes, planes) las guarda y las sirve el panel: URL pública de su API
+  # Las fotos (clínicas, sedes, planes) las guarda y las sirve el panel: URL de su API tal como la alcanza la app.
+  # USUARIO_ARCHIVOS_URL solo hace falta si difiere de ADMIN_API_URL (emulador de Android: http://10.0.2.2:8000)
   archivos:
-    url-base: ${ADMIN_API_URL:http://localhost:8000}
+    url-base: ${USUARIO_ARCHIVOS_URL:${ADMIN_API_URL:http://localhost:8000}}
   correo:
     habilitado: ${EMAIL_ENABLED:true}
     modo: ${EMAIL_MODO:consola}
