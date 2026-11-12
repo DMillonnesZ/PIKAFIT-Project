@@ -68,6 +68,9 @@ app:
     acceso-minutos: ${USUARIO_JWT_ACCESO_MINUTOS:15}
     renovacion-dias: ${USUARIO_JWT_RENOVACION_DIAS:30}
     autorizacion-minutos: 10
+  # Las fotos (clínicas, sedes, planes) las guarda y las sirve el panel: URL pública de su API
+  archivos:
+    url-base: ${ADMIN_API_URL:http://localhost:8000}
   correo:
     habilitado: ${EMAIL_ENABLED:true}
     modo: ${EMAIL_MODO:consola}

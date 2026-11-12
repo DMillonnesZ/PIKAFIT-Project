@@ -14,6 +14,8 @@ app:
     allowed-origins: http://localhost:3000
   jwt:
     secreto: clave-de-pruebas-automaticas-0123456789abcdef
+  archivos:
+    url-base: http://panel.pruebas/
   correo:
     modo: consola
   cuenta:

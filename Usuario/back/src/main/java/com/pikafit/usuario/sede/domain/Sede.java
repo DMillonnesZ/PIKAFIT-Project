@@ -13,6 +13,8 @@ public class Sede {
     private ObjectId id;
     private String codigo;
     private String nombre;
+    private Double latitud;
+    private Double longitud;
     private boolean activa;
     private boolean eliminada;
     @Field("principal")
@@ -28,6 +30,14 @@ public class Sede {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public Double getLatitud() {
+        return latitud;
+    }
+
+    public Double getLongitud() {
+        return longitud;
     }
 
     public boolean isActiva() {

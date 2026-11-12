@@ -1,0 +1,29 @@
+package com.pikafit.usuario.parametro.api;
+
+/**
+ * Parámetros del panel que usa la app. La clave y el valor por defecto son los mismos de parametros/catalogo.py
+ * del panel: si allí cambia un valor por defecto, se cambia también aquí.
+ */
+public enum Parametro {
+
+    /** Distancia máxima desde el socio para mostrarle clínicas cercanas. */
+    CLINICAS_RADIO_KM("clinicas_radio_busqueda_km", 10),
+    /** Cantidad máxima de clínicas en la lista de cercanas. */
+    CLINICAS_MAXIMO("clinicas_maximo_resultados", 5);
+
+    private final String clave;
+    private final int porDefecto;
+
+    Parametro(String clave, int porDefecto) {
+        this.clave = clave;
+        this.porDefecto = porDefecto;
+    }
+
+    public String clave() {
+        return clave;
+    }
+
+    public int porDefecto() {
+        return porDefecto;
+    }
+}

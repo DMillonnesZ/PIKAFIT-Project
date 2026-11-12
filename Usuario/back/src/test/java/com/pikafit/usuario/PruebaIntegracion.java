@@ -3,12 +3,16 @@ package com.pikafit.usuario;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 import com.jayway.jsonpath.JsonPath;
+import com.pikafit.usuario.correo.api.CorreoCodigo;
 import com.pikafit.usuario.cuenta.application.ErroresCuenta;
+import com.pikafit.usuario.cuenta.application.SolicitudesCodigoService;
 import com.pikafit.usuario.cuenta.application.VerificadorGoogle;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +47,7 @@ import org.testcontainers.mongodb.MongoDBContainer;
 public abstract class PruebaIntegracion {
 
     private static final String[] COLECCIONES = {
-        "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio"};
+        "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -52,6 +56,8 @@ public abstract class PruebaIntegracion {
     protected MongoTemplate mongo;
     @Autowired
     protected CorreosCapturados correos;
+    @Autowired
+    private SolicitudesCodigoService solicitudes;
     protected MockMvc mvc;
 
     @DynamicPropertySource
@@ -87,6 +93,48 @@ public abstract class PruebaIntegracion {
         return sede.getObjectId("_id");
     }
 
+    /** Sede con su punto marcado en el mapa. */
+    protected ObjectId sede(String nombre, double latitud, double longitud) {
+        ObjectId id = sede(nombre);
+        mongo.getCollection("sedes").updateOne(new Document("_id", id),
+                new Document("$set", new Document("latitud", latitud).append("longitud", longitud)));
+        return id;
+    }
+
+    /** Clínica activa con horario de lunes a sábado y dos requisitos; sin coordenadas si latitud es null. */
+    protected Document clinica(String nombre, Double latitud, Double longitud) {
+        List<Document> horario = new ArrayList<>();
+        for (String dia : List.of("lunes", "martes", "miercoles", "jueves", "viernes")) {
+            horario.add(new Document("dia", dia).append("abierto", true).append("apertura", "08:00")
+                    .append("cierre", "18:00"));
+        }
+        horario.add(new Document("dia", "sabado").append("abierto", true).append("apertura", "08:00")
+                .append("cierre", "13:00"));
+        horario.add(new Document("dia", "domingo").append("abierto", false).append("apertura", "")
+                .append("cierre", ""));
+        Document clinica = new Document("codigo", codigo()).append("nombre", nombre).append("ruc", "20123456789")
+                .append("descripcion", "Chequeo general").append("direccion", "Av. Larco 123")
+                .append("departamento", "Lima").append("provincia", "Lima").append("distrito", "Miraflores")
+                .append("latitud", latitud).append("longitud", longitud).append("telefono", "014445555")
+                .append("correo", "").append("horario", horario)
+                .append("requisitos", List.of("Ayuno de 8 horas.", "Lleva tu DNI."))
+                .append("activa", true).append("foto", "").append("eliminada", false)
+                .append("fecha_creacion", new Date()).append("fecha_actualizacion", new Date());
+        mongo.insert(clinica, "clinicas");
+        return clinica;
+    }
+
+    protected void cambiarClinica(Document clinica, String campo, Object valor) {
+        mongo.getCollection("clinicas").updateOne(new Document("_id", clinica.getObjectId("_id")),
+                new Document("$set", new Document(campo, valor)));
+    }
+
+    /** Lo que guarda el panel cuando el administrador cambia un parámetro en Configuración. */
+    protected void parametro(String clave, int valor) {
+        mongo.insert(new Document("clave", clave).append("valor", valor).append("fecha_actualizacion", new Date())
+                .append("actualizado_por", "admin0000000001"), "parametros");
+    }
+
     protected ObjectId socio(String nombres, String apellidos, String correo, ObjectId sedeId) {
         LocalDate hoy = LocalDate.now(ZoneOffset.UTC);
         Document socio = new Document("codigo", codigo()).append("nombres", nombres).append("apellidos", apellidos)
@@ -106,6 +154,17 @@ public abstract class PruebaIntegracion {
                 .append("procesando_desde", null).append("atendida_en", null).append("resultado", "");
         mongo.insert(solicitud, "solicitudes_codigo_socio");
         return solicitud.getObjectId("_id");
+    }
+
+    /** Registra la cuenta del socio de punta a punta (código del panel → activación) y devuelve su token de acceso. */
+    protected String sesionActiva(ObjectId socioId, String correo) throws Exception {
+        solicitarCodigo(socioId, "alta");
+        solicitudes.atenderPendientes();
+        String codigo = correos.ultimo(correo).map(CorreoCodigo::codigo).orElseThrow();
+        String autorizacion = leer(post("/api/v1/auth/activacion/verificacion",
+                "{\"correo\":\"" + correo + "\",\"codigo\":\"" + codigo + "\"}"), "$.autorizacion");
+        return leer(post("/api/v1/auth/activacion", "{\"autorizacion\":\"" + autorizacion
+                + "\",\"contrasena\":\"Gimnasio-Seguro-2026\",\"acepta_terminos\":true}"), "$.token_acceso");
     }
 
     protected void desactivarEnElPanel(ObjectId socioId) {
