@@ -16,7 +16,8 @@ services:
       - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
-      - ./database/mongo/init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+      # Usuarios y permisos por colección de cada back (ver el archivo para aplicarlo en una base existente)
+      - ./database/mongo/permisos.js:/docker-entrypoint-initdb.d/01-permisos.js:ro
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
