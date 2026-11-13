@@ -27,13 +27,14 @@ class ConvertidorDeSesion implements Converter<Jwt, AbstractAuthenticationToken>
                 || !(version instanceof Number numero)) {
             throw new InvalidBearerTokenException("No es un token de acceso");
         }
-        switch (validador.validar(cuentaId, numero.intValue())) {
+        ValidadorDeSesion.Validacion validacion = validador.validar(cuentaId, numero.intValue());
+        switch (validacion.estado()) {
             case INVALIDA -> throw new InvalidBearerTokenException("Sesión cerrada");
             case CUENTA_INACTIVA -> throw new CuentaDesactivadaException();
             case VALIDA -> {
                 // continúa
             }
         }
-        return new SesionAutenticada(new SocioAutenticado(jwt.getSubject(), cuentaId), jwt);
+        return new SesionAutenticada(new SocioAutenticado(jwt.getSubject(), cuentaId, validacion.sedeId()), jwt);
     }
 }

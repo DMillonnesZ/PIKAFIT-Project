@@ -9,4 +9,7 @@ public interface SocioConsulta {
 
     /** El correo se compara en minúsculas, igual que lo guarda el panel. */
     Optional<SocioResumen> porCorreo(String correo);
+
+    /** Plan y fechas de su membresía actual. */
+    Optional<PlanDelSocio> plan(String id);
 }

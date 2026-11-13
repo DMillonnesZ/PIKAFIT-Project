@@ -24,6 +24,8 @@ public class Socio {
     private boolean activo;
     @Field("sede_id")
     private ObjectId sedeId;
+    @Field("plan_id")
+    private ObjectId planId;
     @Field("plan_nombre")
     private String planNombre;
     // Las fechas del panel se guardan como medianoche UTC: se leen como Instant y se convierten sin zona horaria
@@ -66,6 +68,10 @@ public class Socio {
 
     public ObjectId getSedeId() {
         return sedeId;
+    }
+
+    public ObjectId getPlanId() {
+        return planId;
     }
 
     public String getPlanNombre() {

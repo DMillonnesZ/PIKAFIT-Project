@@ -7,18 +7,17 @@ import com.pikafit.usuario.clinica.domain.Clinica;
 import com.pikafit.usuario.clinica.domain.Coordenadas;
 import com.pikafit.usuario.clinica.domain.Horario;
 import com.pikafit.usuario.shared.util.Identificadores;
+import com.pikafit.usuario.shared.web.ArchivosPanel;
 import java.util.Locale;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 class ClinicaMapper {
 
-    /** Las fotos las guarda y las sirve el panel (ruta pública /api/v1/archivos/clinicas/<archivo>). */
-    private final String urlFotos;
+    private final ArchivosPanel archivos;
 
-    ClinicaMapper(@Value("${app.archivos.url-base}") String urlBase) {
-        this.urlFotos = urlBase.replaceAll("/+$", "") + "/api/v1/archivos/clinicas/";
+    ClinicaMapper(ArchivosPanel archivos) {
+        this.archivos = archivos;
     }
 
     ClinicasCercanasResponse respuesta(ClinicasCercanas resultado) {
@@ -78,7 +77,7 @@ class ClinicaMapper {
     }
 
     private String foto(Clinica clinica) {
-        return clinica.getFoto().isBlank() ? null : urlFotos + clinica.getFoto();
+        return archivos.url("clinicas", clinica.getFoto());
     }
 
     private static Double redondear(Double km) {

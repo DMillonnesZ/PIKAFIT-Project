@@ -9,6 +9,7 @@ import com.pikafit.usuario.cuenta.application.SolicitudesCodigoService;
 import com.pikafit.usuario.cuenta.application.VerificadorGoogle;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
@@ -50,7 +51,8 @@ public abstract class PruebaIntegracion {
 
     private static final String[] COLECCIONES = {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
-        "resultados_medicos.files", "resultados_medicos.chunks"};
+        "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
+        "opciones_maquina", "comunicados"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -139,7 +141,7 @@ public abstract class PruebaIntegracion {
     }
 
     protected ObjectId socio(String nombres, String apellidos, String correo, ObjectId sedeId) {
-        LocalDate hoy = LocalDate.now(ZoneOffset.UTC);
+        LocalDate hoy = hoyEnLima();
         Document socio = new Document("codigo", codigo()).append("nombres", nombres).append("apellidos", apellidos)
                 .append("dni", String.valueOf(40_000_000 + (int) (Math.random() * 9_999_999)))
                 .append("correo", correo).append("telefono", "987654321").append("sede_id", sedeId)
@@ -219,7 +221,27 @@ public abstract class PruebaIntegracion {
         return respuesta.getResponse().getStatus();
     }
 
-    private static Date medianoche(LocalDate dia) {
+    /** El "hoy" del gimnasio: el back usa la hora de Lima (de noche, en UTC ya es el día siguiente). */
+    protected static LocalDate hoyEnLima() {
+        return LocalDate.now(ZoneId.of("America/Lima"));
+    }
+
+    /** Cambia campos de un documento, como lo haría el panel. */
+    protected void cambiar(String coleccion, ObjectId id, Document cambios) {
+        mongo.getCollection(coleccion).updateOne(new Document("_id", id), new Document("$set", cambios));
+    }
+
+    /** Inserta un documento con su código público y devuelve su _id. */
+    protected ObjectId insertar(String coleccion, Document documento) {
+        if (!documento.containsKey("codigo")) {
+            documento.append("codigo", codigo());
+        }
+        mongo.insert(documento, coleccion);
+        return documento.getObjectId("_id");
+    }
+
+    /** Un día como lo guarda el panel: medianoche UTC. */
+    protected static Date medianoche(LocalDate dia) {
         return Date.from(dia.atStartOfDay().toInstant(ZoneOffset.UTC));
     }
 

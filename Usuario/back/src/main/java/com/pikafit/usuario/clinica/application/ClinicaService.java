@@ -12,10 +12,9 @@ import com.pikafit.usuario.sede.api.UbicacionSede;
 import com.pikafit.usuario.shared.exception.DatosInvalidosException;
 import com.pikafit.usuario.shared.exception.NoEncontradoException;
 import com.pikafit.usuario.shared.util.Identificadores;
+import com.pikafit.usuario.shared.util.MapasGoogle;
 import com.pikafit.usuario.socio.api.SocioConsulta;
 import com.pikafit.usuario.socio.api.SocioResumen;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.Collator;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -23,8 +22,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 
 /**
@@ -119,16 +116,9 @@ public class ClinicaService {
                 .toList();
     }
 
-    /** Ruta en Google Maps hasta el punto marcado; sin punto, busca la dirección. Sirve en Android y en la web. */
     static String mapaUrl(Clinica clinica) {
-        return clinica.coordenadas()
-                .map(punto -> "https://www.google.com/maps/dir/?api=1&destination=" + punto.latitud() + ","
-                        + punto.longitud())
-                .orElseGet(() -> "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(
-                        Stream.of(clinica.getDireccion(), clinica.getDistrito(), clinica.getProvincia())
-                                .filter(parte -> parte != null && !parte.isBlank())
-                                .collect(Collectors.joining(", ")),
-                        StandardCharsets.UTF_8));
+        return MapasGoogle.ruta(clinica.getLatitud(), clinica.getLongitud(), clinica.getDireccion(),
+                clinica.getDistrito(), clinica.getProvincia());
     }
 
     /** La ubicación del celular es opcional, pero si llega, llegan las dos coordenadas y dentro de rango. */

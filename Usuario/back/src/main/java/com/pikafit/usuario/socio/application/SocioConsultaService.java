@@ -2,7 +2,9 @@ package com.pikafit.usuario.socio.application;
 
 import com.pikafit.usuario.shared.util.Identificadores;
 import com.pikafit.usuario.socio.api.SocioConsulta;
+import com.pikafit.usuario.socio.api.PlanDelSocio;
 import com.pikafit.usuario.socio.api.SocioResumen;
+import com.pikafit.usuario.shared.util.FechasPanel;
 import com.pikafit.usuario.socio.domain.Socio;
 import com.pikafit.usuario.socio.domain.SocioRepository;
 import java.util.Locale;
@@ -33,6 +35,16 @@ class SocioConsultaService implements SocioConsulta {
             return Optional.empty();
         }
         return socios.findByCorreo(correo.strip().toLowerCase(Locale.ROOT)).map(SocioConsultaService::resumen);
+    }
+
+    @Override
+    public Optional<PlanDelSocio> plan(String id) {
+        if (id == null || !ObjectId.isValid(id)) {
+            return Optional.empty();
+        }
+        return socios.findById(new ObjectId(id)).map(socio -> new PlanDelSocio(
+                socio.getPlanId() == null ? null : socio.getPlanId().toHexString(), socio.getPlanNombre(),
+                FechasPanel.dia(socio.getFechaInicio()), FechasPanel.dia(socio.getFechaFin())));
     }
 
     static SocioResumen resumen(Socio socio) {

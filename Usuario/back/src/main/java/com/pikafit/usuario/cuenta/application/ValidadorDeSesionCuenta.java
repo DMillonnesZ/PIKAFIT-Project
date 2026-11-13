@@ -22,15 +22,16 @@ class ValidadorDeSesionCuenta implements ValidadorDeSesion {
     }
 
     @Override
-    public EstadoSesion validar(String cuentaId, int versionSesion) {
+    public Validacion validar(String cuentaId, int versionSesion) {
         if (!ObjectId.isValid(cuentaId)) {
-            return EstadoSesion.INVALIDA;
+            return Validacion.de(EstadoSesion.INVALIDA);
         }
         Optional<CuentaSocio> cuenta = cuentas.findById(new ObjectId(cuentaId));
         if (cuenta.isEmpty() || !cuenta.get().activa() || cuenta.get().getVersionSesion() != versionSesion) {
-            return EstadoSesion.INVALIDA;
+            return Validacion.de(EstadoSesion.INVALIDA);
         }
         Optional<SocioResumen> socio = socios.porId(cuenta.get().getSocioId().toHexString());
-        return socio.isPresent() && socio.get().activo() ? EstadoSesion.VALIDA : EstadoSesion.CUENTA_INACTIVA;
+        return socio.isPresent() && socio.get().activo() ? Validacion.valida(socio.get().sedeId())
+                : Validacion.de(EstadoSesion.CUENTA_INACTIVA);
     }
 }

@@ -1,5 +1,6 @@
 package com.pikafit.usuario.sede.domain;
 
+import java.util.List;
 import java.util.Optional;
 import org.bson.types.ObjectId;
 import org.springframework.data.repository.Repository;
@@ -8,4 +9,7 @@ import org.springframework.data.repository.Repository;
 public interface SedeRepository extends Repository<Sede, ObjectId> {
 
     Optional<Sede> findByIdAndEliminadaFalse(ObjectId id);
+
+    /** Las que ve el socio: activas y no eliminadas. */
+    List<Sede> findByActivaTrueAndEliminadaFalse();
 }

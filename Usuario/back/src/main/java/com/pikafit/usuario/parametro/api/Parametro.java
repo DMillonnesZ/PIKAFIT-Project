@@ -6,6 +6,8 @@ package com.pikafit.usuario.parametro.api;
  */
 public enum Parametro {
 
+    /** Días antes del vencimiento en que la membresía pasa a "por vencer". */
+    DIAS_AVISO_VENCIMIENTO("dias_aviso_vencimiento_membresia", 7),
     /** Distancia máxima desde el socio para mostrarle clínicas cercanas. */
     CLINICAS_RADIO_KM("clinicas_radio_busqueda_km", 10),
     /** Cantidad máxima de clínicas en la lista de cercanas. */

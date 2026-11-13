@@ -10,4 +10,7 @@ public interface SedeConsulta {
 
     /** Dónde está la sede vigente con ese id interno (para buscar clínicas cerca de ella). */
     Optional<UbicacionSede> ubicacion(String id);
+
+    /** Horario de la sede vigente y si atiende en este momento. */
+    Optional<HorarioSede> horario(String id);
 }
