@@ -1,7 +1,7 @@
 """Entrada y salida JSON del módulo socios. Validan forma y tipo; las reglas de negocio van en services.py."""
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField
 from personal.serializers import DNI, _texto
 from sedes.serializers import TelefonoField
 
@@ -114,6 +114,10 @@ class FiltrosSociosSerializer(serializers.Serializer):
         return attrs
 
 
+def _iso(fecha):
+    return fecha.strftime(FORMATO_FECHA_HORA_UTC) if fecha else None
+
+
 # Salida (nunca expone el _id interno)
 class SocioSerializer(serializers.Serializer):
     """Contexto: "hoy", "dias_aviso", "sedes" y "planes" (pk → objeto), para no consultar por cada fila."""
@@ -131,6 +135,7 @@ class SocioSerializer(serializers.Serializer):
     estado_detalle = serializers.SerializerMethodField()
     activo = serializers.BooleanField(read_only=True)
     fecha_alta = FechaHoraUTCField(source="fecha_creacion", read_only=True)
+    cuenta_app = serializers.SerializerMethodField()
 
     def get_sede(self, obj):
         sede = self.context.get("sedes", {}).get(obj.sede_id)
@@ -152,6 +157,18 @@ class SocioSerializer(serializers.Serializer):
 
     def get_estado_detalle(self, obj) -> str:
         return estados.detalle(obj, self.context["hoy"], self.context["dias_aviso"])
+
+    def get_cuenta_app(self, obj):
+        """Si ya activó la app del socio: activa, pendiente, codigo_vencido, enviando o sin_codigo."""
+        cuenta = self.context.get("cuentas_app", {}).get(obj.pk)
+        if cuenta is None:
+            return None
+        return {
+            "estado": cuenta["estado"],
+            "estado_texto": cuenta["estado_texto"],
+            "codigo_vence": _iso(cuenta["codigo_vence"]),
+            "activada": _iso(cuenta["activada"]),
+        }
 
 
 class MembresiaSerializer(serializers.Serializer):

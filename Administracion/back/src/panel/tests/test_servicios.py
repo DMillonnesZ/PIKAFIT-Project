@@ -8,11 +8,10 @@ from bitacora.models import RegistroBitacora, TipoEvento
 from cuenta.roles import Rol
 from cuenta.tests import datos as datos_cuenta
 from panel import services
-from parametros.catalogo import CLAVE_INTENTOS_INICIO_SESION
 from sedes.models import Sede
 
 
-def cambio(afectado=CLAVE_INTENTOS_INICIO_SESION, anterior="5", nuevo="3", hace_minutos=0,
+def cambio(afectado="intentos_inicio_sesion", anterior="5", nuevo="3", hace_minutos=0,
            tipo=TipoEvento.CAMBIO_PARAMETRO):
     """Guarda un evento (por defecto, un cambio de parámetro) con fecha fija, para que el orden no dependa del reloj."""
     registro = RegistroBitacora(
@@ -35,9 +34,15 @@ class ActividadRecienteTests(TestCase):
         self.assertEqual(actividad[0]["accion"], "Cambió «Intentos de inicio de sesión» de 5 a 3 intentos")
         self.assertEqual(actividad[0]["responsable"], "Ana María Torres Ríos")
 
-    def test_un_parametro_que_ya_no_existe_se_muestra_con_su_clave(self):
+    def test_una_clave_desconocida_se_muestra_tal_cual(self):
         cambio(afectado="parametro_retirado")
         self.assertEqual(services.actividad_reciente()[0]["accion"], "Cambió «parametro_retirado» de 5 a 3")
+
+    def test_un_parametro_retirado_conserva_su_nombre(self):
+        """El bloqueo de acceso ya no se configura en el panel, pero sus cambios antiguos se siguen leyendo bien."""
+        cambio(afectado="bloqueo_inicio_sesion_minutos", anterior="15", nuevo="30")
+        self.assertEqual(services.actividad_reciente()[0]["accion"],
+                         "Cambió «Duración del bloqueo de acceso» de 15 a 30 minutos")
 
     def test_muestra_solo_los_ultimos_del_mas_nuevo_al_mas_antiguo(self):
         for minutos in range(services.LIMITE_ACTIVIDAD + 2):

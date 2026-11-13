@@ -18,9 +18,7 @@ from parametros.catalogo import (
     CATALOGO,
     CATALOGO_POR_CLAVE,
     CLAVE_ARCHIVO_TAMANO_MAXIMO_MB,
-    CLAVE_BLOQUEO_INICIO_SESION_MINUTOS,
     CLAVE_DIAS_AVISO_VENCIMIENTO,
-    CLAVE_INTENTOS_INICIO_SESION,
     CLAVE_MAXIMO_CLINICAS,
     CLAVE_PASE_MEDICO_MINUTOS,
     CLAVE_RADIO_CLINICAS_KM,
@@ -36,9 +34,8 @@ from parametros.catalogo import (
 from parametros.excepciones import ParametroNoEncontrado
 from parametros.models import Parametro
 
+# Los intentos y el bloqueo de inicio de sesión dejaron de ser parámetros: son reglas fijas de seguridad (.env)
 CLAVES_HU_060 = {
-    CLAVE_INTENTOS_INICIO_SESION,
-    CLAVE_BLOQUEO_INICIO_SESION_MINUTOS,
     CLAVE_DIAS_AVISO_VENCIMIENTO,
     CLAVE_PASE_MEDICO_MINUTOS,
     CLAVE_RESULTADOS_MEDICOS_DIAS,
@@ -103,11 +100,11 @@ class CatalogoTests(SimpleTestCase):
 class ObtenerValorTests(SimpleTestCase):
     def test_sin_valor_guardado_rige_el_por_defecto(self):
         with sin_documento():
-            self.assertEqual(services.obtener_valor(CLAVE_INTENTOS_INICIO_SESION), 5)
+            self.assertEqual(services.obtener_valor(CLAVE_DIAS_AVISO_VENCIMIENTO), 7)
 
     def test_con_valor_guardado_rige_el_guardado(self):
-        with con_documento(CLAVE_INTENTOS_INICIO_SESION, 4):
-            self.assertEqual(services.obtener_valor(CLAVE_INTENTOS_INICIO_SESION), 4)
+        with con_documento(CLAVE_DIAS_AVISO_VENCIMIENTO, 4):
+            self.assertEqual(services.obtener_valor(CLAVE_DIAS_AVISO_VENCIMIENTO), 4)
 
     def test_clave_desconocida_no_consulta_la_base(self):
         with self.assertRaises(ParametroNoEncontrado):
@@ -120,7 +117,7 @@ class ActualizarParametroTests(SimpleTestCase):
             mock.patch.object(Parametro.objects, "update_or_create") as guardar,
             self.assertRaises(ValidationError) as error,
         ):
-            services.actualizar_parametro(CLAVE_INTENTOS_INICIO_SESION, 99, datos_cuenta.administrador())
+            services.actualizar_parametro(CLAVE_DIAS_AVISO_VENCIMIENTO, 99, datos_cuenta.administrador())
         guardar.assert_not_called()
         self.assertTrue(mensaje_valor(error))
 
@@ -159,8 +156,8 @@ class ActualizarParametroTests(SimpleTestCase):
 
     def test_el_rechazo_por_rango_indica_el_rango(self):
         with self.assertRaises(ValidationError) as error:
-            services.actualizar_parametro(CLAVE_INTENTOS_INICIO_SESION, 0, datos_cuenta.administrador())
-        self.assertIn("entre 3 y 10 intentos", mensaje_valor(error))
+            services.actualizar_parametro(CLAVE_DIAS_AVISO_VENCIMIENTO, 0, datos_cuenta.administrador())
+        self.assertIn("entre 1 y 30 días", mensaje_valor(error))
 
     def test_rpe_de_sobrecarga_igual_o_mayor_al_de_descarga_no_se_guarda(self):
         # Por defecto: sobrecarga 6 y descarga 9
@@ -210,10 +207,10 @@ class ActualizarParametrosTests(SimpleTestCase):
             mock.patch("parametros.services._guardar") as guardar,
             self.assertRaises(ValidationError) as error,
         ):
-            self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 4, CLAVE_BLOQUEO_INICIO_SESION_MINUTOS: 999})
+            self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 4, CLAVE_SOCIO_INACTIVO_DIAS: 999})
         guardar.assert_not_called()
-        self.assertEqual(set(errores_de(error)), {CLAVE_BLOQUEO_INICIO_SESION_MINUTOS})
-        self.assertIn("entre 5 y 120 minutos", str(errores_de(error)[CLAVE_BLOQUEO_INICIO_SESION_MINUTOS][0]))
+        self.assertEqual(set(errores_de(error)), {CLAVE_SOCIO_INACTIVO_DIAS})
+        self.assertIn("entre 7 y 60 días", str(errores_de(error)[CLAVE_SOCIO_INACTIVO_DIAS][0]))
 
     def test_clave_desconocida_o_valor_no_entero_se_rechazan_por_clave(self):
         with sin_documento(), self.assertRaises(ValidationError) as error:
@@ -241,6 +238,6 @@ class ActualizarParametrosTests(SimpleTestCase):
             mock.patch("parametros.services._guardar") as guardar,
             mock.patch("parametros.services.listar_parametros", return_value=[]),
         ):
-            self.guardar_varios({CLAVE_INTENTOS_INICIO_SESION: 5, CLAVE_UMBRAL_FATIGA: "8"})
+            self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 7, CLAVE_UMBRAL_FATIGA: "8"})
         guardar.assert_called_once()  # solo la fatiga cambió (y llegó como texto con un entero)
         self.assertEqual(guardar.call_args.args[1], 8)

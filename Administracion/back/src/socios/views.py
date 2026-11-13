@@ -95,3 +95,13 @@ class MembresiasSocioView(_Gimnasio):
         datos = _validar(RenovarMembresiaSerializer, request.data)
         return _detalle(services.renovar(identificador, datos, request.user), status.HTTP_201_CREATED)
 
+
+
+class CodigoActivacionSocioView(_Gimnasio):
+    """
+    POST /api/v1/socios/<identificador>/codigo-activacion   Envía un código nuevo para activar la app (por ejemplo,
+    porque el anterior venció y el socio se acercó a su sede).
+    """
+
+    def post(self, request, identificador):
+        return _detalle(services.reenviar_codigo(identificador, request.user), status.HTTP_202_ACCEPTED)

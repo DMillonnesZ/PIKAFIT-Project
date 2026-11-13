@@ -7,10 +7,31 @@ spring:
     default: dev
   mongodb:
     uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/pikafit}
+  data:
+    mongodb:
+      auto-index-creation: true  # índices de las colecciones propias (cuentas_socio, sesiones_socio)
+  # Servidor de correo: las mismas variables que usa el panel (solo con EMAIL_MODO=smtp)
+  mail:
+    host: ${EMAIL_HOST:localhost}
+    port: ${EMAIL_PORT:587}
+    username: ${EMAIL_HOST_USER:}
+    password: ${EMAIL_HOST_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: ${EMAIL_USE_TLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   jackson:
     # Mismo estilo que la API del panel: fecha_fin, plan_nombre…
     property-naming-strategy: SNAKE_CASE
     default-property-inclusion: non_null
+  # Resultados médicos en PDF. El tope real por archivo lo pone el panel (Configuración, 1 a 50 MB); este es el
+  # máximo que acepta el servidor antes de leer el archivo. Detrás de Nginx: client_max_body_size igual o mayor.
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
   mvc:
     problemdetails:
       enabled: false  # los errores salen con nuestro formato (GlobalExceptionHandler)
@@ -22,8 +43,14 @@ server:
     include-message: never
     include-stacktrace: never
   shutdown: graceful
+  # Detrás de Nginx en el servidor: "native" para tomar la IP real del cliente (X-Forwarded-For) en el límite por
+  # IP. En local queda "none" para que nadie pueda falsear su IP con esa cabecera.
+  forward-headers-strategy: ${USUARIO_CABECERAS_PROXY:none}
 
 management:
+  health:
+    mail:
+      enabled: false  # el correo no decide si la API está viva
   endpoints:
     web:
       exposure:
@@ -42,3 +69,35 @@ springdoc:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  jwt:
+    secreto: ${USUARIO_JWT_SECRET:}
+    acceso-minutos: ${USUARIO_JWT_ACCESO_MINUTOS:15}
+    renovacion-dias: ${USUARIO_JWT_RENOVACION_DIAS:30}
+    autorizacion-minutos: 10
+  # Las fotos (clínicas, sedes, planes) las guarda y las sirve el panel: URL de su API tal como la alcanza la app.
+  # USUARIO_ARCHIVOS_URL solo hace falta si difiere de ADMIN_API_URL (emulador de Android: http://10.0.2.2:8000)
+  archivos:
+    url-base: ${USUARIO_ARCHIVOS_URL:${ADMIN_API_URL:http://localhost:8000}}
+  correo:
+    habilitado: ${EMAIL_ENABLED:true}
+    modo: ${EMAIL_MODO:consola}
+    remitente: ${DEFAULT_FROM_EMAIL:no-responder@pikafit.pe}
+  # Rate limiting por IP (mismas variables que el panel)
+  limites:
+    inicio-sesion: ${LIMITE_INICIO_SESION:10/min}
+    verificacion: ${LIMITE_VERIFICACION:10/min}
+    recuperacion: ${LIMITE_RECUPERACION:5/hour}
+    renovacion: 30/min
+  cuenta:
+    vigencia-activacion: PT${ACTIVACION_HORAS:24}H
+    vigencia-recuperacion: PT${RECUPERACION_MINUTOS:10}M
+    intentos-codigo: 5
+    # Bloqueo temporal por cuenta tras fallos seguidos (mismas variables que el panel)
+    intentos-acceso: ${BLOQUEO_INTENTOS:5}
+    bloqueo: PT${BLOQUEO_MINUTOS:15}M
+    espera-reenvio: PT60S
+    version-terminos: 1
+    atender-solicitudes: true
+    revisar-solicitudes: PT10S
+    reintento-solicitud: PT2M
+    google-client-ids: ${GOOGLE_CLIENT_IDS:}

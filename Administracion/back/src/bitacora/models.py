@@ -51,6 +51,7 @@ class TipoEvento(models.TextChoices):
     RENOVACION_MEMBRESIA = "renovacion_membresia", "Renovación de membresía"
     DESACTIVACION_SOCIO = "desactivacion_socio", "Desactivación de socio"
     REACTIVACION_SOCIO = "reactivacion_socio", "Reactivación de socio"
+    ENVIO_CODIGO_SOCIO = "envio_codigo_socio", "Envío de código de activación al socio"
     # Máquinas (HU-015 y HU-019): en estos eventos "afectado" es el código público de la máquina
     ALTA_MAQUINA = "alta_maquina", "Alta de máquina"
     CAMBIO_DATOS_MAQUINA = "cambio_datos_maquina", "Cambio de datos de máquina"
@@ -94,6 +95,12 @@ class RegistroBitacora(models.Model):
     class Meta:
         db_table = "bitacora"
         ordering = ["-fecha"]
+        indexes = [
+            # Actividad reciente y reportes por rango de fechas
+            models.Index(fields=["-fecha"], name="bitacora_fecha"),
+            # Historial de un registro (máquina, plan, clínica, comunicado…)
+            models.Index(fields=["afectado", "-fecha"], name="bitacora_afectado_fecha"),
+        ]
         verbose_name = "registro de bitácora"
         verbose_name_plural = "registros de bitácora"
 

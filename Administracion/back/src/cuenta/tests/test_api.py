@@ -136,6 +136,15 @@ class InicioSesionApiTests(PruebaApi):
         self.assertError(respuesta, 429, "DEMASIADAS_SOLICITUDES")
         self.assertIn("Retry-After", respuesta)
 
+    def test_cambiar_la_cabecera_x_forwarded_for_no_evade_el_limite_por_ip(self):
+        """Sin proxy de confianza (PROXIES_CONFIABLES=0) la IP sale de la conexión, no de una cabecera falsificable."""
+        for numero in range(10):
+            self.cliente.post(datos.URL_SESION, {"correo": datos.CORREO_GIMNASIO, "contrasena": "otra"},
+                              format="json", HTTP_X_FORWARDED_FOR=f"203.0.113.{numero}")
+        respuesta = self.cliente.post(datos.URL_SESION, {"correo": datos.CORREO_CLINICA, "contrasena": "otra"},
+                                      format="json", HTTP_X_FORWARDED_FOR="198.51.100.7")
+        self.assertError(respuesta, 429, "DEMASIADAS_SOLICITUDES")
+
 
 class SesionApiTests(PruebaApi):
     def setUp(self):
@@ -274,4 +283,4 @@ class ErroresGeneralesApiTests(PruebaApi):
 
     def test_metodo_no_permitido(self):
         self.autenticar(self.iniciar_sesion().json()["token_acceso"])
-        self.assertError(self.put(datos.URL_SESION), 405, "METODO_NO_PERMITIDO")
+        self.assertError(self.put(datos.URL_SESION), 405, "METODO_NO_PERMITIDO")

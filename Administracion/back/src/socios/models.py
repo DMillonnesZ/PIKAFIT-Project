@@ -35,6 +35,13 @@ class Socio(ConIdentificadorPublico):
 
     class Meta:
         db_table = "socios"
+        indexes = [
+            # Lista de socios (toda la red o una sede), los más recientes primero
+            models.Index(fields=["sede_id", "-fecha_creacion"], name="socio_sede_recientes"),
+            models.Index(fields=["-fecha_creacion"], name="socio_recientes"),
+            # Por vencer y vencidos (panel, reportes y avisos)
+            models.Index(fields=["fecha_fin"], name="socio_vencimiento"),
+        ]
         verbose_name = "socio"
         verbose_name_plural = "socios"
 
@@ -79,6 +86,12 @@ class Membresia(models.Model):
     class Meta:
         db_table = "membresias"
         ordering = ["-fecha_inicio"]
+        indexes = [
+            # Historial de membresías del socio (panel y app)
+            models.Index(fields=["socio_id", "-fecha_inicio"], name="membresia_socio_historial"),
+            # Ingresos y renovaciones por sede (estadísticas y reportes)
+            models.Index(fields=["sede_id", "-fecha_registro"], name="membresia_sede_registro"),
+        ]
         verbose_name = "membresía"
         verbose_name_plural = "membresías"
 
@@ -92,3 +105,35 @@ class Membresia(models.Model):
     @property
     def duracion_texto(self) -> str:
         return textos.duracion(self.duracion, self.unidad_duracion)
+
+
+
+class MotivoSolicitud(models.TextChoices):
+    ALTA = "alta", "Alta del socio"
+    REENVIO = "reenvio", "Reenvío desde el panel"
+
+
+class SolicitudCodigoSocio(models.Model):
+    """
+    Pedido para que el back de Usuario (Spring Boot) envíe al socio el código de activación de su cuenta en la
+    app. Se crea al registrar al socio y con "Reenviar código". Contrato entre los dos backs: el panel crea el
+    documento; Spring escribe solo procesando_desde, atendida_en y resultado (enviado, ya_activa,
+    socio_no_disponible). Colección: solicitudes_codigo_socio.
+    """
+
+    socio_id = ObjectIdField()
+    motivo = models.CharField(max_length=10, choices=MotivoSolicitud.choices)
+    solicitada_por = models.CharField(max_length=LONGITUD_CODIGO)  # código público del administrador
+    fecha_solicitud = models.DateTimeField(default=timezone.now)
+    procesando_desde = models.DateTimeField(null=True, blank=True)
+    atendida_en = models.DateTimeField(null=True, blank=True)
+    resultado = models.CharField(max_length=30, blank=True, default="")
+
+    objects = models.Manager()
+
+    class Meta:
+        db_table = "solicitudes_codigo_socio"
+        indexes = [models.Index(fields=["socio_id", "atendida_en"], name="solicitud_socio_pendiente")]
+
+    def __str__(self):
+        return f"{self.get_motivo_display()} · {self.socio_id}"

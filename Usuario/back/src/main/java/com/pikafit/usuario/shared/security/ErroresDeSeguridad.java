@@ -1,11 +1,15 @@
 package com.pikafit.usuario.shared.security;
 
+import com.pikafit.usuario.shared.exception.CuentaInactivaException;
+import com.pikafit.usuario.shared.exception.NegocioException;
 import com.pikafit.usuario.shared.exception.NoAutenticadoException;
+import com.pikafit.usuario.shared.exception.SesionInvalidaException;
 import com.pikafit.usuario.shared.exception.SinPermisoException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -27,7 +31,13 @@ public class ErroresDeSeguridad implements AuthenticationEntryPoint, AccessDenie
 
     @Override
     public void commence(HttpServletRequest peticion, HttpServletResponse respuesta, AuthenticationException error) {
-        resolutor.resolveException(peticion, respuesta, null, new NoAutenticadoException());
+        // Sin token: "inicia sesión"; con token que no sirve: "tu sesión venció"; socio desactivado: aviso propio
+        NegocioException traducido = switch (error) {
+            case CuentaDesactivadaException desactivada -> new CuentaInactivaException();
+            case InsufficientAuthenticationException sinToken -> new NoAutenticadoException();
+            default -> new SesionInvalidaException();
+        };
+        resolutor.resolveException(peticion, respuesta, null, traducido);
     }
 
     @Override

@@ -1,0 +1,21 @@
+package com.pikafit.usuario.clinica.domain;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Guía del chequeo general que ve el socio, igual que en el panel (clinicas/constantes.py). */
+public final class Guia {
+
+    /** Primer paso de toda guía: lo agrega el sistema, no lo guarda ni lo edita el panel. */
+    public static final String PASO_QR = "Presenta tu QR de PikaFit en recepción.";
+
+    private Guia() {
+    }
+
+    public static List<String> de(Clinica clinica) {
+        List<String> pasos = new ArrayList<>();
+        pasos.add(PASO_QR);
+        pasos.addAll(clinica.getRequisitos());
+        return List.copyOf(pasos);
+    }
+}

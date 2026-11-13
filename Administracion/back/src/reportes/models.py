@@ -27,6 +27,10 @@ class ReporteGenerado(ConIdentificadorPublico):
 
     class Meta:
         db_table = "reportes_generados"
+        indexes = [
+            # Reportes generados de una sede, los más recientes primero
+            models.Index(fields=["sede_id", "-fecha"], name="reporte_sede_recientes"),
+        ]
         verbose_name = "reporte generado"
         verbose_name_plural = "reportes generados"
 
