@@ -37,6 +37,13 @@ class Comunicado(ConIdentificadorPublico):
 
     class Meta:
         db_table = "comunicados"
+        indexes = [
+            # Lista del panel por sede, los más recientes primero
+            models.Index(fields=["sede_id", "-fecha_creacion"], name="comunicado_sede_recientes"),
+            # Publicados que ve el socio (app) y los recientes del panel
+            models.Index(fields=["borrador", "archivado", "sede_id", "-fecha_publicacion"],
+                         name="comunicado_publicados"),
+        ]
         verbose_name = "comunicado"
         verbose_name_plural = "comunicados"
 

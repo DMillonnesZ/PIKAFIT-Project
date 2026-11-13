@@ -95,6 +95,12 @@ class RegistroBitacora(models.Model):
     class Meta:
         db_table = "bitacora"
         ordering = ["-fecha"]
+        indexes = [
+            # Actividad reciente y reportes por rango de fechas
+            models.Index(fields=["-fecha"], name="bitacora_fecha"),
+            # Historial de un registro (máquina, plan, clínica, comunicado…)
+            models.Index(fields=["afectado", "-fecha"], name="bitacora_afectado_fecha"),
+        ]
         verbose_name = "registro de bitácora"
         verbose_name_plural = "registros de bitácora"
 

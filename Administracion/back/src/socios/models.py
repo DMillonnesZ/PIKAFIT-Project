@@ -35,6 +35,13 @@ class Socio(ConIdentificadorPublico):
 
     class Meta:
         db_table = "socios"
+        indexes = [
+            # Lista de socios (toda la red o una sede), los más recientes primero
+            models.Index(fields=["sede_id", "-fecha_creacion"], name="socio_sede_recientes"),
+            models.Index(fields=["-fecha_creacion"], name="socio_recientes"),
+            # Por vencer y vencidos (panel, reportes y avisos)
+            models.Index(fields=["fecha_fin"], name="socio_vencimiento"),
+        ]
         verbose_name = "socio"
         verbose_name_plural = "socios"
 
@@ -79,6 +86,12 @@ class Membresia(models.Model):
     class Meta:
         db_table = "membresias"
         ordering = ["-fecha_inicio"]
+        indexes = [
+            # Historial de membresías del socio (panel y app)
+            models.Index(fields=["socio_id", "-fecha_inicio"], name="membresia_socio_historial"),
+            # Ingresos y renovaciones por sede (estadísticas y reportes)
+            models.Index(fields=["sede_id", "-fecha_registro"], name="membresia_sede_registro"),
+        ]
         verbose_name = "membresía"
         verbose_name_plural = "membresías"
 

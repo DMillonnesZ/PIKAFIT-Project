@@ -48,6 +48,10 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
 
     class Meta:
         db_table = "administradores"
+        indexes = [
+            # Personal asignado a una sede
+            models.Index(fields=["sede_id"], name="administrador_sede"),
+        ]
         verbose_name = "administrador"
         verbose_name_plural = "administradores"
 

@@ -73,6 +73,10 @@ class Maquina(ConIdentificadorPublico):
 
     class Meta:
         db_table = "maquinas"
+        indexes = [
+            # Máquinas de una sede (panel por nombre; app solo las operativas)
+            models.Index(fields=["sede_id", "eliminada", "nombre"], name="maquina_sede"),
+        ]
         verbose_name = "máquina"
         verbose_name_plural = "máquinas"
 
