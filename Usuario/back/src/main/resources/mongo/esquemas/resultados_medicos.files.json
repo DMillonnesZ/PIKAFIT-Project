@@ -1,0 +1,19 @@
+{
+  "bsonType": "object",
+  "title": "PDF de resultados médicos del socio (GridFS): siempre con su dueño en metadata.socio_id",
+  "required": ["length", "uploadDate", "metadata"],
+  "properties": {
+    "length": { "bsonType": ["int", "long"], "minimum": 1 },
+    "uploadDate": { "bsonType": "date" },
+    "metadata": {
+      "bsonType": "object",
+      "required": ["socio_id", "codigo", "nombre", "subido_en"],
+      "properties": {
+        "socio_id": { "bsonType": "objectId" },
+        "codigo": { "bsonType": "string", "pattern": "^[0-9a-z]{15}$" },
+        "nombre": { "bsonType": "string", "pattern": "\\.pdf$" },
+        "subido_en": { "bsonType": "date" }
+      }
+    }
+  }
+}

@@ -3,9 +3,9 @@ package com.pikafit.usuario.clinica;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.pikafit.usuario.clinica.domain.Coordenadas;
-import com.pikafit.usuario.clinica.domain.DiaHorario;
-import com.pikafit.usuario.clinica.domain.Horario;
+import com.pikafit.usuario.clinica.domain.model.Coordenadas;
+import com.pikafit.usuario.clinica.domain.model.DiaHorario;
+import com.pikafit.usuario.clinica.domain.service.Horario;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;

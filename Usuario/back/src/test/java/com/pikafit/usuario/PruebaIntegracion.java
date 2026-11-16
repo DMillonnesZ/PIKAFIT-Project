@@ -4,9 +4,9 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 
 import com.jayway.jsonpath.JsonPath;
 import com.pikafit.usuario.correo.api.CorreoCodigo;
-import com.pikafit.usuario.cuenta.application.ErroresCuenta;
-import com.pikafit.usuario.cuenta.application.SolicitudesCodigoService;
-import com.pikafit.usuario.cuenta.application.VerificadorGoogle;
+import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
+import com.pikafit.usuario.cuenta.application.service.SolicitudesCodigoService;
+import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -159,6 +159,11 @@ public abstract class PruebaIntegracion {
                 .append("procesando_desde", null).append("atendida_en", null).append("resultado", "");
         mongo.insert(solicitud, "solicitudes_codigo_socio");
         return solicitud.getObjectId("_id");
+    }
+
+    /** Lo que hace el back cada pocos segundos: atender las solicitudes de código que dejó el panel. */
+    protected void solicitudesPendientes() {
+        solicitudes.atenderPendientes();
     }
 
     /** Registra la cuenta del socio de punta a punta (código del panel → activación) y devuelve su token de acceso. */

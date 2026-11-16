@@ -2,11 +2,12 @@
  * Usuarios y permisos de MongoDB de PikaFit (mínimo privilegio). Cada back entra con su propio usuario y solo
  * puede tocar las colecciones que usa:
  *
- *   - Panel (Django, ADMIN_DB_USER): dueño de casi todas las colecciones y de su estructura (migraciones).
- *     Solo lee cuentas_socio (estado de la cuenta de la app) y no tiene acceso a los resultados médicos.
+ *   - Panel (Django, ADMIN_DB_USER): dueño de casi todas las colecciones y de su estructura (migraciones, índices
+ *     y validación $jsonSchema). Solo lee cuentas_socio (estado de la cuenta de la app) y no tiene acceso a los
+ *     resultados médicos.
  *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio y resultados_medicos;
- *     atiende solicitudes_codigo_socio y actualiza el perfil en socios; todo lo demás solo lo lee. No puede crear,
- *     borrar ni cambiar la estructura de las colecciones del panel.
+ *     atiende solicitudes_codigo_socio y actualiza el perfil en socios; todo lo demás solo lo lee. Aplica la
+ *     validación $jsonSchema de sus colecciones. No puede crear, borrar ni cambiar la estructura de las del panel.
  *
  * Se ejecuta solo al crear la base (docker-entrypoint-initdb.d). Se puede volver a ejecutar sin romper nada para
  * aplicar los cambios en una base que ya existe (actualiza roles, permisos y contraseñas del .env):
@@ -75,7 +76,8 @@ const ROLES = {
     ],
     pikafit_app: [
         ...enLaBase(['listCollections']),
-        ...sobre(DE_LA_APP, [...DATOS, ...INDICES]),
+        // collMod: aplica al arrancar la validación ($jsonSchema) de sus propias colecciones
+        ...sobre(DE_LA_APP, [...DATOS, ...INDICES, 'collMod']),
         ...sobre(LA_APP_ACTUALIZA, ['find', 'update']),
         ...sobre(LA_APP_LEE, ['find']),
     ],

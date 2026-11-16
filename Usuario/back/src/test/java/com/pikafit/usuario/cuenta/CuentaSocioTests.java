@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pikafit.usuario.PruebaIntegracion;
 import com.pikafit.usuario.correo.api.CorreoCodigo;
-import com.pikafit.usuario.cuenta.application.SolicitudesCodigoService;
+import com.pikafit.usuario.cuenta.application.service.SolicitudesCodigoService;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
