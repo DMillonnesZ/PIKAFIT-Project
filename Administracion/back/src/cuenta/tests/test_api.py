@@ -18,9 +18,9 @@ from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from cuenta.models import CodigoRecuperacion
+from cuenta.persistencia.models import CodigoRecuperacion
 
-from . import datos
+from cuenta.tests import datos
 
 
 class PruebaApi(APITestCase):
@@ -283,4 +283,4 @@ class ErroresGeneralesApiTests(PruebaApi):
 
     def test_metodo_no_permitido(self):
         self.autenticar(self.iniciar_sesion().json()["token_acceso"])
-        self.assertError(self.put(datos.URL_SESION), 405, "METODO_NO_PERMITIDO")
+        self.assertError(self.put(datos.URL_SESION), 405, "METODO_NO_PERMITIDO")

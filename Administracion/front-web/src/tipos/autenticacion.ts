@@ -1,5 +1,5 @@
 /**
- * Contratos de la API de autenticación (cuenta/serializers.py y cuenta/views.py).
+ * Contratos de la API de autenticación (cuenta/api/serializers.py y cuenta/api/views.py).
  * Los nombres van en snake_case, igual que el JSON del back.
  */
 

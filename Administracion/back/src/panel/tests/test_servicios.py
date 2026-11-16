@@ -4,11 +4,11 @@ from datetime import timedelta
 from django.test import TestCase
 from django.utils import timezone
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from cuenta.roles import Rol
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from cuenta.dominio.roles import Rol
 from cuenta.tests import datos as datos_cuenta
-from panel import services
-from sedes.models import Sede
+from panel.aplicacion import services
+from sedes.persistencia.models import Sede
 
 
 def cambio(afectado="intentos_inicio_sesion", anterior="5", nuevo="3", hace_minutos=0,

@@ -1,4 +1,4 @@
-/** Contrato de la API de reportes (back: reportes/services.py, datos.py y serializers.py). */
+/** Contrato de la API de reportes (back: reportes/aplicacion/services.py y datos.py, y reportes/api/serializers.py). */
 
 export type TipoReporte = "resumen" | "socios" | "ventas" | "actividad" | "personal" | "instalaciones";
 export type FormatoReporte = "xlsx" | "pdf";

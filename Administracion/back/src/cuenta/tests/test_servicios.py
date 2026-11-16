@@ -12,8 +12,8 @@ from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 from rest_framework.exceptions import Throttled, ValidationError
 
-from cuenta import services
-from cuenta.excepciones import (
+from cuenta.aplicacion import services
+from cuenta.dominio.excepciones import (
     CodigoInvalido,
     CredencialesInvalidas,
     CuentaBloqueada,
@@ -23,7 +23,7 @@ from cuenta.excepciones import (
 )
 
 
-from . import datos
+from cuenta.tests import datos
 
 
 class PruebaServicios(SimpleTestCase):

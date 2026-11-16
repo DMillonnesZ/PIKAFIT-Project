@@ -1,4 +1,4 @@
-/** Contrato de la API de comunicados (back: comunicados/serializers.py y comunicados/services.py). */
+/** Contrato de la API de comunicados (back: comunicados/api/serializers.py y comunicados/aplicacion/services.py). */
 
 export type TipoComunicado = "aviso" | "promocion" | "evento" | "mantenimiento";
 /** Lo calcula el back con las fechas: no se envía. */

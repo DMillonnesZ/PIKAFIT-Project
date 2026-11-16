@@ -1,12 +1,12 @@
 """
 Valida en la base ($jsonSchema) los campos de "sedes" que forman el contrato con la app del socio. Ver
-core/validacion.py y sedes/esquemas.py.
+core/validacion.py y sedes/persistencia/esquemas.py.
 """
 
 from django.db import migrations
 
 from core import validacion
-from sedes.esquemas import ESQUEMAS
+from sedes.persistencia.esquemas import ESQUEMAS
 
 
 class Migration(migrations.Migration):

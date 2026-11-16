@@ -13,8 +13,8 @@ from bson import ObjectId
 from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
-from cuenta.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
-from cuenta.roles import Rol
+from cuenta.persistencia.models import Administrador, CodigoRecuperacion, IntentoInicioSesion
+from cuenta.dominio.roles import Rol
 
 # Logger de los eventos de seguridad (inicio de sesión, cierre, recuperación de contraseña)
 LOG_SEGURIDAD = "cuenta.seguridad"
@@ -148,7 +148,7 @@ def base_simulada(cuenta=None, registro=None, intento=None):
             mock.patch.object(IntentoInicioSesion.objects, "filter", return_value=ConsultaSimulada(intento)), \
             mock.patch.object(IntentoInicioSesion, "save", autospec=True) as guardar_intento, \
             mock.patch.object(IntentoInicioSesion, "delete", autospec=True) as borrar_intento, \
-            mock.patch("cuenta.services.enviar_codigo_recuperacion") as enviar_codigo:
+            mock.patch("cuenta.aplicacion.services.enviar_codigo_recuperacion") as enviar_codigo:
         yield SimpleNamespace(
             guardar_cuenta=guardar_cuenta,
             guardar_codigo=guardar_codigo,

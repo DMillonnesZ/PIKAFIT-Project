@@ -9,10 +9,10 @@ from unittest import mock
 
 from openpyxl import load_workbook
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from panel import services as panel
-from reportes import rango as rangos
-from reportes.models import ReporteGenerado
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from panel.aplicacion import services as panel
+from reportes.dominio import rango as rangos
+from reportes.persistencia.models import ReporteGenerado
 from socios.tests.test_api import PruebaSociosApi
 
 URL_REPORTES = "/api/v1/reportes"
@@ -155,7 +155,7 @@ class IntegridadTests(PruebaReportesApi):
 
         from django.apps import apps
 
-        from cuenta.models import Administrador
+        from cuenta.persistencia.models import Administrador
         from cuenta.tests import datos as cuentas
 
         huerfana = cuentas.guardar(cuentas.administrador_clinica())

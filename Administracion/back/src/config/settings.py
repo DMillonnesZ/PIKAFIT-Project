@@ -189,7 +189,7 @@ MIGRATION_MODULES = {
 # Django REST Framework
 # Todo endpoint exige token salvo que se declare público; solo JSON; errores con formato uniforme.
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["cuenta.autenticacion.AutenticacionJWT"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["cuenta.api.autenticacion.AutenticacionJWT"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],

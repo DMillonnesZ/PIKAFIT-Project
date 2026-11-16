@@ -1,4 +1,4 @@
-/** Contrato de la API del catálogo de planes (back: planes/serializers.py y planes/estadisticas.py). */
+/** Contrato de la API del catálogo de planes (back: planes/api/serializers.py y planes/aplicacion/estadisticas.py). */
 
 export type UnidadDuracion = "dias" | "meses";
 

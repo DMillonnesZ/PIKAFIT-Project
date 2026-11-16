@@ -1,4 +1,4 @@
-/** Contrato de la API de socios y membresías (back: socios/serializers.py). */
+/** Contrato de la API de socios y membresías (back: socios/api/serializers.py). */
 
 /** Lo calcula el back con la cuenta y las fechas de la membresía actual. */
 export type EstadoSocio = "vigente" | "por_vencer" | "vencida" | "por_iniciar" | "inactivo";

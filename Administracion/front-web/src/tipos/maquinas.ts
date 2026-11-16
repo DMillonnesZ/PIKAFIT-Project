@@ -1,4 +1,4 @@
-/** Contrato de la API de máquinas (back: maquinas/serializers.py y maquinas/services.py). */
+/** Contrato de la API de máquinas (back: maquinas/api/serializers.py y maquinas/aplicacion/services.py). */
 
 /** Solo "operativa" está disponible para el socio y para las rutinas; las otras dos no se ofrecen. */
 export type EstadoMaquina = "operativa" | "mantenimiento" | "fuera_servicio";

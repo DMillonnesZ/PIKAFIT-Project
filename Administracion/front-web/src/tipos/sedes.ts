@@ -1,4 +1,4 @@
-/** Contrato de la API de sedes (back: sedes/serializers.py). */
+/** Contrato de la API de sedes (back: sedes/api/serializers.py). */
 
 export interface AdministradorDeSede {
   identificador: string;
@@ -51,7 +51,7 @@ export type DatosSede = Pick<
 /** Solo los datos que cambian. */
 export type PeticionEditarSede = Partial<DatosSede>;
 
-/** Catálogo de ubigeo del Perú (back: sedes/datos/ubigeo.json), ordenado alfabéticamente. */
+/** Catálogo de ubigeo del Perú (back: sedes/dominio/datos/ubigeo.json), ordenado alfabéticamente. */
 export interface Provincia {
   nombre: string;
   distritos: string[];

@@ -1,6 +1,6 @@
 import type { Rol } from "@/tipos/autenticacion";
 
-/** Nombre visible de cada rol (los mismos textos que cuenta/roles.py del back). */
+/** Nombre visible de cada rol (los mismos textos que cuenta/dominio/roles.py del back). */
 export const NOMBRES_ROL: Record<Rol, string> = {
   administrador_gimnasio: "Administrador del gimnasio",
   administrador_clinica: "Administrador de la clínica",

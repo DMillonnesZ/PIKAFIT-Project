@@ -1,4 +1,4 @@
-/** Contrato de la API de clínicas afiliadas (back: clinicas/serializers.py). */
+/** Contrato de la API de clínicas afiliadas (back: clinicas/api/serializers.py). */
 import type { EstadoPersonal } from "./personal";
 import type { Rol } from "./autenticacion";
 

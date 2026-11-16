@@ -8,9 +8,9 @@ from unittest import mock
 
 from django.utils import timezone
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from comunicados.models import Comunicado
-from panel import services as panel
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from comunicados.persistencia.models import Comunicado
+from panel.aplicacion import services as panel
 from sedes.tests.test_api import PruebaSedesApi, imagen
 
 URL_COMUNICADOS = "/api/v1/comunicados"
