@@ -11,6 +11,6 @@ NOMBRES_DIAS = {
 MAXIMO_REQUISITOS = 15
 LARGO_REQUISITO = 120
 # Primer paso de toda guía: lo agrega el sistema (no se guarda ni se edita)
-PASO_QR = "Presenta tu QR de PikaFit en recepción."
+PASO_QR = "Pide tu atención en la app, da tu DNI en recepción y escanea el QR que te muestren."
 
 CARPETA_FOTOS = "clinicas"

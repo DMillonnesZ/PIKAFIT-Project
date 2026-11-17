@@ -10,7 +10,7 @@ import logging
 from rest_framework.permissions import BasePermission
 
 from cuenta.aplicacion.alcance import es_general
-from cuenta.dominio.roles import Rol
+from cuenta.dominio.roles import ROLES_CLINICA, Rol
 
 # Los accesos denegados quedan en el log de seguridad: solo código de cuenta, rol, método y ruta
 seguridad = logging.getLogger("cuenta.seguridad")
@@ -56,3 +56,20 @@ class EsAdministradorGeneral(EsAdministradorGimnasio):
             request.user.codigo, request.method, request.path,
         )
         return False
+
+
+class EsPersonalClinica(TieneRol):
+    """Administrador o recepcionista de una clínica afiliada: solo ve y atiende lo de su clínica (clinica_id)."""
+
+    roles_permitidos = frozenset(ROLES_CLINICA)
+    message = "Esta sección es solo para el personal de la clínica."
+
+    def has_permission(self, request, view) -> bool:
+        return super().has_permission(request, view) and request.user.clinica_id is not None
+
+
+class EsAdministradorClinica(EsPersonalClinica):
+    """Solo el administrador de la clínica: sus recepcionistas, los datos de su clínica y el historial completo."""
+
+    roles_permitidos = frozenset({Rol.ADMINISTRADOR_CLINICA})
+    message = "Esta sección es solo para el administrador de la clínica."
