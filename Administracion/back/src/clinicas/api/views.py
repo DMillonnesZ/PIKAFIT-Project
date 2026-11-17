@@ -2,6 +2,8 @@
 from typing import Any, cast
 
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
@@ -59,9 +61,15 @@ class ClinicasView(_LecturaGimnasioEscrituraGeneral):
     POST /api/v1/clinicas   Registra una clínica (solo general).
     """
 
+    @extend_schema(summary='Clínicas afiliadas (activas e inactivas), por nombre.', responses={200: ClinicaSerializer})
     def get(self, request):
         return _respuesta(request, services.listar(), many=True)
 
+    @extend_schema(
+        summary='Registra una clínica (solo general).',
+        request=CrearClinicaSerializer,
+        responses={201: ClinicaSerializer},
+    )
     def post(self, request):
         clinica = services.crear(_validar(CrearClinicaSerializer, request), request.user)
         return _respuesta(request, clinica, estado=status.HTTP_201_CREATED)
@@ -74,13 +82,20 @@ class ClinicaView(_LecturaGimnasioEscrituraGeneral):
     DELETE /api/v1/clinicas/<identificador>   La quita de la lista si fue un registro por error (solo general).
     """
 
+    @extend_schema(summary='Detalle.', responses={200: ClinicaSerializer})
     def get(self, request, identificador):
         return _respuesta(request, services.obtener(identificador))
 
+    @extend_schema(
+        summary='Cambia datos, horario o guía (solo general).',
+        request=EditarClinicaSerializer,
+        responses={200: ClinicaSerializer},
+    )
     def patch(self, request, identificador):
         clinica = services.editar(identificador, _validar(EditarClinicaSerializer, request), request.user)
         return _respuesta(request, clinica)
 
+    @extend_schema(summary='La quita de la lista si fue un registro por error (solo general).', responses={204: None})
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -89,6 +104,11 @@ class ClinicaView(_LecturaGimnasioEscrituraGeneral):
 class EstadoClinicaView(_General):
     """PATCH /api/v1/clinicas/<identificador>/estado   Activa o desactiva la clínica."""
 
+    @extend_schema(
+        summary='Activa o desactiva la clínica.',
+        request=CambiarEstadoClinicaSerializer,
+        responses={200: ClinicaSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoClinicaSerializer, request)
         return _respuesta(request, services.cambiar_estado(identificador, datos["activa"], request.user))
@@ -102,10 +122,16 @@ class FotoClinicaView(_General):
 
     parser_classes = [MultiPartParser]
 
+    @extend_schema(
+        summary='Sube o reemplaza la foto (multipart, campo "foto").',
+        request=FotoClinicaSerializer,
+        responses={200: ClinicaSerializer},
+    )
     def put(self, request, identificador):
         datos = _validar(FotoClinicaSerializer, request)
         return _respuesta(request, services.cambiar_foto(identificador, datos["foto"], request.user))
 
+    @extend_schema(summary='Quita la foto.', responses={200: ClinicaSerializer})
     def delete(self, request, identificador):
         return _respuesta(request, services.quitar_foto(identificador, request.user))
 
@@ -113,6 +139,10 @@ class FotoClinicaView(_General):
 class HistorialClinicaView(_General):
     """GET /api/v1/clinicas/<identificador>/historial   Cambios de la clínica (bitácora), del más nuevo al más antiguo."""
 
+    @extend_schema(
+        summary='Cambios de la clínica (bitácora), del más nuevo al más antiguo.',
+        responses={200: EventoHistorialSerializer(many=True)},
+    )
     def get(self, request, identificador):
         return Response(EventoHistorialSerializer(services.historial(identificador), many=True).data)
 
@@ -123,6 +153,10 @@ class ArchivoClinicaView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary='Foto de una clínica (pública: la muestran el panel y la app del socio).',
+        responses={200: OpenApiTypes.BINARY},
+    )
     def get(self, request, nombre):
         ruta = archivos.ruta_foto(nombre, CARPETA_FOTOS)
         if ruta is None:

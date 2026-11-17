@@ -1,6 +1,8 @@
 """Capa HTTP del módulo socios: recibe, valida con el serializer, delega en services y responde."""
 from typing import Any, cast
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -46,6 +48,11 @@ class SociosView(_Gimnasio):
     POST /api/v1/socios   Alta del socio con su membresía (409 SOCIO_RENOVABLE si ya existe con la membresía vencida).
     """
 
+    @extend_schema(
+        summary='Página de socios con filtros (?pagina, busqueda, estado, plan, sede, alta_desde, alta_hasta).',
+        parameters=[FiltrosSociosSerializer],
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
         filtros = _validar(FiltrosSociosSerializer, request.query_params)
         pagina = services.consultar(request.user, filtros)
@@ -53,6 +60,11 @@ class SociosView(_Gimnasio):
         datos = SocioSerializer(socios, many=True, context=services.contexto(socios)).data
         return Response({**pagina, "resultados": datos})
 
+    @extend_schema(
+        summary='Alta del socio con su membresía (409 SOCIO_RENOVABLE si ya existe con la membresía vencida).',
+        request=CrearSocioSerializer,
+        responses={201: DetalleSocioSerializer},
+    )
     def post(self, request):
         socio = services.crear(_validar(CrearSocioSerializer, request.data), request.user)
         return _detalle(socio, status.HTTP_201_CREATED)
@@ -61,6 +73,10 @@ class SociosView(_Gimnasio):
 class ResumenSociosView(_Gimnasio):
     """GET /api/v1/socios/resumen   Tarjetas: socios totales, nuevos del mes, activos e ingresos del mes (?sede)."""
 
+    @extend_schema(
+        summary='Tarjetas: socios totales, nuevos del mes, activos e ingresos del mes (?sede).',
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
         sede_id = services.sede_de_consulta(request.user, request.query_params.get("sede"))
         return Response(estadisticas.tarjetas(sede_id))
@@ -72,9 +88,15 @@ class SocioView(_Gimnasio):
     PATCH /api/v1/socios/<identificador>   Cambia sus datos (la sede, solo la administración general).
     """
 
+    @extend_schema(summary='Detalle con el historial de membresías.', responses={200: DetalleSocioSerializer})
     def get(self, request, identificador):
         return _detalle(services.obtener(identificador, request.user))
 
+    @extend_schema(
+        summary='Cambia sus datos (la sede, solo la administración general).',
+        request=EditarSocioSerializer,
+        responses={200: DetalleSocioSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(EditarSocioSerializer, request.data)
         return _detalle(services.editar(identificador, datos, request.user))
@@ -83,6 +105,11 @@ class SocioView(_Gimnasio):
 class EstadoSocioView(_Gimnasio):
     """PATCH /api/v1/socios/<identificador>/estado   Activa o desactiva la cuenta del socio."""
 
+    @extend_schema(
+        summary='Activa o desactiva la cuenta del socio.',
+        request=CambiarEstadoSocioSerializer,
+        responses={200: DetalleSocioSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoSocioSerializer, request.data)
         return _detalle(services.cambiar_estado(identificador, datos["activo"], request.user))
@@ -91,6 +118,11 @@ class EstadoSocioView(_Gimnasio):
 class MembresiasSocioView(_Gimnasio):
     """POST /api/v1/socios/<identificador>/membresias   Renueva la membresía (registra una nueva)."""
 
+    @extend_schema(
+        summary='Renueva la membresía (registra una nueva).',
+        request=RenovarMembresiaSerializer,
+        responses={201: DetalleSocioSerializer},
+    )
     def post(self, request, identificador):
         datos = _validar(RenovarMembresiaSerializer, request.data)
         return _detalle(services.renovar(identificador, datos, request.user), status.HTTP_201_CREATED)
@@ -103,5 +135,10 @@ class CodigoActivacionSocioView(_Gimnasio):
     porque el anterior venció y el socio se acercó a su sede).
     """
 
+    @extend_schema(
+        summary='Envía un código nuevo para activar la app (si el anterior venció).',
+        request=None,
+        responses={202: DetalleSocioSerializer},
+    )
     def post(self, request, identificador):
         return _detalle(services.reenviar_codigo(identificador, request.user), status.HTTP_202_ACCEPTED)

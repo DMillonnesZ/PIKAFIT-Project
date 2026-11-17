@@ -2,6 +2,8 @@
 from typing import Any, cast
 
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
@@ -53,9 +55,18 @@ class SedesView(APIView):
             return [IsAuthenticated(), EsAdministradorGimnasio()]
         return [IsAuthenticated(), EsAdministradorGeneral()]
 
+    @extend_schema(
+        summary='General: todas (la principal primero). De sede: solo la suya.',
+        responses={200: SedeSerializer},
+    )
     def get(self, request):
         return _respuesta(request, services.listar(request.user), many=True)
 
+    @extend_schema(
+        summary='Registra una sede (solo general). La primera queda como principal.',
+        request=CrearSedeSerializer,
+        responses={201: SedeSerializer},
+    )
     def post(self, request):
         sede = services.crear(_validar(CrearSedeSerializer, request), request.user)
         return _respuesta(request, sede, estado=status.HTTP_201_CREATED)
@@ -73,13 +84,20 @@ class SedeView(APIView):
             return [IsAuthenticated(), EsAdministradorGimnasio()]
         return [IsAuthenticated(), EsAdministradorGeneral()]
 
+    @extend_schema(summary='Detalle (general o su propia sede).', responses={200: SedeSerializer})
     def get(self, request, identificador):
         return _respuesta(request, services.obtener(identificador, request.user))
 
+    @extend_schema(
+        summary='Cambia sus datos (solo general).',
+        request=EditarSedeSerializer,
+        responses={200: SedeSerializer},
+    )
     def patch(self, request, identificador):
         sede = services.editar(identificador, _validar(EditarSedeSerializer, request), request.user)
         return _respuesta(request, sede)
 
+    @extend_schema(summary='La quita de la lista si fue un registro por error (solo general).', responses={204: None})
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -88,6 +106,11 @@ class SedeView(APIView):
 class EstadoSedeView(_General):
     """PATCH /api/v1/sedes/<identificador>/estado   Activa o desactiva la sede."""
 
+    @extend_schema(
+        summary='Activa o desactiva la sede.',
+        request=CambiarEstadoSedeSerializer,
+        responses={200: SedeSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoSedeSerializer, request)
         return _respuesta(request, services.cambiar_estado(identificador, datos["activa"], request.user))
@@ -96,6 +119,11 @@ class EstadoSedeView(_General):
 class PrincipalSedeView(_General):
     """POST /api/v1/sedes/<identificador>/principal   La marca como sede principal (quita la marca a la anterior)."""
 
+    @extend_schema(
+        summary='La marca como sede principal (quita la marca a la anterior).',
+        request=None,
+        responses={200: SedeSerializer},
+    )
     def post(self, request, identificador):
         return _respuesta(request, services.establecer_principal(identificador, request.user))
 
@@ -108,10 +136,16 @@ class FotoSedeView(_General):
 
     parser_classes = [MultiPartParser]
 
+    @extend_schema(
+        summary='Sube o reemplaza la foto (multipart, campo "foto").',
+        request=FotoSedeSerializer,
+        responses={200: SedeSerializer},
+    )
     def put(self, request, identificador):
         datos = _validar(FotoSedeSerializer, request)
         return _respuesta(request, services.cambiar_foto(identificador, datos["foto"], request.user))
 
+    @extend_schema(summary='Quita la foto.', responses={200: SedeSerializer})
     def delete(self, request, identificador):
         return _respuesta(request, services.quitar_foto(identificador, request.user))
 
@@ -125,6 +159,10 @@ class ArchivoSedeView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary='Foto de una sede (pública: la muestran el panel y la app del socio).',
+        responses={200: OpenApiTypes.BINARY},
+    )
     def get(self, request, nombre):
         ruta = archivos.ruta_foto(nombre)
         if ruta is None:
@@ -142,6 +180,10 @@ class UbigeoView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
+    @extend_schema(
+        summary='Departamentos, provincias y distritos del Perú para las listas de la dirección.',
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
         respuesta = Response(ubigeo.catalogo())
         respuesta["Cache-Control"] = "private, max-age=86400"

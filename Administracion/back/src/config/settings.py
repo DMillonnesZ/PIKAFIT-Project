@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'maquinas',
     'comunicados',
     'reportes',
+    'asistencias',
 ]
 
 MIDDLEWARE = [
@@ -208,6 +209,24 @@ REST_FRAMEWORK = {
     # X-Forwarded-For); 1 detrás de Nginx en el servidor, para tomar la IP real del cliente.
     "NUM_PROXIES": int(os.environ.get("PROXIES_CONFIABLES", "0")),
 }
+
+# Documentación de la API (Swagger UI con drf-spectacular) en /api/v1/docs: solo en local (DJANGO_DEBUG=True), igual
+# que el Swagger de la app del socio. En el servidor no existe la ruta.
+DOCS_API = DEBUG
+REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "PikaFit · API del panel de administración",
+    "DESCRIPTION": "Endpoints del panel (Django). Para probar los protegidos: inicia sesión en "
+                   "POST /api/v1/auth/sesion y pega el token_acceso en Authorize.",
+    "VERSION": "1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    # Los avisos de la generación salen con "manage.py spectacular --validate", no en cada visita a /api/v1/docs
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+}
+if DOCS_API:
+    INSTALLED_APPS.append("drf_spectacular")
 
 # Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.
 SIMPLE_JWT = {

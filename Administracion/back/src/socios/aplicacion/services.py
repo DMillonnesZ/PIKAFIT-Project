@@ -24,7 +24,7 @@ from core.excepciones import ConflictoException, DatoDuplicado, OperacionNoPermi
 from core.identificadores import extraer_codigo
 from cuenta.aplicacion.alcance import es_general
 from parametros.aplicacion import services as parametros
-from parametros.dominio.catalogo import CLAVE_DIAS_AVISO_VENCIMIENTO
+from parametros.dominio.catalogo import CLAVE_DIAS_AVISO_VENCIMIENTO, CLAVE_SOCIO_INACTIVO_DIAS
 from planes.aplicacion import services as planes
 from planes.persistencia.models import Plan
 from sedes.aplicacion import services as sedes
@@ -61,6 +61,11 @@ class SocioRenovable(ConflictoException):
 # Utilidades internas
 def dias_aviso() -> int:
     return parametros.obtener_valor(CLAVE_DIAS_AVISO_VENCIMIENTO)
+
+
+def dias_inactividad() -> int:
+    """Días sin asistir para marcar al socio como "sin asistir" (parámetro "Inactividad del socio")."""
+    return parametros.obtener_valor(CLAVE_SOCIO_INACTIVO_DIAS)
 
 
 def _sede_de_alcance(cuenta):
@@ -173,6 +178,7 @@ def contexto(socios, hoy=None) -> dict[str, Any]:
     return {
         "hoy": hoy or fechas.hoy(),
         "dias_aviso": dias_aviso(),
+        "dias_inactividad": dias_inactividad(),
         "sedes": {sede.pk: sede for sede in Sede.objects.filter(pk__in=sedes_ids)} if sedes_ids else {},
         "planes": {plan.pk: plan for plan in Plan.objects.filter(pk__in=planes_ids)} if planes_ids else {},
         "cuentas_app": cuenta_app.estados_de(socio.pk for socio in socios),
@@ -206,6 +212,8 @@ def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
         socios = socios.filter(plan_id=plan.pk) if plan else socios.none()
     if filtros.get("estado"):
         socios = socios.filter(estados.filtro(filtros["estado"], hoy, dias_aviso()))
+    if filtros.get("asistencia") == "sin_asistir":
+        socios = socios.filter(estados.filtro_sin_asistir(hoy, dias_inactividad()))
     if filtros.get("alta_desde"):
         socios = socios.filter(fecha_creacion__gte=fechas.inicio_del_dia(filtros["alta_desde"]))
     if filtros.get("alta_hasta"):

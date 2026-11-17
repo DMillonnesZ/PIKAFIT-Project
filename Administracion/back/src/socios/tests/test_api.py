@@ -20,6 +20,7 @@ URL_SOCIOS = "/api/v1/socios"
 CLAVES_SOCIO = {
     "identificador", "nombres", "apellidos", "nombre_completo", "dni", "correo", "telefono", "sede", "membresia",
     "estado", "estado_detalle", "activo", "fecha_alta", "membresias", "renovacion_inicio", "cuenta_app",
+    "ultima_asistencia", "asistencia_detalle", "sin_asistir",
 }
 
 

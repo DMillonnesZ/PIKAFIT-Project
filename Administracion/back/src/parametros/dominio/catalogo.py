@@ -57,12 +57,12 @@ CATALOGO: tuple[DefinicionParametro, ...] = (
     ),
     DefinicionParametro(
         CLAVE_SOCIO_INACTIVO_DIAS, "Inactividad del socio",
-        "Días sin registrar actividad tras los cuales se considera inactivo a un socio.",
+        "Días sin registrar asistencia en una sede tras los cuales se marca al socio como \"sin asistir\".",
         "días", 7, 60, 14, "membresias",
     ),
     DefinicionParametro(
         CLAVE_PASE_MEDICO_MINUTOS, "Vigencia del pase médico",
-        "Minutos que el pase médico con código QR puede usarse desde que el socio lo genera.",
+        "Minutos que sirve el código QR de atención que genera la recepción de la clínica para el socio.",
         "minutos", 5, 60, 15, "evaluacion_medica",
     ),
     DefinicionParametro(

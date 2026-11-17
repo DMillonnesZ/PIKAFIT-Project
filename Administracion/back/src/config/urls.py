@@ -1,4 +1,5 @@
 """Rutas raíz del back de Administración. Cada módulo se monta bajo /api/v1/."""
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
@@ -15,7 +16,19 @@ urlpatterns = [
     path("api/v1/", include("maquinas.api.urls")),
     path("api/v1/", include("comunicados.api.urls")),
     path("api/v1/", include("reportes.api.urls")),
+    path("api/v1/", include("asistencias.api.urls")),
 ]
+
+# Swagger del panel: solo en local (settings.DOCS_API)
+if settings.DOCS_API:
+    from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+    import cuenta.api.documentacion  # noqa: F401  (registra el Bearer del panel en Swagger)
+
+    urlpatterns += [
+        path("api/v1/esquema", SpectacularAPIView.as_view(), name="esquema"),
+        path("api/v1/docs", SpectacularSwaggerView.as_view(url_name="esquema"), name="docs"),
+    ]
 
 # Errores fuera de DRF (URL inexistente o fallo no controlado) con el mismo formato JSON de la API
 handler404 = "core.excepciones.ruta_no_encontrada"

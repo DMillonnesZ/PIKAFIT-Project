@@ -59,3 +59,27 @@ def detalle(socio, hoy: date, dias_aviso: int) -> str:
     if estado == Estado.POR_VENCER:
         return f"Vence en {dias} días"
     return f"Vigente hasta el {fechas.texto(socio.fecha_fin)}"
+
+
+# Asistencia: "sin asistir" si su última asistencia (o su alta, si nunca vino) tiene más de N días (parámetro
+# "Inactividad del socio"). Es aparte del estado: un socio vigente puede llevar semanas sin venir.
+def sin_asistir(socio, hoy: date, dias_inactividad: int) -> bool:
+    referencia = socio.ultima_asistencia or socio.fecha_creacion
+    return fechas.fecha_local(referencia) < hoy - timedelta(days=dias_inactividad)
+
+
+def filtro_sin_asistir(hoy: date, dias_inactividad: int) -> Q:
+    limite = fechas.inicio_del_dia(hoy - timedelta(days=dias_inactividad))
+    return Q(ultima_asistencia__lt=limite) | Q(ultima_asistencia__isnull=True, fecha_creacion__lt=limite)
+
+
+def detalle_asistencia(socio, hoy: date) -> str:
+    """"Vino hoy", "Vino ayer", "Vino hace 5 días" o "Aún no registra asistencias"."""
+    if socio.ultima_asistencia is None:
+        return "Aún no registra asistencias"
+    dias = (hoy - fechas.fecha_local(socio.ultima_asistencia)).days
+    if dias <= 0:
+        return "Vino hoy"
+    if dias == 1:
+        return "Vino ayer"
+    return f"Vino hace {dias} días"

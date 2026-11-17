@@ -30,6 +30,8 @@ class Socio(ConIdentificadorPublico):
     fecha_fin = models.DateField()
     fecha_creacion = models.DateTimeField(default=timezone.now)  # fecha de alta
     fecha_actualizacion = models.DateTimeField(default=timezone.now)
+    # Última vez que el lector de una sede leyó su pase (copia de la más reciente de "asistencias")
+    ultima_asistencia = models.DateTimeField(null=True, blank=True)
 
     objects = models.Manager()
 

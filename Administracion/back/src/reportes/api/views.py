@@ -2,6 +2,8 @@
 from typing import Any, cast
 
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
@@ -35,6 +37,8 @@ class _Gimnasio(APIView):
 class OpcionesReportesView(_Gimnasio):
     """GET /api/v1/reportes/opciones   Pestañas que puede ver, rangos de fechas y formatos."""
 
+    @extend_schema(summary='Pestañas que puede ver, rangos de fechas y formatos.',
+                   responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response(services.opciones(request.user))
 
@@ -42,6 +46,11 @@ class OpcionesReportesView(_Gimnasio):
 class DatosReporteView(_Gimnasio):
     """GET /api/v1/reportes/<tipo>   Datos de la pestaña (?rango, desde, hasta, sede, pagina, por_pagina)."""
 
+    @extend_schema(
+        summary='Datos de la pestaña (?rango, desde, hasta, sede, pagina, por_pagina).',
+        parameters=[FiltrosReporteSerializer],
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request, tipo):
         if tipo not in Tipo.values:
             raise NotFound()
@@ -55,12 +64,22 @@ class DescargasView(_Gimnasio):
     POST /api/v1/reportes/descargas   Genera un reporte {tipo, formato, rango, desde, hasta, sede}.
     """
 
+    @extend_schema(
+        summary='Reportes generados, del más nuevo al más antiguo (?pagina, por_pagina).',
+        parameters=[PaginaDescargasSerializer],
+        responses={200: ReporteGeneradoSerializer(many=True)},
+    )
     def get(self, request):
         datos = _validar(PaginaDescargasSerializer, request.query_params)
         pagina = services.descargas(request.user, datos["pagina"], datos["por_pagina"])
         pagina["resultados"] = ReporteGeneradoSerializer(pagina["resultados"], many=True).data
         return Response(pagina)
 
+    @extend_schema(
+        summary='Genera un reporte {tipo, formato, rango, desde, hasta, sede}.',
+        request=GenerarReporteSerializer,
+        responses={201: ReporteGeneradoSerializer},
+    )
     def post(self, request):
         reporte = services.generar(_validar(GenerarReporteSerializer, request.data), request.user)
         return Response(ReporteGeneradoSerializer(reporte).data, status=status.HTTP_201_CREATED)
@@ -69,6 +88,7 @@ class DescargasView(_Gimnasio):
 class ArchivoReporteView(_Gimnasio):
     """GET /api/v1/reportes/descargas/<identificador>/archivo   El archivo (con sesión: tiene datos personales)."""
 
+    @extend_schema(summary='El archivo (con sesión: tiene datos personales).', responses={200: OpenApiTypes.BINARY})
     def get(self, request, identificador):
         ruta, nombre, tipo = services.archivo(identificador, request.user)
         respuesta = FileResponse(ruta.open("rb"), content_type=tipo, as_attachment=True, filename=nombre)

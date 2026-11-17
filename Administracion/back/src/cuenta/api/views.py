@@ -1,5 +1,7 @@
 """Capa HTTP del módulo cuenta: recibe, valida con el serializer, delega en services y responde."""
 from django.conf import settings
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -43,7 +45,8 @@ class SesionView(APIView):
     throttle_scope = "inicio_sesion"
 
     def get_authenticators(self):
-        if self.request.method == "POST":
+        # request es None cuando drf-spectacular arma la documentación (sin petición real)
+        if self.request is not None and self.request.method == "POST":
             return []
         return super().get_authenticators()
 
@@ -58,6 +61,11 @@ class SesionView(APIView):
             return [LimitePorIp()]
         return []
 
+    @extend_schema(
+        summary='Inicia sesión (público, con límite de intentos por IP).',
+        request=IniciarSesionSerializer,
+        responses={200: AdministradorSerializer},
+    )
     def post(self, request):
         datos = _validar(IniciarSesionSerializer, request)
         resultado = services.iniciar_sesion(datos["correo"], datos["contrasena"], ip_cliente(request))
@@ -70,9 +78,14 @@ class SesionView(APIView):
         }
         return Response(respuesta, status=status.HTTP_200_OK)
 
+    @extend_schema(
+        summary='Datos y rol de la cuenta con sesión activa (requiere token).',
+        responses={200: AdministradorSerializer},
+    )
     def get(self, request):
         return Response(AdministradorSerializer(request.user).data, status=status.HTTP_200_OK)
 
+    @extend_schema(summary='Cierra la sesión (requiere token).', responses={204: None})
     def delete(self, request):
         services.cerrar_sesion(request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -84,6 +97,11 @@ class RenovacionSesionView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary='Entrega un nuevo token de acceso (público).',
+        request=RenovarSesionSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def post(self, request):
         datos = _validar(RenovarSesionSerializer, request)
         token_acceso = services.renovar_sesion(datos["token_renovacion"])
@@ -105,6 +123,11 @@ class RecuperacionContrasenaView(APIView):
     throttle_classes = [LimitePorIp]
     throttle_scope = "recuperacion"
 
+    @extend_schema(
+        summary='Envía el código de 6 dígitos al correo (público, con límite por IP).',
+        request=SolicitarRecuperacionSerializer,
+        responses={202: OpenApiTypes.OBJECT},
+    )
     def post(self, request):
         datos = _validar(SolicitarRecuperacionSerializer, request)
         tiempos = services.solicitar_recuperacion(datos["correo"])
@@ -120,6 +143,11 @@ class VerificacionCodigoView(APIView):
     throttle_classes = [LimitePorIp]
     throttle_scope = "verificacion"
 
+    @extend_schema(
+        summary='Valida el código y entrega la autorización para cambiar la contraseña (público, límite por IP).',
+        request=VerificarCodigoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def post(self, request):
         datos = _validar(VerificarCodigoSerializer, request)
         autorizacion = services.verificar_codigo(datos["correo"], datos["codigo"])
@@ -132,6 +160,11 @@ class RestablecimientoContrasenaView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary='Define la nueva contraseña con la autorización del paso anterior (público).',
+        request=RestablecerContrasenaSerializer,
+        responses={204: None},
+    )
     def post(self, request):
         datos = _validar(RestablecerContrasenaSerializer, request)
         services.restablecer_contrasena(datos["token_restablecimiento"], datos["nueva_contrasena"])

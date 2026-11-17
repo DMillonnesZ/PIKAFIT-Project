@@ -1,6 +1,7 @@
 """Capa HTTP del módulo parametros: recibe, valida con el serializer, delega en services y responde."""
 from typing import Any, cast
 
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -25,9 +26,18 @@ class ParametrosView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Lista los parámetros con su valor vigente y su grupo.',
+        responses={200: ParametroSerializer(many=True)},
+    )
     def get(self, request):
         return Response(ParametroSerializer(services.listar_parametros(), many=True).data, status=status.HTTP_200_OK)
 
+    @extend_schema(
+        summary='Guarda varios a la vez, todo o nada (el "Guardar" de una sección).',
+        request=None,
+        responses={200: ParametroSerializer(many=True)},
+    )
     def patch(self, request):
         serializer = ActualizarParametrosSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -41,6 +51,11 @@ class ParametroView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Cambia el valor de un parámetro dentro de su rango (solo administrador del gimnasio).',
+        request=None,
+        responses={200: ParametroSerializer},
+    )
     def patch(self, request, clave):
         definicion = services.obtener_definicion(clave)  # clave inexistente: 404 antes de revisar el cuerpo
         serializer = ActualizarParametroSerializer(data=request.data, definicion=definicion)

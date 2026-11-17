@@ -2,6 +2,8 @@
 from typing import Any, cast
 
 from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.parsers import MultiPartParser
@@ -66,10 +68,20 @@ class PlanesView(_LecturaGimnasioEscrituraGeneral):
     POST /api/v1/planes   Crea un plan (solo general).
     """
 
+    @extend_schema(
+        summary='Catálogo (activos primero), con filtros ?busqueda, ?estado y ?tipo.',
+        parameters=[FiltrosPlanesSerializer],
+        responses={200: PlanSerializer(many=True)},
+    )
     def get(self, request):
         planes = services.listar(_validar(FiltrosPlanesSerializer, request.query_params))
         return Response(PlanSerializer(planes, many=True, context=_contexto(request, planes)).data)
 
+    @extend_schema(
+        summary='Crea un plan (solo general).',
+        request=CrearPlanSerializer,
+        responses={201: DetallePlanSerializer},
+    )
     def post(self, request):
         plan = services.crear(_validar(CrearPlanSerializer, request.data), request.user)
         return _detalle(request, plan, status.HTTP_201_CREATED)
@@ -80,6 +92,10 @@ class ResumenPlanesView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
+    @extend_schema(
+        summary='Tarjetas de la pantalla y los tipos de plan que hay (para el filtro).',
+        responses={200: OpenApiTypes.OBJECT},
+    )
     def get(self, request):
         return Response(estadisticas.resumen(_sede(request)))
 
@@ -91,13 +107,23 @@ class PlanView(_LecturaGimnasioEscrituraGeneral):
     DELETE /api/v1/planes/<identificador>   Lo quita de la lista si no tiene membresías (solo general).
     """
 
+    @extend_schema(
+        summary='Detalle con sus números y sus últimas suscripciones.',
+        responses={200: DetallePlanSerializer},
+    )
     def get(self, request, identificador):
         return _detalle(request, services.obtener(identificador))
 
+    @extend_schema(
+        summary='Cambia sus datos (solo general).',
+        request=EditarPlanSerializer,
+        responses={200: DetallePlanSerializer},
+    )
     def patch(self, request, identificador):
         plan = services.editar(identificador, _validar(EditarPlanSerializer, request.data), request.user)
         return _detalle(request, plan)
 
+    @extend_schema(summary='Lo quita de la lista si no tiene membresías (solo general).', responses={204: None})
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -108,6 +134,11 @@ class EstadoPlanView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Activa o desactiva el plan (solo general).',
+        request=CambiarEstadoPlanSerializer,
+        responses={200: DetallePlanSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoPlanSerializer, request.data)
         return _detalle(request, services.cambiar_estado(identificador, datos["activo"], request.user))
@@ -122,10 +153,16 @@ class FotoPlanView(APIView):
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
     parser_classes = [MultiPartParser]
 
+    @extend_schema(
+        summary='Sube o reemplaza la foto (multipart, campo "foto"; solo general).',
+        request=FotoPlanSerializer,
+        responses={200: DetallePlanSerializer},
+    )
     def put(self, request, identificador):
         datos = _validar(FotoPlanSerializer, request.data)
         return _detalle(request, services.cambiar_foto(identificador, datos["foto"], request.user))
 
+    @extend_schema(summary='Quita la foto (solo general).', responses={200: DetallePlanSerializer})
     def delete(self, request, identificador):
         return _detalle(request, services.quitar_foto(identificador, request.user))
 
@@ -135,6 +172,11 @@ class SuscripcionesPlanView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
+    @extend_schema(
+        summary='Membresías del plan, de la más reciente.',
+        parameters=[PaginaSerializer],
+        responses={200: SuscripcionSerializer(many=True)},
+    )
     def get(self, request, identificador):
         pagina = _validar(PaginaSerializer, request.query_params)["pagina"]
         datos = estadisticas.suscripciones(services.obtener(identificador), _sede(request), pagina)
@@ -147,6 +189,10 @@ class HistorialPlanView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Cambios del plan (bitácora), solo la administración general.',
+        responses={200: EventoHistorialSerializer(many=True)},
+    )
     def get(self, request, identificador):
         return Response(EventoHistorialSerializer(services.historial(identificador), many=True).data)
 
@@ -157,6 +203,10 @@ class ArchivoPlanView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        summary='Foto de un plan (pública: la muestran el panel y la app del socio).',
+        responses={200: OpenApiTypes.BINARY},
+    )
     def get(self, request, nombre):
         ruta = archivos.ruta_foto(nombre, services.CARPETA_FOTOS)
         if ruta is None:

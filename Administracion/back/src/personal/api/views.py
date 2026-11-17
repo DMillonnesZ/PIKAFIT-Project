@@ -1,6 +1,8 @@
 """Capa HTTP del módulo personal: recibe, valida con el serializer, delega en services y responde."""
 from typing import Any, cast
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -40,9 +42,15 @@ class PersonalView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(summary='Lista el personal del gimnasio y de las clínicas.', responses={200: PersonalSerializer})
     def get(self, request):
         return Response(_salida(services.listar(), many=True), status=status.HTTP_200_OK)
 
+    @extend_schema(
+        summary='Registra una cuenta y envía su código de activación (HU-007).',
+        request=CrearPersonalSerializer,
+        responses={201: PersonalSerializer},
+    )
     def post(self, request):
         cuenta = services.crear(_validar(CrearPersonalSerializer, request), request.user)
         return Response(_salida(cuenta), status=status.HTTP_201_CREATED)
@@ -57,10 +65,16 @@ class MiembroPersonalView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Cambia datos o rol (HU-005).',
+        request=EditarPersonalSerializer,
+        responses={200: PersonalSerializer},
+    )
     def patch(self, request, identificador):
         cuenta = services.editar(identificador, _validar(EditarPersonalSerializer, request), request.user)
         return Response(_salida(cuenta), status=status.HTTP_200_OK)
 
+    @extend_schema(summary='La quita de la lista y le impide entrar; el historial se conserva.', responses={204: None})
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -71,6 +85,11 @@ class EstadoPersonalView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Activa o desactiva la cuenta (nunca se elimina).',
+        request=CambiarEstadoSerializer,
+        responses={200: PersonalSerializer},
+    )
     def patch(self, request, identificador):
         datos = _validar(CambiarEstadoSerializer, request)
         cuenta = services.cambiar_estado(identificador, datos["activo"], request.user)
@@ -82,6 +101,11 @@ class CodigoActivacionView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGeneral]
 
+    @extend_schema(
+        summary='Reenvía el código a una cuenta pendiente.',
+        request=None,
+        responses={202: OpenApiTypes.OBJECT},
+    )
     def post(self, request, identificador):
         tiempos = services.reenviar_activacion(identificador, request.user)
         return Response({"mensaje": MENSAJE_REENVIO, **tiempos}, status=status.HTTP_202_ACCEPTED)

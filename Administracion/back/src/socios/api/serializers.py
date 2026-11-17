@@ -92,7 +92,7 @@ class CambiarEstadoSocioSerializer(serializers.Serializer):
 
 
 class FiltrosSociosSerializer(serializers.Serializer):
-    """Parámetros de la lista: ?pagina, por_pagina, busqueda, estado, plan, sede, alta_desde y alta_hasta."""
+    """Parámetros: ?pagina, por_pagina, busqueda, estado, asistencia, plan, sede, alta_desde y alta_hasta."""
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=[10, 20, 50], required=False, default=10,
@@ -100,6 +100,8 @@ class FiltrosSociosSerializer(serializers.Serializer):
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
                                      error_messages={"invalid_choice": "Elige un estado de la lista."})
+    asistencia = serializers.ChoiceField(choices=[("sin_asistir", "Sin asistir")], required=False, allow_blank=True,
+                                         error_messages={"invalid_choice": "Elige una opción de la lista."})
     plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
     alta_desde = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
@@ -120,7 +122,7 @@ def _iso(fecha):
 
 # Salida (nunca expone el _id interno)
 class SocioSerializer(serializers.Serializer):
-    """Contexto: "hoy", "dias_aviso", "sedes" y "planes" (pk → objeto), para no consultar por cada fila."""
+    """Contexto: "hoy", "dias_aviso", "dias_inactividad", "sedes" y "planes" (pk → objeto), sin consultar por fila."""
 
     identificador = serializers.CharField(read_only=True)
     nombres = serializers.CharField(read_only=True)
@@ -136,6 +138,9 @@ class SocioSerializer(serializers.Serializer):
     activo = serializers.BooleanField(read_only=True)
     fecha_alta = FechaHoraUTCField(source="fecha_creacion", read_only=True)
     cuenta_app = serializers.SerializerMethodField()
+    ultima_asistencia = FechaHoraUTCField(read_only=True)
+    asistencia_detalle = serializers.SerializerMethodField()
+    sin_asistir = serializers.SerializerMethodField()
 
     def get_sede(self, obj):
         sede = self.context.get("sedes", {}).get(obj.sede_id)
@@ -157,6 +162,13 @@ class SocioSerializer(serializers.Serializer):
 
     def get_estado_detalle(self, obj) -> str:
         return estados.detalle(obj, self.context["hoy"], self.context["dias_aviso"])
+
+    def get_asistencia_detalle(self, obj) -> str:
+        return estados.detalle_asistencia(obj, self.context["hoy"])
+
+    def get_sin_asistir(self, obj) -> bool:
+        """Más días sin venir que el parámetro "Inactividad del socio" (contexto "dias_inactividad")."""
+        return estados.sin_asistir(obj, self.context["hoy"], self.context["dias_inactividad"])
 
     def get_cuenta_app(self, obj):
         """Si ya activó la app del socio: activa, pendiente, codigo_vencido, enviando o sin_codigo."""

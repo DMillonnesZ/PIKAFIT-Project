@@ -1,4 +1,5 @@
 """Capa HTTP del módulo panel: arma el resumen de Inicio con services y responde."""
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -19,6 +20,10 @@ class ResumenPanelView(APIView):
 
     permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
 
+    @extend_schema(
+        summary='Bloques de la pantalla de Inicio con los datos del gimnasio.',
+        responses={200: ActividadSerializer(many=True)},
+    )
     def get(self, request):
         datos = services.resumen(general=es_general(request.user), sede_id=request.user.sede_id)
         datos["actividad_reciente"] = ActividadSerializer(datos["actividad_reciente"], many=True).data
