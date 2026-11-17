@@ -14,7 +14,8 @@ from rest_framework.exceptions import Throttled, ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
 
 from bitacora.aplicacion import services as bitacora
-from bitacora.persistencia.models import TipoEvento
+from bitacora.aplicacion.seguridad import registrar_evento
+from bitacora.persistencia.models import TipoEvento, TipoEventoSeguridad
 from core.identificadores import extraer_codigo
 
 from cuenta.aplicacion.correos import enviar_codigo_activacion, enviar_codigo_recuperacion
@@ -75,8 +76,13 @@ def _vigencia_activacion_segundos():
 
 
 def _intentos_inicio_maximos():
-    """Fallos seguidos permitidos por correo antes del bloqueo temporal (BLOQUEO_INTENTOS del .env)."""
+    """Fallos seguidos permitidos por correo desde una misma IP antes del bloqueo (BLOQUEO_INTENTOS del .env)."""
     return settings.BLOQUEO_INTENTOS
+
+
+def _intentos_cuenta_maximos():
+    """Fallos permitidos por correo sumando todas las IP (BLOQUEO_INTENTOS_CUENTA del .env)."""
+    return settings.BLOQUEO_INTENTOS_CUENTA
 
 
 def _bloqueo_inicio_minutos():
@@ -84,64 +90,94 @@ def _bloqueo_inicio_minutos():
     return settings.BLOQUEO_MINUTOS
 
 
-# Intentos fallidos de inicio de sesión
-def _comprobar_bloqueo(correo):
-    """Rechaza si el correo está bloqueado; si no, devuelve su registro de fallos (o None si no tiene)."""
-    registro = IntentoInicioSesion.objects.filter(correo=correo).first()
-    ahora = timezone.now()
-    if registro is not None and registro.bloqueado_hasta and registro.bloqueado_hasta > ahora:
-        segundos = int((registro.bloqueado_hasta - ahora).total_seconds()) + 1
-        seguridad.warning("Inicio de sesión rechazado: correo bloqueado temporalmente (%s)", _enmascarar(correo))
-        raise CuentaBloqueada(segundos)
-    return registro
+# Intentos fallidos de inicio de sesión: un registro por correo + IP y otro por correo en todas las IP
+def _registros_de_fallos(correo, ip):
+    """{"ip": registro o None, "cuenta": registro o None} del correo."""
+    return {
+        "ip": IntentoInicioSesion.objects.filter(correo=correo, ip=ip).first(),
+        "cuenta": IntentoInicioSesion.objects.filter(correo=correo, ip=IntentoInicioSesion.TODAS_LAS_IP).first(),
+    }
 
 
-def _registrar_fallo(correo, registro):
-    """Suma un fallo; al llegar al máximo bloquea el correo. Los fallos fuera de la ventana no se acumulan."""
+def _comprobar_bloqueo(correo, ip):
+    """Rechaza si el correo está bloqueado desde esta IP o en todas; si no, devuelve sus registros de fallos."""
+    registros = _registros_de_fallos(correo, ip)
     ahora = timezone.now()
-    bloqueo = _bloqueo_inicio_minutos()
-    ventana = timedelta(minutes=bloqueo)
+    vigentes = [r.bloqueado_hasta for r in registros.values() if r is not None and r.bloqueado_hasta
+                and r.bloqueado_hasta > ahora]
+    if vigentes:
+        segundos = int((max(vigentes) - ahora).total_seconds()) + 1
+        seguridad.warning("Inicio de sesión rechazado: correo bloqueado temporalmente (%s, IP %s)",
+                          _enmascarar(correo), ip)
+        raise CuentaBloqueada(segundos)  # mismo mensaje para los dos bloqueos
+    return registros
+
+
+def _sumar_fallo(registro, correo, ip, maximo, ahora):
+    """Suma un fallo al registro (lo crea si no hay); devuelve True si con este fallo queda bloqueado."""
+    ventana = timedelta(minutes=_bloqueo_inicio_minutos())
     if registro is None:
-        registro = IntentoInicioSesion(correo=correo)
+        registro = IntentoInicioSesion(correo=correo, ip=ip)
     elif registro.fecha_ultimo_fallo is None or ahora - registro.fecha_ultimo_fallo > ventana:
-        registro.fallidos = 0
+        registro.fallidos = 0  # los fallos fuera de la ventana no se acumulan
     registro.fallidos += 1
     registro.fecha_ultimo_fallo = ahora
-    maximo = _intentos_inicio_maximos()
-    if registro.fallidos >= maximo:
+    registro.expira = ahora + ventana
+    bloqueado = registro.fallidos >= maximo
+    if bloqueado:
         registro.bloqueado_hasta = ahora + ventana
         registro.fallidos = 0
-        seguridad.warning("Correo bloqueado %s minutos por %s intentos fallidos seguidos (%s)",
-                          bloqueo, maximo, _enmascarar(correo))
     registro.save()
+    return bloqueado
+
+
+def _registrar_fallo(correo, ip, registros):
+    """Suma el fallo desde esta IP y en todas las IP; al llegar a un tope bloquea y lo deja en eventos_seguridad."""
+    ahora = timezone.now()
+    oculto = _enmascarar(correo)
+    minutos = _bloqueo_inicio_minutos()
+    if _sumar_fallo(registros["ip"], correo, ip, _intentos_inicio_maximos(), ahora):
+        seguridad.warning("Correo bloqueado %s minutos desde la IP %s por %s intentos fallidos seguidos (%s)",
+                          minutos, ip, _intentos_inicio_maximos(), oculto)
+        registrar_evento(TipoEventoSeguridad.BLOQUEO_CORREO_IP, ip, correo=oculto)
+    if _sumar_fallo(registros["cuenta"], correo, IntentoInicioSesion.TODAS_LAS_IP, _intentos_cuenta_maximos(), ahora):
+        seguridad.warning("Correo bloqueado %s minutos en todas las IP por %s intentos fallidos (%s)",
+                          minutos, _intentos_cuenta_maximos(), oculto)
+        registrar_evento(TipoEventoSeguridad.BLOQUEO_CORREO, ip, correo=oculto)
+
+
+def _borrar_fallos(correo):
+    """Inicio correcto o contraseña nueva: los fallos y bloqueos del correo (en todas las IP) ya no cuentan."""
+    IntentoInicioSesion.objects.filter(correo=correo).delete()
 
 
 # Sesión
-def iniciar_sesion(correo, contrasena):
+def iniciar_sesion(correo, contrasena, ip):
+    """ip: la del cliente (core.red.ip_cliente), para el bloqueo por correo + IP."""
     correo = _normalizar(correo)
-    registro = _comprobar_bloqueo(correo)  # bloqueado: se rechaza sin revisar la contraseña
+    registros = _comprobar_bloqueo(correo, ip)  # bloqueado: se rechaza sin revisar la contraseña
     administrador = Administrador.objects.filter(correo=correo).first()
     if administrador is None:
         make_password(contrasena)  # mismo tiempo de respuesta exista o no el correo
         seguridad.warning("Inicio de sesión fallido: correo no registrado (%s)", _enmascarar(correo))
-        _registrar_fallo(correo, registro)
+        _registrar_fallo(correo, ip, registros)
         raise CredencialesInvalidas()
     if administrador.pendiente_activacion:
         # Sin contraseña todavía: mismo mensaje y mismo tiempo que una contraseña incorrecta, para no revelar qué
         # correos tienen una cuenta por activar. La pantalla de acceso ofrece "Activar mi cuenta".
         make_password(contrasena)
         seguridad.warning("Inicio de sesión fallido: cuenta pendiente de activación (cuenta %s)", administrador.codigo)
-        _registrar_fallo(correo, registro)
+        _registrar_fallo(correo, ip, registros)
         raise CredencialesInvalidas()
     if not administrador.check_password(contrasena):
         seguridad.warning("Inicio de sesión fallido: contraseña incorrecta (cuenta %s)", administrador.codigo)
-        _registrar_fallo(correo, registro)
+        _registrar_fallo(correo, ip, registros)
         raise CredencialesInvalidas()
     if not administrador.activo:  # solo se informa si la contraseña es correcta
         seguridad.warning("Inicio de sesión rechazado: cuenta inactiva (cuenta %s)", administrador.codigo)
         raise CuentaInactiva()
-    if registro is not None:
-        registro.delete()  # inicio correcto: los fallos anteriores ya no cuentan
+    if any(registros.values()):
+        _borrar_fallos(correo)  # inicio correcto: los fallos anteriores ya no cuentan
     administrador.last_login = timezone.now()
     administrador.save(update_fields=["last_login"])
     seguridad.info("Inicio de sesión (cuenta %s)", administrador.codigo)
@@ -297,8 +333,8 @@ def restablecer_contrasena(token_restablecimiento, nueva_contrasena):
     administrador.set_password(nueva_contrasena)
     administrador.version_sesion += 1  # cierra las sesiones abiertas con la contraseña anterior
     administrador.save(update_fields=["password", "version_sesion"])
-    # Con la contraseña nueva se levanta un bloqueo por intentos fallidos
-    IntentoInicioSesion.objects.filter(correo=administrador.correo).delete()
+    # Con la contraseña nueva se levanta cualquier bloqueo por intentos fallidos (desde una IP o en todas)
+    _borrar_fallos(administrador.correo)
     if activacion:
         bitacora.registrar(TipoEvento.ACTIVACION_CUENTA, administrador, administrador.codigo, "pendiente", "activo")
         seguridad.info("Cuenta activada con su código (cuenta %s)", administrador.codigo)

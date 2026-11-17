@@ -140,23 +140,35 @@ class CodigoRecuperacion(models.Model):
 
 class IntentoInicioSesion(models.Model):
     """
-    Intentos fallidos de inicio de sesión por correo. Colección: intentos_inicio_sesion.
+    Intentos fallidos de inicio de sesión. Colección: intentos_inicio_sesion. Cada correo puede tener dos registros:
 
-    Se registra también para correos sin cuenta: así el bloqueo se comporta igual exista o no la cuenta
-    y no sirve para averiguar qué correos están registrados. Al iniciar sesión bien se borra.
+    - Correo + IP: tras BLOQUEO_INTENTOS fallos seguidos desde esa IP, ese correo no puede entrar desde ella durante
+      BLOQUEO_MINUTOS. Quien prueba contraseñas desde su conexión no bloquea al dueño de la cuenta en la suya.
+    - Correo en todas las IP (ip vacía): tope BLOQUEO_INTENTOS_CUENTA, para quien va cambiando de IP.
+
+    Se registra también para correos sin cuenta: así el bloqueo se comporta igual exista o no la cuenta y no sirve
+    para averiguar qué correos están registrados. Al iniciar sesión bien o cambiar la contraseña se borran.
+    MongoDB borra solo los registros vencidos: índice TTL sobre "expira" (migración 0010).
     """
 
-    correo = models.EmailField(unique=True)
+    TODAS_LAS_IP = ""
+
+    correo = models.EmailField()
+    ip = models.CharField(max_length=45, blank=True)  # IPv4 o IPv6; vacía = el tope en todas las IP
     fallidos = models.PositiveSmallIntegerField(default=0)
     fecha_ultimo_fallo = models.DateTimeField(null=True, blank=True)
     bloqueado_hasta = models.DateTimeField(null=True, blank=True)
+    # Desde aquí el registro ya no cuenta para nada: el último fallo salió de la ventana y el bloqueo terminó
+    expira = models.DateTimeField()
 
     objects = models.Manager()
 
     class Meta:
         db_table = "intentos_inicio_sesion"
+        constraints = [models.UniqueConstraint(fields=["correo", "ip"], name="intento_correo_ip")]
         verbose_name = "intento de inicio de sesión"
         verbose_name_plural = "intentos de inicio de sesión"
 
     def __str__(self):
-        return f"{self.correo} ({self.fallidos} fallidos)"
+        desde = self.ip or "todas las IP"
+        return f"{self.correo} desde {desde} ({self.fallidos} fallidos)"

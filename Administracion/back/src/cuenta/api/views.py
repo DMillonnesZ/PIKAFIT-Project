@@ -3,9 +3,10 @@ from django.conf import settings
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from core.red import ip_cliente
+from cuenta.api.limites import LimitePorIp
 from cuenta.aplicacion import services
 from cuenta.api.serializers import (
     AdministradorSerializer,
@@ -54,12 +55,12 @@ class SesionView(APIView):
     def get_throttles(self):
         # Solo el inicio de sesión tiene límite; consultar o cerrar la sesión no
         if self.request.method == "POST":
-            return [ScopedRateThrottle()]
+            return [LimitePorIp()]
         return []
 
     def post(self, request):
         datos = _validar(IniciarSesionSerializer, request)
-        resultado = services.iniciar_sesion(datos["correo"], datos["contrasena"])
+        resultado = services.iniciar_sesion(datos["correo"], datos["contrasena"], ip_cliente(request))
         respuesta = {
             "token_acceso": resultado["token_acceso"],
             "token_renovacion": resultado["token_renovacion"],
@@ -101,7 +102,7 @@ class RecuperacionContrasenaView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     # Evita el envío masivo de correos desde una misma IP
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [LimitePorIp]
     throttle_scope = "recuperacion"
 
     def post(self, request):
@@ -116,7 +117,7 @@ class VerificacionCodigoView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     # Frena la prueba masiva de códigos desde una misma IP (cada código además admite pocos intentos)
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [LimitePorIp]
     throttle_scope = "verificacion"
 
     def post(self, request):

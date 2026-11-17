@@ -146,10 +146,13 @@ PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 # Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
 ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
 
-# Bloqueo temporal por cuenta (además del límite de solicitudes por IP de REST_FRAMEWORK): tras BLOQUEO_INTENTOS
-# fallos seguidos con el mismo correo, ese correo no puede entrar durante BLOQUEO_MINUTOS aunque acierte.
-# Es una regla de seguridad del sistema, no un parámetro editable desde el panel.
+# Bloqueo temporal por correo (además del límite de solicitudes por IP de REST_FRAMEWORK), igual en la app del socio:
+# - BLOQUEO_INTENTOS fallos seguidos con el mismo correo desde una misma IP: ese correo no puede entrar desde esa IP
+#   durante BLOQUEO_MINUTOS aunque acierte. Desde otra IP el dueño de la cuenta sigue entrando.
+# - BLOQUEO_INTENTOS_CUENTA fallos con el mismo correo sumando todas las IP: se bloquea en todas (quien cambia de IP).
+# Cambiar la contraseña con el código levanta los dos. Son reglas de seguridad, no parámetros del panel.
 BLOQUEO_INTENTOS = int(os.environ.get("BLOQUEO_INTENTOS", "5"))
+BLOQUEO_INTENTOS_CUENTA = int(os.environ.get("BLOQUEO_INTENTOS_CUENTA", "20"))
 BLOQUEO_MINUTOS = int(os.environ.get("BLOQUEO_MINUTOS", "15"))
 
 

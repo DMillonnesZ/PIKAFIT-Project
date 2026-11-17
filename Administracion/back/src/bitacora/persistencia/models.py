@@ -114,3 +114,54 @@ class RegistroBitacora(models.Model):
 
     def delete(self, *args, **kwargs):
         raise BitacoraInalterable("Los registros de la bitácora no se pueden eliminar.")
+
+
+# Eventos de seguridad (fuerza bruta) del panel y de la app del socio. Colección: eventos_seguridad.
+class TipoEventoSeguridad(models.TextChoices):
+    BLOQUEO_CORREO_IP = "bloqueo_correo_ip", "Correo bloqueado desde una IP"
+    BLOQUEO_CORREO = "bloqueo_correo", "Correo bloqueado en todas las IP"
+    LIMITE_SOLICITUDES = "limite_solicitudes", "Límite de solicitudes por IP superado"
+
+
+class OrigenEvento(models.TextChoices):
+    PANEL = "panel", "Panel de administración"
+    APP = "app", "App del socio"
+
+
+DIAS_EVENTOS_SEGURIDAD = 90  # MongoDB los borra solo pasado este tiempo (índice TTL sobre "fecha")
+
+
+class EventoSeguridad(models.Model):
+    """
+    Lo escriben los dos backs (contrato en bitacora/persistencia/esquemas.py) para detectar ataques de fuerza bruta:
+    bloqueos temporales de un correo y límites por IP superados (uno por IP y zona en cada ventana, no uno por
+    petición). Nunca guarda contraseñas, códigos ni el correo completo. Solo se agregan registros.
+    """
+
+    fecha = models.DateTimeField(default=timezone.now)
+    origen = models.CharField(max_length=10, choices=OrigenEvento.choices)
+    tipo = models.CharField(max_length=30, choices=TipoEventoSeguridad.choices)
+    ip = models.CharField(max_length=45)
+    correo = models.CharField(max_length=254, blank=True)  # enmascarado: ad***@pikafit.pe
+    # Endpoint limitado: inicio_sesion, verificacion, recuperacion o renovacion (solo en limite_solicitudes)
+    zona = models.CharField(max_length=30, blank=True)
+    id_solicitud = models.CharField(max_length=20, blank=True)  # enlaza el evento con el log de esa petición
+
+    objects = models.Manager()
+
+    class Meta:
+        db_table = "eventos_seguridad"
+        ordering = ["-fecha"]
+        verbose_name = "evento de seguridad"
+        verbose_name_plural = "eventos de seguridad"
+
+    def __str__(self):
+        return f"{self.fecha:%Y-%m-%d %H:%M} {self.origen} {self.tipo} {self.ip}"
+
+    def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise BitacoraInalterable("Los eventos de seguridad no se pueden editar.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise BitacoraInalterable("Los eventos de seguridad no se pueden eliminar.")

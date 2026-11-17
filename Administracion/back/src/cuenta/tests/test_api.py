@@ -15,10 +15,12 @@ from unittest import mock
 
 from django.core import mail
 from django.core.cache import cache
+from django.db import connection
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from cuenta.persistencia.models import CodigoRecuperacion
+from bitacora.persistencia.models import EventoSeguridad
+from cuenta.persistencia.models import CodigoRecuperacion, IntentoInicioSesion
 
 from cuenta.tests import datos
 
@@ -72,8 +74,9 @@ class PruebaApi(APITestCase):
         """Buzón de pruebas: Django crea mail.outbox al empezar y lo vacía antes de cada prueba."""
         return getattr(mail, "outbox", [])
 
-    def iniciar_sesion(self, correo=datos.CORREO_GIMNASIO, contrasena=datos.CONTRASENA_VALIDA):
-        return self.post(datos.URL_SESION, {"correo": correo, "contrasena": contrasena})
+    def iniciar_sesion(self, correo=datos.CORREO_GIMNASIO, contrasena=datos.CONTRASENA_VALIDA, ip="127.0.0.1"):
+        return self.cliente.post(datos.URL_SESION, {"correo": correo, "contrasena": contrasena}, format="json",
+                                 REMOTE_ADDR=ip)
 
     def assertError(self, respuesta, estado, codigo) -> Any:
         """Comprueba el código HTTP, el formato común de error y el código de negocio."""
@@ -129,12 +132,53 @@ class InicioSesionApiTests(PruebaApi):
             self.iniciar_sesion(contrasena="otra")
         self.assertEqual(self.iniciar_sesion(correo=datos.CORREO_CLINICA).status_code, 200)
 
+    def test_el_bloqueo_por_ip_no_impide_entrar_al_dueno_desde_otra_ip(self):
+        for _ in range(5):
+            self.iniciar_sesion(contrasena="otra", ip="203.0.113.5")  # alguien prueba contraseñas desde su conexión
+        self.assertError(self.iniciar_sesion(ip="203.0.113.5"), 429, "INTENTOS_AGOTADOS")
+        self.assertEqual(self.iniciar_sesion(ip="198.51.100.9").status_code, 200)  # el dueño, desde su casa
+
+    def test_el_bloqueo_queda_en_eventos_de_seguridad_sin_el_correo_completo(self):
+        for _ in range(5):
+            self.iniciar_sesion(contrasena="otra", ip="203.0.113.5")
+        evento = EventoSeguridad.objects.get()
+        self.assertEqual((evento.origen, evento.tipo, evento.ip), ("panel", "bloqueo_correo_ip", "203.0.113.5"))
+        self.assertEqual(evento.correo, "ad***@pikafit.pe")
+        self.assertTrue(evento.id_solicitud)
+
+    @override_settings(BLOQUEO_INTENTOS_CUENTA=6)
+    def test_cambiar_de_ip_no_evade_el_tope_del_correo(self):
+        for numero in range(6):
+            self.iniciar_sesion(contrasena="otra", ip=f"203.0.113.{numero}")
+        self.assertError(self.iniciar_sesion(ip="198.51.100.9"), 429, "INTENTOS_AGOTADOS")
+        self.assertTrue(EventoSeguridad.objects.filter(tipo="bloqueo_correo").exists())
+
+    def test_correo_no_registrado_se_bloquea_igual(self):
+        for _ in range(5):
+            self.assertError(self.iniciar_sesion(correo=datos.CORREO_NO_REGISTRADO, contrasena="otra"), 401,
+                             "CREDENCIALES_INVALIDAS")
+        self.assertError(self.iniciar_sesion(correo=datos.CORREO_NO_REGISTRADO), 429, "INTENTOS_AGOTADOS")
+
+    def test_los_intentos_vencen_solos_en_mongodb(self):
+        self.iniciar_sesion(contrasena="otra")
+        self.assertIsNotNone(IntentoInicioSesion.objects.get(ip="127.0.0.1").expira)
+        ttl = connection.database["intentos_inicio_sesion"].index_information()["intento_caduca"]
+        self.assertEqual(ttl["expireAfterSeconds"], 0)
+        ttl = connection.database["eventos_seguridad"].index_information()["evento_seguridad_caduca"]
+        self.assertEqual(ttl["expireAfterSeconds"], 90 * 24 * 3600)
+
     def test_limite_de_intentos_por_ip(self):
         for _ in range(10):
             self.iniciar_sesion(contrasena="otra")
         respuesta = self.iniciar_sesion()
         self.assertError(respuesta, 429, "DEMASIADAS_SOLICITUDES")
         self.assertIn("Retry-After", respuesta)
+
+    def test_superar_el_limite_por_ip_deja_un_solo_evento_por_ventana(self):
+        for _ in range(13):
+            self.iniciar_sesion(correo=datos.CORREO_NO_REGISTRADO, contrasena="otra")
+        eventos = EventoSeguridad.objects.filter(tipo="limite_solicitudes")
+        self.assertEqual([(e.zona, e.ip) for e in eventos], [("inicio_sesion", "127.0.0.1")])
 
     def test_cambiar_la_cabecera_x_forwarded_for_no_evade_el_limite_por_ip(self):
         """Sin proxy de confianza (PROXIES_CONFIABLES=0) la IP sale de la conexión, no de una cabecera falsificable."""

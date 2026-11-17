@@ -3,4 +3,7 @@ from bitacora.persistencia.models import (  # noqa: F401
     TipoEvento,
     BitacoraInalterable,
     RegistroBitacora,
+    TipoEventoSeguridad,
+    OrigenEvento,
+    EventoSeguridad,
 )
