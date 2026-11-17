@@ -39,11 +39,12 @@ public class ActivacionService {
     private final TokenService tokens;
     private final SesionService sesiones;
     private final PropiedadesCuenta propiedades;
+    private final BloqueoAcceso bloqueo;
     private final Clock reloj;
 
     ActivacionService(CuentaSocioRepository cuentas, CuentasPorCorreo porCorreo, SocioConsulta socios, Codigos codigos,
                       PasswordEncoder contrasenas, TokenService tokens, SesionService sesiones,
-                      PropiedadesCuenta propiedades, Clock reloj) {
+                      PropiedadesCuenta propiedades, BloqueoAcceso bloqueo, Clock reloj) {
         this.cuentas = cuentas;
         this.porCorreo = porCorreo;
         this.socios = socios;
@@ -52,6 +53,7 @@ public class ActivacionService {
         this.tokens = tokens;
         this.sesiones = sesiones;
         this.propiedades = propiedades;
+        this.bloqueo = bloqueo;
         this.reloj = reloj;
     }
 
@@ -102,6 +104,7 @@ public class ActivacionService {
             throw new DatosInvalidosException(errores);
         }
         cuenta.activar(contrasenas.encode(contrasena), propiedades.versionTerminos(), ahora);
+        bloqueo.levantar(socio.correo());  // con la contraseña nueva se levanta cualquier bloqueo
         cuenta.accesoCorrecto(ahora);
         return sesiones.abrir(cuentas.guardar(cuenta));
     }

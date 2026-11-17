@@ -5,9 +5,10 @@
  *   - Panel (Django, ADMIN_DB_USER): dueño de casi todas las colecciones y de su estructura (migraciones, índices
  *     y validación $jsonSchema). Solo lee cuentas_socio (estado de la cuenta de la app) y no tiene acceso a los
  *     resultados médicos.
- *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio y resultados_medicos;
- *     atiende solicitudes_codigo_socio y actualiza el perfil en socios; todo lo demás solo lo lee. Aplica la
- *     validación $jsonSchema de sus colecciones. No puede crear, borrar ni cambiar la estructura de las del panel.
+ *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio, intentos_acceso_socio
+ *     y resultados_medicos; atiende solicitudes_codigo_socio, actualiza el perfil en socios y agrega sus eventos en
+ *     eventos_seguridad; todo lo demás solo lo lee. Aplica la validación $jsonSchema de sus colecciones. No puede
+ *     crear, borrar ni cambiar la estructura de las del panel.
  *
  * Se ejecuta solo al crear la base (docker-entrypoint-initdb.d). Se puede volver a ejecutar sin romper nada para
  * aplicar los cambios en una base que ya existe (actualiza roles, permisos y contraseñas del .env):
@@ -33,15 +34,19 @@ const DEL_PANEL = [
     // Gimnasio
     'sedes', 'clinicas', 'planes', 'socios', 'membresias', 'solicitudes_codigo_socio',
     'maquinas', 'opciones_maquina', 'comunicados',
-    // Configuración, auditoría y reportes
-    'parametros', 'bitacora', 'reportes_generados',
+    // Configuración, auditoría (también eventos_seguridad: bloqueos y límites por IP de los dos backs) y reportes
+    'parametros', 'bitacora', 'eventos_seguridad', 'reportes_generados',
 ];
 
 /** Colecciones de la app del socio (solo las escribe Spring Boot). */
-const DE_LA_APP = ['cuentas_socio', 'sesiones_socio', 'resultados_medicos.files', 'resultados_medicos.chunks'];
+const DE_LA_APP = ['cuentas_socio', 'sesiones_socio', 'intentos_acceso_socio', 'resultados_medicos.files',
+    'resultados_medicos.chunks'];
 
 /** Del panel que la app también modifica: atiende las solicitudes de código y el socio edita su perfil. */
 const LA_APP_ACTUALIZA = ['socios', 'solicitudes_codigo_socio'];
+
+/** Del panel donde la app solo agrega documentos (no lee, no edita ni borra). */
+const LA_APP_AGREGA = ['eventos_seguridad'];
 
 /** Del panel que la app solo lee. */
 const LA_APP_LEE = ['sedes', 'clinicas', 'parametros', 'planes', 'membresias', 'maquinas', 'opciones_maquina',
@@ -79,6 +84,7 @@ const ROLES = {
         // collMod: aplica al arrancar la validación ($jsonSchema) de sus propias colecciones
         ...sobre(DE_LA_APP, [...DATOS, ...INDICES, 'collMod']),
         ...sobre(LA_APP_ACTUALIZA, ['find', 'update']),
+        ...sobre(LA_APP_AGREGA, ['insert']),
         ...sobre(LA_APP_LEE, ['find']),
     ],
 };

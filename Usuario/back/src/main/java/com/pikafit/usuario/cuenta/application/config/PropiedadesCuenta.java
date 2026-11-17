@@ -9,6 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * mismos del panel: código de activación de 24 horas, de recuperación de 10 minutos, 5 intentos y bloqueo de
  * 15 minutos.
  *
+ * @param intentosAcceso       fallos seguidos con un correo desde una misma IP antes de bloquearlo desde esa IP
+ * @param intentosAccesoCuenta fallos con un correo sumando todas las IP antes de bloquearlo en todas
  * @param googleClientIds IDs de cliente OAuth de Google aceptados (Android y web); vacío desactiva Google
  */
 @ConfigurationProperties("app.cuenta")
@@ -17,6 +19,7 @@ public record PropiedadesCuenta(
         Duration vigenciaRecuperacion,
         int intentosCodigo,
         int intentosAcceso,
+        int intentosAccesoCuenta,
         Duration bloqueo,
         Duration esperaReenvio,
         int versionTerminos,

@@ -1,12 +1,12 @@
 package com.pikafit.usuario.cuenta.application.service;
 
-import com.pikafit.usuario.cuenta.application.config.PropiedadesCuenta;
 import com.pikafit.usuario.cuenta.application.dto.SesionEmitida;
 import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
 import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
 import com.pikafit.usuario.cuenta.domain.model.CuentaSocio;
 import com.pikafit.usuario.cuenta.domain.repository.CuentaSocioRepository;
 import com.pikafit.usuario.shared.exception.CuentaInactivaException;
+import com.pikafit.usuario.shared.security.EventosSeguridad;
 import com.pikafit.usuario.socio.api.SocioConsulta;
 import java.time.Clock;
 import java.time.Instant;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Inicio de sesión con correo y contraseña, o con Google cuando la cuenta ya está activada. Tras varios intentos
- * fallidos la cuenta se bloquea unos minutos.
+ * fallidos el correo se bloquea unos minutos desde esa IP, o en todas si los fallos vienen de muchas (BloqueoAcceso).
  */
 @Service
 public class AccesoService {
@@ -31,49 +31,49 @@ public class AccesoService {
     private final PasswordEncoder contrasenas;
     private final SesionService sesiones;
     private final VerificadorGoogle google;
-    private final PropiedadesCuenta propiedades;
+    private final BloqueoAcceso bloqueo;
     private final Clock reloj;
     // Hash de relleno: si el correo no existe se compara igual, para tardar lo mismo y no revelar nada
     private final String hashRelleno;
 
     AccesoService(CuentaSocioRepository cuentas, CuentasPorCorreo porCorreo, SocioConsulta socios, PasswordEncoder contrasenas,
-                  SesionService sesiones, VerificadorGoogle google, PropiedadesCuenta propiedades, Clock reloj) {
+                  SesionService sesiones, VerificadorGoogle google, BloqueoAcceso bloqueo, Clock reloj) {
         this.cuentas = cuentas;
         this.porCorreo = porCorreo;
         this.socios = socios;
         this.contrasenas = contrasenas;
         this.sesiones = sesiones;
         this.google = google;
-        this.propiedades = propiedades;
+        this.bloqueo = bloqueo;
         this.reloj = reloj;
         this.hashRelleno = contrasenas.encode("relleno-para-correos-inexistentes");
     }
 
-    public SesionEmitida entrar(String correo, String contrasena) {
+    /**
+     * Correo y contraseña. Correo sin cuenta, cuenta sin activar y contraseña equivocada responden lo mismo y tardan
+     * lo mismo (CREDENCIALES_INVALIDAS) y suman al bloqueo temporal: la respuesta no revela qué correos existen.
+     *
+     * @param ip la del cliente (detrás de Nginx, la real con USUARIO_CABECERAS_PROXY=native)
+     */
+    public SesionEmitida entrar(String correo, String contrasena, String ip) {
         Instant ahora = Instant.now(reloj);
-        Optional<CuentaSocio> encontrada = porCorreo.buscar(correo);
+        String clave = CuentasPorCorreo.normalizar(correo);
+        BloqueoAcceso.Registros registros = bloqueo.comprobar(clave, ip, ahora);
+        Optional<CuentaSocio> encontrada = porCorreo.buscar(clave).filter(CuentaSocio::activa);
         if (encontrada.isEmpty()) {
+            // Sin cuenta activa no hay contraseña: se compara con una de relleno para tardar lo mismo
             contrasenas.matches(contrasena == null ? "" : contrasena, hashRelleno);
-            throw new ErroresCuenta.CredencialesInvalidas();
+            SEGURIDAD.info("Inicio de sesión fallido: correo sin cuenta activa en la app ({})",
+                    EventosSeguridad.enmascarar(clave));
+            throw bloqueo.fallo(registros, ahora);
         }
         CuentaSocio cuenta = encontrada.get();
-        if (!cuenta.activa()) {
-            throw new ErroresCuenta.CuentaNoActivada();
-        }
-        if (cuenta.bloqueada(ahora)) {
-            SEGURIDAD.warn("Inicio de sesión rechazado: cuenta bloqueada temporalmente (cuenta {})", cuenta.getId());
-            throw bloqueada();
-        }
         if (!contrasenas.matches(contrasena, cuenta.getContrasenaHash())) {
-            cuenta.accesoFallido(propiedades.intentosAcceso(), propiedades.bloqueo(), ahora);
-            cuentas.guardar(cuenta);
-            if (cuenta.bloqueada(ahora)) {
-                SEGURIDAD.warn("Cuenta {} bloqueada {} minutos por {} intentos fallidos seguidos", cuenta.getId(),
-                        propiedades.bloqueo().toMinutes(), propiedades.intentosAcceso());
-                throw bloqueada();
-            }
             SEGURIDAD.info("Inicio de sesión fallido: contraseña incorrecta (cuenta {})", cuenta.getId());
-            throw new ErroresCuenta.CredencialesInvalidas();
+            throw bloqueo.fallo(registros, ahora);
+        }
+        if (registros.hayFallos()) {
+            bloqueo.levantar(clave);
         }
         return abrir(cuenta, ahora);
     }
@@ -103,11 +103,5 @@ public class AccesoService {
         }
         cuenta.accesoCorrecto(ahora);
         return sesiones.abrir(cuentas.guardar(cuenta));
-    }
-
-    private static ErroresCuenta.IntentosAgotados bloqueada() {
-        return new ErroresCuenta.IntentosAgotados(
-                "Por seguridad bloqueamos el acceso unos minutos. Espera e inténtalo de nuevo, o restablece tu "
-                + "contraseña.");
     }
 }

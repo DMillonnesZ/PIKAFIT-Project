@@ -1,0 +1,13 @@
+{
+  "bsonType": "object",
+  "title": "Intentos fallidos de inicio de sesión en la app por correo + IP, o por correo en todas las IP (ip vacía)",
+  "required": ["correo", "ip", "fallidos", "expira"],
+  "properties": {
+    "correo": { "bsonType": "string", "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$" },
+    "ip": { "bsonType": "string", "maxLength": 45 },
+    "fallidos": { "bsonType": ["int", "long"], "minimum": 0 },
+    "ultimo_fallo": { "bsonType": "date" },
+    "bloqueado_hasta": { "bsonType": "date" },
+    "expira": { "bsonType": "date" }
+  }
+}

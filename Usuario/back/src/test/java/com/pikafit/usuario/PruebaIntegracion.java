@@ -52,7 +52,7 @@ public abstract class PruebaIntegracion {
     private static final String[] COLECCIONES = {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
         "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
-        "opciones_maquina", "comunicados"};
+        "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -185,6 +185,15 @@ public abstract class PruebaIntegracion {
     // HTTP
     protected MvcResult post(String ruta, String json) throws Exception {
         return ejecutar(MockMvcRequestBuilders.post(ruta).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** POST desde otra IP del cliente (por defecto MockMvc usa 127.0.0.1). */
+    protected MvcResult postDesde(String ip, String ruta, String json) throws Exception {
+        return ejecutar(MockMvcRequestBuilders.post(ruta).contentType(MediaType.APPLICATION_JSON).content(json)
+                .with(peticion -> {
+                    peticion.setRemoteAddr(ip);
+                    return peticion;
+                }));
     }
 
     protected MvcResult post(String ruta, String json, String token) throws Exception {

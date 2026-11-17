@@ -56,6 +56,11 @@ class CuentaSocioTests extends PruebaIntegracion {
         return post("/api/v1/auth/sesion", "{\"correo\":\"" + CORREO + "\",\"contrasena\":\"" + contrasena + "\"}");
     }
 
+    private MvcResult entrarDesde(String ip, String contrasena) throws Exception {
+        return postDesde(ip, "/api/v1/auth/sesion",
+                "{\"correo\":\"" + CORREO + "\",\"contrasena\":\"" + contrasena + "\"}");
+    }
+
     private Document cuenta() {
         return mongo.getCollection("cuentas_socio").find(new Document("socio_id", socioId)).first();
     }
@@ -186,11 +191,11 @@ class CuentaSocioTests extends PruebaIntegracion {
     class Acceso {
 
         @Test
-        void conContrasenaSoloDespuesDeActivar() throws Exception {
+        void sinActivarRespondeIgualQueUnaContrasenaEquivocada() throws Exception {
             solicitudes.atenderPendientes();
             MvcResult respuesta = entrar(CONTRASENA);
-            assertThat(estado(respuesta)).isEqualTo(409);
-            assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("CUENTA_NO_ACTIVADA");
+            assertThat(estado(respuesta)).isEqualTo(401);  // no revela que el correo tiene una cuenta por activar
+            assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("CREDENCIALES_INVALIDAS");
             activar();
             assertThat(estado(entrar(CONTRASENA))).isEqualTo(200);
             respuesta = entrar("otra-clave-123");
@@ -216,6 +221,55 @@ class CuentaSocioTests extends PruebaIntegracion {
             MvcResult respuesta = entrar(CONTRASENA);
             assertThat(estado(respuesta)).isEqualTo(429);
             assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("INTENTOS_AGOTADOS");
+        }
+
+        @Test
+        void unCorreoNoRegistradoSeBloqueaIgual() throws Exception {
+            String cuerpo = "{\"correo\":\"nadie@gmail.com\",\"contrasena\":\"" + CONTRASENA + "\"}";
+            for (int i = 0; i < 4; i++) {
+                assertThat(estado(post("/api/v1/auth/sesion", cuerpo))).isEqualTo(401);
+            }
+            assertThat((String) leer(post("/api/v1/auth/sesion", cuerpo), "$.codigo")).isEqualTo("INTENTOS_AGOTADOS");
+        }
+
+        @Test
+        void elBloqueoDesdeUnaIpNoDejaAfueraAlDuenoEnOtra() throws Exception {
+            activar();
+            for (int i = 0; i < 5; i++) {
+                entrarDesde("203.0.113.5", "clave-equivocada-1");  // alguien prueba contraseñas desde su conexión
+            }
+            assertThat(estado(entrarDesde("203.0.113.5", CONTRASENA))).isEqualTo(429);
+            assertThat(estado(entrarDesde("198.51.100.9", CONTRASENA))).isEqualTo(200);  // el dueño, desde su casa
+            Document evento = mongo.getCollection("eventos_seguridad").find().first();
+            assertThat(evento.getString("origen")).isEqualTo("app");
+            assertThat(evento.getString("tipo")).isEqualTo("bloqueo_correo_ip");
+            assertThat(evento.getString("ip")).isEqualTo("203.0.113.5");
+            assertThat(evento.getString("correo")).isEqualTo("an***@gmail.com");
+        }
+
+        @Test
+        void cambiarDeIpNoEvadeElTopeDelCorreo() throws Exception {
+            activar();
+            for (int ip = 0; ip < 4; ip++) {
+                for (int i = 0; i < 5; i++) {
+                    entrarDesde("203.0.113." + ip, "clave-equivocada-1");
+                }
+            }
+            assertThat(estado(entrarDesde("198.51.100.9", CONTRASENA))).isEqualTo(429);
+            assertThat(mongo.getCollection("eventos_seguridad").countDocuments(new Document("tipo", "bloqueo_correo")))
+                    .isEqualTo(1);
+        }
+
+        @Test
+        void losIntentosVencenSolosEnMongo() throws Exception {
+            entrar("clave-equivocada-1");
+            Document intento = mongo.getCollection("intentos_acceso_socio").find(new Document("ip", "127.0.0.1"))
+                    .first();
+            assertThat(intento.getDate("expira")).isAfter(new Date());
+            Document ttl = mongo.getCollection("intentos_acceso_socio").listIndexes().into(new java.util.ArrayList<>())
+                    .stream().filter(indice -> "intento_caduca".equals(indice.getString("name"))).findFirst()
+                    .orElseThrow();
+            assertThat(((Number) ttl.get("expireAfterSeconds")).longValue()).isZero();
         }
 
         @Test
@@ -314,6 +368,22 @@ class CuentaSocioTests extends PruebaIntegracion {
             // La autorización ya se usó
             assertThat(estado(post("/api/v1/auth/recuperacion/contrasena",
                     "{\"autorizacion\":\"" + autorizacion + "\",\"contrasena\":\"Otra-Clave-2028\"}"))).isEqualTo(400);
+        }
+
+        @Test
+        void restablecerLaContrasenaLevantaElBloqueo() throws Exception {
+            activar();
+            for (int i = 0; i < 5; i++) {
+                entrar("clave-equivocada-1");
+            }
+            assertThat(estado(entrar(CONTRASENA))).isEqualTo(429);
+            post("/api/v1/auth/recuperacion", "{\"correo\":\"" + CORREO + "\"}");
+            String autorizacion = leer(post("/api/v1/auth/recuperacion/verificacion",
+                    "{\"correo\":\"" + CORREO + "\",\"codigo\":\"" + correos.ultimo(CORREO).orElseThrow().codigo()
+                            + "\"}"), "$.autorizacion");
+            post("/api/v1/auth/recuperacion/contrasena",
+                    "{\"autorizacion\":\"" + autorizacion + "\",\"contrasena\":\"Nueva-Clave-2027\"}");
+            assertThat(estado(entrar("Nueva-Clave-2027"))).isEqualTo(200);
         }
 
         @Test

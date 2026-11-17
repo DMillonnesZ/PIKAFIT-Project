@@ -52,8 +52,9 @@ services:
       LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
       # Proxies de confianza delante de la API (0 en local, 1 detrás de Nginx): de ellos sale la IP real
       PROXIES_CONFIABLES: ${PROXIES_CONFIABLES:-0}
-      # --- Bloqueo temporal por cuenta tras fallos seguidos de inicio de sesión
+      # --- Bloqueo temporal por correo tras fallos de inicio de sesión (desde una IP y sumando todas las IP)
       BLOQUEO_INTENTOS: ${BLOQUEO_INTENTOS:-5}
+      BLOQUEO_INTENTOS_CUENTA: ${BLOQUEO_INTENTOS_CUENTA:-20}
       BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
       # --- Correo (EMAIL_HOST..EMAIL_USE_TLS solo se usan con EMAIL_MODO=smtp)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
@@ -96,11 +97,12 @@ services:
       # --- Fotos de clínicas y sedes: las guarda y las sirve el panel. Por defecto ADMIN_API_URL; para el emulador
       # de Android: USUARIO_ARCHIVOS_URL=http://10.0.2.2:8000 en el .env (sin tocar ADMIN_API_URL, que usa el panel)
       USUARIO_ARCHIVOS_URL: ${USUARIO_ARCHIVOS_URL:-${ADMIN_API_URL:-http://localhost:8000}}
-      # --- Límites por IP y bloqueo por cuenta (los mismos valores que el panel)
+      # --- Límites por IP y bloqueo por correo (los mismos valores que el panel)
       LIMITE_INICIO_SESION: ${LIMITE_INICIO_SESION:?Límite de intentos de inicio de sesión}
       LIMITE_RECUPERACION: ${LIMITE_RECUPERACION:?Límite de solicitudes de código de recuperación}
       LIMITE_VERIFICACION: ${LIMITE_VERIFICACION:?Límite de intentos de verificación del código}
       BLOQUEO_INTENTOS: ${BLOQUEO_INTENTOS:-5}
+      BLOQUEO_INTENTOS_CUENTA: ${BLOQUEO_INTENTOS_CUENTA:-20}
       BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
       # none en local · native detrás de Nginx (toma la IP real de X-Forwarded-For)
       USUARIO_CABECERAS_PROXY: ${USUARIO_CABECERAS_PROXY:-none}

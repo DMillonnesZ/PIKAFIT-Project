@@ -9,6 +9,7 @@ import com.pikafit.usuario.cuenta.infrastructure.web.dto.response.AuthResponses;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,8 +55,9 @@ public class AuthController {
 
     @Operation(summary = "Entrar con correo y contraseña")
     @PostMapping("/sesion")
-    AuthResponses.Sesion entrar(@Valid @RequestBody AuthRequests.Acceso peticion) {
-        return AuthResponses.Sesion.de(acceso.entrar(peticion.correo(), peticion.contrasena()));
+    AuthResponses.Sesion entrar(@Valid @RequestBody AuthRequests.Acceso peticion, HttpServletRequest http) {
+        // Detrás de Nginx, getRemoteAddr ya es la IP real del cliente (USUARIO_CABECERAS_PROXY=native)
+        return AuthResponses.Sesion.de(acceso.entrar(peticion.correo(), peticion.contrasena(), http.getRemoteAddr()));
     }
 
     @Operation(summary = "Entrar con Google (solo cuentas ya activadas, mismo correo)")

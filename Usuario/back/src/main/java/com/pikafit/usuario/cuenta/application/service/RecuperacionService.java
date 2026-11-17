@@ -38,11 +38,12 @@ public class RecuperacionService {
     private final SesionService sesiones;
     private final EnvioCorreo correos;
     private final PropiedadesCuenta propiedades;
+    private final BloqueoAcceso bloqueo;
     private final Clock reloj;
 
     RecuperacionService(CuentaSocioRepository cuentas, CuentasPorCorreo porCorreo, SocioConsulta socios, Codigos codigos,
                         PasswordEncoder contrasenas, TokenService tokens, SesionService sesiones, EnvioCorreo correos,
-                        PropiedadesCuenta propiedades, Clock reloj) {
+                        PropiedadesCuenta propiedades, BloqueoAcceso bloqueo, Clock reloj) {
         this.cuentas = cuentas;
         this.porCorreo = porCorreo;
         this.socios = socios;
@@ -52,6 +53,7 @@ public class RecuperacionService {
         this.sesiones = sesiones;
         this.correos = correos;
         this.propiedades = propiedades;
+        this.bloqueo = bloqueo;
         this.reloj = reloj;
     }
 
@@ -112,6 +114,7 @@ public class RecuperacionService {
             throw new DatosInvalidosException(Map.of("contrasena", problemas));
         }
         cuenta.cambiarContrasena(contrasenas.encode(contrasena), ahora);
+        bloqueo.levantar(socio.correo());  // con la contraseña nueva se levanta cualquier bloqueo
         cuentas.guardar(cuenta);
         sesiones.cerrarTodas(cuenta.getId());
     }

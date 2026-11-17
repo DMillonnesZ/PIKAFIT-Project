@@ -15,8 +15,9 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
  * Rate limiting por IP en las rutas públicas de la cuenta (entrar, verificar códigos, pedir recuperación, renovar):
- * frena la fuerza bruta antes de llegar a la base. Se combina con el bloqueo temporal por cuenta del servicio.
- * Al pasarse responde 429 DEMASIADAS_SOLICITUDES con la cabecera Retry-After.
+ * frena la fuerza bruta antes de llegar a la base. Se combina con el bloqueo temporal por correo del servicio.
+ * Al pasarse responde 429 DEMASIADAS_SOLICITUDES con la cabecera Retry-After y deja un evento en eventos_seguridad
+ * la primera vez en cada ventana (no uno por petición rechazada).
  */
 class FiltroLimiteDeSolicitudes extends OncePerRequestFilter {
 
@@ -24,28 +25,36 @@ class FiltroLimiteDeSolicitudes extends OncePerRequestFilter {
 
     private final LimitadorDeSolicitudes limitador;
     private final HandlerExceptionResolver resolutor;
-    private final Map<String, LimitadorDeSolicitudes.Limite> limitesPorRuta;
+    private final EventosSeguridad eventos;
+    private final Map<String, Zona> zonasPorRuta;
+
+    /** Zona con su límite: el mismo nombre que usa el panel en eventos_seguridad. */
+    private record Zona(String nombre, LimitadorDeSolicitudes.Limite limite) {
+    }
 
     FiltroLimiteDeSolicitudes(LimitadorDeSolicitudes limitador, HandlerExceptionResolver resolutor,
-                              PropiedadesLimites propiedades) {
+                              PropiedadesLimites propiedades, EventosSeguridad eventos) {
         this.limitador = limitador;
         this.resolutor = resolutor;
-        LimitadorDeSolicitudes.Limite inicio = LimitadorDeSolicitudes.Limite.de(propiedades.inicioSesion());
-        LimitadorDeSolicitudes.Limite verificacion = LimitadorDeSolicitudes.Limite.de(propiedades.verificacion());
-        this.limitesPorRuta = Map.of(
+        this.eventos = eventos;
+        Zona inicio = new Zona("inicio_sesion", LimitadorDeSolicitudes.Limite.de(propiedades.inicioSesion()));
+        Zona verificacion = new Zona("verificacion", LimitadorDeSolicitudes.Limite.de(propiedades.verificacion()));
+        this.zonasPorRuta = Map.of(
                 "/api/v1/auth/sesion", inicio,
                 "/api/v1/auth/sesion/google", inicio,
                 "/api/v1/auth/activacion/verificacion", verificacion,
                 "/api/v1/auth/activacion", verificacion,
                 "/api/v1/auth/recuperacion/verificacion", verificacion,
                 "/api/v1/auth/recuperacion/contrasena", verificacion,
-                "/api/v1/auth/recuperacion", LimitadorDeSolicitudes.Limite.de(propiedades.recuperacion()),
-                "/api/v1/auth/sesion/renovacion", LimitadorDeSolicitudes.Limite.de(propiedades.renovacion()));
+                "/api/v1/auth/recuperacion",
+                new Zona("recuperacion", LimitadorDeSolicitudes.Limite.de(propiedades.recuperacion())),
+                "/api/v1/auth/sesion/renovacion",
+                new Zona("renovacion", LimitadorDeSolicitudes.Limite.de(propiedades.renovacion())));
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest peticion) {
-        return !"POST".equals(peticion.getMethod()) || !limitesPorRuta.containsKey(peticion.getRequestURI());
+        return !"POST".equals(peticion.getMethod()) || !zonasPorRuta.containsKey(peticion.getRequestURI());
     }
 
     @Override
@@ -53,12 +62,16 @@ class FiltroLimiteDeSolicitudes extends OncePerRequestFilter {
             throws ServletException, IOException {
         String ruta = peticion.getRequestURI();
         String ip = peticion.getRemoteAddr();
-        Duration espera = limitador.consumir(ruta + "|" + ip, limitesPorRuta.get(ruta));
+        Zona zona = zonasPorRuta.get(ruta);
+        Duration espera = limitador.consumir(ruta + "|" + ip, zona.limite());
         if (espera.isZero()) {
             cadena.doFilter(peticion, respuesta);
             return;
         }
         SEGURIDAD.warn("Demasiadas solicitudes a {} desde {}: se rechaza por {} s", ruta, ip, espera.toSeconds() + 1);
+        if (limitador.primeraVez("evento|" + ruta + "|" + ip, espera)) {
+            eventos.limite(ip, zona.nombre());
+        }
         respuesta.setHeader("Retry-After", String.valueOf(espera.toSeconds() + 1));
         resolutor.resolveException(peticion, respuesta, null, new DemasiadasSolicitudesException());
     }

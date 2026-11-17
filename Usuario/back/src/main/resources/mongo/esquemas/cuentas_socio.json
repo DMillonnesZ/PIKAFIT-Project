@@ -1,7 +1,7 @@
 {
   "bsonType": "object",
   "title": "Cuenta del socio en la app (la escribe Spring Boot; el panel lee socio_id, estado, codigo y activada_en)",
-  "required": ["socio_id", "correo", "estado", "version_sesion", "intentos_fallidos", "fecha_creacion", "fecha_actualizacion"],
+  "required": ["socio_id", "correo", "estado", "version_sesion", "fecha_creacion", "fecha_actualizacion"],
   "properties": {
     "socio_id": { "bsonType": "objectId" },
     "correo": { "bsonType": "string", "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$" },
@@ -28,8 +28,6 @@
     },
     "google_sub": { "bsonType": "string" },
     "version_sesion": { "bsonType": ["int", "long"], "minimum": 0 },
-    "intentos_fallidos": { "bsonType": ["int", "long"], "minimum": 0 },
-    "bloqueada_hasta": { "bsonType": "date" },
     "activada_en": { "bsonType": "date" },
     "ultimo_acceso": { "bsonType": "date" },
     "fecha_creacion": { "bsonType": "date" },

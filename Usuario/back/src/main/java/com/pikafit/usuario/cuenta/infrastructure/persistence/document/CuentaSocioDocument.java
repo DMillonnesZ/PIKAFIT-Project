@@ -32,10 +32,6 @@ public class CuentaSocioDocument {
     private String googleSub;
     @Field("version_sesion")
     private int versionSesion;
-    @Field("intentos_fallidos")
-    private int intentosFallidos;
-    @Field("bloqueada_hasta")
-    private Instant bloqueadaHasta;
     @Field("activada_en")
     private Instant activadaEn;
     @Field("ultimo_acceso")
@@ -59,7 +55,7 @@ public class CuentaSocioDocument {
     @SuppressWarnings("java:S107")  // es el documento completo
     public CuentaSocioDocument(ObjectId id, ObjectId socioId, String correo, String estado, String contrasenaHash,
                                CodigoDocument codigo, TerminosDocument terminos, String googleSub, int versionSesion,
-                               int intentosFallidos, Instant bloqueadaHasta, Instant activadaEn, Instant ultimoAcceso,
+                               Instant activadaEn, Instant ultimoAcceso,
                                Instant fechaCreacion, Instant fechaActualizacion, Long revision) {
         this.id = id;
         this.socioId = socioId;
@@ -70,8 +66,6 @@ public class CuentaSocioDocument {
         this.terminos = terminos;
         this.googleSub = googleSub;
         this.versionSesion = versionSesion;
-        this.intentosFallidos = intentosFallidos;
-        this.bloqueadaHasta = bloqueadaHasta;
         this.activadaEn = activadaEn;
         this.ultimoAcceso = ultimoAcceso;
         this.fechaCreacion = fechaCreacion;
@@ -113,14 +107,6 @@ public class CuentaSocioDocument {
 
     public int getVersionSesion() {
         return versionSesion;
-    }
-
-    public int getIntentosFallidos() {
-        return intentosFallidos;
-    }
-
-    public Instant getBloqueadaHasta() {
-        return bloqueadaHasta;
     }
 
     public Instant getActivadaEn() {

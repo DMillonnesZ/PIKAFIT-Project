@@ -29,8 +29,8 @@ public final class CuentaDocumentMapper {
                 c == null ? null : CodigoVerificacion.restaurar(PropositoCodigo.valueOf(c.proposito()), c.hash(),
                         c.intentos(), c.enviadoEn(), c.venceEn()),
                 t == null ? null : new Terminos(t.version(), t.aceptadosEn()),
-                d.getGoogleSub(), d.getVersionSesion(), d.getIntentosFallidos(), d.getBloqueadaHasta(),
-                d.getActivadaEn(), d.getUltimoAcceso(), d.getFechaCreacion(), d.getFechaActualizacion(),
+                d.getGoogleSub(), d.getVersionSesion(), d.getActivadaEn(), d.getUltimoAcceso(), d.getFechaCreacion(),
+                d.getFechaActualizacion(),
                 d.getRevision());
     }
 
@@ -43,8 +43,7 @@ public final class CuentaDocumentMapper {
                 c == null ? null : new CodigoDocument(c.getProposito().name(), c.getHash(), c.getIntentos(),
                         c.getEnviadoEn(), c.getVenceEn()),
                 t == null ? null : new TerminosDocument(t.getVersion(), t.getAceptadosEn()),
-                cuenta.getGoogleSub(), cuenta.getVersionSesion(), cuenta.getIntentosFallidos(),
-                cuenta.getBloqueadaHasta(), cuenta.getActivadaEn(), cuenta.getUltimoAcceso(),
+                cuenta.getGoogleSub(), cuenta.getVersionSesion(), cuenta.getActivadaEn(), cuenta.getUltimoAcceso(),
                 cuenta.getFechaCreacion(), cuenta.getFechaActualizacion(), cuenta.getRevision());
     }
 

@@ -32,6 +32,11 @@ public class LimitadorDeSolicitudes {
         return ventana.cantidad() > limite.cantidad() ? Duration.between(ahora, ventana.fin()) : Duration.ZERO;
     }
 
+    /** true solo la primera vez que se pide para esa clave mientras dura el periodo (avisar sin repetir). */
+    public boolean primeraVez(String clave, Duration periodo) {
+        return consumir(clave, new Limite(1, periodo)).isZero();
+    }
+
     /** Limpia las ventanas que ya vencieron para que la memoria no crezca. */
     @Scheduled(fixedDelay = 600_000)
     void limpiar() {

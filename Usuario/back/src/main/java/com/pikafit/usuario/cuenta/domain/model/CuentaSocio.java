@@ -20,8 +20,6 @@ public class CuentaSocio {
     private String googleSub;
     // Cambia al cambiar la contraseña: los tokens de acceso emitidos antes dejan de servir
     private int versionSesion;
-    private int intentosFallidos;
-    private Instant bloqueadaHasta;
     private Instant activadaEn;
     private Instant ultimoAcceso;
     private Instant fechaCreacion;
@@ -46,8 +44,7 @@ public class CuentaSocio {
     @SuppressWarnings("java:S107")  // es el estado completo de la cuenta
     public static CuentaSocio restaurar(String id, String socioId, String correo, EstadoCuenta estado,
                                         String contrasenaHash, CodigoVerificacion codigo, Terminos terminos,
-                                        String googleSub, int versionSesion, int intentosFallidos,
-                                        Instant bloqueadaHasta, Instant activadaEn, Instant ultimoAcceso,
+                                        String googleSub, int versionSesion, Instant activadaEn, Instant ultimoAcceso,
                                         Instant fechaCreacion, Instant fechaActualizacion, Long revision) {
         CuentaSocio cuenta = new CuentaSocio();
         cuenta.id = id;
@@ -59,8 +56,6 @@ public class CuentaSocio {
         cuenta.terminos = terminos;
         cuenta.googleSub = googleSub;
         cuenta.versionSesion = versionSesion;
-        cuenta.intentosFallidos = intentosFallidos;
-        cuenta.bloqueadaHasta = bloqueadaHasta;
         cuenta.activadaEn = activadaEn;
         cuenta.ultimoAcceso = ultimoAcceso;
         cuenta.fechaCreacion = fechaCreacion;
@@ -98,8 +93,6 @@ public class CuentaSocio {
         terminos = new Terminos(versionTerminos, ahora);
         codigo = null;
         activadaEn = ahora;
-        intentosFallidos = 0;
-        bloqueadaHasta = null;
         fechaActualizacion = ahora;
     }
 
@@ -108,8 +101,6 @@ public class CuentaSocio {
         contrasenaHash = hashContrasena;
         codigo = null;
         versionSesion++;
-        intentosFallidos = 0;
-        bloqueadaHasta = null;
         fechaActualizacion = ahora;
     }
 
@@ -122,23 +113,7 @@ public class CuentaSocio {
         return terminos == null || terminos.getVersion() < versionActual;
     }
 
-    public boolean bloqueada(Instant ahora) {
-        return bloqueadaHasta != null && bloqueadaHasta.isAfter(ahora);
-    }
-
-    /** Un intento de acceso fallido; al llegar al máximo se bloquea un tiempo aunque luego acierte. */
-    public void accesoFallido(int maximo, Duration bloqueo, Instant ahora) {
-        intentosFallidos++;
-        if (intentosFallidos >= maximo) {
-            bloqueadaHasta = ahora.plus(bloqueo);
-            intentosFallidos = 0;
-        }
-        fechaActualizacion = ahora;
-    }
-
     public void accesoCorrecto(Instant ahora) {
-        intentosFallidos = 0;
-        bloqueadaHasta = null;
         ultimoAcceso = ahora;
         fechaActualizacion = ahora;
     }
@@ -197,14 +172,6 @@ public class CuentaSocio {
 
     public Instant getUltimoAcceso() {
         return ultimoAcceso;
-    }
-
-    public int getIntentosFallidos() {
-        return intentosFallidos;
-    }
-
-    public Instant getBloqueadaHasta() {
-        return bloqueadaHasta;
     }
 
     public Instant getFechaCreacion() {
