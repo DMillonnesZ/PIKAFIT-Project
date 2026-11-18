@@ -6,6 +6,7 @@ class Tipo(models.TextChoices):
     RESUMEN = "resumen", "Resumen"
     SOCIOS = "socios", "Socios"
     VENTAS = "ventas", "Ventas"
+    ASISTENCIAS = "asistencias", "Asistencias"
     ACTIVIDAD = "actividad", "Actividad"
     PERSONAL = "personal", "Personal"
     INSTALACIONES = "instalaciones", "Instalaciones"
@@ -18,6 +19,7 @@ NOMBRES_REPORTE = {
     Tipo.RESUMEN: "Resumen del gimnasio",
     Tipo.SOCIOS: "Reporte de socios",
     Tipo.VENTAS: "Reporte de ventas",
+    Tipo.ASISTENCIAS: "Reporte de asistencias",
     Tipo.ACTIVIDAD: "Reporte de actividad",
     Tipo.PERSONAL: "Reporte de personal",
     Tipo.INSTALACIONES: "Reporte de instalaciones",

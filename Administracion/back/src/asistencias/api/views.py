@@ -17,6 +17,8 @@ from asistencias.aplicacion import services
 from asistencias.api.serializers import (
     AsistenciaSerializer,
     FiltrosAsistenciasSerializer,
+    FiltrosMovimientosSerializer,
+    MovimientoSerializer,
     RegistrarAsistenciaSerializer,
     RegistroAsistenciaSerializer,
 )
@@ -40,7 +42,7 @@ class _Gimnasio(APIView):
 class AsistenciasView(_Gimnasio):
     """
     GET  /api/v1/asistencias   Asistencias de un día (?fecha, hoy por defecto; ?sede, pagina, por_pagina).
-    POST /api/v1/asistencias   Registra la asistencia con el pase QR que leyó el lector de la sede.
+    POST /api/v1/asistencias   Registra el ingreso o la salida con el pase QR que leyó el escáner (o el DNI).
     """
 
     @extend_schema(
@@ -54,13 +56,16 @@ class AsistenciasView(_Gimnasio):
         return Response({**_pagina(pagina), "fecha": pagina["fecha"].isoformat()})
 
     @extend_schema(
-        summary="Registra la asistencia con el pase QR que leyó el lector de la sede.",
+        summary="Registra el ingreso o la salida con el pase QR que leyó el escáner (o el DNI).",
         request=RegistrarAsistenciaSerializer,
         responses={201: RegistroAsistenciaSerializer, 200: RegistroAsistenciaSerializer},
     )
     def post(self, request):
         datos = _validar(RegistrarAsistenciaSerializer, request.data)
-        resultado = services.registrar(datos["qr"], datos.get("sede"), request.user)
+        if datos.get("qr"):
+            resultado = services.registrar(datos["qr"], datos.get("sede"), request.user)
+        else:
+            resultado = services.registrar_manual(datos["dni"], datos.get("sede"), request.user)
         socio = resultado["socio"]
         contexto = {
             "estado_detalle": estados.detalle(socio, fechas.hoy(), socios.dias_aviso()),
@@ -68,6 +73,26 @@ class AsistenciasView(_Gimnasio):
         }
         codigo = status.HTTP_201_CREATED if resultado["estado"] == "registrada" else status.HTTP_200_OK
         return Response(RegistroAsistenciaSerializer(resultado, context=contexto).data, status=codigo)
+
+
+class MovimientosView(_Gimnasio):
+    """GET /api/v1/asistencias/movimientos   Ingresos y salidas del rango (?rango, desde, hasta, sede, tipo, busqueda)."""
+
+    @extend_schema(
+        summary="Ingresos y salidas del rango (?rango, desde, hasta, sede, tipo, busqueda, pagina, por_pagina).",
+        parameters=[FiltrosMovimientosSerializer],
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request):
+        filtros = _validar(FiltrosMovimientosSerializer, request.query_params)
+        pagina = services.movimientos(request.user, filtros)
+        filas, rango = pagina.pop("resultados"), pagina.pop("rango")
+        contexto = services.contexto([fila["asistencia"] for fila in filas])
+        return Response({
+            **pagina,
+            "rango": {"desde": rango.desde.isoformat(), "hasta": rango.hasta.isoformat(), "texto": rango.texto},
+            "resultados": MovimientoSerializer(filas, many=True, context=contexto).data,
+        })
 
 
 class AsistenciasSocioView(_Gimnasio):

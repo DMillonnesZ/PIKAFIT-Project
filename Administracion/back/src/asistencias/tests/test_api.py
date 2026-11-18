@@ -1,6 +1,7 @@
 """
 Pruebas de integración de las asistencias: el lector de la sede lee el pase QR del socio (que genera el back del
-socio en pases_socio) y el panel registra una asistencia por socio, sede y día.
+socio en pases_socio) o se ingresa el DNI, y el panel registra una asistencia por socio, sede y día: el ingreso y,
+pasados unos minutos, la salida.
 """
 import hashlib
 import secrets
@@ -97,6 +98,41 @@ class RegistroTests(PruebaAsistencias):
         self.assertEqual(Asistencia.objects.get().sede_id, self.pk_sede(surco))
         self.assertEqual(self.leer(self.pase(), sede=self.sede["identificador"]).status_code, 403)
 
+    def test_la_siguiente_lectura_pasados_unos_minutos_es_la_salida(self):
+        self.leer(self.pase())
+        Asistencia.objects.update(fecha=timezone.now() - timedelta(minutes=40))
+        respuesta = self.leer(self.pase())
+        self.assertEqual(respuesta.status_code, 200, respuesta.content)
+        cuerpo = respuesta.json()
+        self.assertEqual((cuerpo["estado"], cuerpo["tipo"]), ("salida_registrada", "salida"))
+        self.assertEqual(cuerpo["mensaje"], "Salida registrada: Carlos Ramírez Soto.")
+        self.assertIsNotNone(cuerpo["salida"])
+        tercera = self.leer(self.pase()).json()
+        self.assertEqual(tercera["estado"], "ya_registrada")
+        self.assertIn("ya registró su ingreso y su salida", tercera["mensaje"])
+        self.assertEqual(Asistencia.objects.count(), 1)
+
+    def test_la_salida_se_registra_aunque_la_membresia_ya_no_este_en_curso(self):
+        self.leer(self.pase())
+        Asistencia.objects.update(fecha=timezone.now() - timedelta(minutes=40))
+        self.vencer(self.socio)
+        self.assertEqual(self.leer(self.pase()).json()["estado"], "salida_registrada")
+
+    def test_por_dni_sin_pase(self):
+        respuesta = self.post(URL, {"dni": "45678912", "sede": self.sede["identificador"]})
+        self.assertEqual(respuesta.status_code, 201, respuesta.content)
+        self.assertEqual(Asistencia.objects.get().metodo, "manual")
+        no_existe = self.post(URL, {"dni": "99999999", "sede": self.sede["identificador"]})
+        self.assertEqual(no_existe.status_code, 404)
+        self.assertEqual(no_existe.json()["message"], "No hay un socio con ese DNI.")
+        self.assertIn("dni", self.post(URL, {"dni": "123", "sede": self.sede["identificador"]}).json()["errors"])
+        self.assertIn("qr", self.post(URL, {"sede": self.sede["identificador"]}).json()["errors"])
+
+    def test_por_dni_tambien_valida_la_membresia(self):
+        self.vencer(self.socio)
+        respuesta = self.post(URL, {"dni": "45678912", "sede": self.sede["identificador"]})
+        self.assertEqual(respuesta.json()["codigo"], "ACCESO_NO_PERMITIDO")
+
     def pk_sede(self, sede):
         from sedes.persistencia.models import Sede
         return Sede.objects.get(codigo=sede["identificador"].rsplit("-", 1)[-1]).pk
@@ -131,3 +167,22 @@ class ConsultaTests(PruebaAsistencias):
         cuerpo = self.get(f"{URL_SOCIOS}?asistencia=sin_asistir").json()
         self.assertEqual([s["nombres"] for s in cuerpo["resultados"]], ["Lucía"])
         self.assertTrue(self.get(url_socio(otro)).json()["sin_asistir"])
+
+    def test_movimientos_con_ingresos_y_salidas(self):
+        URL_MOVIMIENTOS = f"{URL}/movimientos"
+        otro = self.crear_socio(dni="11223344", correo="lucia@gmail.com", nombres="Lucía")
+        self.leer(self.pase())
+        Asistencia.objects.update(fecha=timezone.now() - timedelta(minutes=40))
+        self.leer(self.pase())  # salida de Carlos
+        self.post(URL, {"dni": "11223344", "sede": self.sede["identificador"]})
+        cuerpo = self.get(URL_MOVIMIENTOS).json()
+        self.assertEqual((cuerpo["total"], cuerpo["ingresos"], cuerpo["salidas"]), (3, 2, 1))
+        self.assertEqual([f["tipo"] for f in cuerpo["resultados"]], ["ingreso", "salida", "ingreso"])  # Lucía, salida y ingreso de Carlos
+        self.assertEqual(cuerpo["resultados"][0]["metodo"], "manual")
+        self.assertEqual(cuerpo["resultados"][1]["sede"]["nombre"], "PikaFit Miraflores")
+        solo_salidas = self.get(f"{URL_MOVIMIENTOS}?tipo=salida").json()
+        self.assertEqual(solo_salidas["total"], 1)
+        por_nombre = self.get(f"{URL_MOVIMIENTOS}?busqueda=lucía").json()
+        self.assertEqual([f["socio"]["identificador"] for f in por_nombre["resultados"]], [otro["identificador"]])
+        self.assertEqual(self.get(f"{URL_MOVIMIENTOS}?rango=ayer").json()["total"], 0)
+        self.assertEqual(self.get(f"{URL_MOVIMIENTOS}?rango=7_dias").json()["total"], 3)

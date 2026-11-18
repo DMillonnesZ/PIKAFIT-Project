@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
+from socios.dominio.estados import Estado
 
 from reportes.dominio.constantes import TAMANOS_DESCARGAS, TAMANOS_PAGINA, Formato, Rango, Tipo
 
@@ -14,6 +15,10 @@ class _Rango(serializers.Serializer):
     hasta = serializers.DateField(required=False, allow_null=True,
                                   error_messages={"invalid": "Ingresa una fecha válida."})
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    # Solo Asistencias: el plan (identificador) y el estado del socio de hoy
+    plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
+                                     error_messages={"invalid_choice": "Elige un estado de la lista."})
 
 
 class FiltrosReporteSerializer(_Rango):

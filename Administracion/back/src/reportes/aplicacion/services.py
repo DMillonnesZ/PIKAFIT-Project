@@ -4,6 +4,7 @@ No conoce HTTP: recibe datos validados y lanza excepciones de dominio.
 
 - Alcance por sede: la administración general ve todas las sedes o elige una; un administrador de sede, solo la
   suya. Actividad y Personal son de toda la empresa: solo para la administración general.
+- Asistencias además filtra por plan y por estado del socio (reportes/aplicacion/asistencias.py).
 - Cada descarga se guarda (archivo y datos) y queda en la bitácora; "Reportes recientes" la lista para volver a
   bajarla tal como salió ese día.
 """
@@ -21,7 +22,7 @@ from core.identificadores import extraer_codigo
 from cuenta.aplicacion.alcance import es_general
 from maquinas.aplicacion import services as maquinas
 
-from reportes.aplicacion import datos, documento
+from reportes.aplicacion import asistencias, datos, documento
 from reportes.dominio.constantes import (
     CARPETA_ARCHIVOS,
     NOMBRES_REPORTE,
@@ -38,10 +39,18 @@ from reportes.dominio.rango import resolver
 registro = logging.getLogger("reportes")
 
 PANTALLAS = {Tipo.RESUMEN: datos.resumen, Tipo.SOCIOS: datos.socios, Tipo.VENTAS: datos.ventas,
-             Tipo.ACTIVIDAD: datos.actividad, Tipo.PERSONAL: datos.personal, Tipo.INSTALACIONES: datos.instalaciones}
+             Tipo.ASISTENCIAS: asistencias.asistencias, Tipo.ACTIVIDAD: datos.actividad, Tipo.PERSONAL: datos.personal,
+             Tipo.INSTALACIONES: datos.instalaciones}
 DOCUMENTOS = {Tipo.RESUMEN: datos.documento_resumen, Tipo.SOCIOS: datos.documento_socios,
-              Tipo.VENTAS: datos.documento_ventas, Tipo.ACTIVIDAD: datos.documento_actividad,
-              Tipo.PERSONAL: datos.documento_personal, Tipo.INSTALACIONES: datos.documento_instalaciones}
+              Tipo.VENTAS: datos.documento_ventas, Tipo.ASISTENCIAS: asistencias.documento_asistencias,
+              Tipo.ACTIVIDAD: datos.documento_actividad, Tipo.PERSONAL: datos.documento_personal,
+              Tipo.INSTALACIONES: datos.documento_instalaciones}
+# Filtros propios de una pestaña (además del rango y la sede)
+FILTROS_EXTRA = {Tipo.ASISTENCIAS: ("plan", "estado")}
+
+
+def _extra(tipo, filtros: dict[str, Any]) -> dict[str, Any]:
+    return {clave: filtros.get(clave) or "" for clave in FILTROS_EXTRA.get(tipo, ())}
 TIPOS_ARCHIVO = {Formato.EXCEL: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                  Formato.PDF: "application/pdf"}
 
@@ -73,7 +82,8 @@ def consultar(tipo: str, filtros: dict[str, Any], cuenta) -> dict[str, Any]:
     rango = resolver(filtros["rango"], filtros.get("desde"), filtros.get("hasta"))
     sede_id = maquinas.sede_de_consulta(cuenta, filtros.get("sede"))
     resultado = PANTALLAS[Tipo(tipo)](sede_id, rango, pagina=filtros.get("pagina", 1),
-                                      por_pagina=filtros.get("por_pagina") or TAMANOS_PAGINA[0])
+                                      por_pagina=filtros.get("por_pagina") or TAMANOS_PAGINA[0],
+                                      **_extra(Tipo(tipo), filtros))
     sin_rango = tipo == Tipo.INSTALACIONES
     return {**resultado, "rango": {"desde": rango.desde, "hasta": rango.hasta,
                                    "texto": "Estado actual" if sin_rango else rango.texto}}
@@ -85,7 +95,7 @@ def generar(datos_descarga: dict[str, Any], cuenta) -> ReporteGenerado:
     _permitido(tipo, cuenta)
     rango = resolver(datos_descarga["rango"], datos_descarga.get("desde"), datos_descarga.get("hasta"))
     sede_id = None if tipo in SOLO_GENERAL else maquinas.sede_de_consulta(cuenta, datos_descarga.get("sede"))
-    doc = DOCUMENTOS[tipo](sede_id, rango, cuenta)
+    doc = DOCUMENTOS[tipo](sede_id, rango, cuenta, **_extra(tipo, datos_descarga))
     contenido = documento.a_excel(doc) if formato == Formato.EXCEL else documento.a_pdf(doc)
     nombre_archivo = f"{secrets.token_hex(16)}.{formato}"
     ruta = _carpeta() / nombre_archivo
