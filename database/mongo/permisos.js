@@ -3,12 +3,13 @@
  * puede tocar las colecciones que usa:
  *
  *   - Panel (Django, ADMIN_DB_USER): dueño de casi todas las colecciones y de su estructura (migraciones, índices
- *     y validación $jsonSchema). Solo lee cuentas_socio (estado de la cuenta de la app) y no tiene acceso a los
- *     resultados médicos.
- *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio, intentos_acceso_socio
- *     y resultados_medicos; atiende solicitudes_codigo_socio, actualiza el perfil en socios y agrega sus eventos en
- *     eventos_seguridad; todo lo demás solo lo lee. Aplica la validación $jsonSchema de sus colecciones. No puede
- *     crear, borrar ni cambiar la estructura de las del panel.
+ *     y validación $jsonSchema). Solo lee cuentas_socio (estado de la cuenta de la app), marca como usados los
+ *     pases_socio que lee el lector de la sede, escribe el QR de recepción en atenciones_clinica y no tiene
+ *     acceso a los resultados médicos.
+ *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio, intentos_acceso_socio,
+ *     pases_socio, atenciones_clinica y resultados_medicos; atiende solicitudes_codigo_socio, actualiza el perfil
+ *     en socios y agrega sus eventos en eventos_seguridad; todo lo demás solo lo lee. Aplica la validación
+ *     $jsonSchema de sus colecciones. No puede crear, borrar ni cambiar la estructura de las del panel.
  *
  * Se ejecuta solo al crear la base (docker-entrypoint-initdb.d). Se puede volver a ejecutar sin romper nada para
  * aplicar los cambios en una base que ya existe (actualiza roles, permisos y contraseñas del .env):
@@ -32,15 +33,15 @@ const DEL_PANEL = [
     // Cuentas del personal
     'administradores', 'codigos_recuperacion', 'intentos_inicio_sesion',
     // Gimnasio
-    'sedes', 'clinicas', 'planes', 'socios', 'membresias', 'solicitudes_codigo_socio',
+    'sedes', 'clinicas', 'planes', 'socios', 'membresias', 'solicitudes_codigo_socio', 'asistencias',
     'maquinas', 'opciones_maquina', 'comunicados',
     // Configuración, auditoría (también eventos_seguridad: bloqueos y límites por IP de los dos backs) y reportes
     'parametros', 'bitacora', 'eventos_seguridad', 'reportes_generados',
 ];
 
 /** Colecciones de la app del socio (solo las escribe Spring Boot). */
-const DE_LA_APP = ['cuentas_socio', 'sesiones_socio', 'intentos_acceso_socio', 'resultados_medicos.files',
-    'resultados_medicos.chunks'];
+const DE_LA_APP = ['cuentas_socio', 'sesiones_socio', 'intentos_acceso_socio', 'pases_socio',
+    'atenciones_clinica', 'resultados_medicos.files', 'resultados_medicos.chunks'];
 
 /** Del panel que la app también modifica: atiende las solicitudes de código y el socio edita su perfil. */
 const LA_APP_ACTUALIZA = ['socios', 'solicitudes_codigo_socio'];
@@ -54,6 +55,12 @@ const LA_APP_LEE = ['sedes', 'clinicas', 'parametros', 'planes', 'membresias', '
 
 /** De la app que el panel solo lee (estado de la cuenta del socio). */
 const EL_PANEL_LEE = ['cuentas_socio'];
+
+/**
+ * De la app que el panel lee y actualiza: marca el pase como usado al registrar la asistencia y escribe el QR que
+ * genera la recepción de la clínica en la atención del socio.
+ */
+const EL_PANEL_ACTUALIZA = ['pases_socio', 'atenciones_clinica'];
 
 // --- Acciones ----------------------------------------------------------------------------------------------------
 
@@ -78,6 +85,7 @@ const ROLES = {
         ...enLaBase(['listCollections', 'createCollection', 'createIndex', 'listIndexes', 'dbStats']),
         ...sobre(DEL_PANEL, [...DATOS, ...INDICES, 'collMod', 'dropCollection']),
         ...sobre(EL_PANEL_LEE, ['find', 'listIndexes']),
+        ...sobre(EL_PANEL_ACTUALIZA, ['find', 'update']),
     ],
     pikafit_app: [
         ...enLaBase(['listCollections']),

@@ -52,7 +52,8 @@ public abstract class PruebaIntegracion {
     private static final String[] COLECCIONES = {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
         "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
-        "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad"};
+        "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad",
+        "pases_socio", "atenciones_clinica"};
     private static MongoDBContainer contenedor;
 
     @Autowired
