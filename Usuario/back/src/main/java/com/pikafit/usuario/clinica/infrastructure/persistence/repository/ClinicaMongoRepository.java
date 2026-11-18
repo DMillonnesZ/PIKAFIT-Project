@@ -12,4 +12,6 @@ interface ClinicaMongoRepository extends Repository<ClinicaDocument, ObjectId> {
     List<ClinicaDocument> findByActivaTrueAndEliminadaFalse();
 
     Optional<ClinicaDocument> findByCodigoAndActivaTrueAndEliminadaFalse(String codigo);
+
+    Optional<ClinicaDocument> findById(ObjectId id);
 }

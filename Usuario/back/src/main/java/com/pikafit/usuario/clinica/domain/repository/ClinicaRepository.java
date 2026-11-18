@@ -10,4 +10,7 @@ public interface ClinicaRepository {
     List<Clinica> disponibles();
 
     Optional<Clinica> disponiblePorCodigo(String codigo);
+
+    /** Por su _id aunque ya no esté disponible (para mostrar el nombre en una atención pasada). */
+    Optional<Clinica> porId(String id);
 }

@@ -4,11 +4,12 @@ import com.pikafit.usuario.clinica.domain.model.Clinica;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Guía del chequeo general que ve el socio, igual que en el panel (clinicas/constantes.py). */
+/** Guía del chequeo general que ve el socio, igual que en el panel (clinicas/dominio/constantes.py). */
 public final class Guia {
 
     /** Primer paso de toda guía: lo agrega el sistema, no lo guarda ni lo edita el panel. */
-    public static final String PASO_QR = "Presenta tu QR de PikaFit en recepción.";
+    public static final String PASO_QR = "Pide tu atención en la app, da tu DNI en recepción y escanea el QR que "
+            + "te muestren.";
 
     private Guia() {
     }

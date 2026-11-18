@@ -1,0 +1,24 @@
+{
+  "bsonType": "object",
+  "title": "Atención del socio en una clínica (la crea la app; el panel solo escribe qr al generar el QR de recepción)",
+  "required": ["codigo", "socio_id", "clinica_id", "estado", "creada_en", "vence_en"],
+  "properties": {
+    "codigo": { "bsonType": "string", "pattern": "^[0-9a-z]{15}$" },
+    "socio_id": { "bsonType": "objectId" },
+    "clinica_id": { "bsonType": "objectId" },
+    "estado": { "bsonType": "string", "enum": ["pendiente", "atendida"] },
+    "creada_en": { "bsonType": "date" },
+    "vence_en": { "bsonType": "date" },
+    "qr": {
+      "bsonType": ["object", "null"],
+      "required": ["token_hash", "expira", "generado_por", "generado_por_nombre"],
+      "properties": {
+        "token_hash": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+        "expira": { "bsonType": "date" },
+        "generado_por": { "bsonType": "string" },
+        "generado_por_nombre": { "bsonType": "string" }
+      }
+    },
+    "atendida_en": { "bsonType": ["date", "null"] }
+  }
+}

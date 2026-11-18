@@ -5,6 +5,7 @@ import com.pikafit.usuario.clinica.domain.repository.ClinicaRepository;
 import com.pikafit.usuario.clinica.infrastructure.persistence.mapper.ClinicaDocumentMapper;
 import java.util.List;
 import java.util.Optional;
+import org.bson.types.ObjectId;
 import org.springframework.stereotype.Component;
 
 /** Adaptador: cumple el puerto ClinicaRepository leyendo la colección "clinicas" de MongoDB. */
@@ -25,5 +26,13 @@ class ClinicaRepositoryAdapter implements ClinicaRepository {
     @Override
     public Optional<Clinica> disponiblePorCodigo(String codigo) {
         return clinicas.findByCodigoAndActivaTrueAndEliminadaFalse(codigo).map(ClinicaDocumentMapper::aDominio);
+    }
+
+    @Override
+    public Optional<Clinica> porId(String id) {
+        if (id == null || !ObjectId.isValid(id)) {
+            return Optional.empty();
+        }
+        return clinicas.findById(new ObjectId(id)).map(ClinicaDocumentMapper::aDominio);
     }
 }

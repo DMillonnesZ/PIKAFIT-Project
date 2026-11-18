@@ -44,7 +44,7 @@ class ResultadosTests extends PruebaIntegracion {
 
     @Test
     void sinResultadosLaAppPideSubirlos() throws Exception {
-        assertThat((List<String>) leer(get("/api/v1/sesion", acceso), "$.pendientes")).containsExactly("resultados");
+        assertThat((List<String>) leer(get("/api/v1/sesion", acceso), "$.pendientes")).containsExactly("atencion", "resultados");
         MvcResult mios = get(RUTA, acceso);
         assertThat((String) leer(mios, "$.estado")).isEqualTo("pendiente");
         assertThat((String) leer(mios, "$.mensaje")).isEqualTo("Sube los resultados de tu chequeo general para continuar.");
@@ -140,7 +140,7 @@ class ResultadosTests extends PruebaIntegracion {
         MvcResult mios = get(RUTA, acceso);
         assertThat((String) leer(mios, "$.estado")).isEqualTo("vencido");
         assertThat((String) leer(mios, "$.mensaje")).startsWith("Tus resultados vencieron el ");
-        assertThat((List<String>) leer(get("/api/v1/sesion", acceso), "$.pendientes")).containsExactly("resultados");
+        assertThat((List<String>) leer(get("/api/v1/sesion", acceso), "$.pendientes")).containsExactly("atencion", "resultados");
 
         parametro("resultados_medicos_vigencia_dias", 365);  // el panel amplía la vigencia: vuelven a valer
         assertThat((String) leer(get(RUTA, acceso), "$.estado")).isEqualTo("vigente");
