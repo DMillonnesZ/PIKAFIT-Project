@@ -146,8 +146,9 @@ def historial(cuenta, filtros: dict) -> dict:
     filas, total = atenciones.atendidas(cuenta.clinica_id, desde, hasta, _socios_por_dni(filtros.get("dni", "")),
                                         saltar=(pagina - 1) * por_pagina, limite=por_pagina)
     paginas = max(1, math.ceil(total / por_pagina))
+    inicio = (pagina - 1) * por_pagina
     return {"resultados": _filas(filas), "total": total, "pagina": pagina, "paginas": paginas,
-            "por_pagina": por_pagina}
+            "por_pagina": por_pagina, "desde": inicio + 1 if filas else 0, "hasta": inicio + len(filas)}
 
 
 def resumen(cuenta) -> dict:

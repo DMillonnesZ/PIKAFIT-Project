@@ -172,4 +172,5 @@ class AdministradorClinicaTests(PruebaClinicaPersonal):
         self.assertEqual(resumen, {"pendientes": 1, "atendidas_hoy": 1, "atendidas_semana": 1})
         ayer = (self.hoy - timedelta(days=1)).isoformat()
         self.assertEqual(self.get(f"{URL}/atenciones?desde={ayer}&hasta={ayer}").json()["total"], 0)
-        self.assertEqual(self.get(f"{URL}/atenciones").json()["total"], 1)
+        historial = self.get(f"{URL}/atenciones").json()
+        self.assertEqual((historial["total"], historial["desde"], historial["hasta"]), (1, 1, 1))

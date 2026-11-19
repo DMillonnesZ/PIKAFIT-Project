@@ -1,0 +1,99 @@
+.desplazable {
+  position: relative;
+  overflow-x: auto;
+  transition: opacity var(--duracion-rapida);
+}
+
+.cargando {
+  opacity: 0.55;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-4);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla th {
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.tabla td {
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-suave);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla tbody tr:hover td {
+  background: var(--color-superficie-hover);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.socio,
+.secundario {
+  display: block;
+}
+
+.socio {
+  color: var(--color-texto-fuerte);
+  font-weight: 600;
+}
+
+.secundario {
+  margin-top: 2px;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+
+/* Ingreso en verde, salida en amarillo */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--espacio-3);
+  border: 1px solid;
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+
+
+
+
+
+.vacio {
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.estado {
+  border-color: rgba(61, 220, 132, 0.5);
+  background: rgba(61, 220, 132, 0.12);
+  color: var(--color-exito);
+}
+
+.tenue {
+  color: var(--color-texto-secundario) !important;
+}

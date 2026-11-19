@@ -73,7 +73,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   },
   {
     titulo: "Clínica",
-    opciones: [{ etiqueta: "Pases médicos", Icono: IconoPase, roles: CLINICA }], // HU-011
+    // El socio pide su atención en la app y la recepción le genera el QR que escanea (HU-011)
+    opciones: [{ etiqueta: "Recepción", ruta: RUTAS.recepcion, Icono: IconoPase, roles: CLINICA }],
   },
   {
     titulo: "Seguimiento",

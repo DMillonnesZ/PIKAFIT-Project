@@ -18,6 +18,7 @@ import { Clinicas } from "@/paginas/clinicas/Clinicas";
 import { Comunicados } from "@/paginas/comunicados/Comunicados";
 import { Maquinas } from "@/paginas/maquinas/Maquinas";
 import { Planes } from "@/paginas/planes/Planes";
+import { Recepcion } from "@/paginas/recepcion/Recepcion";
 import { Reportes } from "@/paginas/reportes/Reportes";
 import { Sedes } from "@/paginas/sedes/Sedes";
 import { Socios } from "@/paginas/socios/Socios";
@@ -88,6 +89,11 @@ const enrutador = createBrowserRouter([
                   { path: RUTAS.comunicados, element: <Comunicados /> }, // cada sede publica en la suya
                   { path: RUTAS.reportes, element: <Reportes /> }, // actividad y personal: solo la general
                 ],
+              },
+              {
+                // Personal de la clínica: el socio pide su atención en la app y aquí se le genera el QR (HU-011)
+                element: <RutaPorRol roles={["administrador_clinica", "recepcionista_clinica"]} />,
+                children: [{ path: RUTAS.recepcion, element: <Recepcion /> }],
               },
               {
                 // Solo la administración general (HU-060, HU-005, HU-006); el back también responde 403 a los demás

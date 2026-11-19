@@ -54,6 +54,29 @@
   grid-column: span 4;
 }
 
+/* Inicio de la clínica: acceso a Recepción bajo las tarjetas */
+.completo {
+  grid-column: 1 / -1;
+}
+
+.irRecepcion {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--espacio-6);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--duracion-rapida);
+}
+
+.irRecepcion:hover {
+  background: var(--color-primario-claro);
+}
+
 /* Tableta: dos columnas */
 @media (max-width: 1199px) {
   .indicador,
