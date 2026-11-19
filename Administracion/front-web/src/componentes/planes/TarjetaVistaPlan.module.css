@@ -1,0 +1,225 @@
+/*
+ * Tarjeta del plan como en la app del socio. Cada tema define sus colores en variables; la imagen de fondo
+ * va debajo de un velo del mismo tema para que el texto se lea siempre.
+ */
+.tarjeta {
+  --t-fondo: linear-gradient(160deg, #ffffff, #f3f5f9);
+  --t-velo: rgba(255, 255, 255, 0.82);
+  --t-borde: #e3e7ef;
+  --t-titulo: #0f1b3d;
+  --t-texto: #4a5568;
+  --t-acento: #1f3c88;
+  --t-precio-fondo: rgba(15, 27, 61, 0.05);
+  --t-check: #8a94a6;
+  --t-check-texto: #ffffff;
+  --t-insignia: #f3c742;
+  --t-insignia-texto: #3b2a00;
+
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 340px;
+  border: 1px solid var(--t-borde);
+  border-radius: 18px;
+  background: var(--t-fondo);
+  color: var(--t-texto);
+  font-family: var(--fuente-texto);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.azul {
+  --t-fondo: linear-gradient(160deg, #f4f9ff, #dceafc);
+  --t-velo: rgba(236, 245, 255, 0.84);
+  --t-borde: #c9ddf6;
+  --t-titulo: #0b2a5b;
+  --t-acento: #1d63d6;
+  --t-precio-fondo: rgba(29, 99, 214, 0.1);
+  --t-check: #1d63d6;
+}
+
+.oscuro {
+  --t-fondo: linear-gradient(160deg, #0f2236, #081321);
+  --t-velo: rgba(8, 19, 33, 0.72);
+  --t-borde: #1f3550;
+  --t-titulo: #ffffff;
+  --t-texto: #d5dde8;
+  --t-acento: #f3c742;
+  --t-precio-fondo: rgba(255, 255, 255, 0.06);
+  --t-check: #f3c742;
+  --t-check-texto: #1b1400;
+}
+
+.verde {
+  --t-fondo: linear-gradient(160deg, #f3fbf5, #dff3e6);
+  --t-velo: rgba(236, 249, 240, 0.84);
+  --t-borde: #c3e6cf;
+  --t-titulo: #0d3b23;
+  --t-acento: #1f9d55;
+  --t-precio-fondo: rgba(31, 157, 85, 0.1);
+  --t-check: #22a55b;
+}
+
+.morado {
+  --t-fondo: linear-gradient(160deg, #f7f4ff, #e8e1fb);
+  --t-velo: rgba(242, 237, 255, 0.84);
+  --t-borde: #d8cdf6;
+  --t-titulo: #241452;
+  --t-acento: #6d4adf;
+  --t-precio-fondo: rgba(109, 74, 223, 0.1);
+  --t-check: #7c5ce6;
+}
+
+.naranja {
+  --t-fondo: linear-gradient(160deg, #fff8f2, #fde6d4);
+  --t-velo: rgba(255, 244, 235, 0.84);
+  --t-borde: #f6d3b7;
+  --t-titulo: #3d1d05;
+  --t-acento: #ef6c1a;
+  --t-precio-fondo: rgba(239, 108, 26, 0.1);
+  --t-check: #f47b2a;
+}
+
+.fondo,
+.velo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fondo {
+  object-fit: cover;
+}
+
+.velo {
+  background: var(--t-velo);
+}
+
+.contenido {
+  position: relative;
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6) var(--espacio-5) var(--espacio-5);
+}
+
+.insignia {
+  justify-self: start;
+  margin-bottom: calc(var(--espacio-2) * -1);
+  padding: 3px var(--espacio-3);
+  border-radius: 6px;
+  background: var(--t-insignia);
+  color: var(--t-insignia-texto);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.titulos {
+  display: grid;
+  min-width: 0;
+}
+
+.antes {
+  color: var(--t-titulo);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+/* .tarjeta delante: que el estilo de un h3 del contenedor (ej. la ficha del plan) no la cambie */
+.tarjeta .nombre {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--t-titulo);
+  font-family: var(--fuente-texto);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.lema {
+  margin-top: var(--espacio-2);
+  color: var(--t-texto);
+  font-size: var(--texto-sm);
+  line-height: 1.35;
+}
+
+.icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: var(--t-acento);
+}
+
+.icono img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.precio {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: 12px;
+  background: var(--t-precio-fondo);
+  color: var(--t-titulo);
+}
+
+.precio strong {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.precio span {
+  font-size: var(--texto-md);
+}
+
+.beneficios {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beneficios li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  color: var(--t-texto);
+  font-size: var(--texto-sm);
+  line-height: 1.35;
+}
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--t-check);
+  color: var(--t-check-texto);
+}
+
+.nota {
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--t-borde);
+  color: var(--t-texto);
+  font-size: var(--texto-xs);
+  text-align: center;
+}

@@ -6,7 +6,7 @@ from rest_framework import serializers
 from core.campos import FechaHoraUTCField
 
 from planes.dominio import textos
-from planes.persistencia.models import UnidadDuracion
+from planes.persistencia.models import Tema, UnidadDuracion
 
 MAXIMOS_DURACION = {textos.DIAS: 90, textos.MESES: 36}
 PRECIO_MAXIMO = Decimal("99999.99")
@@ -70,9 +70,16 @@ class _DatosPlan(serializers.Serializer):
         },
     )
     beneficios = BeneficiosField(required=False)
+    # Tarjeta que ve el socio
+    tema = serializers.ChoiceField(choices=Tema.choices, required=False,
+                                   error_messages={"invalid_choice": "Elige un color de la lista."})
+    insignia = serializers.CharField(max_length=20, required=False, allow_blank=True, error_messages={
+        "max_length": "La insignia puede tener como máximo 20 caracteres."})
+    nota = serializers.CharField(max_length=80, required=False, allow_blank=True, error_messages={
+        "max_length": "La nota puede tener como máximo 80 caracteres."})
 
     def validate(self, attrs):
-        for campo in ("nombre", "descripcion"):
+        for campo in ("nombre", "descripcion", "insignia", "nota"):
             if campo in attrs:
                 attrs[campo] = " ".join(attrs[campo].split())
         if "nombre" in attrs and not attrs["nombre"]:
@@ -118,8 +125,15 @@ class CambiarEstadoPlanSerializer(serializers.Serializer):
 
 
 class FotoPlanSerializer(serializers.Serializer):
-    foto = serializers.FileField(error_messages={"required": "Elige una foto.", "empty": "La foto está vacía.",
-                                                 "invalid": "Elige una foto."})
+    """La imagen de fondo de la tarjeta del plan."""
+
+    foto = serializers.FileField(error_messages={"required": "Elige una imagen.", "empty": "La imagen está vacía.",
+                                                 "invalid": "Elige una imagen."})
+
+
+class IconoPlanSerializer(serializers.Serializer):
+    icono = serializers.FileField(error_messages={"required": "Elige un icono.", "empty": "El icono está vacío.",
+                                                  "invalid": "Elige un icono."})
 
 
 class FiltrosPlanesSerializer(serializers.Serializer):
@@ -150,7 +164,11 @@ class PlanSerializer(serializers.Serializer):
     precio = serializers.DecimalField(max_digits=8, decimal_places=2, read_only=True)
     precio_texto = serializers.SerializerMethodField()
     beneficios = serializers.ListField(child=serializers.CharField(), read_only=True)
-    foto_url = serializers.SerializerMethodField()
+    foto_url = serializers.SerializerMethodField()  # imagen de fondo de la tarjeta
+    icono_url = serializers.SerializerMethodField()
+    tema = serializers.CharField(read_only=True)
+    insignia = serializers.CharField(read_only=True)
+    nota = serializers.CharField(read_only=True)
     activo = serializers.BooleanField(read_only=True)
     socios = serializers.SerializerMethodField()
     fecha_creacion = FechaHoraUTCField(read_only=True)
@@ -164,12 +182,18 @@ class PlanSerializer(serializers.Serializer):
     def get_precio_texto(self, obj) -> str:
         return textos.soles(obj.precio)
 
-    def get_foto_url(self, obj):
-        if not obj.foto:
+    def _url(self, nombre):
+        if not nombre:
             return None
-        ruta = f"/api/v1/archivos/planes/{obj.foto}"
+        ruta = f"/api/v1/archivos/planes/{nombre}"
         request = self.context.get("request")
         return request.build_absolute_uri(ruta) if request else ruta
+
+    def get_foto_url(self, obj) -> str | None:
+        return self._url(obj.foto)
+
+    def get_icono_url(self, obj) -> str | None:
+        return self._url(obj.icono)
 
     def get_socios(self, obj) -> int:
         return self.context.get("socios", {}).get(obj.pk, 0)

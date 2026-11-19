@@ -13,10 +13,21 @@ class UnidadDuracion(models.TextChoices):
     MESES = textos.MESES, "Meses"
 
 
+class Tema(models.TextChoices):
+    """Colores de la tarjeta del plan (el panel y la app los dibujan igual)."""
+
+    CLARO = "claro", "Claro"
+    AZUL = "azul", "Azul"
+    OSCURO = "oscuro", "Oscuro"
+    VERDE = "verde", "Verde"
+    MORADO = "morado", "Morado"
+    NARANJA = "naranja", "Naranja"
+
+
 class Plan(ConIdentificadorPublico):
     """
     Plan que se asigna al socio al darlo de alta o renovarlo: nombre, duración (en días o meses), precio, beneficios
-    y foto.
+    y la tarjeta que ve el socio (tema de color, imagen de fondo, icono, insignia y nota).
     Las membresías guardan una copia del nombre, la duración y el precio del momento: cambiar el plan después no
     altera lo ya vendido. Un plan inactivo no se ofrece para membresías nuevas.
     """
@@ -27,7 +38,12 @@ class Plan(ConIdentificadorPublico):
     unidad_duracion = models.CharField(max_length=5, choices=UnidadDuracion.choices, default=UnidadDuracion.MESES)
     precio = models.DecimalField(max_digits=8, decimal_places=2)  # en soles
     beneficios = models.JSONField(default=list, blank=True)  # lista de textos: lo que incluye el plan
+    # Tarjeta del plan: la "foto" es la imagen de fondo; el icono, una imagen con fondo transparente
     foto = models.CharField(max_length=60, blank=True, default="")  # nombre del archivo en MEDIA_ROOT/planes
+    icono = models.CharField(max_length=60, blank=True, default="")  # nombre del archivo en MEDIA_ROOT/planes
+    tema = models.CharField(max_length=10, choices=Tema.choices, default=Tema.CLARO)
+    insignia = models.CharField(max_length=20, blank=True, default="")  # "Más popular", "Nuevo"…
+    nota = models.CharField(max_length=80, blank=True, default="")  # frase al pie de la tarjeta
     activo = models.BooleanField(default=True)
     eliminado = models.BooleanField(default=False)
     fecha_eliminacion = models.DateTimeField(null=True, blank=True)

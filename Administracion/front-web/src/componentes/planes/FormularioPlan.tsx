@@ -6,12 +6,13 @@ import { Boton } from "@/componentes/ui/Boton";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
-import { MAXIMOS_DURACION, OPCIONES_UNIDAD } from "@/constantes/planes";
+import { LARGO_INSIGNIA, LARGO_NOTA, MAXIMOS_DURACION, OPCIONES_UNIDAD, TEMAS_PLAN } from "@/constantes/planes";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { planesServicio } from "@/servicios/planesServicio";
 import type { DatosPlan, DetallePlan, PeticionEditarPlan, UnidadDuracion } from "@/tipos/planes";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { EditorBeneficios } from "./EditorBeneficios";
+import { TarjetaVistaPlan } from "./TarjetaVistaPlan";
 import estilos from "./FormularioPlan.module.css";
 
 interface Props {
@@ -37,7 +38,25 @@ function camposDe(plan?: DetallePlan): Campos {
     unidad_duracion: plan?.unidad_duracion ?? "meses",
     precio: plan?.precio ?? "",
     beneficios: plan?.beneficios ?? [],
+    tema: plan?.tema ?? "claro",
+    insignia: plan?.insignia ?? "",
+    nota: plan?.nota ?? "",
   };
+}
+
+const SOLES = new Intl.NumberFormat("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Precio y periodo para la vista previa (al guardar, los textos los arma el back). */
+function precioDe(precio: string): string {
+  const numero = Number(precio);
+  return precio && Number.isFinite(numero) ? `S/ ${SOLES.format(numero)}` : "S/ 0.00";
+}
+
+function periodoDe(duracion: string, unidad: UnidadDuracion): string {
+  const numero = Number(duracion) || 1;
+  if (unidad === "dias") return numero === 1 ? "día" : `${numero} días`;
+  if (numero === 12) return "año";
+  return numero === 1 ? "mes" : `${numero} meses`;
 }
 
 function validar(campos: Campos): Errores {
@@ -63,12 +82,16 @@ function cambios(datos: DatosPlan, plan: DetallePlan): PeticionEditarPlan {
   if (datos.unidad_duracion !== plan.unidad_duracion) resultado.unidad_duracion = datos.unidad_duracion;
   if (datos.precio !== plan.precio) resultado.precio = datos.precio;
   if (datos.beneficios.join("\n") !== plan.beneficios.join("\n")) resultado.beneficios = datos.beneficios;
+  if (datos.tema !== plan.tema) resultado.tema = datos.tema;
+  if (datos.insignia !== plan.insignia) resultado.insignia = datos.insignia;
+  if (datos.nota !== plan.nota) resultado.nota = datos.nota;
   return resultado;
 }
 
 /**
- * Panel para crear o editar un plan: datos, foto, precio y duración, y beneficios. Se guarda por pasos
- * (datos → foto); si la foto falla, los datos ya quedaron. El back valida todo y registra cada cambio.
+ * Panel para crear o editar un plan: datos, precio y duración, beneficios y la tarjeta que ve el socio (color, imagen de
+ * fondo, icono, insignia y nota, con vista previa). Se guarda por pasos (datos → fondo → icono); si una imagen falla,
+ * los datos ya quedaron. El back valida todo y registra cada cambio.
  */
 export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Props) {
   const [base, setBase] = useState<DetallePlan | undefined>(plan);
@@ -76,6 +99,9 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
   const [fotoNueva, setFotoNueva] = useState<{ archivo: File; vista: string } | null>(null);
   const [quitarFoto, setQuitarFoto] = useState(false);
   const [errorFoto, setErrorFoto] = useState<string>();
+  const [iconoNuevo, setIconoNuevo] = useState<{ archivo: File; vista: string } | null>(null);
+  const [quitarIcono, setQuitarIcono] = useState(false);
+  const [errorIcono, setErrorIcono] = useState<string>();
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
@@ -83,7 +109,8 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
 
   const erroresFront = intentado ? validar(campos) : {};
   const errorDe = (campo: keyof Campos) => erroresFront[campo] ?? error?.errorDe(campo);
-  const mostrarAlerta = error !== null && !ERRORES_DE_CAMPO.has(error.codigo) && !error.errorDe("foto");
+  const mostrarAlerta =
+    error !== null && !ERRORES_DE_CAMPO.has(error.codigo) && !error.errorDe("foto") && !error.errorDe("icono");
 
   function cambiar(nuevos: Partial<Campos>) {
     setCampos((actuales) => ({ ...actuales, ...nuevos }));
@@ -94,7 +121,7 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
     evento.preventDefault();
     if (guardando) return;
     setIntentado(true);
-    if (Object.keys(validar(campos)).length || errorFoto) return;
+    if (Object.keys(validar(campos)).length || errorFoto || errorIcono) return;
 
     const datos: DatosPlan = { ...campos, duracion: Number(campos.duracion) };
     setGuardando(true);
@@ -122,11 +149,19 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
         confirmar(await planesServicio.quitarFoto(actual.identificador));
         setQuitarFoto(false);
       }
+      if (iconoNuevo) {
+        confirmar(await planesServicio.subirIcono(actual.identificador, iconoNuevo.archivo));
+        setIconoNuevo(null);
+      } else if (quitarIcono && actual.icono_url) {
+        confirmar(await planesServicio.quitarIcono(actual.identificador));
+        setQuitarIcono(false);
+      }
       onGuardado(actual, !editando);
     } catch (e) {
       const errorApi = ErrorApi.desde(e);
       setError(errorApi);
       if (errorApi.errorDe("foto")) setErrorFoto(errorApi.errorDe("foto"));
+      if (errorApi.errorDe("icono")) setErrorIcono(errorApi.errorDe("icono"));
     } finally {
       setGuardando(false);
     }
@@ -160,7 +195,7 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
       <form id="formulario-plan" className={estilos.formulario} onSubmit={guardar} noValidate>
         {mostrarAlerta && <Alerta>{mensajeParaMostrar(error)}</Alerta>}
         {!editando && base && (
-          <Alerta tipo="aviso">El plan ya quedó creado. Guarda de nuevo para terminar de subir la foto.</Alerta>
+          <Alerta tipo="aviso">El plan ya quedó creado. Guarda de nuevo para terminar de subir las imágenes.</Alerta>
         )}
 
         <Seccion numero={1} titulo="Información">
@@ -173,28 +208,12 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
             error={errorDe("nombre")}
           />
           <CampoAreaTexto
-            etiqueta="Descripción (opcional)"
+            etiqueta="Lema o descripción corta (opcional)"
             valor={campos.descripcion}
             onCambiar={(descripcion) => cambiar({ descripcion })}
             maximo={200}
-            pista="Ej.: Acceso total al gimnasio, clases grupales y más beneficios."
+            pista="Ej.: Todo lo esencial para comenzar. Va bajo el nombre en la tarjeta."
             error={errorDe("descripcion")}
-          />
-          <SelectorFoto
-            actual={quitarFoto ? null : (base?.foto_url ?? null)}
-            vistaNueva={fotoNueva?.vista ?? null}
-            onElegir={(archivo, vista) => {
-              setFotoNueva({ archivo, vista });
-              setQuitarFoto(false);
-              setErrorFoto(undefined);
-            }}
-            onQuitar={() => {
-              setFotoNueva(null);
-              setQuitarFoto(true);
-              setErrorFoto(undefined);
-            }}
-            error={errorFoto}
-            onError={setErrorFoto}
           />
         </Seccion>
 
@@ -235,6 +254,100 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
             error={errorDe("beneficios")}
             deshabilitado={guardando}
           />
+        </Seccion>
+
+        <Seccion numero={4} titulo="Tarjeta del plan">
+          <div className={estilos.vistaPrevia}>
+            <span className={estilos.etiquetaVista}>Así la ve el socio en la app</span>
+            <TarjetaVistaPlan
+              plan={{
+                nombre: campos.nombre.trim(),
+                descripcion: campos.descripcion.trim(),
+                precio_texto: precioDe(campos.precio),
+                periodo_texto: periodoDe(campos.duracion, campos.unidad_duracion),
+                beneficios: campos.beneficios,
+                tema: campos.tema,
+                insignia: campos.insignia.trim(),
+                nota: campos.nota.trim(),
+                fondo: fotoNueva?.vista ?? (quitarFoto ? null : (base?.foto_url ?? null)),
+                icono: iconoNuevo?.vista ?? (quitarIcono ? null : (base?.icono_url ?? null)),
+              }}
+            />
+          </div>
+
+          <fieldset className={estilos.temas}>
+            <legend>Color de la tarjeta</legend>
+            <div className={estilos.muestras} role="radiogroup">
+              {TEMAS_PLAN.map((tema) => (
+                <button
+                  key={tema.valor}
+                  type="button"
+                  role="radio"
+                  aria-checked={campos.tema === tema.valor}
+                  className={`${estilos.muestra} ${campos.tema === tema.valor ? estilos.muestraElegida : ""}`}
+                  onClick={() => cambiar({ tema: tema.valor })}
+                >
+                  <span style={{ background: tema.muestra }} aria-hidden="true" />
+                  {tema.texto}
+                </button>
+              ))}
+            </div>
+            {errorDe("tema") && <p className={estilos.error}>{errorDe("tema")}</p>}
+          </fieldset>
+
+          <SelectorFoto
+            titulo="Imagen de fondo"
+            actual={quitarFoto ? null : (base?.foto_url ?? null)}
+            vistaNueva={fotoNueva?.vista ?? null}
+            onElegir={(archivo, vista) => {
+              setFotoNueva({ archivo, vista });
+              setQuitarFoto(false);
+              setErrorFoto(undefined);
+            }}
+            onQuitar={() => {
+              setFotoNueva(null);
+              setQuitarFoto(true);
+              setErrorFoto(undefined);
+            }}
+            error={errorFoto}
+            onError={setErrorFoto}
+          />
+          <SelectorFoto
+            titulo="Icono"
+            modo="icono"
+            actual={quitarIcono ? null : (base?.icono_url ?? null)}
+            vistaNueva={iconoNuevo?.vista ?? null}
+            onElegir={(archivo, vista) => {
+              setIconoNuevo({ archivo, vista });
+              setQuitarIcono(false);
+              setErrorIcono(undefined);
+            }}
+            onQuitar={() => {
+              setIconoNuevo(null);
+              setQuitarIcono(true);
+              setErrorIcono(undefined);
+            }}
+            error={errorIcono}
+            onError={setErrorIcono}
+          />
+          <div className={estilos.fila2}>
+            <CampoTexto
+              etiqueta="Insignia (opcional)"
+              valor={campos.insignia}
+              onCambiar={(insignia) => cambiar({ insignia: insignia.slice(0, LARGO_INSIGNIA) })}
+              pista="Ej.: Más popular"
+              autoComplete="off"
+              error={errorDe("insignia")}
+            />
+            <CampoTexto
+              etiqueta="Nota al pie (opcional)"
+              valor={campos.nota}
+              onCambiar={(nota) => cambiar({ nota: nota.slice(0, LARGO_NOTA) })}
+              pista="Ej.: Ideal para quienes están comenzando"
+              autoComplete="off"
+              error={errorDe("nota")}
+            />
+          </div>
         </Seccion>
       </form>
     </PanelLateral>

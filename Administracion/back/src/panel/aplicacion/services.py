@@ -75,7 +75,7 @@ TEXTOS_PLAN = {
     TipoEvento.DESACTIVACION_PLAN: lambda nombre, r: f"Desactivó el plan {nombre}",
     TipoEvento.REACTIVACION_PLAN: lambda nombre, r: f"Reactivó el plan {nombre}",
     TipoEvento.ELIMINACION_PLAN: lambda nombre, r: f"Eliminó el plan {nombre}",
-    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la foto del plan {nombre}",
+    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la tarjeta del plan {nombre}",
 }
 TEXTOS_MAQUINA = {
     TipoEvento.ALTA_MAQUINA: lambda nombre, r: f"Registró la máquina {nombre}",

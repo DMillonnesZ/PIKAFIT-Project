@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { Paginacion } from "@/componentes/ui/Paginacion";
 import {
   IconoCalendarioCheck,
-  IconoCheck,
   IconoEditar,
   IconoPlanes,
   IconoRenovar,
@@ -25,6 +24,8 @@ import type {
 } from "@/tipos/planes";
 import { formatearDia, formatearFechaCorta, formatearHace, formatearMomento } from "@/utils/tiempo";
 import { GraficaBarras } from "./GraficaBarras";
+import { MiniaturaPlan } from "./MiniaturaPlan";
+import { TarjetaVistaPlan } from "./TarjetaVistaPlan";
 import estilos from "./FichaPlan.module.css";
 
 type Pestana = "resumen" | "suscripciones" | "historial";
@@ -93,13 +94,7 @@ export function FichaPlan({ plan, version, puedeGestionar, onEditar, onCambiarEs
   return (
     <article className={estilos.ficha}>
       <header className={estilos.cabecera}>
-        {actual.foto_url ? (
-          <img className={estilos.foto} src={actual.foto_url} alt={`Foto de ${actual.nombre}`} />
-        ) : (
-          <div className={`${estilos.foto} ${estilos.sinFoto}`} aria-hidden="true">
-            <IconoPlanes tamano={34} />
-          </div>
-        )}
+        <MiniaturaPlan plan={actual} className={estilos.foto} claseVacia={estilos.sinFoto} tamanoIcono={34} />
         <div className={estilos.datos}>
           <div className={estilos.titulo}>
             <h2>{actual.nombre}</h2>
@@ -223,20 +218,12 @@ function Resumen({ plan, onVerTodas }: { plan: DetallePlan; onVerTodas: () => vo
       </div>
 
       <div className={estilos.bloques}>
-        <section className={estilos.bloque}>
-          <h3>Beneficios del plan</h3>
-          {plan.beneficios.length ? (
-            <ul className={estilos.beneficios}>
-              {plan.beneficios.map((beneficio) => (
-                <li key={beneficio}>
-                  <span className={estilos.check} aria-hidden="true">
-                    <IconoCheck tamano={12} />
-                  </span>
-                  {beneficio}
-                </li>
-              ))}
-            </ul>
-          ) : (
+        <section className={`${estilos.bloque} ${estilos.bloqueTarjeta}`}>
+          <h3>Tarjeta en la app del socio</h3>
+          <TarjetaVistaPlan
+            plan={{ ...plan, fondo: plan.foto_url, icono: plan.icono_url }}
+          />
+          {!plan.beneficios.length && (
             <p className={estilos.vacio}>Aún no tiene beneficios. Agrégalos en Editar plan.</p>
           )}
         </section>

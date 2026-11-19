@@ -4,7 +4,11 @@ Pruebas de integración del catálogo de planes (HU-057).
 Usan la base común de las pruebas de sedes (administrador general con sesión y logs silenciados).
 """
 import logging
+from io import BytesIO
 from unittest import mock
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
 from planes.dominio import textos
@@ -13,7 +17,7 @@ from sedes.tests.test_api import PruebaSedesApi, imagen
 URL_PLANES = "/api/v1/planes"
 CLAVES_PLAN = {
     "identificador", "nombre", "descripcion", "duracion", "unidad_duracion", "duracion_texto", "periodo_texto", "tipo",
-    "tipo_texto", "precio", "precio_texto", "beneficios", "foto_url", "activo", "socios", "fecha_creacion",
+    "tipo_texto", "precio", "precio_texto", "beneficios", "foto_url", "icono_url", "tema", "insignia", "nota", "activo", "socios", "fecha_creacion",
     "estadisticas", "ultimas_suscripciones",
 }
 PLAN = {"nombre": "  Plan   Mensual ", "descripcion": "Acceso libre", "duracion": 1, "precio": "120",
@@ -129,6 +133,32 @@ class EdicionPlanTests(PruebaPlanesApi):
         self.assertIn("/api/v1/archivos/planes/", foto)
         self.assertEqual(self.cliente.get(foto).status_code, 200)
         self.assertIsNone(self.cliente.delete(url(plan, "/foto")).json()["foto_url"])
+
+    def test_tarjeta_del_plan_tema_insignia_nota_e_icono(self):
+        plan = self.crear_plan(tema="oscuro", insignia="  Más   popular ", nota="Lleva tu rendimiento al máximo")
+        self.assertEqual((plan["tema"], plan["insignia"], plan["nota"]),
+                         ("oscuro", "Más popular", "Lleva tu rendimiento al máximo"))
+        self.assertIn("tema", self.patch(url(plan), {"tema": "rosado"}).json()["errors"])
+        self.assertIn("insignia", self.patch(url(plan), {"insignia": "x" * 21}).json()["errors"])
+        self.assertEqual(self.patch(url(plan), {"tema": "verde"}).json()["tema"], "verde")
+
+        # Icono: PNG con transparencia; una foto JPG no sirve como icono
+        png = BytesIO()
+        Image.new("RGBA", (800, 800), (0, 0, 0, 0)).save(png, "PNG")
+        respuesta = self.cliente.put(url(plan, "/icono"), {"icono": SimpleUploadedFile("icono.png", png.getvalue(),
+                                                                                       content_type="image/png")},
+                                     format="multipart")
+        self.assertEqual(respuesta.status_code, 200, respuesta.content)
+        icono = respuesta.json()["icono_url"]
+        guardado = self.cliente.get(icono)
+        with Image.open(BytesIO(b"".join(guardado.streaming_content))) as leida:
+            self.assertEqual((leida.mode, max(leida.size)), ("RGBA", 512))  # conserva la transparencia
+        jpg = self.cliente.put(url(plan, "/icono"), {"icono": imagen()}, format="multipart")
+        self.assertIn("icono", jpg.json()["errors"])
+        self.assertIsNone(self.cliente.delete(url(plan, "/icono")).json()["icono_url"])
+        historial = [evento["accion"] for evento in self.get(url(plan, "/historial")).json()]
+        self.assertIn("Cambió el icono", historial)
+        self.assertIn("Quitó el icono", historial)
 
     def test_eliminar_un_plan_sin_membresias(self):
         plan = self.crear_plan()

@@ -52,6 +52,7 @@ export const ENDPOINTS = {
     plan: (identificador: string) => `/planes/${encodeURIComponent(identificador)}`,
     estado: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/estado`,
     foto: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/foto`,
+    icono: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/icono`,
     suscripciones: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/suscripciones`,
     historial: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/historial`,
   },

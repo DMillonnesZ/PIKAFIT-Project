@@ -24,6 +24,7 @@ from planes.api.serializers import (
     EventoHistorialSerializer,
     FiltrosPlanesSerializer,
     FotoPlanSerializer,
+    IconoPlanSerializer,
     PaginaSerializer,
     PlanSerializer,
     SuscripcionSerializer,
@@ -167,6 +168,29 @@ class FotoPlanView(APIView):
         return _detalle(request, services.quitar_foto(identificador, request.user))
 
 
+class IconoPlanView(APIView):
+    """
+    PUT    /api/v1/planes/<identificador>/icono   Sube o reemplaza el icono (multipart, campo "icono"; solo general).
+    DELETE /api/v1/planes/<identificador>/icono   Quita el icono (solo general).
+    """
+
+    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        summary='Sube o reemplaza el icono (multipart, campo "icono"; solo general).',
+        request=IconoPlanSerializer,
+        responses={200: DetallePlanSerializer},
+    )
+    def put(self, request, identificador):
+        datos = _validar(IconoPlanSerializer, request.data)
+        return _detalle(request, services.cambiar_icono(identificador, datos["icono"], request.user))
+
+    @extend_schema(summary="Quita el icono (solo general).", responses={200: DetallePlanSerializer})
+    def delete(self, request, identificador):
+        return _detalle(request, services.quitar_icono(identificador, request.user))
+
+
 class SuscripcionesPlanView(APIView):
     """GET /api/v1/planes/<identificador>/suscripciones?pagina=   Membresías del plan, de la más reciente."""
 
@@ -198,13 +222,13 @@ class HistorialPlanView(APIView):
 
 
 class ArchivoPlanView(APIView):
-    """GET /api/v1/archivos/planes/<nombre>   Foto de un plan (pública: la muestran el panel y la app del socio)."""
+    """GET /api/v1/archivos/planes/<nombre>   Fondo o icono de un plan (público: lo muestran el panel y la app)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary='Foto de un plan (pública: la muestran el panel y la app del socio).',
+        summary="Fondo o icono de un plan (público: lo muestran el panel y la app del socio).",
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

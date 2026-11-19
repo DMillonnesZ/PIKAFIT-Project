@@ -40,6 +40,13 @@
   object-fit: cover;
 }
 
+/* Icono: entero, sobre cuadros claros y oscuros para ver su transparencia */
+.vistaIcono {
+  padding: var(--espacio-3);
+  object-fit: contain;
+  background: repeating-conic-gradient(#2a2a2a 0% 25%, #1a1a1a 0% 50%) 50% / 16px 16px;
+}
+
 .marcador {
   display: grid;
   place-items: center;

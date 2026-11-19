@@ -75,6 +75,21 @@ export const planesServicio = {
     return data;
   },
 
+  /** PUT planes/<id>/icono: el icono de la tarjeta (PNG o WebP; el back conserva la transparencia). */
+  async subirIcono(identificador: string, icono: File): Promise<DetallePlan> {
+    const formulario = new FormData();
+    formulario.append("icono", icono);
+    const { data } = await clienteHttp.put<DetallePlan>(rutas.icono(identificador), formulario, {
+      timeout: TIEMPO_SUBIDA_MS,
+    });
+    return data;
+  },
+
+  async quitarIcono(identificador: string): Promise<DetallePlan> {
+    const { data } = await clienteHttp.delete<DetallePlan>(rutas.icono(identificador));
+    return data;
+  },
+
   /** GET planes/<id>/suscripciones: página de 10 membresías del plan, de la más reciente. */
   async suscripciones(identificador: string, pagina: number, { signal }: Opciones = {}): Promise<PaginaSuscripciones> {
     const { data } = await clienteHttp.get<PaginaSuscripciones>(rutas.suscripciones(identificador), {
