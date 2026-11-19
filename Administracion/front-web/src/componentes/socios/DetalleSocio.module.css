@@ -165,3 +165,61 @@
 .verPlan:hover {
   text-decoration: underline;
 }
+
+/* Asistencias del socio */
+.resumenAsistencia {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.resumenAsistencia span {
+  color: var(--color-texto-secundario);
+  font-weight: 400;
+}
+
+.sinAsistir {
+  color: #f5a524;
+}
+
+.asistencias {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asistencias li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) 0;
+  border-top: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.asistencias li:first-child {
+  border-top: 0;
+}
+
+.asistencias small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  text-align: right;
+}
+
+.verMas {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.verMas:disabled {
+  opacity: 0.55;
+}

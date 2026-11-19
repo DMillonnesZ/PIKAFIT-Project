@@ -50,11 +50,16 @@ type Ventana =
   | { tipo: "renovar"; identificador: string; propuesta?: PropuestaRenovacion; desdeDetalle: boolean }
   | { tipo: "estado"; socio: Socio; desdeDetalle: boolean };
 
-/** Filtros iniciales desde la URL (Inicio: ?estado=por_vencer · Planes: ?plan=<identificador>). */
+/** Filtros iniciales desde la URL (Inicio: ?estado=por_vencer · Planes: ?plan=<identificador> · ?asistencia=sin_asistir). */
 function filtrosDeUrl(parametros: URLSearchParams): Filtros {
   const estado = parametros.get("estado") ?? "";
   const valido = OPCIONES_ESTADO.some((opcion) => opcion.valor === estado);
-  return { ...FILTROS_VACIOS, estado: valido ? (estado as EstadoSocio) : "", plan: parametros.get("plan") ?? "" };
+  return {
+    ...FILTROS_VACIOS,
+    estado: valido ? (estado as EstadoSocio) : "",
+    plan: parametros.get("plan") ?? "",
+    asistencia: parametros.get("asistencia") === "sin_asistir" ? "sin_asistir" : "",
+  };
 }
 
 /** Ventana inicial desde la URL: ?nuevo abre el alta y ?socio=<identificador> su detalle. */

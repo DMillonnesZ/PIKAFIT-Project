@@ -1,0 +1,435 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-6);
+  min-width: 0;
+}
+
+/* Que una tabla ancha o el video no empujen el menú: se desplazan dentro de su tarjeta */
+.pagina > *,
+.columnas > *,
+.lateral > * {
+  min-width: 0;
+}
+
+.cabecera {
+  position: relative;
+  z-index: 5; /* la lista del rango queda encima del contenido */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+}
+
+/* Sede del escáner (solo la administración general) */
+.selectorSede,
+.selectorPequeno {
+  display: flex;
+  align-items: center;
+}
+
+.selectorSede select,
+.selectorPequeno select,
+.campoDni input {
+  height: 42px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  outline: none;
+  color-scheme: dark;
+  transition: border-color var(--duracion-rapida);
+}
+
+.selectorSede select {
+  min-width: 220px;
+  border-color: var(--color-primario-borde);
+  cursor: pointer;
+}
+
+.selectorPequeno select {
+  height: 36px;
+  cursor: pointer;
+}
+
+.selectorSede select:focus,
+.selectorPequeno select:focus,
+.campoDni input:focus {
+  border-color: var(--color-primario);
+}
+
+.selectorSede option,
+.selectorPequeno option {
+  background: var(--color-superficie);
+}
+
+/* Pestañas: franja con la activa en amarillo */
+.pestanas {
+  display: flex;
+  gap: var(--espacio-1);
+  max-width: 720px;
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+}
+
+.pestana {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  height: 44px;
+  padding: 0 var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.pestana:hover {
+  color: var(--color-texto-fuerte);
+}
+
+.pestanaActiva,
+.pestanaActiva:hover {
+  background: var(--color-primario);
+  box-shadow: 0 0 16px rgba(252, 244, 0, 0.25);
+  color: var(--color-texto-sobre-primario);
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--espacio-5);
+  align-items: start;
+}
+
+.lateral {
+  display: grid;
+  gap: var(--espacio-5);
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.tituloTarjeta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ayuda {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Escáner: borde amarillo con brillo, como el foco de la pantalla */
+.escaner {
+  position: relative;
+  display: grid;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  box-shadow: 0 0 24px rgba(252, 244, 0, 0.18);
+}
+
+.cabeceraEscaner {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-2);
+  text-align: center;
+}
+
+.tituloEscaner {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+.iconoTitulo {
+  display: grid;
+  color: var(--color-primario);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-2);
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.accion:hover {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+/* Lector QR USB */
+.lectorUsb {
+  display: grid;
+  justify-self: center;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 420px;
+}
+
+.zonaLector {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  cursor: pointer;
+}
+
+/* Mismo recuadro que la cámara: esquinas amarillas y la línea que recorre */
+.marcoLector {
+  position: absolute;
+  inset: 46% auto auto 50%;
+  width: min(55%, 190px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 4px 26px no-repeat;
+}
+
+.lineaLector {
+  position: absolute;
+  inset: 8% 8% auto;
+  height: 2px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  animation: recorrer 2.2s ease-in-out infinite alternate;
+}
+
+.marcoLeyendo .lineaLector {
+  animation-duration: 0.6s;
+}
+
+@keyframes recorrer {
+  to {
+    top: 92%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineaLector {
+    animation: none;
+    top: 50%;
+  }
+}
+
+/* El estado va debajo del recuadro, dentro de la zona */
+.zonaLector .estadoLector {
+  position: absolute;
+  right: 0;
+  bottom: var(--espacio-4);
+  left: 0;
+  justify-content: center;
+}
+
+.estadoLector {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.estadoLector::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-texto-tenue);
+  content: "";
+}
+
+.estadoListo {
+  color: var(--color-exito);
+}
+
+.estadoListo::before {
+  background: var(--color-exito);
+  box-shadow: 0 0 8px var(--color-exito);
+}
+
+/* Campo del lector USB: recibe el foco y el texto, pero no se ve */
+.entradaOculta {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ingreso manual por DNI */
+.manual {
+  display: flex;
+  gap: var(--espacio-3);
+}
+
+.campoDni {
+  flex: 1;
+  min-width: 0;
+}
+
+.campoDni input {
+  width: 100%;
+  border-radius: var(--radio-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.campoDni input::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.registrar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 42px;
+  padding: 0 var(--espacio-5);
+  border: 0;
+  border-radius: var(--radio-md);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transition:
+    background var(--duracion-rapida),
+    opacity var(--duracion-rapida);
+}
+
+.registrar:hover:not(:disabled) {
+  background: var(--color-primario-claro);
+}
+
+.registrar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Últimas asistencias */
+.cabeceraLista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.verTodo {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.verTodo:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1023px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .selectorSede,
+  .selectorSede select {
+    width: 100%;
+  }
+
+  .escaner {
+    padding: var(--espacio-4);
+  }
+
+  .tituloEscaner {
+    font-size: var(--texto-lg);
+  }
+
+  .manual {
+    flex-direction: column;
+  }
+}

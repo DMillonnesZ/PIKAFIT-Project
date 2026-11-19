@@ -16,6 +16,7 @@ export const RUTAS = {
   sedes: "/panel/sedes",
   clinicas: "/panel/clinicas",
   socios: "/panel/socios",
+  asistencias: "/panel/asistencias",
   planes: "/panel/planes",
   maquinas: "/panel/maquinas",
   comunicados: "/panel/comunicados",

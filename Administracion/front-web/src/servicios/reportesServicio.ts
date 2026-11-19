@@ -1,6 +1,7 @@
 import type {
   DatosReporte,
   FiltroRango,
+  FiltrosAsistencias,
   FormatoReporte,
   OpcionesReportes,
   PaginaDescargas,
@@ -17,11 +18,15 @@ interface Opciones {
 const rutas = ENDPOINTS.reportes;
 const TIEMPO_GENERACION_MS = 90_000; // un año de ventas en PDF puede tardar
 
-function parametrosRango({ rango, desde, hasta }: FiltroRango, sede: string) {
+/** Filtros propios de una pestaña (hoy solo Asistencias); los vacíos no se mandan. */
+export type FiltrosExtra = Partial<FiltrosAsistencias>;
+
+function parametrosRango({ rango, desde, hasta }: FiltroRango, sede: string, extra: FiltrosExtra = {}) {
   return {
     rango,
     ...(rango === "personalizado" ? { desde, hasta } : {}),
     ...(sede ? { sede } : {}),
+    ...Object.fromEntries(Object.entries(extra).filter(([, valor]) => valor)),
   };
 }
 
@@ -42,20 +47,27 @@ export const reportesServicio = {
     sede: string,
     pagina: number,
     porPagina: number,
+    extra: FiltrosExtra = {},
     { signal }: Opciones = {},
   ): Promise<DatosReporte> {
     const { data } = await clienteHttp.get<DatosReporte>(rutas.datos(tipo), {
-      params: { ...parametrosRango(rango, sede), pagina, por_pagina: porPagina },
+      params: { ...parametrosRango(rango, sede, extra), pagina, por_pagina: porPagina },
       signal,
     });
     return data;
   },
 
   /** POST reportes/descargas: el back arma el Excel o el PDF y guarda una copia. */
-  async generar(tipo: TipoReporte, formato: FormatoReporte, rango: FiltroRango, sede: string): Promise<ReporteGenerado> {
+  async generar(
+    tipo: TipoReporte,
+    formato: FormatoReporte,
+    rango: FiltroRango,
+    sede: string,
+    extra: FiltrosExtra = {},
+  ): Promise<ReporteGenerado> {
     const { data } = await clienteHttp.post<ReporteGenerado>(
       rutas.descargas,
-      { tipo, formato, ...parametrosRango(rango, sede) },
+      { tipo, formato, ...parametrosRango(rango, sede, extra) },
       { timeout: TIEMPO_GENERACION_MS },
     );
     return data;

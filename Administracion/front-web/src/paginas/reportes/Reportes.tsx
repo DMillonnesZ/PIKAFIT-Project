@@ -5,9 +5,12 @@ import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries } from "@/componentes/inicio/GraficaLineas";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { GraficaBarras } from "@/componentes/planes/GraficaBarras";
+import { FiltrosAsistencias } from "@/componentes/reportes/FiltrosAsistencias";
 import { guardarReporte } from "@/componentes/reportes/guardarReporte";
+import { MapaHorario } from "@/componentes/reportes/MapaHorario";
 import { ReportesRecientes } from "@/componentes/reportes/ReportesRecientes";
 import { SelectorRango } from "@/componentes/reportes/SelectorRango";
+import { TablaAsistencias } from "@/componentes/reportes/TablaAsistencias";
 import { TablaReporte } from "@/componentes/reportes/TablaReporte";
 import { Alerta } from "@/componentes/ui/Alerta";
 import {
@@ -18,6 +21,7 @@ import {
   IconoMaletin,
   IconoPersonal,
   IconoPesa,
+  IconoQr,
   IconoRayo,
   IconoReloj,
   IconoRenovar,
@@ -31,6 +35,7 @@ import {
 } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -40,6 +45,7 @@ import type {
   Agrupado,
   DatosReporte,
   FiltroRango,
+  FiltrosAsistencias as Filtros,
   FormatoReporte,
   OpcionesReportes,
   ReporteGenerado,
@@ -63,6 +69,7 @@ const ICONOS_PESTANA: Record<TipoReporte, Icono> = {
   resumen: IconoReportes,
   socios: IconoUsuarios,
   ventas: IconoBillete,
+  asistencias: IconoQr,
   actividad: IconoTendenciaSube,
   personal: IconoPersonal,
   instalaciones: IconoSedes,
@@ -73,6 +80,7 @@ const ICONOS_TARJETAS: Record<TipoReporte, Icono[]> = {
   resumen: [IconoUsuarios, IconoBillete, IconoCalendarioCheck, IconoRenovar],
   socios: [IconoUsuarioMas, IconoRenovar, IconoUsuarioMenos, IconoUsuarios],
   ventas: [IconoBillete, IconoCalendarioCheck, IconoTendenciaSube, IconoRenovar],
+  asistencias: [IconoQr, IconoUsuarios, IconoTendenciaSube, IconoCalendarioCheck],
   actividad: [IconoRayo, IconoPersonal, IconoReportes, IconoReloj],
   personal: [IconoPersonal, IconoCheck, IconoReloj, IconoUsuarioMenos],
   instalaciones: [IconoSedes, IconoPesa, IconoCheck, IconoMaletin],
@@ -101,6 +109,7 @@ export function Reportes() {
   const [rango, setRango] = useState<FiltroRango>({ rango: "30_dias", desde: "", hasta: "" });
   const [sede, setSede] = useState("");
   const [sedes, setSedes] = useState<Sede[]>([]);
+  const [filtros, setFiltros] = useState<Filtros>(FILTROS_ASISTENCIAS_VACIOS);
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState<number>(TAMANOS[0]);
   const [datos, setDatos] = useState<DatosReporte | null>(null);
@@ -137,16 +146,18 @@ export function Reportes() {
   }, [general]);
 
   const sedeEfectiva = SOLO_EMPRESA.includes(pestana) ? "" : sede;
+  // Plan y estado solo filtran la pestaña Asistencias
+  const extra = pestana === "asistencias" ? filtros : FILTROS_ASISTENCIAS_VACIOS;
 
-  const consulta = JSON.stringify([pestana, rango, sedeEfectiva, pagina, porPagina, reintento]);
+  const consulta = JSON.stringify([pestana, rango, sedeEfectiva, extra, pagina, porPagina, reintento]);
   const cargando = cargada !== consulta;
 
   useEffect(() => {
     if (!opciones) return;
     const control = new AbortController();
-    const actual = JSON.stringify([pestana, rango, sedeEfectiva, pagina, porPagina, reintento]);
+    const actual = JSON.stringify([pestana, rango, sedeEfectiva, extra, pagina, porPagina, reintento]);
     reportesServicio
-      .datos(pestana, rango, sedeEfectiva, pagina, porPagina, { signal: control.signal })
+      .datos(pestana, rango, sedeEfectiva, pagina, porPagina, extra, { signal: control.signal })
       .then((respuesta) => {
         setDatos(respuesta);
         setErrorDatos(null);
@@ -158,7 +169,7 @@ export function Reportes() {
         setCargada(actual);
       });
     return () => control.abort();
-  }, [opciones, pestana, rango, sedeEfectiva, pagina, porPagina, reintento]);
+  }, [opciones, pestana, rango, sedeEfectiva, extra, pagina, porPagina, reintento]);
 
   function avisar(tipo: Aviso["tipo"], titulo: string, mensaje: string) {
     setAviso((anterior) => ({ id: (anterior?.id ?? 0) + 1, tipo, titulo, mensaje }));
@@ -181,7 +192,7 @@ export function Reportes() {
   async function descargar(formato: FormatoReporte) {
     setDescargando(formato);
     try {
-      const reporte = await reportesServicio.generar(pestana, formato, rango, sedeEfectiva);
+      const reporte = await reportesServicio.generar(pestana, formato, rango, sedeEfectiva, extra);
       await guardarReporte(reporte);
       setVersionRecientes((valor) => valor + 1);
       avisar("exito", "Reporte descargado", `${reporte.nombre} en ${reporte.formato_texto}.`);
@@ -281,6 +292,16 @@ export function Reportes() {
         </div>
       </div>
 
+      {pestana === "asistencias" && (
+        <FiltrosAsistencias
+          aplicados={filtros}
+          onAplicar={(nuevos) => {
+            setFiltros(nuevos);
+            setPagina(1);
+          }}
+        />
+      )}
+
       {errorDatos ? (
         <Alerta>
           {mensajeParaMostrar(errorDatos)}{" "}
@@ -324,6 +345,17 @@ export function Reportes() {
             </div>
           )}
           {pestana === "ventas" && <Ventas datos={datos} />}
+          {pestana === "asistencias" && (
+            <Asistencias
+              datos={datos}
+              porPagina={porPagina}
+              onCambiarPagina={setPagina}
+              onCambiarPorPagina={(tamano) => {
+                setPorPagina(tamano);
+                setPagina(1);
+              }}
+            />
+          )}
           {pestana === "actividad" && (
             <div className={estilos.mitades}>
               <Bloque titulo="Acciones por módulo" retraso={200}>
@@ -486,6 +518,63 @@ function Ventas({ datos }: { datos: DatosReporte }) {
           <TablaReporte tabla={tabla("Por sede", lista(datos.por_sede))} vacio="Sin ventas en este rango." />
         </Bloque>
       </div>
+    </>
+  );
+}
+
+interface PropsAsistencias {
+  datos: DatosReporte;
+  porPagina: number;
+  onCambiarPagina: (pagina: number) => void;
+  onCambiarPorPagina: (porPagina: number) => void;
+}
+
+function Asistencias({ datos, porPagina, onCambiarPagina, onCambiarPorPagina }: PropsAsistencias) {
+  const evolucion = datos.evolucion_asistencias;
+  const series = [
+    { nombre: "Asistencias", valores: evolucion?.asistencias ?? [], tono: "primario" as const },
+    { nombre: "Socios", valores: evolucion?.socios ?? [], tono: "gris" as const },
+  ];
+  const planes = datos.asistencias_por_plan ?? [];
+  const vacio = "Sin asistencias en este rango.";
+  return (
+    <>
+      <div className={estilos.dosTercios}>
+        <Bloque titulo="Evolución de asistencias" retraso={200} accion={<LeyendaSeries series={series} />}>
+          <GraficaLineas etiquetas={evolucion?.etiquetas ?? []} series={series} vacio={vacio} />
+        </Bloque>
+        <Bloque titulo="Asistencias por plan" retraso={240}>
+          <GraficaDona
+            segmentos={planes.map((plan, i) => ({ etiqueta: plan.plan, valor: plan.total, color: COLORES_DONA[i] }))}
+            etiquetaCentro={planes[0]?.plan ?? ""}
+            vacio={planes.length ? undefined : vacio}
+          />
+        </Bloque>
+      </div>
+      <div className={estilos.mitades}>
+        <Bloque titulo="Asistencias por día de la semana" retraso={280}>
+          <Barras serie="Asistencias" filas={datos.por_dia_semana ?? []} vacio={vacio} />
+        </Bloque>
+        <Bloque titulo="Mapa por horario" retraso={320}>
+          {datos.mapa_horario && <MapaHorario mapa={datos.mapa_horario} vacio={vacio} />}
+        </Bloque>
+      </div>
+      {datos.asistencias_por_sede && (
+        <Bloque titulo="Asistencias por sede" retraso={340}>
+          <Barras serie="Asistencias" filas={datos.asistencias_por_sede} vacio={vacio} />
+        </Bloque>
+      )}
+      {datos.detalle_asistencias && (
+        <Bloque titulo="Detalle por socio" retraso={360}>
+          <TablaAsistencias
+            detalle={datos.detalle_asistencias}
+            porPagina={porPagina}
+            tamanos={TAMANOS}
+            onCambiarPagina={onCambiarPagina}
+            onCambiarPorPagina={onCambiarPorPagina}
+          />
+        </Bloque>
+      )}
     </>
   );
 }

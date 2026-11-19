@@ -1,0 +1,70 @@
+.nombre,
+.dni {
+  display: block;
+  white-space: nowrap;
+}
+
+.dni {
+  margin-top: 2px;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 400;
+}
+
+.fecha {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tasa {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 150px;
+}
+
+.barra {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primario);
+}
+
+.porcentaje {
+  width: 3ch;
+  color: var(--color-texto-fuerte);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.accion {
+  width: 1%;
+  text-align: right;
+}
+
+.ver {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-secundario);
+  transition:
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.ver:hover,
+.ver:focus-visible {
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}

@@ -131,3 +131,15 @@
   outline: 2px solid var(--color-primario);
   outline-offset: 2px;
 }
+
+/* Última asistencia: el aviso en ámbar si lleva más días sin venir que el parámetro de inactividad */
+.asistencia {
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.sinAsistir {
+  color: #f5a524;
+  font-weight: 600;
+}
