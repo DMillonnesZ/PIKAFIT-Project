@@ -7,11 +7,11 @@ Recorren la petición completa contra la base de pruebas. Usan la base común de
 import logging
 from unittest import mock
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from clinicas import horarios, ruc
-from clinicas.constantes import DIAS, PASO_QR
-from clinicas.models import Clinica
-from cuenta.roles import Rol
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from clinicas.dominio import horarios, ruc
+from clinicas.dominio.constantes import DIAS, PASO_QR
+from clinicas.persistencia.models import Clinica
+from cuenta.dominio.roles import Rol
 from cuenta.tests import datos
 from sedes.tests.test_api import PruebaSedesApi, imagen
 

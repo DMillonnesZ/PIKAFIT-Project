@@ -4,9 +4,9 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 
 import com.jayway.jsonpath.JsonPath;
 import com.pikafit.usuario.correo.api.CorreoCodigo;
-import com.pikafit.usuario.cuenta.application.ErroresCuenta;
-import com.pikafit.usuario.cuenta.application.SolicitudesCodigoService;
-import com.pikafit.usuario.cuenta.application.VerificadorGoogle;
+import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
+import com.pikafit.usuario.cuenta.application.service.SolicitudesCodigoService;
+import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -52,7 +52,8 @@ public abstract class PruebaIntegracion {
     private static final String[] COLECCIONES = {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
         "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
-        "opciones_maquina", "comunicados"};
+        "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad",
+        "pases_socio", "atenciones_clinica"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -161,6 +162,11 @@ public abstract class PruebaIntegracion {
         return solicitud.getObjectId("_id");
     }
 
+    /** Lo que hace el back cada pocos segundos: atender las solicitudes de código que dejó el panel. */
+    protected void solicitudesPendientes() {
+        solicitudes.atenderPendientes();
+    }
+
     /** Registra la cuenta del socio de punta a punta (código del panel → activación) y devuelve su token de acceso. */
     protected String sesionActiva(ObjectId socioId, String correo) throws Exception {
         solicitarCodigo(socioId, "alta");
@@ -180,6 +186,15 @@ public abstract class PruebaIntegracion {
     // HTTP
     protected MvcResult post(String ruta, String json) throws Exception {
         return ejecutar(MockMvcRequestBuilders.post(ruta).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** POST desde otra IP del cliente (por defecto MockMvc usa 127.0.0.1). */
+    protected MvcResult postDesde(String ip, String ruta, String json) throws Exception {
+        return ejecutar(MockMvcRequestBuilders.post(ruta).contentType(MediaType.APPLICATION_JSON).content(json)
+                .with(peticion -> {
+                    peticion.setRemoteAddr(ip);
+                    return peticion;
+                }));
     }
 
     protected MvcResult post(String ruta, String json, String token) throws Exception {

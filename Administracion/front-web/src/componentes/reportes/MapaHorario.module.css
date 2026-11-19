@@ -1,0 +1,80 @@
+.contenedor {
+  display: grid;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.desplazable {
+  overflow-x: auto;
+}
+
+.mapa {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: var(--texto-xs);
+}
+
+.mapa th {
+  color: var(--color-texto-secundario);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mapa thead th {
+  padding-bottom: var(--espacio-1);
+  text-align: center;
+}
+
+.mapa tbody th {
+  padding-right: var(--espacio-2);
+  text-align: left;
+}
+
+.mapa td {
+  padding: 0;
+}
+
+.celda {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: var(--radio-sm);
+  /* Fondo amarillo con la intensidad del valor; sin asistencias queda el gris de la superficie */
+  background:
+    linear-gradient(rgba(252, 244, 0, var(--intensidad)), rgba(252, 244, 0, var(--intensidad))),
+    var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.celdaFuerte {
+  color: var(--color-texto-sobre-primario);
+}
+
+.leyenda {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.escala {
+  width: 96px;
+  height: 8px;
+  border-radius: var(--radio-pildora);
+  background: linear-gradient(90deg, rgba(252, 244, 0, 0.12), var(--color-primario));
+}
+
+.vacio {
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}

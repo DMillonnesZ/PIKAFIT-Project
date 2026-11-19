@@ -3,7 +3,7 @@
 import core.identificadores
 import django.utils.timezone
 import django_mongodb_backend.fields
-import maquinas.models
+import maquinas.persistencia.models
 from django.db import migrations, models
 
 
@@ -83,7 +83,7 @@ class Migration(migrations.Migration):
                 (
                     "qr_token",
                     models.CharField(
-                        default=maquinas.models.nuevo_token_qr,
+                        default=maquinas.persistencia.models.nuevo_token_qr,
                         max_length=40,
                         unique=True,
                     ),

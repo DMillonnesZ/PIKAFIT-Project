@@ -15,13 +15,13 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from PIL import Image
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from cuenta.roles import Rol
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from cuenta.dominio.roles import Rol
 from cuenta.tests import datos
 from cuenta.tests.test_api import PruebaApi
-from sedes import ubigeo
-from sedes.constantes import DEPARTAMENTOS
-from sedes.models import Sede
+from sedes.dominio import ubigeo
+from sedes.dominio.constantes import DEPARTAMENTOS
+from sedes.persistencia.models import Sede
 
 URL_SEDES = "/api/v1/sedes"
 CLAVES_SEDE = {
@@ -354,7 +354,7 @@ class FotoSedeApiTests(PruebaSedesApi):
         self.assertEqual(self.subir_foto(self.sede, imagen("GIF", (50, 50), "foto.gif")).status_code, 400)
 
     def test_rechaza_una_foto_demasiado_grande(self):
-        with mock.patch("sedes.archivos.obtener_valor", return_value=0):
+        with mock.patch("sedes.persistencia.archivos.obtener_valor", return_value=0):
             respuesta = self.subir_foto(self.sede, imagen())
         self.assertEqual(respuesta.status_code, 413)
         self.assertEqual(respuesta.json()["codigo"], "ARCHIVO_MUY_GRANDE")

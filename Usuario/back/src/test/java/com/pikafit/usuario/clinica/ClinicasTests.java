@@ -3,7 +3,7 @@ package com.pikafit.usuario.clinica;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pikafit.usuario.PruebaIntegracion;
-import com.pikafit.usuario.clinica.domain.Guia;
+import com.pikafit.usuario.clinica.domain.service.Guia;
 import java.util.List;
 import java.util.Map;
 import org.bson.Document;

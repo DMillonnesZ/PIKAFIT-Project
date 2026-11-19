@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { CampoFecha, CampoSeleccion } from "@/componentes/sedes/CamposSede";
 import { Boton } from "@/componentes/ui/Boton";
 import { IconoBuscar } from "@/componentes/ui/Iconos";
-import { FILTROS_VACIOS, OPCIONES_ESTADO } from "@/constantes/socios";
+import { FILTROS_VACIOS, OPCIONES_ASISTENCIA, OPCIONES_ESTADO } from "@/constantes/socios";
 import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type { EstadoSocio, FiltrosSocios as Filtros } from "@/tipos/socios";
@@ -47,6 +47,13 @@ export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
           valor={borrador.plan}
           onCambiar={(plan) => cambiar({ plan })}
           opciones={planes.map((plan) => ({ valor: plan.identificador, texto: plan.nombre }))}
+          vacio="Todos"
+        />
+        <CampoSeleccion
+          etiqueta="Asistencia"
+          valor={borrador.asistencia}
+          onCambiar={(asistencia) => cambiar({ asistencia: asistencia === "sin_asistir" ? "sin_asistir" : "" })}
+          opciones={OPCIONES_ASISTENCIA}
           vacio="Todos"
         />
         {sedes && (

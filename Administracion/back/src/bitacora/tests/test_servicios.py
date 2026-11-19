@@ -1,8 +1,8 @@
 """Pruebas de la bitácora: registrar guarda el evento y los registros no se pueden editar ni eliminar."""
 from django.test import TestCase
 
-from bitacora import services
-from bitacora.models import BitacoraInalterable, RegistroBitacora, TipoEvento
+from bitacora.aplicacion import services
+from bitacora.persistencia.models import BitacoraInalterable, RegistroBitacora, TipoEvento
 from cuenta.tests import datos as datos_cuenta
 
 

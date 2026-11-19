@@ -12,8 +12,8 @@ from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 from rest_framework.exceptions import Throttled, ValidationError
 
-from cuenta import services
-from cuenta.excepciones import (
+from cuenta.aplicacion import services
+from cuenta.dominio.excepciones import (
     CodigoInvalido,
     CredencialesInvalidas,
     CuentaBloqueada,
@@ -23,7 +23,8 @@ from cuenta.excepciones import (
 )
 
 
-from . import datos
+from cuenta.persistencia.models import IntentoInicioSesion
+from cuenta.tests import datos
 
 
 class PruebaServicios(SimpleTestCase):
@@ -46,7 +47,7 @@ class InicioSesionTests(PruebaServicios):
     def test_credenciales_correctas_entregan_tokens_y_la_cuenta(self):
         cuenta = datos.administrador()
         with datos.base_simulada(cuenta=cuenta) as base, self.registro_seguridad() as log:
-            resultado = services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA)
+            resultado = services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA, datos.IP)
         self.assertIn("token_acceso", resultado)
         self.assertIn("token_renovacion", resultado)
         self.assertIs(resultado["usuario"], cuenta)
@@ -56,27 +57,27 @@ class InicioSesionTests(PruebaServicios):
     def test_contrasena_incorrecta(self):
         with datos.base_simulada(cuenta=datos.administrador()), self.registro_seguridad() as log:
             with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena", datos.IP)
         self.assertRegistro(log, "contraseña incorrecta")
 
     def test_correo_no_registrado_da_el_mismo_error_y_no_expone_el_correo(self):
         with datos.base_simulada(cuenta=None), self.registro_seguridad() as log:
             with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_NO_REGISTRADO, datos.CONTRASENA_VALIDA)
+                services.iniciar_sesion(datos.CORREO_NO_REGISTRADO, datos.CONTRASENA_VALIDA, datos.IP)
         self.assertRegistro(log, "no***@pikafit.pe")
         self.assertNotIn(datos.CORREO_NO_REGISTRADO, "".join(log.output))
 
     def test_cuenta_inactiva_solo_se_informa_con_la_contrasena_correcta(self):
         with datos.base_simulada(cuenta=datos.administrador_inactivo()), self.registro_seguridad():
             with self.assertRaises(CuentaInactiva):
-                services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA)
+                services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA, datos.IP)
             with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_INACTIVO, "otra-contrasena")
+                services.iniciar_sesion(datos.CORREO_INACTIVO, "otra-contrasena", datos.IP)
 
     def test_el_log_nunca_contiene_la_contrasena(self):
         with datos.base_simulada(cuenta=datos.administrador()), self.registro_seguridad() as log:
             with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, "contrasena-secreta-intentada")
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, "contrasena-secreta-intentada", datos.IP)
         self.assertNotIn("contrasena-secreta-intentada", "".join(log.output))
 
 
@@ -234,71 +235,83 @@ class RestablecimientoContrasenaTests(PruebaServicios):
 
 
 class BloqueoInicioSesionTests(PruebaServicios):
-    def intento_guardado(self, base):
-        """El registro de fallos que el servicio intentó guardar (autospec: el primer argumento es self)."""
-        base.guardar_intento.assert_called_once()
-        return base.guardar_intento.call_args.args[0]
+    def intentos_guardados(self, base):
+        """Registros de fallos guardados, por IP ("" = todas las IP; autospec: el primer argumento es self)."""
+        return {llamada.args[0].ip: llamada.args[0] for llamada in base.guardar_intento.call_args_list}
 
-    def test_cada_fallo_suma_un_intento(self):
-        with datos.base_simulada(cuenta=datos.administrador()) as base, self.registro_seguridad():
+    def fallar(self, correo=datos.CORREO_GIMNASIO, **base):
+        """Un inicio de sesión con la contraseña equivocada; devuelve los dobles de la base."""
+        base.setdefault("cuenta", datos.administrador())
+        with datos.base_simulada(**base) as dobles, self.registro_seguridad() as log:
             with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
-        intento = self.intento_guardado(base)
-        self.assertEqual(intento.fallidos, 1)
-        self.assertIsNone(intento.bloqueado_hasta)
+                services.iniciar_sesion(correo, "otra-contrasena", datos.IP)
+        dobles.log = log
+        return dobles
+
+    def test_cada_fallo_suma_desde_la_ip_y_en_todas_las_ip(self):
+        guardados = self.intentos_guardados(self.fallar())
+        self.assertEqual(set(guardados), {datos.IP, ""})
+        for intento in guardados.values():
+            self.assertEqual(intento.fallidos, 1)
+            self.assertIsNone(intento.bloqueado_hasta)
+            self.assertGreater(intento.expira, intento.fecha_ultimo_fallo)  # MongoDB lo borra al vencer (TTL)
 
     def test_el_correo_no_registrado_tambien_suma_para_no_revelar_si_existe(self):
-        with datos.base_simulada(cuenta=None) as base, self.registro_seguridad():
-            with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_NO_REGISTRADO, datos.CONTRASENA_VALIDA)
-        self.assertEqual(self.intento_guardado(base).correo, datos.CORREO_NO_REGISTRADO)
+        base = self.fallar(correo=datos.CORREO_NO_REGISTRADO, cuenta=None)
+        self.assertEqual(self.intentos_guardados(base)[datos.IP].correo, datos.CORREO_NO_REGISTRADO)
 
-    def test_al_quinto_fallo_seguido_se_bloquea(self):
-        anteriores = settings.BLOQUEO_INTENTOS - 1
-        with datos.base_simulada(cuenta=datos.administrador(), intento=datos.intentos_fallidos(anteriores)) as base, \
-                self.registro_seguridad() as log:
-            with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
-        self.assertIsNotNone(self.intento_guardado(base).bloqueado_hasta)
-        self.assertRegistro(log, "Correo bloqueado")
+    def test_al_quinto_fallo_desde_la_ip_se_bloquea_y_queda_el_evento(self):
+        base = self.fallar(intento=datos.intentos_fallidos(settings.BLOQUEO_INTENTOS - 1))
+        guardados = self.intentos_guardados(base)
+        self.assertIsNotNone(guardados[datos.IP].bloqueado_hasta)
+        self.assertIsNone(guardados[""].bloqueado_hasta)  # en las demás IP el dueño sigue entrando
+        self.assertRegistro(base.log, f"Correo bloqueado {settings.BLOQUEO_MINUTOS} minutos desde la IP {datos.IP}")
+        base.evento.assert_called_once_with("bloqueo_correo_ip", datos.IP, correo="ad***@pikafit.pe")
 
-    def test_bloqueado_rechaza_aunque_la_contrasena_sea_correcta(self):
+    def test_el_tope_en_todas_las_ip_frena_a_quien_cambia_de_ip(self):
+        base = self.fallar(intento_cuenta=datos.intentos_en_todas_las_ip(settings.BLOQUEO_INTENTOS_CUENTA - 1))
+        self.assertIsNotNone(self.intentos_guardados(base)[""].bloqueado_hasta)
+        self.assertRegistro(base.log, "Correo bloqueado 15 minutos en todas las IP")
+        base.evento.assert_called_once_with("bloqueo_correo", datos.IP, correo="ad***@pikafit.pe")
+
+    def test_bloqueado_desde_la_ip_rechaza_aunque_la_contrasena_sea_correcta(self):
         with datos.base_simulada(cuenta=datos.administrador(), intento=datos.correo_bloqueado()) as base, \
                 self.registro_seguridad():
             with self.assertRaises(CuentaBloqueada) as contexto:
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA)
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA, datos.IP)
         self.assertGreater(int(contexto.exception.cabeceras["Retry-After"]), 0)
         base.guardar_cuenta.assert_not_called()  # no hubo inicio de sesión
 
+    def test_bloqueado_en_todas_las_ip_tambien_rechaza(self):
+        bloqueo = datos.correo_bloqueado(ip=IntentoInicioSesion.TODAS_LAS_IP)
+        with datos.base_simulada(cuenta=datos.administrador(), intento_cuenta=bloqueo), self.registro_seguridad():
+            with self.assertRaises(CuentaBloqueada):
+                services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA, datos.IP)
+
     def test_los_fallos_antiguos_no_se_acumulan(self):
-        viejo = datos.intentos_fallidos(4, hace_minutos=settings.BLOQUEO_MINUTOS + 5)
-        with datos.base_simulada(cuenta=datos.administrador(), intento=viejo) as base, self.registro_seguridad():
-            with self.assertRaises(CredencialesInvalidas):
-                services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
-        intento = self.intento_guardado(base)
+        base = self.fallar(intento=datos.intentos_fallidos(4, hace_minutos=settings.BLOQUEO_MINUTOS + 5))
+        intento = self.intentos_guardados(base)[datos.IP]
         self.assertEqual(intento.fallidos, 1)
         self.assertIsNone(intento.bloqueado_hasta)
 
-    def test_inicio_correcto_borra_los_fallos(self):
+    def test_inicio_correcto_borra_los_fallos_en_todas_las_ip(self):
         with datos.base_simulada(cuenta=datos.administrador(), intento=datos.intentos_fallidos(3)) as base, \
                 self.registro_seguridad():
-            services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA)
-        base.borrar_intento.assert_called_once()
+            services.iniciar_sesion(datos.CORREO_GIMNASIO, datos.CONTRASENA_VALIDA, datos.IP)
+        base.borrar_intentos.assert_called_once()
         base.guardar_intento.assert_not_called()
 
     def test_cuenta_inactiva_no_suma_fallos(self):
         with datos.base_simulada(cuenta=datos.administrador_inactivo()) as base, self.registro_seguridad():
             with self.assertRaises(CuentaInactiva):
-                services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA)
+                services.iniciar_sesion(datos.CORREO_INACTIVO, datos.CONTRASENA_VALIDA, datos.IP)
         base.guardar_intento.assert_not_called()
 
-    def test_el_maximo_de_intentos_lo_fija_el_entorno(self):
-        cuenta, intento = datos.administrador(), datos.intentos_fallidos(1)
-        with datos.base_simulada(cuenta=cuenta, intento=intento) as base, self.registro_seguridad():
-            with override_settings(BLOQUEO_INTENTOS=2):
-                with self.assertRaises(CredencialesInvalidas):
-                    services.iniciar_sesion(datos.CORREO_GIMNASIO, "otra-contrasena")
-        self.assertIsNotNone(self.intento_guardado(base).bloqueado_hasta)
+    def test_los_topes_los_fija_el_entorno(self):
+        with override_settings(BLOQUEO_INTENTOS=2, BLOQUEO_INTENTOS_CUENTA=2):
+            base = self.fallar(intento=datos.intentos_fallidos(1), intento_cuenta=datos.intentos_en_todas_las_ip(1))
+        for intento in self.intentos_guardados(base).values():
+            self.assertIsNotNone(intento.bloqueado_hasta)
 
 
 class ParametrosEnCuentaTests(PruebaServicios):

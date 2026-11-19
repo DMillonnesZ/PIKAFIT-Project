@@ -8,18 +8,19 @@ from decimal import Decimal
 from django.db import connection
 from django.utils import timezone
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from panel import services as panel
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from panel.aplicacion import services as panel
 from planes.tests.test_api import URL_PLANES, PruebaPlanesApi
-from sedes.models import Sede
+from sedes.persistencia.models import Sede
 from sedes.tests.test_api import url as url_sede
-from socios import fechas
-from socios.models import Membresia, MotivoSolicitud, SolicitudCodigoSocio, Socio
+from socios.dominio import fechas
+from socios.persistencia.models import Membresia, MotivoSolicitud, SolicitudCodigoSocio, Socio
 
 URL_SOCIOS = "/api/v1/socios"
 CLAVES_SOCIO = {
     "identificador", "nombres", "apellidos", "nombre_completo", "dni", "correo", "telefono", "sede", "membresia",
     "estado", "estado_detalle", "activo", "fecha_alta", "membresias", "renovacion_inicio", "cuenta_app",
+    "ultima_asistencia", "asistencia_detalle", "sin_asistir",
 }
 
 

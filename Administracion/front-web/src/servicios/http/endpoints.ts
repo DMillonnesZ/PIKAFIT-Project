@@ -47,6 +47,11 @@ export const ENDPOINTS = {
     suscripciones: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/suscripciones`,
     historial: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/historial`,
   },
+  asistencias: {
+    lista: "/asistencias",
+    movimientos: "/asistencias/movimientos",
+    deSocio: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/asistencias`,
+  },
   socios: {
     lista: "/socios",
     resumen: "/socios/resumen",

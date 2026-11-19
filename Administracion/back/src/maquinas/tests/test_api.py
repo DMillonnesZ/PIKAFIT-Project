@@ -5,11 +5,11 @@ paginación, alcance por sede, foto, historial, sede con máquinas, Inicio y el 
 import logging
 from unittest import mock
 
-from bitacora.models import RegistroBitacora, TipoEvento
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
 from core.identificadores import slugificar
-from maquinas.constantes import CATEGORIAS_INICIALES, GRUPOS_INICIALES
-from maquinas.models import Maquina, OpcionMaquina
-from panel import services as panel
+from maquinas.dominio.constantes import CATEGORIAS_INICIALES, GRUPOS_INICIALES
+from maquinas.persistencia.models import Maquina, OpcionMaquina
+from panel.aplicacion import services as panel
 from sedes.tests.test_api import PruebaSedesApi, imagen
 from sedes.tests.test_api import url as url_sede
 

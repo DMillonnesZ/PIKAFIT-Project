@@ -1,0 +1,129 @@
+.escaner {
+  display: grid;
+  justify-self: center;
+  gap: var(--espacio-4);
+  width: 100%;
+  max-width: 420px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-2);
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.accion:hover,
+.accion[aria-pressed="true"] {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+.visor {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Recuadro donde el socio pone su pase, con la línea que recorre */
+.marco {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(55%, 190px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 4px 26px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 26px 4px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 4px 26px no-repeat;
+}
+
+.linea {
+  position: absolute;
+  inset: 8% 8% auto;
+  height: 2px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  animation: recorrer 2.2s ease-in-out infinite alternate;
+}
+
+.marcoPausado .linea {
+  animation-play-state: paused;
+  opacity: 0.4;
+}
+
+@keyframes recorrer {
+  to {
+    top: 92%;
+  }
+}
+
+.aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: var(--espacio-6);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.reintentar {
+  height: 36px;
+  padding: 0 var(--espacio-5);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.reintentar:hover {
+  background: var(--color-primario-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea {
+    animation: none;
+    top: 50%;
+  }
+}

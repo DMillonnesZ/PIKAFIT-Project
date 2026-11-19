@@ -12,9 +12,9 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from cuenta.tests import datos as datos_cuenta
-from bitacora.models import TipoEvento
-from parametros import services
-from parametros.catalogo import (
+from bitacora.persistencia.models import TipoEvento
+from parametros.aplicacion import services
+from parametros.dominio.catalogo import (
     CATALOGO,
     CATALOGO_POR_CLAVE,
     CLAVE_ARCHIVO_TAMANO_MAXIMO_MB,
@@ -31,8 +31,8 @@ from parametros.catalogo import (
     CLAVE_UMBRAL_SUENO_HORAS,
     GRUPOS,
 )
-from parametros.excepciones import ParametroNoEncontrado
-from parametros.models import Parametro
+from parametros.dominio.excepciones import ParametroNoEncontrado
+from parametros.persistencia.models import Parametro
 
 # Los intentos y el bloqueo de inicio de sesión dejaron de ser parámetros: son reglas fijas de seguridad (.env)
 CLAVES_HU_060 = {
@@ -128,7 +128,7 @@ class ActualizarParametroTests(SimpleTestCase):
         with (
             sin_documento(),
             mock.patch.object(Parametro.objects, "update_or_create", return_value=(guardado, True)) as guardar,
-            mock.patch("parametros.services.bitacora.registrar") as registrar,
+            mock.patch("parametros.aplicacion.services.bitacora.registrar") as registrar,
             self.assertLogs("parametros", level="INFO") as log,
         ):
             resultado = services.actualizar_parametro(CLAVE_PASE_MEDICO_MINUTOS, 30, cuenta)
@@ -147,7 +147,7 @@ class ActualizarParametroTests(SimpleTestCase):
         with (
             sin_documento(),
             mock.patch.object(Parametro.objects, "update_or_create", return_value=(guardado, True)),
-            mock.patch("parametros.services.bitacora.registrar", side_effect=RuntimeError("sin base")),
+            mock.patch("parametros.aplicacion.services.bitacora.registrar", side_effect=RuntimeError("sin base")),
             self.assertLogs("parametros", level="ERROR"),
             self.assertRaises(RuntimeError),
         ):
@@ -204,7 +204,7 @@ class ActualizarParametrosTests(SimpleTestCase):
     def test_si_un_valor_no_es_valido_no_se_guarda_ninguno(self):
         with (
             sin_documento(),
-            mock.patch("parametros.services._guardar") as guardar,
+            mock.patch("parametros.aplicacion.services._guardar") as guardar,
             self.assertRaises(ValidationError) as error,
         ):
             self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 4, CLAVE_SOCIO_INACTIVO_DIAS: 999})
@@ -221,8 +221,8 @@ class ActualizarParametrosTests(SimpleTestCase):
         """Por separado, subir la sobrecarga a 9 fallaría (la descarga vigente es 9); juntos es válido."""
         with (
             sin_documento(),
-            mock.patch("parametros.services._guardar") as guardar,
-            mock.patch("parametros.services.listar_parametros", return_value=[]),
+            mock.patch("parametros.aplicacion.services._guardar") as guardar,
+            mock.patch("parametros.aplicacion.services.listar_parametros", return_value=[]),
         ):
             self.guardar_varios({CLAVE_RPE_SOBRECARGA: 9, CLAVE_RPE_DESCARGA: 10})
         self.assertEqual(guardar.call_count, 2)
@@ -235,8 +235,8 @@ class ActualizarParametrosTests(SimpleTestCase):
     def test_un_valor_igual_al_vigente_no_se_guarda_ni_se_registra(self):
         with (
             sin_documento(),
-            mock.patch("parametros.services._guardar") as guardar,
-            mock.patch("parametros.services.listar_parametros", return_value=[]),
+            mock.patch("parametros.aplicacion.services._guardar") as guardar,
+            mock.patch("parametros.aplicacion.services.listar_parametros", return_value=[]),
         ):
             self.guardar_varios({CLAVE_DIAS_AVISO_VENCIMIENTO: 7, CLAVE_UMBRAL_FATIGA: "8"})
         guardar.assert_called_once()  # solo la fatiga cambió (y llegó como texto con un entero)

@@ -14,11 +14,15 @@ export const OPCIONES_ESTADO = (Object.keys(ESTADOS_SOCIO) as EstadoSocio[]).map
   texto: ESTADOS_SOCIO[estado].texto,
 }));
 
+/** Filtro de asistencia (el número de días lo define el parámetro "Inactividad del socio"). */
+export const OPCIONES_ASISTENCIA = [{ valor: "sin_asistir", texto: "Sin asistir" }] as const;
+
 export const FILTROS_VACIOS: FiltrosSocios = {
   busqueda: "",
   estado: "",
   plan: "",
   sede: "",
+  asistencia: "",
   alta_desde: "",
   alta_hasta: "",
 };

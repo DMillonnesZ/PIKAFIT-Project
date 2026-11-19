@@ -14,6 +14,7 @@ from rest_framework import exceptions
 from rest_framework.response import Response
 
 from .campos import FORMATO_FECHA_HORA_UTC
+from .red import ip_cliente
 
 logger = logging.getLogger(__name__)
 seguridad = logging.getLogger("cuenta.seguridad")
@@ -169,7 +170,7 @@ def manejador_global(exc, context):
             cabeceras["Retry-After"] = str(int(espera))
         if isinstance(exc, exceptions.Throttled) and request is not None:
             seguridad.warning("Límite de solicitudes superado en %s %s (IP %s)", request.method, request.path,
-                              request.META.get("REMOTE_ADDR"))
+                              ip_cliente(request))
         return Response(_cuerpo(exc.status_code, codigo, mensaje, request, errores),
                         status=exc.status_code, headers=cabeceras)
 

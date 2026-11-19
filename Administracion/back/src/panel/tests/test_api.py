@@ -5,8 +5,8 @@ from django.core.cache import cache
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
-from bitacora import services as bitacora
-from bitacora.models import TipoEvento
+from bitacora.aplicacion import services as bitacora
+from bitacora.persistencia.models import TipoEvento
 from cuenta.tests import datos as datos_cuenta
 
 URL_RESUMEN = "/api/v1/panel/resumen"

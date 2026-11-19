@@ -529,3 +529,37 @@ export function IconoDescargar({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+// Asistencias
+export function IconoEscanear({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.5 8V5a1.5 1.5 0 0 1 1.5-1.5h3M16 3.5h3A1.5 1.5 0 0 1 20.5 5v3M20.5 16v3a1.5 1.5 0 0 1-1.5 1.5h-3M8 20.5H5A1.5 1.5 0 0 1 3.5 19v-3M3.5 12h17" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoTeclado({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="5.5" width="19" height="13" rx="2" {...TRAZO} />
+      <path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M18 9.5h.01M6 12.5h.01M9.3 12.5h.01M12.6 12.5h.01M15.9 12.5h.01M18 12.5h.01M8 15.5h8" {...TRAZO} strokeWidth={2} />
+    </svg>
+  );
+}
+
+export function IconoLinterna({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7.5 3.5h9v3l-2.5 4v10h-4v-10l-2.5-4zM7.5 6.5h9M12 13.5v2" {...TRAZO} />
+    </svg>
+  );
+}
+
+export function IconoLista({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" {...TRAZO} strokeWidth={2} />
+    </svg>
+  );
+}

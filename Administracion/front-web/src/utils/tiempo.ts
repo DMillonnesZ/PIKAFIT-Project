@@ -111,3 +111,13 @@ export function aFechaHoraLocal(iso: string | null): string {
 export function desdeFechaHoraLocal(valor: string): string | null {
   return valor ? new Date(valor).toISOString() : null;
 }
+
+/** "2026-11-26T21:42:00Z" → "16:42" (hora de Lima, 24 horas). */
+export function horaDe(iso: string): string {
+  return new Date(iso).toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: ZONA_LIMA,
+  });
+}

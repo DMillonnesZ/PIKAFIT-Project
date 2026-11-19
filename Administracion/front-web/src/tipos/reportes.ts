@@ -1,8 +1,25 @@
-/** Contrato de la API de reportes (back: reportes/services.py, datos.py y serializers.py). */
+/** Contrato de la API de reportes (back: reportes/aplicacion/services.py y datos.py, y reportes/api/serializers.py). */
 
-export type TipoReporte = "resumen" | "socios" | "ventas" | "actividad" | "personal" | "instalaciones";
+export type TipoReporte =
+  | "resumen"
+  | "socios"
+  | "ventas"
+  | "asistencias"
+  | "actividad"
+  | "personal"
+  | "instalaciones";
 export type FormatoReporte = "xlsx" | "pdf";
-export type ClaveRango = "7_dias" | "30_dias" | "90_dias" | "mes" | "mes_anterior" | "anio" | "personalizado";
+/** "hoy" y "ayer" solo los usa el historial de asistencias; los reportes usan los demás. */
+export type ClaveRango =
+  | "hoy"
+  | "ayer"
+  | "7_dias"
+  | "30_dias"
+  | "90_dias"
+  | "mes"
+  | "mes_anterior"
+  | "anio"
+  | "personalizado";
 
 export interface Opcion<T extends string = string> {
   valor: T;
@@ -22,6 +39,43 @@ export interface FiltroRango {
   rango: ClaveRango;
   desde: string;
   hasta: string;
+}
+
+/** Filtros propios de la pestaña Asistencias: plan (identificador) y estado de la membresía hoy. */
+export interface FiltrosAsistencias {
+  plan: string;
+  estado: string;
+}
+
+/** Una fila del detalle de asistencias: un socio que vino en el rango. */
+export interface FilaAsistencias {
+  identificador: string;
+  socio: string;
+  dni: string;
+  plan: string;
+  sede: string;
+  asistencias: number;
+  /** "18/11/2026 07:42" */
+  ultima: string;
+  /** Días que vino ÷ días del rango con membresía vigente (0–100). */
+  tasa: number;
+}
+
+export interface DetalleAsistencias {
+  filas: FilaAsistencias[];
+  total: number;
+  pagina: number;
+  paginas: number;
+  por_pagina: number;
+  desde: number;
+  hasta: number;
+}
+
+/** Asistencias por franja horaria (filas) y día de la semana (columnas). */
+export interface MapaHorario {
+  franjas: string[];
+  dias: string[];
+  valores: number[][];
 }
 
 export interface TarjetaReporte {
@@ -68,6 +122,14 @@ export interface DatosReporte {
   por_plan?: { plan: string; total: number }[] | Agrupado[];
   // Ventas
   ingresos?: { etiquetas: string[]; valores: number[] };
+  // Asistencias
+  evolucion_asistencias?: { etiquetas: string[]; asistencias: number[]; socios: number[] };
+  por_dia_semana?: { nombre: string; total: number }[];
+  asistencias_por_plan?: { plan: string; total: number; porcentaje: number }[];
+  mapa_horario?: MapaHorario;
+  /** Solo con "Todas las sedes". */
+  asistencias_por_sede?: { nombre: string; total: number }[];
+  detalle_asistencias?: DetalleAsistencias;
   // Actividad y Personal
   por_modulo?: { nombre: string; total: number }[];
   por_persona?: { nombre: string; total: number }[];

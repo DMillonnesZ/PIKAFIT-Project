@@ -8,6 +8,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
@@ -27,6 +30,19 @@ class LimiteDeSolicitudesTests extends PruebaIntegracion {
         assertThat(estado(respuesta)).isEqualTo(429);
         assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("DEMASIADAS_SOLICITUDES");
         assertThat(Integer.parseInt(respuesta.getResponse().getHeader("Retry-After"))).isBetween(1, 60);
+    }
+
+    @Test
+    void superarElLimiteDejaUnSoloEventoPorVentana() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            postDesde("203.0.113.77", "/api/v1/auth/sesion", CUERPO);
+        }
+        List<Document> eventos = mongo.getCollection("eventos_seguridad")
+                .find(new Document("tipo", "limite_solicitudes")).into(new ArrayList<>());
+        assertThat(eventos).hasSize(1);
+        assertThat(eventos.getFirst().getString("zona")).isEqualTo("inicio_sesion");
+        assertThat(eventos.getFirst().getString("ip")).isEqualTo("203.0.113.77");
+        assertThat(eventos.getFirst().getString("origen")).isEqualTo("app");
     }
 
     @Test

@@ -11,8 +11,8 @@ from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from cuenta.tests import datos as datos_cuenta
-from bitacora.models import RegistroBitacora
-from parametros.catalogo import (
+from bitacora.persistencia.models import RegistroBitacora
+from parametros.dominio.catalogo import (
     CATALOGO,
     CLAVE_DIAS_AVISO_VENCIMIENTO,
     CLAVE_PASE_MEDICO_MINUTOS,

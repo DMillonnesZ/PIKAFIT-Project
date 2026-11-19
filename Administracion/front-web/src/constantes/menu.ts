@@ -8,6 +8,7 @@ import {
   IconoPersonal,
   IconoPesa,
   IconoPlanes,
+  IconoQr,
   IconoReportes,
   IconoSedes,
   IconoUsuarios,
@@ -78,6 +79,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     titulo: "Seguimiento",
     opciones: [
       { etiqueta: "Comunicados", ruta: RUTAS.comunicados, Icono: IconoComunicados, roles: GIMNASIO },
+      // Escáner QR de la sede e historial: cada sede registra y ve las suyas; la general elige la sede
+      { etiqueta: "Asistencias", ruta: RUTAS.asistencias, Icono: IconoQr, roles: GIMNASIO },
       { etiqueta: "Reportes", ruta: RUTAS.reportes, Icono: IconoReportes, roles: GIMNASIO },
     ],
   },

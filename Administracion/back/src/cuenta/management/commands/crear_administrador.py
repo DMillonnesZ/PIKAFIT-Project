@@ -7,8 +7,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
-from cuenta.models import Administrador
-from cuenta.roles import Rol
+from cuenta.persistencia.models import Administrador
+from cuenta.dominio.roles import Rol
 
 
 class Command(BaseCommand):
@@ -53,7 +53,7 @@ class Command(BaseCommand):
             clinica_id = ObjectId(valor)
         except InvalidId:
             raise CommandError("El id de la clínica debe tener 24 caracteres hexadecimales.")
-        from clinicas.models import Clinica  # import tardío: clinicas también usa cuenta
+        from clinicas.persistencia.models import Clinica  # import tardío: clinicas también usa cuenta
 
         # La cuenta debe quedar ligada a una clínica real y activa (si no, aparecería con una clínica inexistente)
         if not Clinica.objects.filter(pk=clinica_id, eliminada=False, activa=True).exists():

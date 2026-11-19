@@ -35,12 +35,12 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain cadenaDeSeguridad(HttpSecurity http, ErroresDeSeguridad errores,
                                           ConvertidorDeSesion convertidor, LimitadorDeSolicitudes limitador,
-                                          PropiedadesLimites limites,
+                                          PropiedadesLimites limites, EventosSeguridad eventos,
                                           @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolutor)
             throws Exception {
         http
                 // Límite por IP antes de cualquier otra cosa (no es un bean: solo vive en esta cadena)
-                .addFilterBefore(new FiltroLimiteDeSolicitudes(limitador, resolutor, limites),
+                .addFilterBefore(new FiltroLimiteDeSolicitudes(limitador, resolutor, limites, eventos),
                         BearerTokenAuthenticationFilter.class)
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)

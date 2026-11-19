@@ -1,4 +1,4 @@
-/** Contrato de la API del personal (back: personal/serializers.py). */
+/** Contrato de la API del personal (back: personal/api/serializers.py). */
 import type { Rol, SedeDeCuenta } from "./autenticacion";
 
 /** activo · inactivo (no puede entrar) · pendiente (aún no usa su código de activación) */

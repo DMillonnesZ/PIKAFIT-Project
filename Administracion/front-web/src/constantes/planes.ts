@@ -1,6 +1,6 @@
 import type { UnidadDuracion } from "@/tipos/planes";
 
-/** Los mismos límites que valida el back (planes/serializers.py). */
+/** Los mismos límites que valida el back (planes/api/serializers.py). */
 export const MAXIMO_BENEFICIOS = 12;
 export const LARGO_BENEFICIO = 80;
 export const MAXIMOS_DURACION: Record<UnidadDuracion, number> = { dias: 90, meses: 36 };

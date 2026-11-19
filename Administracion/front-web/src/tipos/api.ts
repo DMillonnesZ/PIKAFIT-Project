@@ -16,6 +16,9 @@ export type CodigoErrorApi =
   | "SOCIO_RENOVABLE"
   | "OPERACION_NO_PERMITIDA"
   | "ARCHIVO_MUY_GRANDE"
+  | "PASE_INVALIDO"
+  | "PASE_VENCIDO"
+  | "ACCESO_NO_PERMITIDO"
   | "CODIGO_INVALIDO_O_VENCIDO"
   | "RESTABLECIMIENTO_INVALIDO_O_VENCIDO"
   | "DEMASIADAS_SOLICITUDES"
@@ -39,4 +42,4 @@ export interface CuerpoError {
   path: string;
   codigo: CodigoErrorApi;
   errors: ErroresPorCampo;
-}
+}

@@ -40,7 +40,7 @@ export function validarCodigo(codigo: string): string | undefined {
   return undefined;
 }
 
-// Personal (HU-007): mismas reglas que personal/serializers.py
+// Personal (HU-007): mismas reglas que personal/api/serializers.py
 const FORMATO_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$/;
 
 /** campo: "nombres" o "apellidos" */
@@ -58,7 +58,7 @@ export function validarDni(dni: string): string | undefined {
   return undefined;
 }
 
-// Sedes (HU-010): mismas reglas que sedes/serializers.py
+// Sedes (HU-010): mismas reglas que sedes/api/serializers.py
 const FORMATO_TELEFONO = /^(\+51)?\d{6,9}$/;
 
 /** Texto obligatorio con tope de largo. mensaje: "Ingresa el nombre de la sede." */
@@ -77,7 +77,7 @@ export function validarTelefono(telefono: string, obligatorio: boolean): string 
   return undefined;
 }
 
-// Clínicas (HU-010): RUC con el dígito verificador de SUNAT (la misma regla de clinicas/ruc.py)
+// Clínicas (HU-010): RUC con el dígito verificador de SUNAT (la misma regla de clinicas/dominio/ruc.py)
 const PREFIJOS_RUC = ["10", "15", "16", "17", "20"];
 const FACTORES_RUC = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
 
@@ -93,7 +93,7 @@ export function validarRuc(ruc: string): string | undefined {
   return verificador === Number(limpio[10]) ? undefined : "Ingresa un RUC válido de 11 dígitos.";
 }
 
-// Horario por día de las clínicas (las mismas reglas de clinicas/serializers.py)
+// Horario por día de las clínicas (las mismas reglas de clinicas/api/serializers.py)
 /** Problema del horario o undefined (las mismas reglas del back). */
 export function validarHorario(horario: HorarioDia[]): string | undefined {
   if (!horario.some((dia) => dia.abierto)) return "Marca al menos un día de atención.";

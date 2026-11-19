@@ -5,7 +5,7 @@ import { MenuAcciones } from "@/componentes/ui/MenuAcciones";
 import { RUTAS } from "@/rutas/rutas";
 import type { Socio } from "@/tipos/socios";
 import { formatearTelefono } from "@/utils/sedes";
-import { formatearDiaDe } from "@/utils/tiempo";
+import { formatearDiaDe, formatearMomento } from "@/utils/tiempo";
 import { iniciales } from "@/utils/nombres";
 import { InsigniaEstado } from "./InsigniaEstado";
 import estilos from "./TablaSocios.module.css";
@@ -43,6 +43,7 @@ export function TablaSocios({ socios, conSede, vacio, cargando, onVer, onEditar,
             <th scope="col">Teléfono</th>
             <th scope="col">Plan</th>
             <th scope="col">Estado</th>
+            <th scope="col">Última asistencia</th>
             <th scope="col">Fecha de alta</th>
             {conSede && <th scope="col">Sede</th>}
             <th scope="col" className={estilos.derecha}>
@@ -80,6 +81,14 @@ export function TablaSocios({ socios, conSede, vacio, cargando, onVer, onEditar,
               </td>
               <td>
                 <InsigniaEstado estado={socio.estado} detalle={socio.estado_detalle} />
+              </td>
+              <td>
+                <span className={estilos.asistencia}>
+                  <span className={socio.sin_asistir ? estilos.sinAsistir : ""}>{socio.asistencia_detalle}</span>
+                  {socio.ultima_asistencia && (
+                    <span className={estilos.secundario}>{formatearMomento(socio.ultima_asistencia)}</span>
+                  )}
+                </span>
               </td>
               <td className={estilos.numero}>{formatearDiaDe(socio.fecha_alta)}</td>
               {conSede && <td>{socio.sede?.nombre ?? "—"}</td>}

@@ -1,4 +1,4 @@
-/** Contrato de la API de socios y membresías (back: socios/serializers.py). */
+/** Contrato de la API de socios y membresías (back: socios/api/serializers.py). */
 
 /** Lo calcula el back con la cuenta y las fechas de la membresía actual. */
 export type EstadoSocio = "vigente" | "por_vencer" | "vencida" | "por_iniciar" | "inactivo";
@@ -34,6 +34,12 @@ export interface Socio {
   estado_detalle: string;
   activo: boolean;
   fecha_alta: string;
+  /** null: aún no registra asistencias. */
+  ultima_asistencia: string | null;
+  /** "Vino hoy", "Vino hace 5 días", "Aún no registra asistencias": lo arma el back. */
+  asistencia_detalle: string;
+  /** Lleva más días sin venir que el parámetro "Inactividad del socio" (aparte del estado). */
+  sin_asistir: boolean;
 }
 
 export interface Membresia {
@@ -72,6 +78,8 @@ export interface FiltrosSocios {
   estado: EstadoSocio | "";
   plan: string;
   sede: string;
+  /** "sin_asistir": los que llevan más días sin venir que el parámetro de inactividad. */
+  asistencia: "sin_asistir" | "";
   alta_desde: string;
   alta_hasta: string;
 }

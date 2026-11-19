@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'maquinas',
     'comunicados',
     'reportes',
+    'asistencias',
 ]
 
 MIDDLEWARE = [
@@ -146,10 +147,13 @@ PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
 # Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
 ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
 
-# Bloqueo temporal por cuenta (además del límite de solicitudes por IP de REST_FRAMEWORK): tras BLOQUEO_INTENTOS
-# fallos seguidos con el mismo correo, ese correo no puede entrar durante BLOQUEO_MINUTOS aunque acierte.
-# Es una regla de seguridad del sistema, no un parámetro editable desde el panel.
+# Bloqueo temporal por correo (además del límite de solicitudes por IP de REST_FRAMEWORK), igual en la app del socio:
+# - BLOQUEO_INTENTOS fallos seguidos con el mismo correo desde una misma IP: ese correo no puede entrar desde esa IP
+#   durante BLOQUEO_MINUTOS aunque acierte. Desde otra IP el dueño de la cuenta sigue entrando.
+# - BLOQUEO_INTENTOS_CUENTA fallos con el mismo correo sumando todas las IP: se bloquea en todas (quien cambia de IP).
+# Cambiar la contraseña con el código levanta los dos. Son reglas de seguridad, no parámetros del panel.
 BLOQUEO_INTENTOS = int(os.environ.get("BLOQUEO_INTENTOS", "5"))
+BLOQUEO_INTENTOS_CUENTA = int(os.environ.get("BLOQUEO_INTENTOS_CUENTA", "20"))
 BLOQUEO_MINUTOS = int(os.environ.get("BLOQUEO_MINUTOS", "15"))
 
 
@@ -189,7 +193,7 @@ MIGRATION_MODULES = {
 # Django REST Framework
 # Todo endpoint exige token salvo que se declare público; solo JSON; errores con formato uniforme.
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["cuenta.autenticacion.AutenticacionJWT"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["cuenta.api.autenticacion.AutenticacionJWT"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
@@ -205,6 +209,24 @@ REST_FRAMEWORK = {
     # X-Forwarded-For); 1 detrás de Nginx en el servidor, para tomar la IP real del cliente.
     "NUM_PROXIES": int(os.environ.get("PROXIES_CONFIABLES", "0")),
 }
+
+# Documentación de la API (Swagger UI con drf-spectacular) en /api/v1/docs: solo en local (DJANGO_DEBUG=True), igual
+# que el Swagger de la app del socio. En el servidor no existe la ruta.
+DOCS_API = DEBUG
+REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "PikaFit · API del panel de administración",
+    "DESCRIPTION": "Endpoints del panel (Django). Para probar los protegidos: inicia sesión en "
+                   "POST /api/v1/auth/sesion y pega el token_acceso en Authorize.",
+    "VERSION": "1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    # Los avisos de la generación salen con "manage.py spectacular --validate", no en cada visita a /api/v1/docs
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+}
+if DOCS_API:
+    INSTALLED_APPS.append("drf_spectacular")
 
 # Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.
 SIMPLE_JWT = {

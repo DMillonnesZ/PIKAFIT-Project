@@ -8,9 +8,9 @@ from types import SimpleNamespace
 from django.contrib.auth.models import AnonymousUser
 from django.test import SimpleTestCase, override_settings
 
-from cuenta.permisos import EsAdministradorGimnasio, TieneRol
+from cuenta.api.permisos import EsAdministradorGimnasio, TieneRol
 
-from . import datos
+from cuenta.tests import datos
 
 
 def peticion(usuario, metodo="GET", ruta="/api/v1/parametros"):

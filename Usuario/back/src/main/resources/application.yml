@@ -92,8 +92,9 @@ app:
     vigencia-activacion: PT${ACTIVACION_HORAS:24}H
     vigencia-recuperacion: PT${RECUPERACION_MINUTOS:10}M
     intentos-codigo: 5
-    # Bloqueo temporal por cuenta tras fallos seguidos (mismas variables que el panel)
+    # Bloqueo temporal por correo (mismas variables que el panel): desde una IP y sumando todas las IP
     intentos-acceso: ${BLOQUEO_INTENTOS:5}
+    intentos-acceso-cuenta: ${BLOQUEO_INTENTOS_CUENTA:20}
     bloqueo: PT${BLOQUEO_MINUTOS:15}M
     espera-reenvio: PT60S
     version-terminos: 1

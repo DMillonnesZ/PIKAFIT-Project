@@ -6,8 +6,8 @@ Usan la base común de las pruebas de sedes (administrador general con sesión y
 import logging
 from unittest import mock
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from planes import textos
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from planes.dominio import textos
 from sedes.tests.test_api import PruebaSedesApi, imagen
 
 URL_PLANES = "/api/v1/planes"

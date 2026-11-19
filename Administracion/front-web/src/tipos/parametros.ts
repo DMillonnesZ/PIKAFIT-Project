@@ -1,4 +1,4 @@
-/** Contrato de la API de parámetros del sistema (back: parametros/serializers.py). */
+/** Contrato de la API de parámetros del sistema (back: parametros/api/serializers.py). */
 
 export interface Parametro {
   clave: string;

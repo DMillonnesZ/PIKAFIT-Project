@@ -8,10 +8,10 @@ import logging
 import re
 from unittest import mock
 
-from bitacora.models import RegistroBitacora, TipoEvento
-from clinicas.models import Clinica
-from cuenta.models import Administrador
-from cuenta.roles import Rol
+from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from clinicas.persistencia.models import Clinica
+from cuenta.persistencia.models import Administrador
+from cuenta.dominio.roles import Rol
 from cuenta.tests import datos
 from cuenta.tests.test_api import PruebaApi
 
@@ -291,7 +291,7 @@ class ReenvioActivacionApiTests(PruebaPersonalApi):
         cuenta = Administrador.objects.get(correo="laura.martinez@pikafit.pe")
 
         self.assertError(self.post(url(cuenta, "/codigo-activacion")), 429, "DEMASIADAS_SOLICITUDES")
-        with mock.patch("cuenta.services.REENVIO_SEGUNDOS", 0):
+        with mock.patch("cuenta.aplicacion.services.REENVIO_SEGUNDOS", 0):
             respuesta = self.post(url(cuenta, "/codigo-activacion"))
         self.assertEqual(respuesta.status_code, 202, respuesta.content)
         self.assertEqual(len(self.correos_enviados()), 2)

@@ -9,6 +9,7 @@ import type { DetalleSocio as Detalle } from "@/tipos/socios";
 import { iniciales } from "@/utils/nombres";
 import { formatearTelefono } from "@/utils/sedes";
 import { formatearDia, formatearDiaDe } from "@/utils/tiempo";
+import { HistorialAsistencias } from "./HistorialAsistencias";
 import { InsigniaEstado } from "./InsigniaEstado";
 import estilos from "./DetalleSocio.module.css";
 
@@ -22,7 +23,7 @@ interface Props {
   onCerrar: () => void;
 }
 
-/** Detalle del socio: datos, membresía actual e historial de membresías. */
+/** Detalle del socio: datos, membresía actual, asistencias e historial de membresías. */
 export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCambiarEstado, onCerrar }: Props) {
   const [socio, setSocio] = useState<Detalle | null>(null);
   const [fallo, setFallo] = useState(false);
@@ -118,6 +119,13 @@ export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCa
               </div>
             </dl>
           </section>
+
+          <HistorialAsistencias
+            key={`${socio.identificador}-${version}`}
+            identificador={socio.identificador}
+            detalle={socio.asistencia_detalle}
+            sinAsistir={socio.sin_asistir}
+          />
 
           <section className={estilos.bloque}>
             <h4>Historial de membresías</h4>

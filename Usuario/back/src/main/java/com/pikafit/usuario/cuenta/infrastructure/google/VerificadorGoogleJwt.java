@@ -1,13 +1,12 @@
 package com.pikafit.usuario.cuenta.infrastructure.google;
 
-import com.pikafit.usuario.cuenta.application.ErroresCuenta;
-import com.pikafit.usuario.cuenta.application.PropiedadesCuenta;
-import com.pikafit.usuario.cuenta.application.VerificadorGoogle;
+import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
+import com.pikafit.usuario.cuenta.application.config.PropiedadesCuenta;
+import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
 import com.pikafit.usuario.shared.exception.ServicioNoDisponibleException;
 import java.util.List;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;

@@ -11,6 +11,7 @@ import { RecuperarAcceso } from "@/paginas/acceso/recuperacion/RecuperarAcceso";
 import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
 import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
+import { Asistencias } from "@/paginas/asistencias/Asistencias";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Personal } from "@/paginas/personal/Personal";
 import { Clinicas } from "@/paginas/clinicas/Clinicas";
@@ -81,6 +82,7 @@ const enrutador = createBrowserRouter([
                   { path: RUTAS.sedes, element: <Sedes /> },
                   { path: RUTAS.clinicas, element: <Clinicas /> }, // HU-010
                   { path: RUTAS.socios, element: <Socios /> }, // HU-057 (cada administrador, su alcance)
+                  { path: RUTAS.asistencias, element: <Asistencias /> }, // lector QR de la sede
                   { path: RUTAS.planes, element: <Planes /> }, // HU-057 (el de sede solo consulta)
                   { path: RUTAS.maquinas, element: <Maquinas /> }, // HU-015 (cada sede, las suyas)
                   { path: RUTAS.comunicados, element: <Comunicados /> }, // cada sede publica en la suya

@@ -1,5 +1,5 @@
 /**
- * Contrato de GET /panel/resumen (back: panel/services.py). Solo para el administrador del gimnasio.
+ * Contrato de GET /panel/resumen (back: panel/aplicacion/services.py). Solo para el administrador del gimnasio.
  * Cada bloque llega en null mientras su módulo no exista: la tarjeta se muestra vacía.
  */
 
