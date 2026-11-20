@@ -154,6 +154,20 @@ class EnvioCorreoTests(SimpleTestCase):
         self.assertEqual(visto["id"], respuesta[solicitudes.ENCABEZADO])
 
 
+class CorreoConsolaTests(SimpleTestCase):
+    """EMAIL_MODO=consola: una línea legible con el código en el log, sin mandar el correo entero."""
+
+    @override_settings(EMAIL_ENABLED=True, EMAIL_BACKEND=email_service.CONSOLA)
+    def test_en_consola_deja_el_codigo_en_una_linea(self):
+        with mock.patch("core.emails.email_service.EmailMultiAlternatives") as correo, \
+                self.assertLogs("core.emails.email_service", level="WARNING") as registro:
+            enviado = email_service.enviar_correo("rita@vidasana.pe", "Activa tu cuenta", "codigo_activacion",
+                                                  {"codigo": "482913", "nombre": "Rita"})
+        self.assertTrue(enviado)
+        correo.assert_not_called()
+        self.assertIn("codigo_activacion para rita@vidasana.pe: código 482913", registro.output[0])
+
+
 class IdSolicitudTests(SimpleTestCase):
     def test_cada_peticion_recibe_un_id_distinto_en_la_cabecera(self):
         vistos = []

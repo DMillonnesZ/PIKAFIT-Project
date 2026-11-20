@@ -23,6 +23,9 @@ import { codigoDe, normalizarBusqueda } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import estilos from "./Personal.module.css";
 
+/** Al registrar una cuenta ya se envió su código: el back pide un minuto antes del siguiente. */
+const ESPERA_REENVIO_SEGUNDOS = 60;
+
 interface Aviso {
   /** Cambia en cada aviso para que la notificación vuelva a entrar aunque ya estuviera visible. */
   id: number;
@@ -67,6 +70,27 @@ export function Personal() {
   const [busqueda, setBusqueda] = useState("");
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [procesando, setProcesando] = useState<string | null>(null); // código de la cuenta en curso
+  // Segundos que faltan por cuenta para pedir otro código: al registrarla o reenviar ya se mandó uno
+  const [esperas, setEsperas] = useState<Record<string, number>>({});
+  const hayEsperas = Object.keys(esperas).length > 0;
+
+  useEffect(() => {
+    if (!hayEsperas) return;
+    const reloj = window.setInterval(() => {
+      setEsperas((actuales) =>
+        Object.fromEntries(
+          Object.entries(actuales)
+            .map(([cuenta, segundos]) => [cuenta, segundos - 1] as const)
+            .filter(([, segundos]) => segundos > 0),
+        ),
+      );
+    }, 1000);
+    return () => window.clearInterval(reloj);
+  }, [hayEsperas]);
+
+  function esperar(identificador: string, segundos: number) {
+    setEsperas((actuales) => ({ ...actuales, [identificador]: Math.ceil(segundos) }));
+  }
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   useEffect(() => {
@@ -125,10 +149,15 @@ export function Personal() {
   async function reenviar(miembro: MiembroPersonal) {
     setProcesando(codigoDe(miembro.identificador));
     try {
-      await personalServicio.reenviarActivacion(miembro.identificador);
+      const respuesta = await personalServicio.reenviarActivacion(miembro.identificador);
+      esperar(miembro.identificador, respuesta.reenvio_segundos);
       avisar("exito", "Código reenviado", `Enviamos un nuevo código de activación a ${miembro.correo}.`);
     } catch (error) {
-      avisar("error", "No se pudo reenviar el código", mensajeParaMostrar(ErrorApi.desde(error)));
+      const fallo = ErrorApi.desde(error);
+      if (fallo.codigo === "DEMASIADAS_SOLICITUDES" && fallo.reintentarEn) {
+        esperar(miembro.identificador, fallo.reintentarEn); // el botón muestra cuánto falta
+      }
+      avisar("error", "No se pudo reenviar el código", mensajeParaMostrar(fallo));
     } finally {
       setProcesando(null);
     }
@@ -214,6 +243,7 @@ export function Personal() {
                   miembro={miembro}
                   esUsted={codigoDe(miembro.identificador) === miCodigo}
                   reenviando={procesando === codigoDe(miembro.identificador)}
+                  esperaSegundos={esperas[miembro.identificador] ?? 0}
                   onEditar={() => setVentana({ tipo: "edicion", miembro })}
                   onEliminar={() => setVentana({ tipo: "eliminar", miembro })}
                   onReenviar={() => void reenviar(miembro)}
@@ -236,6 +266,7 @@ export function Personal() {
             setPersonal((lista) => conMiembro(lista ?? [], miembro));
             setVentana(null);
             if (ventana.tipo === "alta") {
+              esperar(miembro.identificador, ESPERA_REENVIO_SEGUNDOS);
               avisar("exito", "Personal registrado", `Enviamos el código de activación a ${miembro.correo}.`);
             } else {
               avisar("exito", "Cambios guardados", `Se actualizaron los datos de ${nombreDe(miembro)}.`);

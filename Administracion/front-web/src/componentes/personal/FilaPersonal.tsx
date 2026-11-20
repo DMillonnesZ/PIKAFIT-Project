@@ -10,13 +10,23 @@ interface Props {
   esUsted: boolean;
   /** Se está reenviando su código. */
   reenviando: boolean;
+  /** Segundos que faltan para poder pedir otro código (el back exige 60 entre uno y otro). */
+  esperaSegundos: number;
   onEditar: () => void;
   onEliminar: () => void;
   onReenviar: () => void;
 }
 
 /** Una cuenta del personal: avatar con iniciales, nombre y correo, DNI, estado y acciones. */
-export function FilaPersonal({ miembro, esUsted, reenviando, onEditar, onEliminar, onReenviar }: Props) {
+export function FilaPersonal({
+  miembro,
+  esUsted,
+  reenviando,
+  esperaSegundos,
+  onEditar,
+  onEliminar,
+  onReenviar,
+}: Props) {
   const nombre = `${miembro.nombres} ${miembro.apellidos}`;
   const inactivo = miembro.estado === "inactivo";
 
@@ -63,8 +73,14 @@ export function FilaPersonal({ miembro, esUsted, reenviando, onEditar, onElimina
 
       <div className={estilos.acciones}>
         {miembro.estado === "pendiente" && (
-          <button type="button" className={estilos.accion} onClick={onReenviar} disabled={reenviando}>
-            {reenviando ? "Enviando…" : "Reenviar código"}
+          <button
+            type="button"
+            className={estilos.accion}
+            onClick={onReenviar}
+            disabled={reenviando || esperaSegundos > 0}
+            title={esperaSegundos > 0 ? "Entre un código y otro hay que esperar un minuto" : undefined}
+          >
+            {reenviando ? "Enviando…" : esperaSegundos > 0 ? `Reenviar en ${esperaSegundos} s` : "Reenviar código"}
           </button>
         )}
         <button type="button" className={estilos.accion} onClick={onEditar} aria-label={`Editar a ${nombre}`}>
