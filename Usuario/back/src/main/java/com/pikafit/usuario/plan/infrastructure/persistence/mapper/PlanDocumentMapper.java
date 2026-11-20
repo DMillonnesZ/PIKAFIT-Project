@@ -21,6 +21,7 @@ public final class PlanDocumentMapper {
                 documento.getPrecio(),
                 documento.getBeneficios(),
                 documento.getFoto(),
+                new Plan.Tarjeta(documento.getTema(), documento.getIcono(), documento.getInsignia(), documento.getNota()),
                 documento.isActivo(),
                 documento.isEliminado());
     }
