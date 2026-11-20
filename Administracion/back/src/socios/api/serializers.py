@@ -1,4 +1,5 @@
 """Entrada y salida JSON del módulo socios. Validan forma y tipo; las reglas de negocio van en services.py."""
+from django.utils import timezone
 from rest_framework import serializers
 
 from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField
@@ -49,9 +50,9 @@ class _DatosSocio(serializers.Serializer):
 
 
 class _DatosMembresia(serializers.Serializer):
+    """El fin no se elige: lo pone la duración del plan."""
+
     plan = _identificador("plan")
-    # Vacía: el back la calcula con la duración del plan
-    fecha_fin = _fecha("fin", requerido=False)
 
 
 class CrearSocioSerializer(_DatosSocio, _DatosMembresia):
@@ -109,6 +110,11 @@ class FiltrosSociosSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         desde, hasta = attrs.get("alta_desde"), attrs.get("alta_hasta")
+        hoy = timezone.localdate()
+        if desde and desde > hoy:
+            raise serializers.ValidationError({"alta_desde": ["La fecha inicial no puede ser posterior a hoy."]})
+        if hasta and hasta > hoy:
+            raise serializers.ValidationError({"alta_hasta": ["La fecha final no puede ser posterior a hoy."]})
         if desde and hasta and desde > hasta:
             mensaje = "La fecha final debe ser igual o posterior a la inicial."
             raise serializers.ValidationError({"alta_hasta": [mensaje]})

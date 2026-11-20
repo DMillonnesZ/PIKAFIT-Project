@@ -42,9 +42,7 @@ NOMBRES_CAMPOS = {"nombres": "nombres", "apellidos": "apellidos", "dni": "DNI", 
                   "telefono": "teléfono", "sede_id": "sede"}
 LARGO_VALOR_BITACORA = 200
 # Límites razonables de las fechas de una membresía
-DIAS_ATRAS_INICIO = 365
 DIAS_ADELANTE_INICIO = 90
-ANIOS_MAXIMOS = 5
 MENSAJE_SIN_SEDES = "Aún no hay sedes activas. Primero registra una sede en Sedes."
 
 
@@ -107,21 +105,17 @@ def _resolver_sede(cuenta, identificador_sede) -> Sede:
     return sedes.sede_asignable(identificador_sede)
 
 
-def _fechas(plan: Plan, inicio: date, fin: date | None, hoy: date) -> tuple[date, date]:
-    """Valida el periodo; sin fecha de fin, la calcula con la duración del plan."""
-    if inicio < hoy - timedelta(days=DIAS_ATRAS_INICIO):
-        raise ValidationError({"fecha_inicio": ["La fecha de inicio no puede ser de hace más de un año."]})
+def _fechas(plan: Plan, inicio: date, hoy: date) -> tuple[date, date]:
+    """
+    El inicio va de hoy a 90 días más (nunca en el pasado) y el fin lo pone siempre la duración del plan: el
+    administrador no lo elige.
+    """
+    if inicio < hoy:
+        raise ValidationError({"fecha_inicio": ["La fecha de inicio no puede ser anterior a hoy."]})
     if inicio > hoy + timedelta(days=DIAS_ADELANTE_INICIO):
         raise ValidationError({"fecha_inicio": [f"La fecha de inicio puede estar como máximo a {DIAS_ADELANTE_INICIO} "
                                                 "días de hoy."]})
-    fin = fin or fechas.fin_por_defecto(inicio, plan.duracion, plan.unidad_duracion)
-    if fin < inicio:
-        raise ValidationError({"fecha_fin": ["La fecha de fin debe ser igual o posterior a la de inicio."]})
-    if fin < hoy:
-        raise ValidationError({"fecha_fin": ["La fecha de fin ya pasó: la membresía nacería vencida."]})
-    if fin > fechas.sumar_meses(inicio, ANIOS_MAXIMOS * 12):
-        raise ValidationError({"fecha_fin": [f"Una membresía dura como máximo {ANIOS_MAXIMOS} años."]})
-    return inicio, fin
+    return inicio, fechas.fin_por_defecto(inicio, plan.duracion, plan.unidad_duracion)
 
 
 def _membresia(socio: Socio, plan: Plan, inicio: date, fin: date, tipo, cuenta) -> Membresia:
@@ -254,7 +248,7 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
     sede = _resolver_sede(cuenta, datos.get("sede"))
     _validar_unicos(dni=datos["dni"], correo=datos["correo"], cuenta=cuenta, hoy=hoy)
     plan = planes.plan_asignable(datos["plan"])
-    inicio, fin = _fechas(plan, datos["fecha_inicio"], datos.get("fecha_fin"), hoy)
+    inicio, fin = _fechas(plan, datos["fecha_inicio"], hoy)
 
     socio = Socio(
         **{campo: datos[campo] for campo in CAMPOS_DATOS if campo in datos},
@@ -334,7 +328,7 @@ def renovar(identificador, datos: dict[str, Any], cuenta) -> Socio:
         raise ValidationError({"fecha_inicio": [
             f"La membresía actual termina el {fechas.texto(socio.fecha_fin)}: la nueva debe empezar después."
         ]})
-    inicio, fin = _fechas(plan, inicio, datos.get("fecha_fin"), hoy)
+    inicio, fin = _fechas(plan, inicio, hoy)
 
     anteriores = {campo: getattr(socio, campo) for campo in ("plan_id", "plan_nombre", "fecha_inicio", "fecha_fin")}
     continua = inicio == socio.fecha_fin + timedelta(days=1)

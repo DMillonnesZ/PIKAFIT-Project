@@ -96,9 +96,8 @@ export interface PeticionCrearSocio extends DatosPersonalesSocio {
   /** Vacía para un administrador de sede: el back usa la suya. */
   sede: string;
   plan: string;
+  /** De hoy en adelante; el fin no se envía: lo pone la duración del plan. */
   fecha_inicio: string;
-  /** null: el back la calcula con la duración del plan. */
-  fecha_fin: string | null;
 }
 
 export type PeticionEditarSocio = Partial<DatosPersonalesSocio & { sede: string }>;
@@ -107,7 +106,6 @@ export interface PeticionRenovar {
   plan: string;
   /** null: el back usa el día siguiente al fin actual o, si ya venció, hoy. */
   fecha_inicio: string | null;
-  fecha_fin: string | null;
 }
 
 /** Tarjeta con total, variación (% frente al mes anterior, null sin datos) y minigráfica. */

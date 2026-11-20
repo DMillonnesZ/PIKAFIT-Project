@@ -1,4 +1,5 @@
 """Entrada JSON de lo que usa el personal de la clínica (recepción, su clínica y sus recepcionistas)."""
+from django.utils import timezone
 from rest_framework import serializers
 
 from personal.api.serializers import DNI, _texto
@@ -23,6 +24,11 @@ class FiltrosHistorialSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         desde, hasta = attrs.get("desde"), attrs.get("hasta")
+        hoy = timezone.localdate()
+        if hasta and hasta > hoy:
+            raise serializers.ValidationError({"hasta": ["La fecha final no puede ser posterior a hoy."]})
+        if desde and desde > hoy:
+            raise serializers.ValidationError({"desde": ["La fecha inicial no puede ser posterior a hoy."]})
         if desde and hasta and desde > hasta:
             raise serializers.ValidationError({"hasta": ["La fecha final debe ser igual o posterior a la inicial."]})
         return attrs

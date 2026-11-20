@@ -9,7 +9,8 @@ import { sociosServicio } from "@/servicios/sociosServicio";
 import type { Plan } from "@/tipos/planes";
 import type { DetalleSocio } from "@/tipos/socios";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
-import { formatearDia } from "@/utils/tiempo";
+import { formatearDia, hoyEnLima } from "@/utils/tiempo";
+import { FinSegunPlan } from "./FinSegunPlan";
 import { InsigniaEstado } from "./InsigniaEstado";
 import type { PropuestaRenovacion } from "./FormularioSocio";
 import estilos from "./RenovarMembresia.module.css";
@@ -17,20 +18,19 @@ import estilos from "./RenovarMembresia.module.css";
 interface Props {
   identificador: string;
   planes: readonly Plan[];
-  /** Plan y fin ya elegidos en el alta (cuando se llega desde "Renovar su membresía"). */
+  /** Plan ya elegido en el alta (cuando se llega desde "Renovar su membresía"). */
   propuesta?: PropuestaRenovacion;
   onRenovado: (socio: DetalleSocio) => void;
   onCerrar: () => void;
 }
 
-/** Ventana para renovar: elige el plan; las fechas vacías las calcula el back (sin cortes si sigue vigente). */
+/** Ventana para renovar: elige el plan y, si quiere, el inicio; el fin lo pone la duración del plan. */
 export function RenovarMembresia({ identificador, planes, propuesta, onRenovado, onCerrar }: Props) {
   const [socio, setSocio] = useState<DetalleSocio | null>(null);
   const [plan, setPlan] = useState(() =>
     propuesta?.plan && planes.some((otro) => otro.identificador === propuesta.plan) ? propuesta.plan : "",
   );
   const [inicio, setInicio] = useState("");
-  const [fin, setFin] = useState(propuesta?.fecha_fin ?? "");
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
@@ -57,7 +57,7 @@ export function RenovarMembresia({ identificador, planes, propuesta, onRenovado,
     setGuardando(true);
     setError(null);
     try {
-      const peticion = { plan, fecha_inicio: inicio || null, fecha_fin: fin || null };
+      const peticion = { plan, fecha_inicio: inicio || null };
       onRenovado(await sociosServicio.renovar(identificador, peticion));
     } catch (e) {
       setError(ErrorApi.desde(e));
@@ -104,6 +104,7 @@ export function RenovarMembresia({ identificador, planes, propuesta, onRenovado,
           <CampoFecha
             etiqueta="Inicio (opcional)"
             valor={inicio}
+            minimo={socio?.renovacion_inicio ?? hoyEnLima()}
             onCambiar={(valor) => {
               setInicio(valor);
               setError(null);
@@ -111,16 +112,9 @@ export function RenovarMembresia({ identificador, planes, propuesta, onRenovado,
             ayuda={socio ? `Vacía: desde el ${formatearDia(socio.renovacion_inicio)}.` : undefined}
             error={error?.errorDe("fecha_inicio")}
           />
-          <CampoFecha
-            etiqueta="Fin (opcional)"
-            valor={fin}
-            minimo={inicio || undefined}
-            onCambiar={(valor) => {
-              setFin(valor);
-              setError(null);
-            }}
-            ayuda="Vacía: según la duración del plan."
-            error={error?.errorDe("fecha_fin")}
+          <FinSegunPlan
+            plan={planes.find((otro) => otro.identificador === plan)}
+            inicio={inicio || socio?.renovacion_inicio || ""}
           />
         </div>
 

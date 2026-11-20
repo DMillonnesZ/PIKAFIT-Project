@@ -84,15 +84,16 @@ class AltaSocioTests(PruebaSociosApi):
             self.assertIn(campo, errores)
         self.assertEqual(errores["dni"], ["El DNI tiene 8 dígitos."])
 
-    def test_la_fecha_de_fin_no_puede_ser_anterior_ni_pasada(self):
-        antes = (self.hoy - timedelta(days=1)).isoformat()
-        respuesta = self.post(URL_SOCIOS, self.datos_socio(fecha_fin=antes))
+    def test_el_inicio_no_es_pasado_y_el_fin_lo_pone_el_plan(self):
+        ayer = (self.hoy - timedelta(days=1)).isoformat()
+        respuesta = self.post(URL_SOCIOS, self.datos_socio(fecha_inicio=ayer))
         self.assertEqual(respuesta.status_code, 400)
-        self.assertIn("fecha_fin", respuesta.json()["errors"])
-        inicio = (self.hoy - timedelta(days=60)).isoformat()
-        respuesta = self.post(URL_SOCIOS, self.datos_socio(fecha_inicio=inicio))  # mensual: ya habría vencido
-        self.assertEqual(respuesta.json()["errors"]["fecha_fin"],
-                         ["La fecha de fin ya pasó: la membresía nacería vencida."])
+        self.assertEqual(respuesta.json()["errors"]["fecha_inicio"], ["La fecha de inicio no puede ser anterior a hoy."])
+        # Aunque llegue una fecha de fin, manda la duración del plan (mensual)
+        otro_dia = (self.hoy + timedelta(days=200)).isoformat()
+        socio = self.post(URL_SOCIOS, self.datos_socio(fecha_fin=otro_dia)).json()
+        self.assertEqual(socio["membresia"]["fecha_fin"],
+                         fechas.fin_por_defecto(self.hoy, 1, "meses").isoformat())
 
     def test_un_plan_inactivo_no_se_ofrece(self):
         self.patch(f"{URL_PLANES}/{self.anual['identificador']}/estado", {"activo": False})
@@ -240,6 +241,9 @@ class ListaTests(PruebaSociosApi):
         respuesta = self.get(f"{URL_SOCIOS}?alta_desde=2026-11-20&alta_hasta=2026-11-01")
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("alta_hasta", respuesta.json()["errors"])
+        manana = (self.hoy + timedelta(days=1)).isoformat()
+        futuro = self.get(f"{URL_SOCIOS}?alta_hasta={manana}").json()["errors"]
+        self.assertEqual(futuro["alta_hasta"], ["La fecha final no puede ser posterior a hoy."])
 
 
 class AlcanceSociosTests(PruebaSociosApi):
