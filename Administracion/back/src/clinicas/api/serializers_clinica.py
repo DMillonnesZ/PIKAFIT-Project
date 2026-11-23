@@ -34,6 +34,13 @@ class FiltrosHistorialSerializer(serializers.Serializer):
         return attrs
 
 
+class FiltroPanelSerializer(serializers.Serializer):
+    """?dias: periodo de las estadísticas del Inicio del administrador de la clínica (hoy incluido)."""
+
+    dias = serializers.ChoiceField(choices=[7, 30, 90], required=False, default=7,
+                                   error_messages={"invalid_choice": "Elige 7, 30 o 90 días."})
+
+
 class EditarMiClinicaSerializer(serializers.Serializer):
     """Lo que cambia el administrador de la clínica; solo cambia lo que se envía."""
 

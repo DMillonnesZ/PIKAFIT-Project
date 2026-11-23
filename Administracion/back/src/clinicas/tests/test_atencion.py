@@ -4,7 +4,7 @@ recepcionistas. Las solicitudes de atención las crea el back del socio en atenc
 la misma forma.
 """
 import hashlib
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from unittest import mock
 
 from django.db import connection
@@ -16,6 +16,7 @@ from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from cuenta.tests import datos
 from parametros.tests.test_api import URL_PARAMETROS
+from socios.dominio.fechas import MESES_CORTOS
 from socios.persistencia.models import Socio
 from socios.tests.test_api import PruebaSociosApi
 
@@ -47,6 +48,16 @@ class PruebaClinicaPersonal(PruebaSociosApi):
         })
         return codigo
 
+    def atendida(self, codigo, atendida_en, socio=None, por=None):
+        """Atención ya registrada en una fecha y hora dadas, con el QR que generó `por` (cuenta de la clínica)."""
+        por = por or self.recepcion
+        connection.database["atenciones_clinica"].insert_one({
+            "codigo": codigo, "socio_id": self.pk_socio(socio), "clinica_id": self.clinica.pk, "estado": "atendida",
+            "creada_en": atendida_en, "vence_en": atendida_en, "atendida_en": atendida_en,
+            "qr": {"token_hash": "x", "expira": atendida_en, "generado_por": por.codigo,
+                   "generado_por_nombre": por.nombre_completo},
+        })
+
     def escanear(self, svg_qr_token, codigo="atencion0000001"):
         """Lo que hace el back del socio al escanear: compara el hash y la marca atendida."""
         documento = connection.database["atenciones_clinica"].find_one({"codigo": codigo})
@@ -59,6 +70,27 @@ class RecepcionTests(PruebaClinicaPersonal):
     def setUp(self):
         super().setUp()
         self.entrar(self.recepcion)
+
+    def test_de_la_membresia_solo_ve_si_puede_atenderlo(self):
+        self.solicitud()
+        fila = self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]
+        self.assertEqual(set(fila["socio"]), {"identificador", "nombre_completo", "dni"})  # sin plan ni membresía
+        self.assertTrue(fila["habilitado"])
+        self.assertFalse(fila["qr_generado"])
+
+    def test_no_genera_el_qr_si_la_membresia_no_esta_en_curso(self):
+        self.solicitud()
+        self.entrar(self.cuenta)
+        self.vencer(self.socio)
+        self.entrar(self.recepcion)
+        self.assertFalse(self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]["habilitado"])
+        respuesta = self.post(f"{URL}/atenciones/atencion0000001/qr")
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("membresía vigente", respuesta.json()["message"])
+
+    def test_el_recepcionista_no_ve_estadisticas_ni_socios_atendidos(self):
+        self.assertEqual(self.get(f"{URL}/panel").status_code, 403)
+        self.assertEqual(self.get(f"{URL}/socios").status_code, 403)
 
     def test_pendientes_de_su_clinica_filtradas_por_dni(self):
         self.solicitud()
@@ -176,3 +208,66 @@ class AdministradorClinicaTests(PruebaClinicaPersonal):
         self.assertIn("hasta", self.get(f"{URL}/atenciones?hasta={manana}").json()["errors"])
         historial = self.get(f"{URL}/atenciones").json()
         self.assertEqual((historial["total"], historial["desde"], historial["hasta"]), (1, 1, 1))
+
+
+class EstadisticasClinicaTests(PruebaClinicaPersonal):
+    """Inicio del administrador de la clínica y su lista de socios atendidos."""
+
+    def setUp(self):
+        super().setUp()
+        self.entrar(self.cuenta)
+        self.otro = self.crear_socio(dni="11223344", correo="lucia@gmail.com", nombres="Lucía")
+        self.entrar(self.admin_clinica)
+        hoy_10 = timezone.make_aware(datetime.combine(self.hoy, time(10, 15)))
+        self.atendida("atencion0000001", hoy_10)
+        self.atendida("atencion0000002", hoy_10 - timedelta(days=1, hours=1), por=self.admin_clinica)
+        self.atendida("atencion0000003", hoy_10 + timedelta(minutes=30), socio=self.otro)
+        self.atendida("atencion0000004", hoy_10 - timedelta(days=8))  # periodo anterior de 7 días
+        self.solicitud(codigo="atencion0000005")
+
+    def test_indicadores_frente_al_periodo_anterior(self):
+        panel = self.get(f"{URL}/panel").json()
+        self.assertEqual((panel["dias"], panel["pendientes"], panel["atendidas_hoy"]), (7, 1, 2))
+        self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 200})
+        self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 100})
+
+    def test_atenciones_por_dia_hora_y_recepcionista(self):
+        panel = self.get(f"{URL}/panel").json()
+        self.assertEqual(len(panel["por_dia"]), 7)
+        self.assertEqual(panel["por_dia"][-1], {"fecha": self.hoy.isoformat(),
+                                                "etiqueta": f"{self.hoy.day} {MESES_CORTOS[self.hoy.month - 1]}",
+                                                "total": 2})
+        self.assertEqual(panel["por_dia"][-2]["total"], 1)
+        self.assertEqual(panel["por_hora"], [{"hora": 9, "etiqueta": "09:00", "total": 1},
+                                             {"hora": 10, "etiqueta": "10:00", "total": 2}])
+        self.assertEqual(panel["por_recepcionista"], [
+            {"nombre": self.recepcion.nombre_completo, "total": 2},
+            {"nombre": self.admin_clinica.nombre_completo, "total": 1}])
+        self.assertEqual([fila["codigo"] for fila in panel["ultimas"]],
+                         ["atencion0000003", "atencion0000001", "atencion0000002", "atencion0000004"])
+        self.assertEqual(self.get(f"{URL}/panel?dias=90").json()["atenciones"]["total"], 4)
+        self.assertEqual(self.get(f"{URL}/panel?dias=15").status_code, 400)
+
+    def test_socios_atendidos_con_sus_visitas(self):
+        lista = self.get(f"{URL}/socios").json()
+        self.assertEqual(lista["total"], 2)
+        primero, segundo = lista["resultados"]
+        self.assertEqual((primero["socio"]["dni"], primero["visitas"]), ("11223344", 1))
+        self.assertEqual((segundo["socio"]["dni"], segundo["visitas"]), ("45678912", 3))
+        self.assertEqual(self.get(f"{URL}/socios?dni=1122").json()["total"], 1)
+        ayer = (self.hoy - timedelta(days=1)).isoformat()
+        filtrada = self.get(f"{URL}/socios?desde={ayer}&hasta={ayer}").json()
+        self.assertEqual([(fila["socio"]["dni"], fila["visitas"]) for fila in filtrada["resultados"]],
+                         [("45678912", 1)])
+
+        visitas = self.get(f"{URL}/socios/{segundo['socio']['identificador']}").json()
+        self.assertEqual(visitas["socio"]["dni"], "45678912")
+        self.assertEqual(visitas["total"], 3)
+        self.assertEqual(visitas["resultados"][1]["atendida_por"], self.admin_clinica.nombre_completo)
+
+    def test_no_ve_socios_que_no_se_atendieron_en_su_clinica(self):
+        self.entrar(self.cuenta)
+        nuevo = self.crear_socio(dni="22334455", correo="ana@gmail.com", nombres="Ana")
+        self.entrar(self.admin_clinica)
+        self.assertEqual(self.get(f"{URL}/socios/{nuevo['identificador']}").status_code, 404)
+        self.assertEqual(self.get(f"{URL}/socios/no-existe").status_code, 404)

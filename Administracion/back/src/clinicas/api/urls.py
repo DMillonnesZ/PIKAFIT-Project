@@ -15,11 +15,14 @@ from clinicas.api.views_clinica import (
     CodigoRecepcionistaView,
     EstadoRecepcionistaView,
     MiClinicaView,
+    PanelClinicaView,
     PendientesView,
     QrAtencionView,
     RecepcionistasView,
     RecepcionistaView,
     ResumenClinicaView,
+    SociosAtendidosView,
+    VisitasSocioView,
 )
 
 app_name = "clinicas"
@@ -34,6 +37,9 @@ urlpatterns = [
     # Personal de la clínica: siempre su propia clínica
     path("clinica", MiClinicaView.as_view(), name="mi-clinica"),
     path("clinica/resumen", ResumenClinicaView.as_view(), name="mi-resumen"),
+    path("clinica/panel", PanelClinicaView.as_view(), name="mi-panel"),
+    path("clinica/socios", SociosAtendidosView.as_view(), name="socios-atendidos"),
+    path("clinica/socios/<str:identificador>", VisitasSocioView.as_view(), name="visitas-socio"),
     path("clinica/atenciones", AtencionesView.as_view(), name="atenciones"),
     path("clinica/atenciones/pendientes", PendientesView.as_view(), name="pendientes"),  # antes de <codigo>
     path("clinica/atenciones/<str:codigo>", AtencionView.as_view(), name="atencion"),

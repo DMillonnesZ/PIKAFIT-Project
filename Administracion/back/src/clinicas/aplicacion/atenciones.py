@@ -5,9 +5,12 @@ Recepción de la clínica: atender al socio que pidió su atención en la app.
 2. En recepción lo buscan por su DNI entre las pendientes de la clínica y presionan "Generar QR".
 3. El socio escanea el QR con la app y el back del socio la marca atendida. La pantalla del panel consulta el estado
    para mostrar "Atención registrada".
-El QR dura lo que diga el parámetro "Vigencia del pase médico" y sirve una sola vez; si vence, se genera otro.
+El QR dura lo que diga el parámetro "Vigencia del pase médico" y sirve una sola vez; si vence, la recepción genera
+otro (el socio no puede renovarlo: el QR prueba que estuvo en el mostrador).
 Alcance: el personal de una clínica solo ve las atenciones de su clínica. El recepcionista ve el historial de hoy;
-el administrador de la clínica, cualquier rango de fechas.
+el administrador de la clínica, cualquier rango de fechas y las estadísticas.
+Privacidad: la clínica ve del socio solo su nombre y DNI, nunca su plan ni su membresía del gimnasio. Solo sabe si
+puede atenderlo (membresía en curso), y el back lo vuelve a validar al generar el QR.
 """
 import math
 import secrets
@@ -18,7 +21,9 @@ import segno
 from django.utils import timezone
 
 from core.excepciones import OperacionNoPermitida, RecursoNoEncontrado
+from core.identificadores import extraer_codigo
 from cuenta.dominio.roles import Rol
+from cuenta.persistencia.models import Administrador
 from parametros.aplicacion import services as parametros
 from parametros.dominio.catalogo import CLAVE_PASE_MEDICO_MINUTOS
 from socios.aplicacion import services as socios
@@ -29,6 +34,9 @@ from clinicas.persistencia import atenciones
 
 PREFIJO_QR = "pikafit:atencion:"  # lo que lleva el QR: la app lo envía al back del socio
 POR_PAGINA = 20
+ULTIMAS = 5  # últimas atendidas en el Inicio del administrador
+MAX_RECEPCIONISTAS = 5  # porciones de la gráfica de atenciones por recepcionista
+SIN_MEMBRESIA = "El socio no tiene una membresía vigente. Indícale que se acerque a su sede de PikaFit."
 
 
 def _utc(valor):
@@ -51,42 +59,53 @@ def _socios_por_dni(dni: str):
     return list(Socio.objects.filter(dni__startswith=dni).values_list("id", flat=True))
 
 
-def _socios_de(filas) -> dict:
-    ids = {fila["socio_id"] for fila in filas}
+def _socios_por_id(ids) -> dict:
+    ids = set(ids)
     return {socio.pk: socio for socio in Socio.objects.filter(pk__in=ids)} if ids else {}
 
 
-def _socio(socio, hoy) -> dict | None:
+def _socio(socio) -> dict | None:
+    """Lo único que la clínica ve del socio."""
     if socio is None:
         return None
-    return {
-        "identificador": socio.identificador,
-        "nombre_completo": socio.nombre_completo,
-        "dni": socio.dni,
-        "plan": socio.plan_nombre,
-        "estado_detalle": estados.detalle(socio, hoy, socios.dias_aviso()),
-    }
+    return {"identificador": socio.identificador, "nombre_completo": socio.nombre_completo, "dni": socio.dni}
+
+
+def _habilitado(socio, hoy) -> bool:
+    """Membresía en curso: lo mismo que pide la app para solicitar la atención."""
+    return socio is not None and estados.de(socio, hoy, socios.dias_aviso()) in (
+        estados.Estado.VIGENTE, estados.Estado.POR_VENCER)
 
 
 def _fila(atencion: dict, socio, hoy) -> dict:
     qr = atencion.get("qr") or {}
     qr_expira = _utc(qr.get("expira"))
+    pendiente = atencion["estado"] == atenciones.PENDIENTE
     return {
         "codigo": atencion["codigo"],
         "estado": atencion["estado"],
-        "socio": _socio(socio, hoy),
+        "socio": _socio(socio),
+        "habilitado": _habilitado(socio, hoy) if pendiente else None,
         "creada_en": _iso(atencion.get("creada_en")),
         "vence_en": _iso(atencion.get("vence_en")),
         "atendida_en": _iso(atencion.get("atendida_en")),
         "qr_vigente_hasta": _iso(qr_expira) if qr_expira and qr_expira > timezone.now() else None,
+        "qr_generado": bool(qr),
         "atendida_por": qr.get("generado_por_nombre") if atencion["estado"] == atenciones.ATENDIDA else None,
     }
 
 
 def _filas(lista) -> list[dict]:
     hoy = fechas.hoy()
-    socios_por_id = _socios_de(lista)
+    socios_por_id = _socios_por_id(atencion["socio_id"] for atencion in lista)
     return [_fila(atencion, socios_por_id.get(atencion["socio_id"]), hoy) for atencion in lista]
+
+
+def _pagina(resultados: list, total: int, pagina: int, por_pagina: int) -> dict:
+    inicio = (pagina - 1) * por_pagina
+    return {"resultados": resultados, "total": total, "pagina": pagina,
+            "paginas": max(1, math.ceil(total / por_pagina)), "por_pagina": por_pagina,
+            "desde": inicio + 1 if resultados else 0, "hasta": inicio + len(resultados)}
 
 
 def _obtener(cuenta, codigo) -> dict:
@@ -109,6 +128,8 @@ def generar_qr(cuenta, codigo) -> dict:
         raise OperacionNoPermitida("Esta atención ya está registrada.")
     if _utc(atencion["vence_en"]) <= timezone.now():
         raise OperacionNoPermitida("La solicitud venció. Pide al socio que vuelva a pedir su atención en la app.")
+    if not _habilitado(Socio.objects.filter(pk=atencion["socio_id"]).first(), fechas.hoy()):
+        raise OperacionNoPermitida(SIN_MEMBRESIA)
     minutos = parametros.obtener_valor(CLAVE_PASE_MEDICO_MINUTOS)
     expira = timezone.now() + timedelta(minutes=minutos)
     token = secrets.token_urlsafe(32)
@@ -134,25 +155,26 @@ def _limites(dia_desde: date | None, dia_hasta: date | None):
     return desde, hasta
 
 
-def historial(cuenta, filtros: dict) -> dict:
-    """Atendidas de la clínica. El recepcionista solo ve las de hoy; el administrador, el rango que elija."""
-    hoy = fechas.hoy()
+def _rango_de(cuenta, filtros: dict):
+    """El recepcionista solo ve hoy; el administrador, el rango que elija."""
     if cuenta.rol == Rol.RECEPCIONISTA_CLINICA:
-        desde, hasta = _limites(hoy, hoy)
-    else:
-        desde, hasta = _limites(filtros.get("desde"), filtros.get("hasta"))
+        hoy = fechas.hoy()
+        return _limites(hoy, hoy)
+    return _limites(filtros.get("desde"), filtros.get("hasta"))
+
+
+def historial(cuenta, filtros: dict) -> dict:
+    """Atendidas de la clínica, la más reciente primero."""
+    desde, hasta = _rango_de(cuenta, filtros)
     por_pagina = filtros.get("por_pagina") or POR_PAGINA
     pagina = filtros.get("pagina", 1)
     filas, total = atenciones.atendidas(cuenta.clinica_id, desde, hasta, _socios_por_dni(filtros.get("dni", "")),
                                         saltar=(pagina - 1) * por_pagina, limite=por_pagina)
-    paginas = max(1, math.ceil(total / por_pagina))
-    inicio = (pagina - 1) * por_pagina
-    return {"resultados": _filas(filas), "total": total, "pagina": pagina, "paginas": paginas,
-            "por_pagina": por_pagina, "desde": inicio + 1 if filas else 0, "hasta": inicio + len(filas)}
+    return _pagina(_filas(filas), total, pagina, por_pagina)
 
 
 def resumen(cuenta) -> dict:
-    """Tarjetas del Inicio de la clínica: pendientes ahora, atendidas hoy y en los últimos 7 días."""
+    """Tarjetas del Inicio de la recepción: pendientes ahora, atendidas hoy y en los últimos 7 días."""
     hoy = fechas.hoy()
     clinica_id = cuenta.clinica_id
     return {
@@ -161,3 +183,84 @@ def resumen(cuenta) -> dict:
         "atendidas_semana": atenciones.contar(clinica_id, atenciones.ATENDIDA,
                                               fechas.inicio_del_dia(hoy - timedelta(days=6))),
     }
+
+
+# Administrador de la clínica: estadísticas y socios atendidos
+def _variacion(actual: int, anterior: int) -> int | None:
+    """% frente al periodo anterior (None si antes no hubo atenciones: no hay con qué comparar)."""
+    return round((actual - anterior) * 100 / anterior) if anterior else None
+
+
+def _indicador(actual: int, anterior: int) -> dict:
+    return {"total": actual, "anterior": anterior, "variacion": _variacion(actual, anterior)}
+
+
+def _recepcionistas(filas: list[dict]) -> list[dict]:
+    """
+    Con el nombre actual de cada cuenta (el guardado en la atención, si ya no existe). Para que la gráfica se lea,
+    van las que más atendieron y el resto se suma en "Otras cuentas".
+    """
+    nombres = {cuenta.codigo: cuenta.nombre_completo
+               for cuenta in Administrador.objects.filter(codigo__in=[fila["codigo"] for fila in filas])}
+    lista = [{"nombre": nombres.get(fila["codigo"]) or fila["nombre"] or "Sin nombre", "total": fila["total"]}
+             for fila in filas]
+    if len(lista) <= MAX_RECEPCIONISTAS:
+        return lista
+    principales = lista[:MAX_RECEPCIONISTAS - 1]
+    return [*principales, {"nombre": "Otras cuentas",
+                           "total": sum(fila["total"] for fila in lista[MAX_RECEPCIONISTAS - 1:])}]
+
+
+def panel(cuenta, dias: int) -> dict:
+    """Inicio del administrador de la clínica: los últimos `dias` días (hoy incluido) frente a los anteriores."""
+    hoy = fechas.hoy()
+    clinica_id = cuenta.clinica_id
+    primer_dia = hoy - timedelta(days=dias - 1)
+    inicio, fin = fechas.inicio_del_dia(primer_dia), fechas.inicio_del_dia(hoy + timedelta(days=1))
+    inicio_anterior = fechas.inicio_del_dia(primer_dia - timedelta(days=dias))
+    actual = atenciones.totales(clinica_id, inicio, fin)
+    anterior = atenciones.totales(clinica_id, inicio_anterior, inicio)
+    por_dia = atenciones.por_dia(clinica_id, inicio, fin)
+    por_hora = atenciones.por_hora(clinica_id, inicio, fin)
+    return {
+        "dias": dias,
+        "pendientes": atenciones.contar(clinica_id, atenciones.PENDIENTE),
+        "atendidas_hoy": atenciones.contar(clinica_id, atenciones.ATENDIDA, fechas.inicio_del_dia(hoy)),
+        "atenciones": _indicador(actual["atenciones"], anterior["atenciones"]),
+        "socios": _indicador(actual["socios"], anterior["socios"]),
+        "por_dia": [{"fecha": dia.isoformat(), "etiqueta": f"{dia.day} {fechas.MESES_CORTOS[dia.month - 1]}",
+                     "total": por_dia.get(dia.isoformat(), 0)}
+                    for dia in (primer_dia + timedelta(days=indice) for indice in range(dias))],
+        # De la primera a la última hora con atenciones, sin huecos
+        "por_hora": [{"hora": hora, "etiqueta": f"{hora:02d}:00", "total": por_hora.get(hora, 0)}
+                     for hora in range(min(por_hora), max(por_hora) + 1)] if por_hora else [],
+        "por_recepcionista": _recepcionistas(atenciones.por_recepcionista(clinica_id, inicio, fin)),
+        "ultimas": _filas(atenciones.atendidas(clinica_id, None, None, limite=ULTIMAS)[0]),
+    }
+
+
+def socios_atendidos(cuenta, filtros: dict) -> dict:
+    """Un renglón por socio atendido en el rango: cuántas veces vino y cuándo fue la última."""
+    desde, hasta = _rango_de(cuenta, filtros)
+    por_pagina = filtros.get("por_pagina") or POR_PAGINA
+    pagina = filtros.get("pagina", 1)
+    filas, total = atenciones.por_socio(cuenta.clinica_id, desde, hasta, _socios_por_dni(filtros.get("dni", "")),
+                                        saltar=(pagina - 1) * por_pagina, limite=por_pagina)
+    socios_por_id = _socios_por_id(fila["socio_id"] for fila in filas)
+    resultados = [{"socio": _socio(socios_por_id.get(fila["socio_id"])), "visitas": fila["visitas"],
+                   "ultima_visita": _iso(fila["ultima"])} for fila in filas]
+    return _pagina(resultados, total, pagina, por_pagina)
+
+
+def visitas(cuenta, identificador, filtros: dict) -> dict:
+    """Atenciones de un socio en esta clínica (en el rango). Solo de socios que se atendieron aquí."""
+    codigo = extraer_codigo(identificador)
+    socio = Socio.objects.filter(codigo=codigo).first() if codigo else None
+    if socio is None or atenciones.atendidas(cuenta.clinica_id, None, None, [socio.pk], limite=1)[1] == 0:
+        raise RecursoNoEncontrado("El socio no tiene atenciones en esta clínica.")
+    desde, hasta = _rango_de(cuenta, filtros)
+    por_pagina = filtros.get("por_pagina") or POR_PAGINA
+    pagina = filtros.get("pagina", 1)
+    filas, total = atenciones.atendidas(cuenta.clinica_id, desde, hasta, [socio.pk],
+                                        saltar=(pagina - 1) * por_pagina, limite=por_pagina)
+    return {"socio": _socio(socio), **_pagina(_filas(filas), total, pagina, por_pagina)}

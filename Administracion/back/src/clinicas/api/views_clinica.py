@@ -21,6 +21,7 @@ from clinicas.api.serializers_clinica import (
     CrearRecepcionistaSerializer,
     EditarMiClinicaSerializer,
     EditarRecepcionistaSerializer,
+    FiltroPanelSerializer,
     FiltroPendientesSerializer,
     FiltrosHistorialSerializer,
 )
@@ -89,6 +90,36 @@ class ResumenClinicaView(_Personal):
                    responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response(atenciones.resumen(request.user))
+
+
+# Estadísticas y socios atendidos (solo el administrador de la clínica)
+class PanelClinicaView(_Administrador):
+    """GET /api/v1/clinica/panel   Inicio del administrador: indicadores, atenciones por día, hora y recepcionista."""
+
+    @extend_schema(summary="Inicio del administrador: indicadores, atenciones por día, hora y recepcionista.",
+                   parameters=[FiltroPanelSerializer], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(atenciones.panel(request.user, _validar(FiltroPanelSerializer, request.query_params)["dias"]))
+
+
+class SociosAtendidosView(_Administrador):
+    """GET /api/v1/clinica/socios   Socios atendidos (?desde, hasta, dni, pagina): visitas y última visita."""
+
+    @extend_schema(summary="Socios atendidos (?desde, hasta, dni, pagina): visitas y última visita.",
+                   parameters=[FiltrosHistorialSerializer], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(atenciones.socios_atendidos(
+            request.user, _validar(FiltrosHistorialSerializer, request.query_params)))
+
+
+class VisitasSocioView(_Administrador):
+    """GET /api/v1/clinica/socios/<identificador>   Visitas de un socio a esta clínica (?desde, hasta, pagina)."""
+
+    @extend_schema(summary="Visitas de un socio a esta clínica (?desde, hasta, pagina).",
+                   parameters=[FiltrosHistorialSerializer], responses={200: OpenApiTypes.OBJECT})
+    def get(self, request, identificador):
+        return Response(atenciones.visitas(
+            request.user, identificador, _validar(FiltrosHistorialSerializer, request.query_params)))
 
 
 # Su clínica
