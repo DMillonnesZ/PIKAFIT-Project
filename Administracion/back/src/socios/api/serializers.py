@@ -56,7 +56,7 @@ class _DatosMembresia(serializers.Serializer):
 
 
 class CrearSocioSerializer(_DatosSocio, _DatosMembresia):
-    """Alta con su primera membresía. Un administrador de sede no elige sede: va la suya."""
+    """Alta con su primera membresía. Un jefe de sede no elige sede: va la suya."""
 
     sede = _identificador("sede", requerido=False)
     fecha_inicio = _fecha("inicio")

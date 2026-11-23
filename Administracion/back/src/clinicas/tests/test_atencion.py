@@ -181,6 +181,7 @@ class AdministradorClinicaTests(PruebaClinicaPersonal):
         respuesta = self.post(f"{URL}/recepcionistas", {"nombres": "Rosa", "apellidos": "Quispe", "dni": "55667788",
                                                         "correo": "rosa@vidasana.pe"})
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
+        self.assertEqual(respuesta.json()["cargo"], "recepcionista")
         nueva = Administrador.objects.get(correo="rosa@vidasana.pe")
         self.assertEqual((nueva.rol, nueva.clinica_id), (Rol.RECEPCIONISTA_CLINICA, self.clinica.pk))
         lista = self.get(f"{URL}/recepcionistas").json()

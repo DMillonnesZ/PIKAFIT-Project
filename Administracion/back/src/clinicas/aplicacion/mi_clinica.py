@@ -1,7 +1,7 @@
 """
-La clínica del personal que inició sesión. Todo el personal de la clínica la ve; el administrador de la clínica
-cambia solo lo de su día a día: teléfono, correo, horario y la guía del chequeo. El nombre, el RUC, la ubicación,
-la foto y activarla o desactivarla siguen con la administración general del gimnasio.
+La clínica del personal que inició sesión. Todo el personal de la clínica la ve; su jefe cambia lo de su día a día
+(teléfono, correo, horario y la guía del chequeo) y gestiona a sus recepcionistas, que el gimnasio no ve ni toca. El
+nombre, el RUC, la ubicación, la foto y activarla o desactivarla siguen con la gerencia general del gimnasio.
 """
 from typing import Any
 
@@ -31,7 +31,7 @@ def editar(cuenta, datos: dict[str, Any]) -> Clinica:
                            cuenta)
 
 
-# Recepcionistas de la clínica (el administrador de la clínica los crea y los quita)
+# Recepcionistas de la clínica (su jefe los crea y los quita)
 def recepcionistas(cuenta) -> list[Administrador]:
     return list(Administrador.objects.filter(clinica_id=cuenta.clinica_id, rol=Rol.RECEPCIONISTA_CLINICA,
                                              eliminado=False).order_by("apellidos", "nombres"))
@@ -51,25 +51,22 @@ def _recepcionista(cuenta, identificador) -> Administrador:
 
 def crear_recepcionista(cuenta, datos: dict[str, Any]) -> Administrador:
     """Alta con el mismo flujo del personal: queda pendiente y le llega su código de activación por correo."""
-    clinica = obtener(cuenta)
-    return personal.crear({**datos, "rol": Rol.RECEPCIONISTA_CLINICA, "clinica": clinica.identificador}, cuenta)
+    return personal.crear_recepcionista(datos, obtener(cuenta), cuenta)
 
 
 def editar_recepcionista(cuenta, identificador, datos: dict[str, Any]) -> Administrador:
-    """Solo sus datos personales: el rol y la clínica no cambian desde aquí."""
-    recepcionista = _recepcionista(cuenta, identificador)
-    cambios = {campo: datos[campo] for campo in ("nombres", "apellidos", "dni") if campo in datos}
-    return personal.editar(recepcionista.identificador, cambios, cuenta)
+    """Solo sus datos personales: el cargo y la clínica no cambian desde aquí."""
+    cambios = {campo: datos[campo] for campo in personal.CAMPOS_DATOS if campo in datos}
+    return personal.editar_cuenta(_recepcionista(cuenta, identificador), cambios, cuenta)
 
 
 def cambiar_estado_recepcionista(cuenta, identificador, activo: bool) -> Administrador:
-    recepcionista = _recepcionista(cuenta, identificador)
-    return personal.cambiar_estado(recepcionista.identificador, activo, cuenta)
+    return personal.cambiar_estado_cuenta(_recepcionista(cuenta, identificador), activo, cuenta)
 
 
 def eliminar_recepcionista(cuenta, identificador) -> None:
-    personal.eliminar(_recepcionista(cuenta, identificador).identificador, cuenta)
+    personal.eliminar_cuenta(_recepcionista(cuenta, identificador), cuenta)
 
 
 def reenviar_codigo_recepcionista(cuenta, identificador) -> dict[str, int]:
-    return personal.reenviar_activacion(_recepcionista(cuenta, identificador).identificador, cuenta)
+    return personal.reenviar_activacion_cuenta(_recepcionista(cuenta, identificador), cuenta)

@@ -8,7 +8,7 @@ Recepción de la clínica: atender al socio que pidió su atención en la app.
 El QR dura lo que diga el parámetro "Vigencia del pase médico" y sirve una sola vez; si vence, la recepción genera
 otro (el socio no puede renovarlo: el QR prueba que estuvo en el mostrador).
 Alcance: el personal de una clínica solo ve las atenciones de su clínica. El recepcionista ve el historial de hoy;
-el administrador de la clínica, cualquier rango de fechas y las estadísticas.
+el jefe de la clínica, cualquier rango de fechas y las estadísticas.
 Privacidad: la clínica ve del socio solo su nombre y DNI, nunca su plan ni su membresía del gimnasio. Solo sabe si
 puede atenderlo (membresía en curso), y el back lo vuelve a validar al generar el QR.
 """
@@ -212,7 +212,7 @@ def _recepcionistas(filas: list[dict]) -> list[dict]:
 
 
 def panel(cuenta, dias: int) -> dict:
-    """Inicio del administrador de la clínica: los últimos `dias` días (hoy incluido) frente a los anteriores."""
+    """Inicio del jefe de la clínica: los últimos `dias` días (hoy incluido) frente a los anteriores."""
     hoy = fechas.hoy()
     clinica_id = cuenta.clinica_id
     primer_dia = hoy - timedelta(days=dias - 1)

@@ -7,4 +7,4 @@ En la pantalla de inicio de sesión elige "Activar mi cuenta" e ingresa este có
     {{ codigo }}
 
 El código vence en {{ horas }} horas (válido hasta el {{ fecha_limite }} a las {{ hora_limite }}).
-Si vence, pide uno nuevo al administrador del gimnasio. Si no esperabas este correo, ignóralo.{% endblock %}
+Si vence, pide uno nuevo a quien registró tu cuenta. Si no esperabas este correo, ignóralo.{% endblock %}

@@ -2,7 +2,7 @@
 Máquinas de cada sede (HU-014, HU-015 y HU-019): alta con su QR, edición, estado operativo, foto y baja.
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
-- Alcance por sede (HU-006): la administración general ve y gestiona todas; un administrador de sede, solo las de
+- Alcance por sede (HU-006): la gerencia general ve y gestiona todas; un jefe de sede, solo las de
   su sede, y las registra en ella. Una sede inactiva no recibe máquinas nuevas (CA-010.2).
 - El código y el número de serie no se repiten entre las máquinas vigentes (CA-015.2).
 - Al guardar se genera un token único para su QR (CA-015.3); el QR se descarga como imagen para imprimirlo.
@@ -279,7 +279,7 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Maquina:
         actual = Sede.objects.filter(pk=maquina.sede_id).first()
         if actual is None or extraer_codigo(datos["sede"]) != actual.codigo:
             if _sede_de_alcance(cuenta) is not None:
-                raise SinPermiso("Solo la administración general cambia la sede de una máquina.")
+                raise SinPermiso("Solo la gerencia general cambia la sede de una máquina.")
             maquina.sede_id = sedes.sede_asignable(datos["sede"]).pk
     for campo in CAMPOS_DATOS:
         if campo in datos:

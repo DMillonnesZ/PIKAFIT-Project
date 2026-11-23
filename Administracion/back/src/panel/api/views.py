@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from cuenta.aplicacion.alcance import es_general
-from cuenta.api.permisos import EsAdministradorGimnasio
+from cuenta.api.permisos import EsPersonalGimnasio
 
 from panel.aplicacion import services
 from panel.api.serializers import ActividadSerializer
@@ -18,7 +18,7 @@ class ResumenPanelView(APIView):
     Solo el administrador del gimnasio: el personal de clínica recibe 403.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
     @extend_schema(
         summary='Bloques de la pantalla de Inicio con los datos del gimnasio.',

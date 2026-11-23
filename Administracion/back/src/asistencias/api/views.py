@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGimnasio
+from cuenta.api.permisos import EsPersonalGimnasio
 from sedes.persistencia.models import Sede
 from socios.aplicacion import services as socios
 from socios.dominio import estados, fechas
@@ -36,7 +36,7 @@ def _pagina(pagina: dict) -> dict:
 
 
 class _Gimnasio(APIView):
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
 
 class AsistenciasView(_Gimnasio):

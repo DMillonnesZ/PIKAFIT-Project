@@ -12,7 +12,7 @@ class Tipo(models.TextChoices):
     INSTALACIONES = "instalaciones", "Instalaciones"
 
 
-# Actividad y Personal son de toda la empresa: solo los ve la administración general (como en Inicio y Personal)
+# Actividad y Personal son de toda la empresa: solo los ve la gerencia general (como en Inicio y Personal)
 SOLO_GENERAL = {Tipo.ACTIVIDAD, Tipo.PERSONAL}
 
 NOMBRES_REPORTE = {

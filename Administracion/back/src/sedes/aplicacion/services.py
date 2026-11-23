@@ -2,9 +2,9 @@
 Reglas de las sedes del gimnasio (HU-010) y del alcance por sede (HU-006).
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
-- Siempre hay una sola sede principal (la primera que se crea lo es). Sus administradores tienen acceso total.
+- Siempre hay una sola sede principal (la primera que se crea lo es). Su personal es la gerencia general (acceso total).
 - La principal no se desactiva ni se elimina; para cambiarla se marca otra como principal.
-- Una sede con administradores asignados no se desactiva ni se elimina: primero se los reasigna.
+- Una sede con jefes asignados no se desactiva ni se elimina: primero se los reasigna.
 - Eliminar solo quita de la lista una sede registrada por error (sin socios): el documento y su historial se conservan.
 """
 import logging
@@ -161,7 +161,7 @@ def cambiar_estado(identificador, activa: bool, cuenta) -> Sede:
         asignados = _administradores(sede)
         if asignados:
             raise OperacionNoPermitida(
-                f"La sede tiene {asignados} administrador(es) asignado(s). Asígnalos a otra sede en Personal antes "
+                f"La sede tiene {asignados} jefe(s) de sede asignado(s). Asígnalos a otra sede en Personal antes "
                 "de desactivarla."
             )
     sede.activa = activa
@@ -219,7 +219,8 @@ def eliminar(identificador, cuenta) -> None:
     asignados = _administradores(sede)
     if asignados:
         raise OperacionNoPermitida(
-            f"La sede tiene {asignados} administrador(es) asignado(s). Asígnalos a otra sede antes de eliminarla."
+            f"La sede tiene {asignados} jefe(s) de sede asignado(s). Asígnalos a otra sede en Personal antes de "
+            "eliminarla."
         )
     inscritos = socios_en_sede(sede)
     if inscritos:
@@ -277,7 +278,7 @@ def quitar_foto(identificador, cuenta) -> Sede:
     return sede
 
 
-# Para Personal: sede que se asigna a un administrador del gimnasio
+# Para Personal: sede que se asigna a un jefe de sede
 def sede_asignable(identificador) -> Sede:
     """Sede activa y vigente por su identificador; si no, error de datos bajo el campo sede."""
     codigo = extraer_codigo(identificador)
@@ -289,3 +290,8 @@ def sede_asignable(identificador) -> Sede:
 
 def hay_sedes_activas() -> bool:
     return _vigentes().filter(activa=True).exists()
+
+
+def hay_sedes_para_jefes() -> bool:
+    """Sedes activas que no son la principal: las que se asignan a un jefe de sede."""
+    return _vigentes().filter(activa=True, principal=False).exists()

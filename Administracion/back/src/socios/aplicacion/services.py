@@ -2,7 +2,7 @@
 Socios y membresías (HU-057): alta con su membresía, edición, renovación y estado de la cuenta.
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
-- Alcance por sede (HU-006): la administración general ve y gestiona todos los socios; un administrador de sede,
+- Alcance por sede (HU-006): la gerencia general ve y gestiona todos los socios; un jefe de sede,
   solo los de su sede, y los inscribe en ella.
 - El DNI y el correo de Google no se repiten. Si pertenecen a un socio con la membresía vencida, en vez de crear otra
   cuenta se ofrece renovar la suya (respuesta 409 SOCIO_RENOVABLE con su identificador).
@@ -274,7 +274,7 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
 
 # Edición de datos
 def editar(identificador, datos: dict[str, Any], cuenta) -> Socio:
-    """Nombres, apellidos, DNI, correo, teléfono y, solo la administración general, la sede."""
+    """Nombres, apellidos, DNI, correo, teléfono y, solo la gerencia general, la sede."""
     socio = _obtener(identificador, cuenta)
     anteriores = {campo: getattr(socio, campo) for campo in (*CAMPOS_DATOS, "sede_id")}
     _validar_unicos(
@@ -285,7 +285,7 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Socio:
     if datos.get("sede"):
         if _sede_de_alcance(cuenta) is not None:
             if extraer_codigo(datos["sede"]) != Sede.objects.get(pk=socio.sede_id).codigo:
-                raise SinPermiso("Solo la administración general cambia la sede de un socio.")
+                raise SinPermiso("Solo la gerencia general cambia la sede de un socio.")
         else:
             sede = Sede.objects.filter(pk=socio.sede_id).first()
             if sede is None or extraer_codigo(datos["sede"]) != sede.codigo:

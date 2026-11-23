@@ -22,7 +22,7 @@ seguridad = logging.getLogger("cuenta.seguridad")
 MENSAJE_ERROR_INTERNO = "Ocurrió un error inesperado. Inténtalo nuevamente más tarde."
 MENSAJE_NO_ENCONTRADO = "El recurso solicitado no existe."
 MENSAJE_SESION_INVALIDA = "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente."
-MENSAJE_CUENTA_INACTIVA = "Tu cuenta está desactivada. Comunícate con el administrador del gimnasio."
+MENSAJE_CUENTA_INACTIVA = "Tu cuenta está desactivada. Comunícate con tu jefe o con la gerencia del gimnasio."
 
 
 # Excepciones base de dominio

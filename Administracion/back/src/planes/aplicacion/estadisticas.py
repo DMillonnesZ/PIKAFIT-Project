@@ -2,7 +2,7 @@
 Números de Planes: las tarjetas de la pantalla y el resumen de cada plan (HU-057).
 
 Una suscripción es una membresía vendida (alta o renovación). Todo se calcula aquí; el front solo lo muestra.
-sede_id None = todas las sedes (administración general); si no, solo esa sede (administrador de sede).
+sede_id None = todas las sedes (gerencia general); si no, solo esa sede (jefe de sede).
 """
 import math
 from datetime import date, timedelta

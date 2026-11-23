@@ -75,7 +75,7 @@ def contar(clinica_id, estado, desde: datetime | None = None) -> int:
     return _coleccion().count_documents(filtro)
 
 
-# Estadísticas del administrador de la clínica (atendidas en [desde, hasta), con la hora de Lima)
+# Estadísticas del jefe de la clínica (atendidas en [desde, hasta), con la hora de Lima)
 def totales(clinica_id, desde: datetime, hasta: datetime) -> dict[str, int]:
     """Atenciones y socios distintos atendidos en el rango."""
     filtro = _filtro_atendidas(clinica_id, desde, hasta)

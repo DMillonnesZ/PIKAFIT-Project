@@ -8,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGimnasio
+from cuenta.api.permisos import EsPersonalGimnasio
 
 from socios.aplicacion import estadisticas, services
 from socios.api.serializers import (
@@ -37,9 +37,9 @@ def _detalle(socio, estado=status.HTTP_200_OK):
 
 
 class _Gimnasio(APIView):
-    """Todo administrador del gimnasio: la administración general ve todas las sedes; uno de sede, solo la suya."""
+    """Todo el personal del gimnasio: la gerencia general ve todas las sedes; uno de sede, solo la suya."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
 
 class SociosView(_Gimnasio):
@@ -85,7 +85,7 @@ class ResumenSociosView(_Gimnasio):
 class SocioView(_Gimnasio):
     """
     GET   /api/v1/socios/<identificador>   Detalle con el historial de membresías.
-    PATCH /api/v1/socios/<identificador>   Cambia sus datos (la sede, solo la administración general).
+    PATCH /api/v1/socios/<identificador>   Cambia sus datos (la sede, solo la gerencia general).
     """
 
     @extend_schema(summary='Detalle con el historial de membresías.', responses={200: DetalleSocioSerializer})
@@ -93,7 +93,7 @@ class SocioView(_Gimnasio):
         return _detalle(services.obtener(identificador, request.user))
 
     @extend_schema(
-        summary='Cambia sus datos (la sede, solo la administración general).',
+        summary='Cambia sus datos (la sede, solo la gerencia general).',
         request=EditarSocioSerializer,
         responses={200: DetalleSocioSerializer},
     )

@@ -59,7 +59,7 @@ class _DatosMaquina(serializers.Serializer):
 
 
 class CrearMaquinaSerializer(_DatosMaquina):
-    """Un administrador de sede no elige sede: va la suya."""
+    """Un jefe de sede no elige sede: va la suya."""
 
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True, allow_null=True)
     estado = serializers.ChoiceField(choices=Estado.choices, required=False, default=Estado.OPERATIVA,
@@ -67,7 +67,7 @@ class CrearMaquinaSerializer(_DatosMaquina):
 
 
 class EditarMaquinaSerializer(_DatosMaquina):
-    """Solo cambia lo enviado. La sede la cambia solo la administración general; el estado tiene su propia ruta."""
+    """Solo cambia lo enviado. La sede la cambia solo la gerencia general; el estado tiene su propia ruta."""
 
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
 

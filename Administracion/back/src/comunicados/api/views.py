@@ -11,7 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGimnasio
+from cuenta.api.permisos import EsPersonalGimnasio
 from sedes.persistencia import archivos
 
 from comunicados.aplicacion import services
@@ -38,9 +38,9 @@ def _respuesta(request, comunicado, estado=status.HTTP_200_OK):
 
 
 class _Gimnasio(APIView):
-    """Todo administrador del gimnasio: la administración general, en todas las sedes; uno de sede, en la suya."""
+    """Todo el personal del gimnasio: la gerencia general, en todas las sedes; uno de sede, en la suya."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
 
 class ComunicadosView(_Gimnasio):

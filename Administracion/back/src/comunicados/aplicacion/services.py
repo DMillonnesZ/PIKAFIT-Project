@@ -3,8 +3,8 @@ Comunicados del gimnasio para los socios: borradores, programados, publicados, f
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
 
 - El estado no se guarda: se calcula con "borrador", "archivado" y las fechas de publicación y de fin.
-- Alcance por sede: la administración general publica en todas las sedes o en una; un administrador de sede, solo
-  en la suya (y ve, sin poder cambiarlos, los de la administración general para todas las sedes).
+- Alcance por sede: la gerencia general publica en todas las sedes o en una; un jefe de sede, solo
+  en la suya (y ve, sin poder cambiarlos, los de la gerencia general para todas las sedes).
 - Publicado ya no vuelve a borrador ni cambia de sede o fecha; se retira archivándolo. Solo se elimina lo que aún
   no se publicó.
 - Sin transacciones en MongoDB: si un paso falla se deshace lo anterior a mano.
@@ -92,7 +92,7 @@ def _sede_de_alcance(cuenta):
 
 
 def _de_alcance(cuenta):
-    """General: todos. De sede: los de su sede y los de la administración general para todas las sedes."""
+    """General: todos. De sede: los de su sede y los de la gerencia general para todas las sedes."""
     sede_id = _sede_de_alcance(cuenta)
     if sede_id is None:
         return Comunicado.objects.all()
@@ -110,7 +110,7 @@ def _obtener(identificador, cuenta, para_cambiar=True) -> Comunicado:
     if comunicado is None:
         raise RecursoNoEncontrado("El comunicado no existe.")
     if para_cambiar and not editable(comunicado, cuenta):
-        raise SinPermiso("Este comunicado es de la administración general: solo puedes verlo.")
+        raise SinPermiso("Este comunicado es de la gerencia general: solo puedes verlo.")
     return comunicado
 
 

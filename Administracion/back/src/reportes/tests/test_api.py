@@ -7,9 +7,11 @@ from datetime import timedelta
 from io import BytesIO
 from unittest import mock
 
+from bson import ObjectId
 from openpyxl import load_workbook
 
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from cuenta.dominio.roles import Rol
 from panel.aplicacion import services as panel
 from reportes.dominio import rango as rangos
 from reportes.persistencia.models import ReporteGenerado
@@ -142,11 +144,15 @@ class IntegridadTests(PruebaReportesApi):
     def test_personal_muestra_la_asignacion_real(self):
         from cuenta.tests import datos as cuentas
 
-        huerfana = cuentas.guardar(cuentas.administrador_clinica())  # su clínica no existe
+        huerfana = cuentas.guardar(cuentas.administrador_clinica(clinica_id=ObjectId()))  # su clínica no existe
+        recepcionista = cuentas.guardar(cuentas.administrador(correo="recepcion@vida.pe", dni="77889900",
+                                                              rol=Rol.RECEPCIONISTA_CLINICA,
+                                                              clinica_id=cuentas.CLINICA_ID))
         personal = self.get(f"{URL_REPORTES}/personal").json()
         filas = {fila[1]: fila for fila in personal["tabla"]["filas"]}
-        self.assertEqual(filas[huerfana.correo][3], "Sin clínica")
-        self.assertEqual(filas[self.cuenta.correo][3], "Todas las sedes")
+        self.assertEqual(filas[huerfana.correo][2:4], ["Jefe de clínica", "Sin clínica"])
+        self.assertEqual(filas[self.cuenta.correo][2:4], ["Gerente general", "Todas las sedes"])
+        self.assertNotIn(recepcionista.correo, filas)  # los gestiona cada clínica
         estados = {e["nombre"] for e in personal["por_estado"]}
         self.assertEqual(estados, {"Activa", "Pendiente de activar", "Desactivada"})
 
@@ -158,7 +164,7 @@ class IntegridadTests(PruebaReportesApi):
         from cuenta.persistencia.models import Administrador
         from cuenta.tests import datos as cuentas
 
-        huerfana = cuentas.guardar(cuentas.administrador_clinica())
+        huerfana = cuentas.guardar(cuentas.administrador_clinica(clinica_id=ObjectId()))  # su clínica no existe
         import_module("cuenta.migrations.0008_personal_sin_clinica").desactivar_sin_clinica(apps, None)
         self.assertFalse(Administrador.objects.get(pk=huerfana.pk).activo)
         self.assertTrue(Administrador.objects.get(pk=self.cuenta.pk).activo)

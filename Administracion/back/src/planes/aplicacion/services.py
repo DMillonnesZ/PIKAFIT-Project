@@ -76,7 +76,7 @@ def _en_dias(plan: Plan) -> int:
     return plan.duracion if plan.unidad_duracion == textos.DIAS else plan.duracion * 30
 
 
-# Consulta (todo administrador del gimnasio)
+# Consulta (todo el personal del gimnasio)
 def listar(filtros: dict[str, Any] | None = None) -> list[Plan]:
     """
     Activos primero, luego por duración y nombre. Filtros: busqueda (nombre o descripción), estado (activo o
@@ -126,7 +126,7 @@ def activos() -> int:
     return _vigentes().filter(activo=True).count()
 
 
-# Alta y edición (solo la administración general)
+# Alta y edición (solo la gerencia general)
 def crear(datos: dict[str, Any], cuenta) -> Plan:
     _validar_nombre_unico(datos["nombre"])
     plan = Plan(**{campo: datos[campo] for campo in CAMPOS_DATOS if campo in datos})

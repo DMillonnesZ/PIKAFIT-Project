@@ -2,7 +2,8 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
-from cuenta.dominio.roles import Rol
+from cuenta.aplicacion.alcance import cargo_de
+from cuenta.dominio.roles import CARGOS_DEL_GIMNASIO
 
 PATRON_NOMBRE = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$"
 
@@ -26,10 +27,16 @@ DNI = {
     "blank": "Ingresa el DNI.",
     "invalid": "El DNI tiene 8 dígitos.",
 }
-ROL = {
-    "required": "Elige un rol.",
-    "invalid_choice": "Elige un rol válido.",
+CARGO = {
+    "required": "Elige el cargo.",
+    "invalid_choice": "Elige un cargo válido.",
 }
+
+
+def _cargo():
+    """Los cargos que registra la gerencia general (los recepcionistas los registra cada clínica)."""
+    return serializers.ChoiceField(choices=[(cargo.value, cargo.label) for cargo in CARGOS_DEL_GIMNASIO],
+                                   error_messages=CARGO)
 
 
 # Entrada
@@ -42,10 +49,10 @@ class CrearPersonalSerializer(serializers.Serializer):
         error_messages={"required": "Ingresa el correo.", "blank": "Ingresa el correo.",
                         "invalid": "Ingresa un correo electrónico válido."},
     )
-    rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
-    # Identificador de la clínica (solo personal de clínica)
+    cargo = _cargo()
+    # Identificador de la clínica (solo jefe de clínica)
     clinica = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
-    # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
+    # Identificador de la sede (solo jefe de sede: la gerencia general trabaja en la principal)
     sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
     def validate(self, attrs):
@@ -60,10 +67,10 @@ class EditarPersonalSerializer(serializers.Serializer):
     nombres = _texto("nombres")
     apellidos = _texto("apellidos")
     dni = serializers.RegexField(r"^\d{8}$", error_messages=DNI)
-    rol = serializers.ChoiceField(choices=Rol.choices, error_messages=ROL)
-    # Identificador de la clínica (solo personal de clínica)
+    cargo = _cargo()
+    # Identificador de la clínica (solo jefe de clínica)
     clinica = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
-    # Identificador de la sede (solo administradores del gimnasio); vacío o null = sin sede
+    # Identificador de la sede (solo jefe de sede)
     sede = serializers.CharField(required=False, allow_null=True, allow_blank=True, max_length=120)
 
     def __init__(self, *args, **kwargs):
@@ -88,18 +95,33 @@ class CambiarEstadoSerializer(serializers.Serializer):
 
 # Salida (nunca expone el _id interno, el hash, version_sesion ni es_superusuario)
 class PersonalSerializer(serializers.Serializer):
+    """
+    Contexto: sedes, clinicas y principal (personal.aplicacion.services.referencias). Con solo_lectura (un jefe de
+    sede consultando) no van el DNI ni el último acceso: no los necesita para ubicar a cada jefe.
+    """
+
     identificador = serializers.CharField(read_only=True)
     nombres = serializers.CharField(read_only=True)
     apellidos = serializers.CharField(read_only=True)
     correo = serializers.EmailField(read_only=True)
     dni = serializers.CharField(read_only=True)
     rol = serializers.CharField(read_only=True)
+    cargo = serializers.SerializerMethodField()
     clinica = serializers.SerializerMethodField()
     estado = serializers.CharField(read_only=True)
     ultimo_acceso = FechaHoraUTCField(source="last_login", read_only=True)
     fecha_creacion = FechaHoraUTCField(read_only=True)
 
     sede = serializers.SerializerMethodField()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.context.get("solo_lectura"):
+            for campo in ("dni", "ultimo_acceso"):
+                self.fields.pop(campo)
+
+    def get_cargo(self, obj):
+        return cargo_de(obj, self.context.get("principal")).value
 
     def get_clinica(self, obj):
         """{identificador, nombre} de su clínica, o null. Las clínicas llegan en el contexto (una consulta)."""

@@ -14,6 +14,13 @@ class CuentaInactiva(NegocioException):
     mensaje = MENSAJE_CUENTA_INACTIVA
 
 
+class ClinicaInactiva(CuentaInactiva):
+    """La cuenta está activa, pero su clínica dejó de estar afiliada (la gerencia la desactivó)."""
+
+    codigo = "CLINICA_INACTIVA"
+    mensaje = "Tu clínica no está activa en PikaFit. Comunícate con la gerencia del gimnasio."
+
+
 class SesionInvalida(NegocioException):
     estado = 401
     codigo = "SESION_INVALIDA"

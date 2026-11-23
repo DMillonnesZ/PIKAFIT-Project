@@ -4,7 +4,7 @@ from django.db import models
 
 class TipoOpcion(models.TextChoices):
     """
-    Catálogos que la administración general mantiene desde el panel (colección opciones_maquina): se agregan,
+    Catálogos que la gerencia general mantiene desde el panel (colección opciones_maquina): se agregan,
     renombran o desactivan sin desplegar. La IA recibe el nombre, no el código (HU-021).
     """
 
@@ -29,7 +29,7 @@ DESCRIPCION_IMPACTO = {
     Impacto.ALTO: "Carga en la columna o saltos",
 }
 
-# Lo que trae una base nueva; luego la administración general lo ajusta desde el panel
+# Lo que trae una base nueva; luego la gerencia general lo ajusta desde el panel
 CATEGORIAS_INICIALES = (
     ("Cardio", "Caminadoras, elípticas, bicicletas y remos"),
     ("Fuerza guiada", "Máquinas de placas: prensa, extensiones, jalón"),

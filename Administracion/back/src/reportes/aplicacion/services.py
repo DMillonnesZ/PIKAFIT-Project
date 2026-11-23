@@ -2,8 +2,8 @@
 Reportes del gimnasio: los datos de cada pestaña y la descarga en Excel o PDF (con copia del archivo generado).
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio.
 
-- Alcance por sede: la administración general ve todas las sedes o elige una; un administrador de sede, solo la
-  suya. Actividad y Personal son de toda la empresa: solo para la administración general.
+- Alcance por sede: la gerencia general ve todas las sedes o elige una; un jefe de sede, solo la
+  suya. Actividad y Personal son de toda la empresa: solo para la gerencia general.
 - Asistencias además filtra por plan y por estado del socio (reportes/aplicacion/asistencias.py).
 - Cada descarga se guarda (archivo y datos) y queda en la bitácora; "Reportes recientes" la lista para volver a
   bajarla tal como salió ese día.
@@ -63,7 +63,7 @@ def _carpeta() -> Path:
 
 def _permitido(tipo: str, cuenta) -> None:
     if tipo in SOLO_GENERAL and not es_general(cuenta):
-        raise SinPermiso("Este reporte es de toda la empresa: solo lo ve la administración general.")
+        raise SinPermiso("Este reporte es de toda la empresa: solo lo ve la gerencia general.")
 
 
 def opciones(cuenta) -> dict[str, Any]:

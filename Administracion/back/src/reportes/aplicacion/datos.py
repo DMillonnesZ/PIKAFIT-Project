@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from bitacora.persistencia.models import RegistroBitacora
 from clinicas.persistencia.models import Clinica
-from cuenta.aplicacion.alcance import es_general
+from cuenta.aplicacion.alcance import cargo_de, es_general
 from cuenta.persistencia.models import Administrador
 from cuenta.dominio.roles import Rol
 from maquinas.dominio.constantes import Estado as EstadoMaquina
@@ -330,7 +330,7 @@ def documento_ventas(sede_id, rango: Rango, cuenta) -> Documento:
     return _documento("Reporte de ventas", rango, sede_id, cuenta, datos["tarjetas"], tablas)
 
 
-# Actividad (solo la administración general)
+# Actividad (solo la gerencia general)
 def modulo(tipo: str) -> str:
     """En qué parte del panel ocurrió el evento."""
     if tipo.startswith("asignacion_"):
@@ -401,9 +401,10 @@ def documento_actividad(sede_id, rango: Rango, cuenta) -> Documento:
                       [_tabla_actividad(registros), modulos])
 
 
-# Personal (solo la administración general)
+# Personal (solo la gerencia general): la gerencia y los jefes; los recepcionistas los gestiona cada clínica
 def _personal_numeros(rango: Rango) -> tuple[dict[str, Any], Tabla]:
-    cuentas = list(Administrador.objects.filter(eliminado=False).order_by("apellidos", "nombres"))
+    cuentas = list(Administrador.objects.filter(eliminado=False).exclude(rol=Rol.RECEPCIONISTA_CLINICA)
+                   .order_by("apellidos", "nombres"))
     acciones = Counter(_registros(rango).values_list("realizado_por", flat=True))
     sedes = _sedes()
     clinicas = {c.pk: f"{c.nombre} (eliminada)" if c.eliminada else c.nombre for c in Clinica.objects.all()}
@@ -423,15 +424,15 @@ def _personal_numeros(rango: Rango) -> tuple[dict[str, Any], Tabla]:
 
     estados_cuentas = Counter(estado(c) for c in cuentas)
     tabla = Tabla("Personal", [
-        Columna("Nombre", ancho=28), Columna("Correo", ancho=30), Columna("Rol", ancho=26),
+        Columna("Nombre", ancho=28), Columna("Correo", ancho=30), Columna("Cargo", ancho=20),
         Columna("Asignación", ancho=24), Columna("Estado", ancho=18), Columna("Acciones en el rango", NUMERO, 12),
         Columna("Último acceso", FECHA_HORA, 17),
-    ], [[c.nombre_completo, c.correo, Rol(c.rol).label if c.rol in Rol.values else c.rol, asignacion(c), estado(c),
+    ], [[c.nombre_completo, c.correo, cargo_de(c, principal).label, asignacion(c), estado(c),
          acciones.get(c.codigo, 0), c.last_login] for c in cuentas])
     return {
         "tarjetas": [
             {"etiqueta": "Cuentas", **_tarjeta(len(cuentas), _numero(len(cuentas)),
-                                                detalle="Del gimnasio y clínicas")},
+                                                detalle="Gerencia y jefes")},
             {"etiqueta": "Activas", **_tarjeta(estados_cuentas["Activa"], _numero(estados_cuentas["Activa"]),
                                                 detalle="Pueden entrar al panel")},
             {"etiqueta": "Pendientes de activar",

@@ -1,6 +1,6 @@
 """
-Catálogo de categorías y grupos musculares de las máquinas: la administración general lo mantiene desde el panel
-sin desplegar (agrega, renombra, desactiva o elimina). Lo consulta todo administrador del gimnasio.
+Catálogo de categorías y grupos musculares de las máquinas: la gerencia general lo mantiene desde el panel
+sin desplegar (agrega, renombra, desactiva o elimina). Lo consulta todo el personal del gimnasio.
 
 - El nombre no se repite dentro del tipo (sin importar tildes ni mayúsculas).
 - Una opción desactivada no se ofrece en máquinas nuevas; las que ya la tienen la conservan.
@@ -115,7 +115,7 @@ def buscar(identificador, tipo):
     return opcion
 
 
-# Gestión (solo la administración general)
+# Gestión (solo la gerencia general)
 def crear(datos: dict[str, Any], cuenta) -> OpcionMaquina:
     tipo = datos["tipo"]
     if OpcionMaquina.objects.filter(tipo=tipo).count() >= MAXIMO_OPCIONES:

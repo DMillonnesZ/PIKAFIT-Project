@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorClinica, EsPersonalClinica
+from cuenta.api.permisos import EsJefeClinica, EsPersonalClinica, LecturaClinicaEscrituraJefe
 from personal.api.serializers import CambiarEstadoSerializer, PersonalSerializer
 from personal.aplicacion import services as personal
 
@@ -42,7 +42,7 @@ class _Personal(APIView):
 
 
 class _Administrador(APIView):
-    permission_classes = [IsAuthenticated, EsAdministradorClinica]
+    permission_classes = [IsAuthenticated, EsJefeClinica]
 
 
 # Recepción
@@ -75,9 +75,9 @@ class AtencionView(_Personal):
 
 
 class AtencionesView(_Personal):
-    """GET /api/v1/clinica/atenciones   Atendidas (recepcionista: hoy; administrador: ?desde, hasta), ?dni, pagina."""
+    """GET /api/v1/clinica/atenciones   Atendidas (recepcionista: hoy; jefe: ?desde, hasta), ?dni, pagina."""
 
-    @extend_schema(summary="Atendidas (recepcionista: hoy; administrador: ?desde, hasta), ?dni, pagina.",
+    @extend_schema(summary="Atendidas (recepcionista: hoy; jefe: ?desde, hasta), ?dni, pagina.",
                    parameters=[FiltrosHistorialSerializer], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response(atenciones.historial(request.user, _validar(FiltrosHistorialSerializer, request.query_params)))
@@ -92,11 +92,11 @@ class ResumenClinicaView(_Personal):
         return Response(atenciones.resumen(request.user))
 
 
-# Estadísticas y socios atendidos (solo el administrador de la clínica)
+# Estadísticas y socios atendidos (solo el jefe de la clínica)
 class PanelClinicaView(_Administrador):
-    """GET /api/v1/clinica/panel   Inicio del administrador: indicadores, atenciones por día, hora y recepcionista."""
+    """GET /api/v1/clinica/panel   Inicio del jefe: indicadores, atenciones por día, hora y recepcionista."""
 
-    @extend_schema(summary="Inicio del administrador: indicadores, atenciones por día, hora y recepcionista.",
+    @extend_schema(summary="Inicio del jefe: indicadores, atenciones por día, hora y recepcionista.",
                    parameters=[FiltroPanelSerializer], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response(atenciones.panel(request.user, _validar(FiltroPanelSerializer, request.query_params)["dias"]))
@@ -126,27 +126,24 @@ class VisitasSocioView(_Administrador):
 class MiClinicaView(APIView):
     """
     GET   /api/v1/clinica   Datos, horario y guía de su clínica (todo el personal de la clínica).
-    PATCH /api/v1/clinica   Cambia teléfono, correo, horario o guía (solo el administrador de la clínica).
+    PATCH /api/v1/clinica   Cambia teléfono, correo, horario o guía (solo el jefe de la clínica).
     """
 
-    def get_permissions(self):
-        if self.request is not None and self.request.method == "PATCH":
-            return [IsAuthenticated(), EsAdministradorClinica()]
-        return [IsAuthenticated(), EsPersonalClinica()]
+    permission_classes = [IsAuthenticated, LecturaClinicaEscrituraJefe]
 
     @extend_schema(summary="Datos, horario y guía de su clínica (todo el personal de la clínica).",
                    responses={200: ClinicaSerializer})
     def get(self, request):
         return Response(ClinicaSerializer(mi_clinica.obtener(request.user), context={"request": request}).data)
 
-    @extend_schema(summary="Cambia teléfono, correo, horario o guía (solo el administrador de la clínica).",
+    @extend_schema(summary="Cambia teléfono, correo, horario o guía (solo el jefe de la clínica).",
                    request=EditarMiClinicaSerializer, responses={200: ClinicaSerializer})
     def patch(self, request):
         clinica = mi_clinica.editar(request.user, _validar(EditarMiClinicaSerializer, request.data))
         return Response(ClinicaSerializer(clinica, context={"request": request}).data)
 
 
-# Recepcionistas (solo el administrador de la clínica)
+# Recepcionistas (solo el jefe de la clínica)
 class RecepcionistasView(_Administrador):
     """
     GET  /api/v1/clinica/recepcionistas   Recepcionistas de su clínica.

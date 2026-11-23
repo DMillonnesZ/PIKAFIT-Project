@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from cuenta.aplicacion.alcance import es_general
-from cuenta.api.permisos import EsAdministradorGeneral, EsAdministradorGimnasio
+from cuenta.api.permisos import EsGerenciaGeneral, EsPersonalGimnasio, LecturaGimnasioEscrituraGerencia
 from sedes.persistencia import archivos
 
 from planes.aplicacion import estadisticas, services
@@ -38,7 +38,7 @@ def _validar(serializer_class, datos) -> dict[str, Any]:
 
 
 def _sede(request):
-    """None: la administración general ve los números de todas las sedes; uno de sede, solo los de la suya."""
+    """None: la gerencia general ve los números de todas las sedes; uno de sede, solo los de la suya."""
     return None if es_general(request.user) else request.user.sede_id
 
 
@@ -54,16 +54,13 @@ def _detalle(request, plan, estado=status.HTTP_200_OK):
     return Response(DetallePlanSerializer(plan, context=contexto).data, status=estado)
 
 
-class _LecturaGimnasioEscrituraGeneral(APIView):
-    """Todo administrador del gimnasio consulta (para el alta de socios); solo la administración general modifica."""
+class _LecturaGimnasioEscrituraGerencia(APIView):
+    """Todo el gimnasio consulta (para el alta de socios); solo la gerencia general modifica."""
 
-    def get_permissions(self):
-        if self.request.method == "GET":
-            return [IsAuthenticated(), EsAdministradorGimnasio()]
-        return [IsAuthenticated(), EsAdministradorGeneral()]
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
 
-class PlanesView(_LecturaGimnasioEscrituraGeneral):
+class PlanesView(_LecturaGimnasioEscrituraGerencia):
     """
     GET  /api/v1/planes   Catálogo (activos primero), con filtros ?busqueda, ?estado y ?tipo.
     POST /api/v1/planes   Crea un plan (solo general).
@@ -91,7 +88,7 @@ class PlanesView(_LecturaGimnasioEscrituraGeneral):
 class ResumenPlanesView(APIView):
     """GET /api/v1/planes/resumen   Tarjetas de la pantalla y los tipos de plan que hay (para el filtro)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
     @extend_schema(
         summary='Tarjetas de la pantalla y los tipos de plan que hay (para el filtro).',
@@ -101,7 +98,7 @@ class ResumenPlanesView(APIView):
         return Response(estadisticas.resumen(_sede(request)))
 
 
-class PlanView(_LecturaGimnasioEscrituraGeneral):
+class PlanView(_LecturaGimnasioEscrituraGerencia):
     """
     GET    /api/v1/planes/<identificador>   Detalle con sus números y sus últimas suscripciones.
     PATCH  /api/v1/planes/<identificador>   Cambia sus datos (solo general).
@@ -133,7 +130,7 @@ class PlanView(_LecturaGimnasioEscrituraGeneral):
 class EstadoPlanView(APIView):
     """PATCH /api/v1/planes/<identificador>/estado   Activa o desactiva el plan (solo general)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
         summary='Activa o desactiva el plan (solo general).',
@@ -151,7 +148,7 @@ class FotoPlanView(APIView):
     DELETE /api/v1/planes/<identificador>/foto   Quita la foto (solo general).
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
     parser_classes = [MultiPartParser]
 
     @extend_schema(
@@ -174,7 +171,7 @@ class IconoPlanView(APIView):
     DELETE /api/v1/planes/<identificador>/icono   Quita el icono (solo general).
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
     parser_classes = [MultiPartParser]
 
     @extend_schema(
@@ -194,7 +191,7 @@ class IconoPlanView(APIView):
 class SuscripcionesPlanView(APIView):
     """GET /api/v1/planes/<identificador>/suscripciones?pagina=   Membresías del plan, de la más reciente."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
     @extend_schema(
         summary='Membresías del plan, de la más reciente.',
@@ -209,12 +206,12 @@ class SuscripcionesPlanView(APIView):
 
 
 class HistorialPlanView(APIView):
-    """GET /api/v1/planes/<identificador>/historial   Cambios del plan (bitácora), solo la administración general."""
+    """GET /api/v1/planes/<identificador>/historial   Cambios del plan (bitácora), solo la gerencia general."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
-        summary='Cambios del plan (bitácora), solo la administración general.',
+        summary='Cambios del plan (bitácora), solo la gerencia general.',
         responses={200: EventoHistorialSerializer(many=True)},
     )
     def get(self, request, identificador):

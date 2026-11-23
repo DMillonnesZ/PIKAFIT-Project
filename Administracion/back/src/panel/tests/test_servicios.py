@@ -58,14 +58,15 @@ class ActividadRecienteTests(TestCase):
     def test_los_eventos_del_personal_muestran_el_nombre_de_la_cuenta(self):
         afectada = datos_cuenta.guardar(datos_cuenta.administrador(correo="laura@pikafit.pe", nombres="Laura",
                                                                    apellidos="Martínez"))
-        cambio(afectada.codigo, Rol.ADMINISTRADOR_GIMNASIO, Rol.RECEPCIONISTA_CLINICA, tipo=TipoEvento.CAMBIO_ROL)
+        cambio(afectada.codigo, "Jefe de sede", "Gerente general", tipo=TipoEvento.CAMBIO_ROL)
+        # Los registros anteriores guardaban el valor del rol: se muestra su nombre
         cambio(afectada.codigo, "", Rol.ADMINISTRADOR_GIMNASIO, hace_minutos=1, tipo=TipoEvento.ALTA_PERSONAL)
 
         acciones = [evento["accion"] for evento in services.actividad_reciente()]
 
         self.assertEqual(acciones, [
-            "Cambió el rol de Laura Martínez de Administrador del gimnasio a Recepcionista de la clínica",
-            "Registró a Laura Martínez como Administrador del gimnasio",
+            "Cambió el cargo de Laura Martínez de Jefe de sede a Gerente general",
+            "Registró a Laura Martínez como Personal del gimnasio",
         ])
 
     def test_describe_los_eventos_de_sedes_con_el_nombre_actual(self):

@@ -88,7 +88,9 @@ class RequisitosField(serializers.ListField):
         return requisitos
 
 
-class _DatosClinica(serializers.Serializer):
+class _AfiliacionClinica(serializers.Serializer):
+    """Lo que registra y mantiene la gerencia general: quién es la clínica y dónde está."""
+
     nombre = _texto("el nombre de la clínica", 100)
     ruc = RucField(max_length=20, error_messages={"required": "Ingresa el RUC.", "blank": "Ingresa el RUC."})
     descripcion = _texto("una descripción", 300, requerido=False)
@@ -98,6 +100,15 @@ class _DatosClinica(serializers.Serializer):
     distrito = _texto("el distrito", 60)
     latitud = serializers.FloatField(required=False, allow_null=True, min_value=-90, max_value=90)
     longitud = serializers.FloatField(required=False, allow_null=True, min_value=-180, max_value=180)
+
+    def validate(self, attrs):
+        validar_ubicacion(attrs)
+        return attrs
+
+
+class CrearClinicaSerializer(_AfiliacionClinica):
+    """Al afiliarla también van su contacto, horario y guía: la app del socio los muestra desde el primer día."""
+
     telefono = TelefonoField(max_length=20, error_messages={"required": "Ingresa el teléfono.",
                                                             "blank": "Ingresa el teléfono."})
     correo = serializers.EmailField(required=False, allow_blank=True, max_length=254,
@@ -105,17 +116,14 @@ class _DatosClinica(serializers.Serializer):
     horario = HorarioField()
     requisitos = RequisitosField(required=False)
 
-    def validate(self, attrs):
-        validar_ubicacion(attrs)
-        return attrs
+
+# Lo que después de afiliarla solo cambia la propia clínica (clinica/api/serializers_clinica.EditarMiClinicaSerializer)
+CAMPOS_DE_LA_CLINICA = ("telefono", "correo", "horario", "requisitos")
+MENSAJE_CAMPO_DE_LA_CLINICA = "El contacto, el horario y la guía los mantiene la propia clínica desde su panel."
 
 
-class CrearClinicaSerializer(_DatosClinica):
-    pass
-
-
-class EditarClinicaSerializer(_DatosClinica):
-    """Solo cambia lo que se envía."""
+class EditarClinicaSerializer(_AfiliacionClinica):
+    """Solo cambia lo que se envía, y solo la afiliación."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -123,6 +131,9 @@ class EditarClinicaSerializer(_DatosClinica):
             campo.required = False
 
     def validate(self, attrs):
+        ajenos = [campo for campo in CAMPOS_DE_LA_CLINICA if campo in self.initial_data]
+        if ajenos:
+            raise serializers.ValidationError({campo: [MENSAJE_CAMPO_DE_LA_CLINICA] for campo in ajenos})
         if not attrs:
             raise serializers.ValidationError("Indica al menos un dato para cambiar.")
         return super().validate(attrs)
@@ -157,8 +168,9 @@ class ClinicaSerializer(serializers.Serializer):
     guia = serializers.SerializerMethodField()
     activa = serializers.BooleanField(read_only=True)
     foto_url = serializers.SerializerMethodField()
-    # Personal asignado: solo para la administración general (None para un administrador de sede)
-    personal = serializers.SerializerMethodField()
+    # Solo para el personal del gimnasio: sus jefes y cuántos recepcionistas tiene (null para otros)
+    jefes = serializers.SerializerMethodField()
+    recepcionistas = serializers.SerializerMethodField()
     fecha_creacion = FechaHoraUTCField(read_only=True)
 
     def get_horario_resumen(self, obj):
@@ -175,9 +187,17 @@ class ClinicaSerializer(serializers.Serializer):
         request = self.context.get("request")
         return request.build_absolute_uri(ruta) if request else ruta
 
-    def get_personal(self, obj):
+    def _personal(self, obj):
         personal = self.context.get("personal")
-        return None if personal is None else personal.get(obj.pk, [])
+        return None if personal is None else personal.get(obj.pk, {"jefes": [], "recepcionistas": 0})
+
+    def get_jefes(self, obj):
+        personal = self._personal(obj)
+        return None if personal is None else personal["jefes"]
+
+    def get_recepcionistas(self, obj):
+        personal = self._personal(obj)
+        return None if personal is None else personal["recepcionistas"]
 
 
 class EventoHistorialSerializer(serializers.Serializer):

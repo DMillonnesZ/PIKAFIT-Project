@@ -1,8 +1,8 @@
 """
 Números de socios y membresías: las tarjetas de Socios y los bloques de Inicio (HU-057).
 
-Todo se calcula aquí; el front solo los muestra. sede_id None = todas las sedes (administración general); si no, solo
-esa sede (administrador de sede). Las variaciones son el % frente al mes anterior (None si el mes anterior fue 0).
+Todo se calcula aquí; el front solo los muestra. sede_id None = todas las sedes (gerencia general); si no, solo
+esa sede (jefe de sede). Las variaciones son el % frente al mes anterior (None si el mes anterior fue 0).
 """
 from collections import defaultdict
 from datetime import date, timedelta

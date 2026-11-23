@@ -13,7 +13,7 @@ class FiltroPendientesSerializer(serializers.Serializer):
 
 
 class FiltrosHistorialSerializer(serializers.Serializer):
-    """?desde, hasta (solo el administrador de la clínica; el recepcionista ve hoy), dni, pagina, por_pagina."""
+    """?desde, hasta (solo el jefe de la clínica; el recepcionista ve hoy), dni, pagina, por_pagina."""
 
     desde = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
     hasta = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
@@ -35,14 +35,14 @@ class FiltrosHistorialSerializer(serializers.Serializer):
 
 
 class FiltroPanelSerializer(serializers.Serializer):
-    """?dias: periodo de las estadísticas del Inicio del administrador de la clínica (hoy incluido)."""
+    """?dias: periodo de las estadísticas del Inicio del jefe de la clínica (hoy incluido)."""
 
     dias = serializers.ChoiceField(choices=[7, 30, 90], required=False, default=7,
                                    error_messages={"invalid_choice": "Elige 7, 30 o 90 días."})
 
 
 class EditarMiClinicaSerializer(serializers.Serializer):
-    """Lo que cambia el administrador de la clínica; solo cambia lo que se envía."""
+    """Lo que cambia el jefe de la clínica; solo cambia lo que se envía."""
 
     telefono = TelefonoField(max_length=20, required=False, error_messages={"blank": "Ingresa el teléfono."})
     correo = serializers.EmailField(required=False, allow_blank=True, max_length=254,

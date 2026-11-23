@@ -71,9 +71,22 @@ def administrador_inactivo(**cambios):
 
 def guardar(cuenta):
     """Guarda en la base de pruebas una cuenta armada con las funciones anteriores (solo integración)."""
+    if cuenta.clinica_id == CLINICA_ID:
+        clinica_de_prueba()  # el personal de clínica solo entra si su clínica existe y está activa
     cuenta.full_clean()  # aplica las reglas del modelo (clean y campos) aunque no pase por el serializer
     cuenta.save()
     return cuenta
+
+
+def clinica_de_prueba():
+    """La clínica activa de CLINICA_ID, guardada en la base de pruebas si aún no está (solo integración)."""
+    from clinicas.persistencia.models import Clinica  # import tardío: clinicas también usa cuenta
+
+    clinica, _ = Clinica.objects.get_or_create(pk=CLINICA_ID, defaults={
+        "nombre": "Clínica de prueba", "ruc": "20587654321", "direccion": "Av. Prueba 123", "departamento": "Lima",
+        "provincia": "Lima", "distrito": "Lince", "telefono": "014445566",
+    })
+    return clinica
 
 
 # Códigos de recuperación
