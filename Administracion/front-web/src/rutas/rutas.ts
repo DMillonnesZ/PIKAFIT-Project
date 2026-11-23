@@ -1,4 +1,7 @@
-/** URLs del front. Ningún componente escribe una ruta a mano: usa RUTAS. */
+/**
+ * URLs del front. Ningún componente escribe una ruta a mano: usa RUTAS.
+ * Dos zonas: /panel para el personal del gimnasio y /clinica para el de las clínicas afiliadas.
+ */
 export const RUTAS = {
   inicio: "/",
   acceso: "/acceso",
@@ -10,6 +13,7 @@ export const RUTAS = {
   activar: "/acceso/activar",
   activarContrasena: "/acceso/activar/contrasena",
   cuentaActivada: "/acceso/cuenta-activada",
+  // Zona del gimnasio (administración general y de sede)
   panel: "/panel",
   configuracion: "/panel/configuracion",
   personal: "/panel/personal",
@@ -17,9 +21,13 @@ export const RUTAS = {
   clinicas: "/panel/clinicas",
   socios: "/panel/socios",
   asistencias: "/panel/asistencias",
-  recepcion: "/panel/recepcion",
   planes: "/panel/planes",
   maquinas: "/panel/maquinas",
   comunicados: "/panel/comunicados",
   reportes: "/panel/reportes",
+  // Zona de la clínica (su administrador y su recepción)
+  clinica: "/clinica",
+  recepcion: "/clinica/recepcionista",
+  // Dirección anterior de la recepción: redirige a la nueva por si alguien la tiene guardada
+  recepcionAnterior: "/panel/recepcion",
 } as const;

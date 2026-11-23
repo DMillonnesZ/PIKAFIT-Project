@@ -1,23 +1,17 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorPantallaCompleta } from "@/paginas/errores/ErrorPantallaCompleta";
-import type { Rol } from "@/tipos/autenticacion";
-import { esGeneral } from "@/utils/alcance";
-
-interface Props {
-  roles: readonly Rol[];
-  /** true: además del rol, solo la administración general (un administrador de sede ve el 403). */
-  soloGeneral?: boolean;
-}
+import { puedeVer } from "./permisos";
 
 /**
- * Con sesión pero sin el rol (o sin el alcance) → página 403 a pantalla completa (alguien escribió la URL a mano).
- * Es solo para no mostrar una pantalla vacía: la seguridad real está en el back, que responde 403.
+ * Con sesión pero sin permiso para esta página (rol o alcance del menú) → página 403 a pantalla completa
+ * (alguien escribió la URL a mano). Es solo para no mostrar una pantalla vacía: el back también responde 403.
  */
-export function RutaPorRol({ roles, soloGeneral = false }: Props) {
+export function RutaPorRol() {
   const { administrador } = useSesion();
+  const { pathname } = useLocation();
 
-  if (!administrador || !roles.includes(administrador.rol) || (soloGeneral && !esGeneral(administrador))) {
+  if (!puedeVer(pathname, administrador)) {
     return <ErrorPantallaCompleta tipo="403" />;
   }
 

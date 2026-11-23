@@ -17,7 +17,6 @@ import {
 import { RUTAS } from "@/rutas/rutas";
 import type { Administrador, Rol } from "@/tipos/autenticacion";
 import { esGeneral } from "@/utils/alcance";
-import { TODOS_LOS_ROLES } from "./roles";
 
 export interface OpcionMenu {
   etiqueta: string;
@@ -48,7 +47,11 @@ export interface GrupoMenu {
 export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: null,
-    opciones: [{ etiqueta: "Inicio", ruta: RUTAS.panel, Icono: IconoInicio, roles: TODOS_LOS_ROLES, exacta: true }],
+    // Cada zona tiene su inicio: el gimnasio en /panel y la clínica en /clinica
+    opciones: [
+      { etiqueta: "Inicio", ruta: RUTAS.panel, Icono: IconoInicio, roles: GIMNASIO, exacta: true },
+      { etiqueta: "Inicio", ruta: RUTAS.clinica, Icono: IconoInicio, roles: CLINICA, exacta: true },
+    ],
   },
   {
     titulo: "Gestión",
