@@ -30,7 +30,9 @@
   gap: var(--espacio-5);
 }
 
+/* La tarjeta ocupa todo el alto de su fila, aunque las otras tengan minigráfica */
 .indicador {
+  display: grid;
   grid-column: span 3;
 }
 
@@ -54,7 +56,19 @@
   grid-column: span 4;
 }
 
-/* Inicio de la clínica: acceso a Recepción bajo las tarjetas */
+/* Inicio del administrador de la clínica: el periodo arriba a la derecha; mientras carga otro, se atenúa */
+.barraPeriodo {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.actualizando {
+  opacity: 0.6;
+  transition: opacity var(--duracion-rapida);
+}
+
+/* Inicio de la recepción: acceso a Recepción bajo las tarjetas */
 .completo {
   grid-column: 1 / -1;
 }

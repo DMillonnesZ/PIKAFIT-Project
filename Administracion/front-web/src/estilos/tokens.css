@@ -33,6 +33,10 @@
   --color-peligro: #ff4d4f;
   --color-exito: #3ddc84;
 
+  /* Series de las gráficas (después del primario y el éxito) */
+  --color-grafica-azul: #4da3ff;
+  --color-grafica-morado: #a78bfa;
+
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;
   --color-claro-titulo: #111111;

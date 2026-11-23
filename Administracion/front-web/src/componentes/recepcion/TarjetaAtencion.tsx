@@ -150,10 +150,12 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
           <p className={estilos.dni}>
             {socio ? `DNI ${socio.dni}` : ""} · Pidió su atención a las {horaDe(actual.creada_en)}
           </p>
-          {socio && (
+          {/* De la membresía solo se sabe si se le puede atender; el plan es del gimnasio */}
+          {actual.habilitado !== null && (
             <p className={estilos.etiquetas}>
-              <span className={estilos.plan}>{socio.plan || "Sin plan"}</span>
-              <span className={estilos.membresia}>{socio.estado_detalle}</span>
+              <span className={actual.habilitado ? estilos.habilitado : estilos.noHabilitado}>
+                {actual.habilitado ? "Membresía en curso" : "Sin membresía en curso"}
+              </span>
             </p>
           )}
         </div>
@@ -175,6 +177,7 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
               <IconoCheck tamano={36} />
             </span>
           )}
+          {vencido && <span className={estilos.etiquetaVencido}>QR vencido</span>}
         </div>
       </div>
 
@@ -195,7 +198,8 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
       ) : error ? (
         <div className={estilos.estadoError} role="alert">
           <p>{error}</p>
-          {!cancelada && (
+          {/* Sin membresía en curso no sirve reintentar: el back lo vuelve a rechazar */}
+          {!cancelada && actual.habilitado !== false && (
             <button type="button" className={estilos.secundario} onClick={generarOtro} disabled={generando}>
               <IconoRenovar tamano={16} />
               Reintentar
@@ -205,7 +209,9 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
       ) : (
         <div className={estilos.estado}>
           {vencido ? (
-            <p className={estilos.vencido}>El QR venció. Genera uno nuevo para que el socio lo escanee.</p>
+            <p className={estilos.vencido} role="alert">
+              El QR venció y ya no sirve. Genera uno nuevo y pide al socio que lo escanee otra vez.
+            </p>
           ) : (
             <p className={estilos.esperando}>
               <span className={estilos.punto} />

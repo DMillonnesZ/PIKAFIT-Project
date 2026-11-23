@@ -199,7 +199,7 @@ export function Recepcion() {
               )}
             </section>
 
-            <DatosClinica clinica={clinica} editable={esAdministrador} onGuardada={setClinica} />
+            <DatosClinica clinica={clinica} editable={esAdministrador} />
           </div>
         </>
       )}

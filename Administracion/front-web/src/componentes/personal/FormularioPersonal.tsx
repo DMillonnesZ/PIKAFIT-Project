@@ -7,7 +7,7 @@ import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
 import { NOMBRES_ROL, ROLES_CLINICA, TODOS_LOS_ROLES } from "@/constantes/roles";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import { personalServicio } from "@/servicios/personalServicio";
+import type { GestorPersonal } from "@/servicios/personalServicio";
 import type { Rol } from "@/tipos/autenticacion";
 import type { MiembroPersonal, PeticionEditarPersonal } from "@/tipos/personal";
 import type { Clinica } from "@/tipos/clinicas";
@@ -26,6 +26,10 @@ interface Props {
   sedes: readonly Sede[];
   /** Clínicas activas para asignar al personal de clínica. Vacío: aún no hay (esos roles quedan bloqueados). */
   clinicas: readonly Clinica[];
+  /** A qué API van los cambios (personal del gimnasio o recepcionistas de la clínica). */
+  servicio: GestorPersonal;
+  /** Todas las cuentas tienen este rol y su clínica la pone el back: no se eligen rol, sede ni clínica. */
+  rolFijo?: Rol;
   /** Cada vez que el back confirma un cambio (para actualizar la lista aunque el siguiente falle). */
   onActualizado: (miembro: MiembroPersonal) => void;
   /** Todo se guardó: se cierra la ventana. */
@@ -56,6 +60,8 @@ export function FormularioPersonal({
   esUsted = false,
   sedes,
   clinicas,
+  servicio,
+  rolFijo,
   onActualizado,
   onGuardado,
   onCerrar,
@@ -65,7 +71,7 @@ export function FormularioPersonal({
   const [apellidos, setApellidos] = useState(miembro?.apellidos ?? "");
   const [dni, setDni] = useState(miembro?.dni ?? "");
   const [correo, setCorreo] = useState("");
-  const [rol, setRol] = useState<Rol>(miembro?.rol ?? "administrador_gimnasio");
+  const [rol, setRol] = useState<Rol>(miembro?.rol ?? rolFijo ?? "administrador_gimnasio");
   const [activa, setActiva] = useState(miembro?.estado !== "inactivo");
   // Identificador de la sede elegida; vacío = sin elegir (o sin sede en una cuenta anterior a las sedes)
   const [sede, setSede] = useState(miembro?.sede?.identificador ?? "");
@@ -74,6 +80,10 @@ export function FormularioPersonal({
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
+
+  const asignable = rolFijo === undefined;
+  const deClinica = asignable && ROLES_CLINICA.includes(rol);
+  const conSede = asignable && rol === "administrador_gimnasio" && sedes.length > 0;
 
   // Primero la validación del front; si pasa, el mensaje que haya devuelto el back para ese campo
   const errores = {
@@ -85,7 +95,6 @@ export function FormularioPersonal({
     sede: (intentado ? validarSede() : undefined) ?? error?.errorDe("sede"),
     clinica: (intentado ? validarClinica() : undefined) ?? error?.errorDe("clinica"),
   };
-  const deClinica = ROLES_CLINICA.includes(rol);
   const opcionesClinica = clinicas.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }));
   // Si su clínica actual ya no está activa, igual se muestra para no perderla al editar
   if (miembro?.clinica && !clinicas.some((opcion) => mismoCodigo(opcion.identificador, miembro.clinica?.identificador))) {
@@ -94,10 +103,9 @@ export function FormularioPersonal({
 
   /** El personal de clínica necesita su clínica. */
   function validarClinica(): string | undefined {
-    if (!ROLES_CLINICA.includes(rol) || clinica) return undefined;
+    if (!deClinica || clinica) return undefined;
     return "Elige la clínica.";
   }
-  const conSede = rol === "administrador_gimnasio" && sedes.length > 0;
   const opcionesSede = sedes.map((opcion) => ({
     valor: opcion.identificador,
     texto: opcion.principal ? `${opcion.nombre} (principal · acceso total)` : opcion.nombre,
@@ -105,7 +113,7 @@ export function FormularioPersonal({
 
   /** La sede es obligatoria para un administrador del gimnasio cuando ya hay sedes (salvo que no la cambie). */
   function validarSede(): string | undefined {
-    if (rol !== "administrador_gimnasio" || sedes.length === 0 || sede) return undefined;
+    if (!conSede || sede) return undefined;
     if (miembro && !miembro.sede && miembro.rol === rol) return undefined;
     return "Elige la sede de este administrador.";
   }
@@ -157,17 +165,17 @@ export function FormularioPersonal({
         let actual = miembro;
         const datos = cambios();
         if (Object.keys(datos).length) {
-          actual = await personalServicio.editar(miembro.identificador, datos);
+          actual = await servicio.editar(miembro.identificador, datos);
           onActualizado(actual);
         }
         if (activa !== (miembro.estado !== "inactivo")) {
-          actual = await personalServicio.cambiarEstado(miembro.identificador, activa);
+          actual = await servicio.cambiarEstado(miembro.identificador, activa);
           onActualizado(actual);
         }
         onGuardado(actual);
       } else {
         onGuardado(
-          await personalServicio.crear({
+          await servicio.crear({
             nombres: nombres.trim(),
             apellidos: apellidos.trim(),
             dni: dni.trim(),
@@ -187,11 +195,13 @@ export function FormularioPersonal({
 
   return (
     <Dialogo
-      titulo={editando ? "Editar personal" : "Agregar personal"}
+      titulo={editando ? "Editar cuenta" : asignable ? "Agregar personal" : `Agregar ${NOMBRES_ROL[rol].toLowerCase()}`}
       descripcion={
-        editando
-          ? "El nuevo rol rige desde su siguiente acción en el panel, sin que tenga que volver a iniciar sesión."
-          : "Le enviaremos un código a su correo para que active su cuenta y cree su contraseña."
+        !editando
+          ? "Le enviaremos un código a su correo para que active su cuenta y cree su contraseña."
+          : asignable
+            ? "El nuevo rol rige desde su siguiente acción en el panel, sin que tenga que volver a iniciar sesión."
+            : "Cambia sus datos o desactiva su cuenta por un tiempo."
       }
       bloqueado={guardando}
       onCerrar={onCerrar}
@@ -244,6 +254,7 @@ export function FormularioPersonal({
           />
         )}
 
+        {asignable && (
         <fieldset className={estilos.roles} disabled={esUsted || guardando}>
           <legend className={estilos.leyenda}>Rol</legend>
           {TODOS_LOS_ROLES.map((opcion) => {
@@ -275,6 +286,7 @@ export function FormularioPersonal({
           {esUsted && <p className={estilos.nota}>No puedes cambiar tu propio rol.</p>}
           {errores.rol && <p className={estilos.error}>{errores.rol}</p>}
         </fieldset>
+        )}
 
         {conSede && (
           <CampoSeleccion

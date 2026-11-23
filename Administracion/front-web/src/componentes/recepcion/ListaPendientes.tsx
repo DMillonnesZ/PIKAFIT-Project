@@ -46,6 +46,14 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
                     {atencion.socio ? `DNI ${atencion.socio.dni} · ` : ""}
                     {horaDe(atencion.creada_en)}
                   </span>
+                  {atencion.habilitado === false ? (
+                    <span className={estilos.aviso}>Sin membresía en curso</span>
+                  ) : (
+                    // Ya se le generó un QR y venció: hay que generarle otro
+                    atencion.qr_generado &&
+                    !atencion.qr_vigente_hasta &&
+                    !activa && <span className={estilos.aviso}>QR vencido</span>
+                  )}
                 </span>
                 <button
                   type="button"
@@ -55,7 +63,7 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
                   aria-label={`Generar QR para ${atencion.socio?.nombre_completo ?? "el socio"}`}
                 >
                   <IconoEscanear tamano={16} />
-                  {activa ? "En atención" : "Generar QR"}
+                  {activa ? "En atención" : atencion.qr_generado ? "Generar nuevo QR" : "Generar QR"}
                 </button>
               </li>
             );

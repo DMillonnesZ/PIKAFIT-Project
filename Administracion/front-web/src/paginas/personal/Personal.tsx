@@ -8,14 +8,15 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { GRUPOS_PERSONAL } from "@/constantes/personal";
+import { GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import { personalServicio } from "@/servicios/personalServicio";
+import { personalServicio, type GestorPersonal } from "@/servicios/personalServicio";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { sedesServicio } from "@/servicios/sedesServicio";
+import type { Rol } from "@/tipos/autenticacion";
 import type { MiembroPersonal } from "@/tipos/personal";
 import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
@@ -54,11 +55,40 @@ function conMiembro(lista: MiembroPersonal[], miembro: MiembroPersonal): Miembro
   return nueva.sort((a, b) => `${a.apellidos} ${a.nombres}`.localeCompare(`${b.apellidos} ${b.nombres}`, "es"));
 }
 
+/** Qué personal gestiona la pantalla y con qué servicio. */
+export interface ConfigPersonal {
+  titulo: string;
+  subtitulo: string;
+  buscador: string;
+  agregar: string;
+  cargando: string;
+  grupos: readonly Grupo[];
+  servicio: GestorPersonal;
+  /** Clínica: todas las cuentas tienen este rol y su clínica (no se eligen rol, sede ni clínica). */
+  rolFijo?: Rol;
+}
+
+const PERSONAL_GIMNASIO: ConfigPersonal = {
+  titulo: "Panel de Personal",
+  subtitulo: "Gestión de las cuentas del personal por rol.",
+  buscador: "Buscar por nombre, correo, DNI, sede o clínica…",
+  agregar: "Agregar personal",
+  cargando: "Cargando el personal…",
+  grupos: GRUPOS_PERSONAL,
+  servicio: personalServicio,
+};
+
 /**
  * Personal del gimnasio y de las clínicas (HU-005 asignación de roles y HU-007 alta).
  * Las cuentas nunca se eliminan: se desactivan. El back vuelve a validar cada acción y la registra en la bitácora.
  */
 export function Personal() {
+  return <PaginaPersonal config={PERSONAL_GIMNASIO} />;
+}
+
+/** Lista por grupos, alta, edición, activación, reenvío del código y eliminación de las cuentas. */
+export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
+  const { titulo, subtitulo, buscador, agregar, cargando, grupos, servicio, rolFijo } = config;
   const { administrador } = useSesion();
   const [personal, setPersonal] = useState<MiembroPersonal[] | null>(null);
   // Sedes activas: para elegir la sede de un administrador del gimnasio (HU-006)
@@ -97,10 +127,11 @@ export function Personal() {
     const control = new AbortController();
     async function cargar() {
       try {
+        // Con rol fijo no se eligen sede ni clínica: no hace falta pedirlas
         const [lista, todas, afiliadas] = await Promise.all([
-          personalServicio.listar({ signal: control.signal }),
-          sedesServicio.listar({ signal: control.signal }),
-          clinicasServicio.listar({ signal: control.signal }),
+          servicio.listar({ signal: control.signal }),
+          rolFijo ? [] : sedesServicio.listar({ signal: control.signal }),
+          rolFijo ? [] : clinicasServicio.listar({ signal: control.signal }),
         ]);
         setSedes(todas.filter((sede) => sede.activa));
         setClinicas(afiliadas.filter((clinica) => clinica.activa));
@@ -113,7 +144,7 @@ export function Personal() {
     }
     void cargar();
     return () => control.abort();
-  }, [intentoCarga]);
+  }, [intentoCarga, servicio, rolFijo]);
 
   const miCodigo = administrador ? codigoDe(administrador.identificador) : "";
   const filtrados = useMemo(() => {
@@ -134,7 +165,7 @@ export function Personal() {
     const codigo = codigoDe(miembro.identificador);
     setProcesando(codigo);
     try {
-      await personalServicio.eliminar(miembro.identificador);
+      await servicio.eliminar(miembro.identificador);
       setPersonal((lista) => (lista ?? []).filter((otro) => codigoDe(otro.identificador) !== codigo));
       setVentana(null);
       avisar("exito", "Cuenta eliminada", `${nombreDe(miembro)} ya no está en la lista. El historial se conserva.`);
@@ -149,7 +180,7 @@ export function Personal() {
   async function reenviar(miembro: MiembroPersonal) {
     setProcesando(codigoDe(miembro.identificador));
     try {
-      const respuesta = await personalServicio.reenviarActivacion(miembro.identificador);
+      const respuesta = await servicio.reenviarActivacion(miembro.identificador);
       esperar(miembro.identificador, respuesta.reenvio_segundos);
       avisar("exito", "Código reenviado", `Enviamos un nuevo código de activación a ${miembro.correo}.`);
     } catch (error) {
@@ -175,7 +206,7 @@ export function Personal() {
     );
   }
 
-  if (!personal) return <PantallaCarga mensaje="Cargando el personal…" />;
+  if (!personal) return <PantallaCarga mensaje={cargando} />;
 
   const activos = personal.filter((miembro) => miembro.estado === "activo").length;
   const pendientes = personal.filter((miembro) => miembro.estado === "pendiente").length;
@@ -184,36 +215,37 @@ export function Personal() {
     <section className={estilos.pagina}>
       <header className={`${estilos.cabecera} anim-entrar-arriba`}>
         <div className={estilos.encabezado}>
-          <h1 className={estilos.titulo}>Panel de Personal</h1>
-          <p className={estilos.subtitulo}>Gestión de las cuentas del personal por rol.</p>
+          <h1 className={estilos.titulo}>{titulo}</h1>
+          <p className={estilos.subtitulo}>{subtitulo}</p>
         </div>
         <div className={estilos.herramientas}>
           <label className={estilos.buscador}>
             <IconoBuscar />
-            <span className="solo-lectores">Buscar personal</span>
+            <span className="solo-lectores">Buscar</span>
             <input
               type="search"
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
-              placeholder="Buscar por nombre, correo, DNI, sede o clínica…"
+              placeholder={buscador}
             />
           </label>
           <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
-            Agregar personal
+            {agregar}
           </Boton>
         </div>
       </header>
 
       <div className={estilos.tarjetas}>
         <TarjetaIndicador
-          titulo="Total de personal"
+          titulo={grupos.length > 1 ? "Total de personal" : grupos[0].corto}
           Icono={IconoUsuarios}
           valor={personal.length}
           detalle={`${activos} ${activos === 1 ? "activo" : "activos"} · ${pendientes} por activar`}
           vacio=""
           retraso={60}
         />
-        {GRUPOS_PERSONAL.map((grupo, i) => (
+        {grupos.length > 1 &&
+          grupos.map((grupo, i) => (
           <TarjetaIndicador
             key={grupo.rol}
             titulo={grupo.corto}
@@ -226,7 +258,7 @@ export function Personal() {
       </div>
 
       <div className={estilos.grupos}>
-        {GRUPOS_PERSONAL.map((grupo, i) => {
+        {grupos.map((grupo, i) => {
           const miembros = filtrados.filter((miembro) => miembro.rol === grupo.rol);
           return (
             <GrupoPersonal
@@ -242,6 +274,7 @@ export function Personal() {
                   key={miembro.identificador}
                   miembro={miembro}
                   esUsted={codigoDe(miembro.identificador) === miCodigo}
+                  conClinica={!rolFijo}
                   reenviando={procesando === codigoDe(miembro.identificador)}
                   esperaSegundos={esperas[miembro.identificador] ?? 0}
                   onEditar={() => setVentana({ tipo: "edicion", miembro })}
@@ -260,6 +293,8 @@ export function Personal() {
           esUsted={ventana.tipo === "edicion" && codigoDe(ventana.miembro.identificador) === miCodigo}
           sedes={sedes}
           clinicas={clinicas}
+          servicio={servicio}
+          rolFijo={rolFijo}
           onCerrar={() => setVentana(null)}
           onActualizado={(miembro) => setPersonal((lista) => conMiembro(lista ?? [], miembro))}
           onGuardado={(miembro) => {

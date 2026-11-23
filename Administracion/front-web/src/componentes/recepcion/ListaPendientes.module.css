@@ -133,3 +133,15 @@
   color: var(--color-primario);
   cursor: default;
 }
+
+.aviso {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 1px var(--espacio-2);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}

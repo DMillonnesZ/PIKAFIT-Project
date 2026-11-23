@@ -11,6 +11,7 @@ import {
   IconoQr,
   IconoReportes,
   IconoSedes,
+  IconoUsuarioReloj,
   IconoUsuarios,
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
@@ -33,6 +34,7 @@ export interface OpcionMenu {
 
 const GIMNASIO: readonly Rol[] = ["administrador_gimnasio"];
 const CLINICA: readonly Rol[] = ["administrador_clinica", "recepcionista_clinica"];
+const ADMIN_CLINICA: readonly Rol[] = ["administrador_clinica"];
 
 export interface GrupoMenu {
   /** null: grupo sin título (Inicio). */
@@ -77,7 +79,19 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Clínica",
     // El socio pide su atención en la app y la recepción le genera el QR que escanea (HU-011)
-    opciones: [{ etiqueta: "Recepción", ruta: RUTAS.recepcion, Icono: IconoPase, roles: CLINICA }],
+    opciones: [
+      { etiqueta: "Recepción", ruta: RUTAS.recepcion, Icono: IconoPase, roles: CLINICA },
+      // Historial por socio con sus visitas; la recepción solo ve las atenciones de hoy
+      { etiqueta: "Socios atendidos", ruta: RUTAS.sociosAtendidos, Icono: IconoUsuarioReloj, roles: ADMIN_CLINICA },
+    ],
+  },
+  {
+    titulo: "Mi clínica",
+    opciones: [
+      { etiqueta: "Recepcionistas", ruta: RUTAS.recepcionistas, Icono: IconoPersonal, roles: ADMIN_CLINICA },
+      // Contacto, horario y guía que el socio ve en la app
+      { etiqueta: "Configuración", ruta: RUTAS.miClinica, Icono: IconoClinicas, roles: ADMIN_CLINICA },
+    ],
   },
   {
     titulo: "Seguimiento",

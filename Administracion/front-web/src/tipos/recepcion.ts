@@ -2,13 +2,11 @@
 
 export type EstadoAtencion = "pendiente" | "atendida";
 
+/** Lo único que la clínica ve del socio: nunca su plan ni su membresía del gimnasio. */
 export interface SocioDeAtencion {
   identificador: string;
   nombre_completo: string;
   dni: string;
-  plan: string;
-  /** "Vence en 12 días", "Vence hoy"… */
-  estado_detalle: string;
 }
 
 /** Solicitud de atención que el socio pidió en la app para esta clínica. */
@@ -17,12 +15,16 @@ export interface Atencion {
   estado: EstadoAtencion;
   /** null si el socio se eliminó. */
   socio: SocioDeAtencion | null;
+  /** Solo en las pendientes: si su membresía está en curso y se le puede generar el QR (null en las atendidas). */
+  habilitado: boolean | null;
   creada_en: string;
   /** La solicitud vale hasta el final del día. */
   vence_en: string;
   atendida_en: string | null;
   /** Hasta cuándo sirve el último QR generado (null: no hay uno vigente). */
   qr_vigente_hasta: string | null;
+  /** Ya se le generó un QR (si qr_vigente_hasta es null, ese QR venció). */
+  qr_generado: boolean;
   /** Quién generó el QR que el socio escaneó. */
   atendida_por: string | null;
 }
@@ -36,8 +38,9 @@ export interface QrAtencion {
   segundos: number;
 }
 
-export interface PaginaAtenciones {
-  resultados: Atencion[];
+/** Página de resultados del back (historial, socios atendidos, visitas). */
+export interface Pagina<T> {
+  resultados: T[];
   total: number;
   pagina: number;
   paginas: number;
@@ -45,6 +48,8 @@ export interface PaginaAtenciones {
   desde: number;
   hasta: number;
 }
+
+export type PaginaAtenciones = Pagina<Atencion>;
 
 export interface ResumenRecepcion {
   pendientes: number;

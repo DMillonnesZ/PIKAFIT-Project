@@ -1,4 +1,5 @@
 import type { Clinica } from "@/tipos/clinicas";
+import type { DiasPanel, PaginaSociosAtendidos, PanelClinica, VisitasSocio } from "@/tipos/panelClinica";
 import type {
   Atencion,
   FiltrosAtenciones,
@@ -13,9 +14,23 @@ interface Opciones {
   signal?: AbortSignal;
 }
 
+/** Lo que el administrador de la clínica cambia de su clínica: contacto, horario y guía del socio. */
+export type CambiosMiClinica = Partial<Pick<Clinica, "telefono" | "correo" | "horario" | "requisitos">>;
+
 const rutas = ENDPOINTS.recepcion;
 
-/** Recepción de la clínica: solicitudes de los socios, el QR de atención y el historial. El back valida todo. */
+/** ?dni, desde, hasta (solo los que tienen valor), pagina y por_pagina. */
+function parametros({ dni, desde, hasta }: FiltrosAtenciones, pagina: number, porPagina: number) {
+  return {
+    ...(dni ? { dni } : {}),
+    ...(desde ? { desde } : {}),
+    ...(hasta ? { hasta } : {}),
+    pagina,
+    por_pagina: porPagina,
+  };
+}
+
+/** Personal de la clínica: recepción, historial, estadísticas y su clínica. El back valida todo. */
 export const recepcionServicio = {
   /** GET clinica: datos, horario y guía de su clínica. */
   async miClinica({ signal }: Opciones = {}): Promise<Clinica> {
@@ -23,8 +38,8 @@ export const recepcionServicio = {
     return data;
   },
 
-  /** PATCH clinica: teléfono o correo (solo el administrador de la clínica). */
-  async editarMiClinica(datos: Partial<Pick<Clinica, "telefono" | "correo">>): Promise<Clinica> {
+  /** PATCH clinica: contacto, horario o guía (solo el administrador de la clínica). */
+  async editarMiClinica(datos: CambiosMiClinica): Promise<Clinica> {
     const { data } = await clienteHttp.patch<Clinica>(rutas.miClinica, datos);
     return data;
   },
@@ -57,19 +72,48 @@ export const recepcionServicio = {
 
   /** GET clinica/atenciones: atendidas, la más reciente primero. */
   async historial(
-    { dni, desde, hasta }: FiltrosAtenciones,
+    filtros: FiltrosAtenciones,
     pagina: number,
     porPagina: number,
     { signal }: Opciones = {},
   ): Promise<PaginaAtenciones> {
     const { data } = await clienteHttp.get<PaginaAtenciones>(rutas.atenciones, {
-      params: {
-        ...(dni ? { dni } : {}),
-        ...(desde ? { desde } : {}),
-        ...(hasta ? { hasta } : {}),
-        pagina,
-        por_pagina: porPagina,
-      },
+      params: parametros(filtros, pagina, porPagina),
+      signal,
+    });
+    return data;
+  },
+
+  /** GET clinica/panel: Inicio del administrador de la clínica en los últimos `dias` días. */
+  async panel(dias: DiasPanel, { signal }: Opciones = {}): Promise<PanelClinica> {
+    const { data } = await clienteHttp.get<PanelClinica>(rutas.panel, { params: { dias }, signal });
+    return data;
+  },
+
+  /** GET clinica/socios: un renglón por socio atendido (visitas y última visita). */
+  async sociosAtendidos(
+    filtros: FiltrosAtenciones,
+    pagina: number,
+    porPagina: number,
+    { signal }: Opciones = {},
+  ): Promise<PaginaSociosAtendidos> {
+    const { data } = await clienteHttp.get<PaginaSociosAtendidos>(rutas.socios, {
+      params: parametros(filtros, pagina, porPagina),
+      signal,
+    });
+    return data;
+  },
+
+  /** GET clinica/socios/<identificador>: las visitas de un socio a esta clínica (en el rango del filtro). */
+  async visitas(
+    identificador: string,
+    filtros: FiltrosAtenciones,
+    pagina: number,
+    porPagina: number,
+    { signal }: Opciones = {},
+  ): Promise<VisitasSocio> {
+    const { data } = await clienteHttp.get<VisitasSocio>(rutas.socio(identificador), {
+      params: parametros({ ...filtros, dni: "" }, pagina, porPagina),
       signal,
     });
     return data;

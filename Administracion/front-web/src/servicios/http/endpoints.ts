@@ -30,6 +30,15 @@ export const ENDPOINTS = {
     pendientes: "/clinica/atenciones/pendientes",
     atencion: (codigo: string) => `/clinica/atenciones/${encodeURIComponent(codigo)}`,
     qr: (codigo: string) => `/clinica/atenciones/${encodeURIComponent(codigo)}/qr`,
+    panel: "/clinica/panel",
+    socios: "/clinica/socios",
+    socio: (identificador: string) => `/clinica/socios/${encodeURIComponent(identificador)}`,
+    recepcionistas: "/clinica/recepcionistas",
+    recepcionista: (identificador: string) => `/clinica/recepcionistas/${encodeURIComponent(identificador)}`,
+    estadoRecepcionista: (identificador: string) =>
+      `/clinica/recepcionistas/${encodeURIComponent(identificador)}/estado`,
+    codigoRecepcionista: (identificador: string) =>
+      `/clinica/recepcionistas/${encodeURIComponent(identificador)}/codigo-activacion`,
   },
   clinicas: {
     lista: "/clinicas",

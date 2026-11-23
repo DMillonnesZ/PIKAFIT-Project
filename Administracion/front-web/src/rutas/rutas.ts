@@ -28,6 +28,10 @@ export const RUTAS = {
   // Zona de la clínica (su administrador y su recepción)
   clinica: "/clinica",
   recepcion: "/clinica/recepcionista",
+  // Solo el administrador de la clínica
+  sociosAtendidos: "/clinica/historial",
+  recepcionistas: "/clinica/personal",
+  miClinica: "/clinica/configuracion",
   // Dirección anterior de la recepción: redirige a la nueva por si alguien la tiene guardada
   recepcionAnterior: "/panel/recepcion",
 } as const;

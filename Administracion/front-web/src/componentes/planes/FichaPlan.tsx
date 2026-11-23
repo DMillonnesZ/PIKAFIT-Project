@@ -23,7 +23,7 @@ import type {
   Suscripcion,
 } from "@/tipos/planes";
 import { formatearDia, formatearFechaCorta, formatearHace, formatearMomento } from "@/utils/tiempo";
-import { GraficaBarras } from "./GraficaBarras";
+import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
 import { MiniaturaPlan } from "./MiniaturaPlan";
 import { TarjetaVistaPlan } from "./TarjetaVistaPlan";
 import estilos from "./FichaPlan.module.css";

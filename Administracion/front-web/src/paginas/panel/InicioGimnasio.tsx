@@ -6,7 +6,7 @@ import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries, type Serie } from "@/componentes/inicio/GraficaLineas";
 import { ListaComunicados } from "@/componentes/inicio/ListaComunicados";
 import { ListaVencimientos } from "@/componentes/inicio/ListaVencimientos";
-import { SelectorPeriodo } from "@/componentes/inicio/SelectorPeriodo";
+import { SelectorPeriodo, type OpcionPeriodo } from "@/componentes/inicio/SelectorPeriodo";
 import { TablaActividad } from "@/componentes/inicio/TablaActividad";
 import { TarjetaAccionRapida } from "@/componentes/inicio/TarjetaAccionRapida";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
@@ -44,6 +44,12 @@ const ACCESOS_SEDE: readonly Acceso[] = [
   { etiqueta: "Ver planes", Icono: IconoPlanes, ruta: RUTAS.planes },
   ACCESOS[2],
   { etiqueta: "Mi sede", Icono: IconoSedes, ruta: RUTAS.sedes },
+];
+
+const PERIODOS: readonly OpcionPeriodo<Periodo>[] = [
+  { valor: "30_dias", texto: "Últimos 30 días" },
+  { valor: "3_meses", texto: "Últimos 3 meses" },
+  { valor: "1_anio", texto: "Último año" },
 ];
 
 const SERIES: readonly Pick<Serie, "nombre" | "tono">[] = [
@@ -144,7 +150,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
         className={estilos.grafica}
         titulo="Resumen de membresías"
         retraso={300}
-        accion={<SelectorPeriodo valor={periodo} deshabilitado={!resumen.evolucion_membresias} onCambiar={setPeriodo} />}
+        accion={<SelectorPeriodo opciones={PERIODOS} valor={periodo} deshabilitado={!resumen.evolucion_membresias} onCambiar={setPeriodo} />}
       >
         <LeyendaSeries series={SERIES} />
         <GraficaLineas

@@ -18,6 +18,9 @@ import { Clinicas } from "@/paginas/clinicas/Clinicas";
 import { Comunicados } from "@/paginas/comunicados/Comunicados";
 import { Maquinas } from "@/paginas/maquinas/Maquinas";
 import { Planes } from "@/paginas/planes/Planes";
+import { MiClinica } from "@/paginas/clinica/MiClinica";
+import { Recepcionistas } from "@/paginas/clinica/Recepcionistas";
+import { SociosAtendidos } from "@/paginas/clinica/SociosAtendidos";
 import { Recepcion } from "@/paginas/recepcion/Recepcion";
 import { Reportes } from "@/paginas/reportes/Reportes";
 import { Sedes } from "@/paginas/sedes/Sedes";
@@ -114,8 +117,14 @@ const enrutador = createBrowserRouter([
                   { path: RUTAS.clinica, element: <Inicio /> },
                   {
                     element: <RutaPorRol />,
-                    // El socio pide su atención en la app y aquí se le genera el QR (HU-011)
-                    children: [{ path: RUTAS.recepcion, element: <Recepcion /> }],
+                    children: [
+                      // El socio pide su atención en la app y aquí se le genera el QR (HU-011)
+                      { path: RUTAS.recepcion, element: <Recepcion /> },
+                      // Solo el administrador de la clínica
+                      { path: RUTAS.sociosAtendidos, element: <SociosAtendidos /> },
+                      { path: RUTAS.recepcionistas, element: <Recepcionistas /> },
+                      { path: RUTAS.miClinica, element: <MiClinica /> },
+                    ],
                   },
                 ],
               },

@@ -42,3 +42,14 @@ export const TEXTO_ESTADO: Record<EstadoPersonal, string> = {
   inactivo: "Inactivo",
   pendiente: "Pendiente de activación",
 };
+
+/** Pantalla de Recepcionistas del administrador de la clínica: un solo grupo. */
+export const GRUPOS_RECEPCION: readonly GrupoPersonal[] = [
+  {
+    rol: "recepcionista_clinica",
+    titulo: "Recepcionistas de tu clínica",
+    corto: "Recepcionistas",
+    Icono: IconoMaletin,
+    vacio: "Aún no hay recepcionistas. Agrégalos para que generen el QR de atención.",
+  },
+];

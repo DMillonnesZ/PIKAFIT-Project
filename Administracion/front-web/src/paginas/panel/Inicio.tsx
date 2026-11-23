@@ -3,11 +3,13 @@ import { useSesion } from "@/hooks/useSesion";
 import { esGeneral, sedeDe } from "@/utils/alcance";
 import { InicioClinica } from "./InicioClinica";
 import { InicioGimnasio } from "./InicioGimnasio";
+import { InicioRecepcion } from "./InicioRecepcion";
 import estilos from "./Inicio.module.css";
 
 /**
  * Inicio del panel: bienvenida y el resumen según el rol.
- * El resumen con datos del gimnasio solo lo carga el administrador del gimnasio; la clínica tiene su propia vista.
+ * El resumen con datos del gimnasio solo lo carga el administrador del gimnasio. En la clínica, su administrador
+ * ve las estadísticas y el recepcionista solo lo de hoy y la semana.
  */
 export function Inicio() {
   const { administrador } = useSesion();
@@ -25,7 +27,13 @@ export function Inicio() {
         </p>
       </header>
 
-      {esClinica ? <InicioClinica /> : <InicioGimnasio />}
+      {administrador.rol === "administrador_clinica" ? (
+        <InicioClinica />
+      ) : esClinica ? (
+        <InicioRecepcion />
+      ) : (
+        <InicioGimnasio />
+      )}
     </section>
   );
 }

@@ -8,6 +8,8 @@ interface Props {
   miembro: MiembroPersonal;
   /** La cuenta con la sesión abierta: no puede eliminarse. */
   esUsted: boolean;
+  /** Muestra su clínica (en la pantalla de una clínica todas son de la misma y no se repite). */
+  conClinica?: boolean;
   /** Se está reenviando su código. */
   reenviando: boolean;
   /** Segundos que faltan para poder pedir otro código (el back exige 60 entre uno y otro). */
@@ -21,6 +23,7 @@ interface Props {
 export function FilaPersonal({
   miembro,
   esUsted,
+  conClinica = true,
   reenviando,
   esperaSegundos,
   onEditar,
@@ -42,7 +45,7 @@ export function FilaPersonal({
             {esUsted && <span className={estilos.usted}>Tú</span>}
           </p>
           <p className={estilos.correo}>{miembro.correo}</p>
-          {miembro.clinica && (
+          {conClinica && miembro.clinica && (
             <p className={estilos.sede}>
               <IconoClinicas tamano={13} />
               <span>{miembro.clinica.nombre}</span>

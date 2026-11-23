@@ -113,8 +113,8 @@
   margin-top: var(--espacio-1);
 }
 
-.plan,
-.membresia {
+.habilitado,
+.noHabilitado {
   padding: 2px var(--espacio-3);
   border: 1px solid;
   border-radius: var(--radio-pildora);
@@ -122,16 +122,16 @@
   font-weight: 700;
 }
 
-.plan {
+.habilitado {
   border-color: rgba(61, 220, 132, 0.5);
   background: rgba(61, 220, 132, 0.12);
   color: var(--color-exito);
 }
 
-.membresia {
-  border-color: var(--color-borde);
-  color: var(--color-texto-suave);
-  font-weight: 600;
+.noHabilitado {
+  border-color: var(--color-error-borde);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
 }
 
 .cerrar {
@@ -197,6 +197,19 @@
   background: var(--color-exito);
   color: #0a0a0a;
   box-shadow: 0 0 24px rgba(61, 220, 132, 0.6);
+}
+
+/* Sobre el QR apagado: ya no sirve y hay que generar otro */
+.etiquetaVencido {
+  position: absolute;
+  padding: var(--espacio-2) var(--espacio-4);
+  border-radius: var(--radio-pildora);
+  background: var(--color-error);
+  color: #0a0a0a;
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 /* Estado bajo el QR */
