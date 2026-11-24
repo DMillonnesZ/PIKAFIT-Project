@@ -67,7 +67,7 @@ export function PaginaError({ tipo, ruta = "", idSolicitud, onReintentar }: Prop
 
           {mostrarId && (
             <p className={estilos.idSolicitud}>
-              Si el problema continúa, comparte este código con el administrador del sistema:{" "}
+              Si el problema continúa, comparte este código con el soporte técnico:{" "}
               <code>{idSolicitud}</code>
             </p>
           )}

@@ -10,10 +10,10 @@ const RECEPCIONISTAS: ConfigPersonal = {
   cargando: "Cargando los recepcionistas…",
   grupos: GRUPOS_RECEPCION,
   servicio: recepcionistasServicio,
-  rolFijo: "recepcionista_clinica",
+  cargoFijo: "recepcionista",
 };
 
-/** Recepcionistas de la clínica (solo su administrador): alta, edición, activación, código y eliminación. */
+/** Recepcionistas de la clínica (solo su jefe): alta, edición, activación, código y eliminación. */
 export function Recepcionistas() {
   return <PaginaPersonal config={RECEPCIONISTAS} />;
 }

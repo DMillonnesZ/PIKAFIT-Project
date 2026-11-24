@@ -35,7 +35,7 @@ export const CONFIG_ERRORES: Record<TipoError, ConfigError> = {
     etiqueta: "ERROR",
     titulo: "Acceso restringido.",
     mensaje:
-      "Tu cuenta no tiene permiso para ver esta sección. Si crees que es un error, comunícate con el administrador del gimnasio.",
+      "Tu cuenta no tiene permiso para ver esta sección. Si crees que es un error, comunícate con tu jefe o con la gerencia del gimnasio.",
     imagen: imagen403,
     reintentable: false,
   },

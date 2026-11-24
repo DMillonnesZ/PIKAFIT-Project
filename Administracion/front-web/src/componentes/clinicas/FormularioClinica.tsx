@@ -11,8 +11,9 @@ import { Seccion } from "@/componentes/ui/SeccionFormulario";
 import { HORARIO_INICIAL } from "@/constantes/clinicas";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import type { Clinica, DatosClinica, PeticionEditarClinica } from "@/tipos/clinicas";
+import type { AfiliacionClinica, Clinica, DatosClinica, PeticionEditarClinica } from "@/tipos/clinicas";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
+import { formatearTelefono } from "@/utils/sedes";
 import { validarCorreo, validarHorario, validarRuc, validarTelefono, validarTexto } from "@/utils/validaciones";
 import { EditorHorario } from "./EditorHorario";
 import { EditorRequisitos } from "./EditorRequisitos";
@@ -44,6 +45,18 @@ const VACIO: DatosClinica = {
   requisitos: [],
 };
 const CAMPOS = Object.keys(VACIO) as (keyof DatosClinica)[];
+/** Lo único que la gerencia cambia después de afiliarla; el contacto, el horario y la guía los mantiene la clínica. */
+const CAMPOS_AFILIACION: (keyof AfiliacionClinica)[] = [
+  "nombre",
+  "ruc",
+  "descripcion",
+  "direccion",
+  "departamento",
+  "provincia",
+  "distrito",
+  "latitud",
+  "longitud",
+];
 
 function datosDe(clinica: Clinica | undefined): DatosClinica {
   if (!clinica) return VACIO;
@@ -67,7 +80,8 @@ function limpiar(datos: DatosClinica): DatosClinica {
 
 type Errores = Partial<Record<keyof DatosClinica, string>>;
 
-function validar(datos: DatosClinica): Errores {
+/** Al editar no se valida el contacto, el horario ni la guía: no se muestran ni se envían. */
+function validar(datos: DatosClinica, editando: boolean): Errores {
   const errores: Errores = {
     nombre: validarTexto(datos.nombre, "Ingresa el nombre de la clínica.", 100),
     ruc: validarRuc(datos.ruc),
@@ -75,17 +89,21 @@ function validar(datos: DatosClinica): Errores {
     departamento: datos.departamento ? undefined : "Elige el departamento.",
     provincia: datos.provincia ? undefined : "Elige la provincia.",
     distrito: datos.distrito ? undefined : "Elige el distrito.",
-    telefono: validarTelefono(datos.telefono, true),
-    correo: datos.correo.trim() ? validarCorreo(datos.correo) : undefined,
-    horario: validarHorario(datos.horario),
+    ...(editando
+      ? {}
+      : {
+          telefono: validarTelefono(datos.telefono, true),
+          correo: datos.correo.trim() ? validarCorreo(datos.correo) : undefined,
+          horario: validarHorario(datos.horario),
+        }),
   };
   return Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje)) as Errores;
 }
 
-/** Lo que cambió frente a lo guardado (la ubicación va completa). */
+/** Lo que cambió de la afiliación frente a lo guardado (la ubicación va completa). */
 function cambios(limpios: DatosClinica, guardada: Clinica): PeticionEditarClinica {
   const resultado: Record<string, unknown> = {};
-  for (const campo of CAMPOS) {
+  for (const campo of CAMPOS_AFILIACION) {
     if (JSON.stringify(limpios[campo]) !== JSON.stringify(guardada[campo])) resultado[campo] = limpios[campo];
   }
   if ("latitud" in resultado || "longitud" in resultado) {
@@ -96,8 +114,10 @@ function cambios(limpios: DatosClinica, guardada: Clinica): PeticionEditarClinic
 }
 
 /**
- * Panel para registrar o editar una clínica afiliada (HU-010): información, ubicación, contacto, horario por día
- * y la guía del chequeo general. Se guarda por pasos (datos → foto → estado); si uno falla, lo anterior ya quedó.
+ * Panel para registrar o editar una clínica afiliada (HU-010). Al afiliarla, la gerencia registra su información,
+ * ubicación, contacto, horario por día y la guía del chequeo general; después solo edita la afiliación (información,
+ * foto, ubicación y estado), porque el contacto, el horario y la guía los mantiene la propia clínica.
+ * Se guarda por pasos (datos → foto → estado); si uno falla, lo anterior ya quedó.
  */
 export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar }: Props) {
   const [base, setBase] = useState<Clinica | undefined>(clinica);
@@ -111,7 +131,7 @@ export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar
   const [error, setError] = useState<ErrorApi | null>(null);
   const editando = clinica !== undefined;
 
-  const erroresFront = intentado ? validar(datos) : {};
+  const erroresFront = intentado ? validar(datos, editando) : {};
   const errorDe = (campo: keyof DatosClinica) => erroresFront[campo] ?? error?.errorDe(campo);
   const errorUbicacion = error?.errorDe("ubicacion") ?? error?.errorDe("latitud") ?? error?.errorDe("longitud");
   const mostrarAlerta = error !== null && !ERRORES_DE_CAMPO.has(error.codigo);
@@ -129,7 +149,7 @@ export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar
     evento.preventDefault();
     if (guardando) return;
     setIntentado(true);
-    if (Object.keys(validar(datos)).length || errorFoto) return;
+    if (Object.keys(validar(datos, editando)).length || errorFoto) return;
 
     const limpios = limpiar(datos);
     setGuardando(true);
@@ -256,52 +276,77 @@ export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar
           />
         </Seccion>
 
-        <Seccion numero={3} titulo="Contacto">
-          <div className={estilos.fila2}>
-            <CampoTexto
-              etiqueta="Teléfono"
-              valor={datos.telefono}
-              onCambiar={cambiar("telefono")}
-              icono={<IconoTelefono />}
-              autoComplete="off"
-              error={errorDe("telefono")}
-            />
-            <CampoTexto
-              etiqueta="Correo (opcional)"
-              tipo="email"
-              valor={datos.correo}
-              onCambiar={cambiar("correo")}
-              icono={<IconoCorreo />}
-              autoComplete="off"
-              error={errorDe("correo")}
-            />
-          </div>
-        </Seccion>
+        {editando ? (
+          <Seccion numero={3} titulo="Contacto, horario y guía">
+            <p className={estilos.nota}>
+              Los mantiene la propia clínica desde su panel: ahí su jefe actualiza el teléfono, el correo, el horario y
+              lo que el socio debe llevar.
+            </p>
+            <dl className={estilos.datosClinica}>
+              <div>
+                <dt>Teléfono</dt>
+                <dd>{formatearTelefono(clinica.telefono)}</dd>
+              </div>
+              <div>
+                <dt>Horario</dt>
+                <dd>{clinica.horario_resumen}</dd>
+              </div>
+            </dl>
+          </Seccion>
+        ) : (
+          <>
+            <Seccion numero={3} titulo="Contacto">
+              <div className={estilos.fila2}>
+                <CampoTexto
+                  etiqueta="Teléfono"
+                  valor={datos.telefono}
+                  onCambiar={cambiar("telefono")}
+                  icono={<IconoTelefono />}
+                  autoComplete="off"
+                  error={errorDe("telefono")}
+                />
+                <CampoTexto
+                  etiqueta="Correo (opcional)"
+                  tipo="email"
+                  valor={datos.correo}
+                  onCambiar={cambiar("correo")}
+                  icono={<IconoCorreo />}
+                  autoComplete="off"
+                  error={errorDe("correo")}
+                />
+              </div>
+            </Seccion>
 
-        <Seccion numero={4} titulo="Horario de atención">
-          <EditorHorario
-            valor={datos.horario}
-            onCambiar={cambiar("horario")}
-            error={errorDe("horario")}
-            deshabilitado={guardando}
-          />
-        </Seccion>
+            <Seccion numero={4} titulo="Horario de atención">
+              <EditorHorario
+                valor={datos.horario}
+                onCambiar={cambiar("horario")}
+                error={errorDe("horario")}
+                deshabilitado={guardando}
+              />
+            </Seccion>
 
-        <Seccion numero={5} titulo="Guía del chequeo general">
-          <p className={estilos.nota}>Lo que el socio debe llevar o cumplir al ir a la clínica.</p>
-          <EditorRequisitos
-            valor={datos.requisitos}
-            onCambiar={cambiar("requisitos")}
-            error={errorDe("requisitos")}
-            deshabilitado={guardando}
-          />
-        </Seccion>
+            <Seccion numero={5} titulo="Guía del chequeo general">
+              <p className={estilos.nota}>Lo que el socio debe llevar o cumplir al ir a la clínica.</p>
+              <EditorRequisitos
+                valor={datos.requisitos}
+                onCambiar={cambiar("requisitos")}
+                error={errorDe("requisitos")}
+                deshabilitado={guardando}
+              />
+            </Seccion>
+          </>
+        )}
 
         {editando && (
-          <Seccion numero={6} titulo="Estado">
+          <Seccion numero={4} titulo="Estado">
             <Interruptor
               titulo="Clínica activa"
-              detalle={activa ? "Se muestra a los socios." : "No se muestra a los socios. Su historial se conserva."}
+              detalle={
+                activa
+                  ? "Se muestra a los socios y su personal entra al panel."
+                  : "No se muestra a los socios y su personal no entra al panel. Su historial se conserva."
+              }
               activo={activa}
               onCambiar={setActiva}
               deshabilitado={guardando}

@@ -178,7 +178,7 @@ function Resumen({ resumen, general }: { resumen: ResumenGimnasio; general: bool
           vacio={
             general
               ? "Aún no hay actividad. Aquí verás los cambios que se hagan en el panel."
-              : "La actividad del panel la revisa la administración general."
+              : "La actividad del panel la revisa la gerencia general."
           }
         />
       </Bloque>

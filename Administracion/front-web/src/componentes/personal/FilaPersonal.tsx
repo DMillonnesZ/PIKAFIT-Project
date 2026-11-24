@@ -10,6 +10,8 @@ interface Props {
   esUsted: boolean;
   /** Muestra su clínica (en la pantalla de una clínica todas son de la misma y no se repite). */
   conClinica?: boolean;
+  /** Solo consulta: sin DNI (el back no lo envía) ni acciones. */
+  soloLectura?: boolean;
   /** Se está reenviando su código. */
   reenviando: boolean;
   /** Segundos que faltan para poder pedir otro código (el back exige 60 entre uno y otro). */
@@ -24,6 +26,7 @@ export function FilaPersonal({
   miembro,
   esUsted,
   conClinica = true,
+  soloLectura = false,
   reenviando,
   esperaSegundos,
   onEditar,
@@ -34,7 +37,7 @@ export function FilaPersonal({
   const inactivo = miembro.estado === "inactivo";
 
   return (
-    <li className={`${estilos.fila} ${inactivo ? estilos.inactiva : ""}`}>
+    <li className={`${estilos.fila} ${inactivo ? estilos.inactiva : ""} ${soloLectura ? estilos.consulta : ""}`}>
       <div className={estilos.persona}>
         <span className={estilos.avatar} aria-hidden="true">
           {iniciales(miembro.nombres, miembro.apellidos)}
@@ -64,43 +67,47 @@ export function FilaPersonal({
       </div>
 
       {/* Dato con su etiqueta arriba, como en una ficha */}
-      <p className={estilos.dni}>
-        <span className={estilos.etiqueta}>DNI</span>
-        <span className={estilos.valor}>{miembro.dni || "—"}</span>
-      </p>
+      {!soloLectura && (
+        <p className={estilos.dni}>
+          <span className={estilos.etiqueta}>DNI</span>
+          <span className={estilos.valor}>{miembro.dni || "—"}</span>
+        </p>
+      )}
 
       <p className={`${estilos.estado} ${estilos[miembro.estado]}`}>
         <span className={estilos.punto} aria-hidden="true" />
         {TEXTO_ESTADO[miembro.estado]}
       </p>
 
-      <div className={estilos.acciones}>
-        {miembro.estado === "pendiente" && (
-          <button
-            type="button"
-            className={estilos.accion}
-            onClick={onReenviar}
-            disabled={reenviando || esperaSegundos > 0}
-            title={esperaSegundos > 0 ? "Entre un código y otro hay que esperar un minuto" : undefined}
-          >
-            {reenviando ? "Enviando…" : esperaSegundos > 0 ? `Reenviar en ${esperaSegundos} s` : "Reenviar código"}
+      {!soloLectura && (
+        <div className={estilos.acciones}>
+          {miembro.estado === "pendiente" && (
+            <button
+              type="button"
+              className={estilos.accion}
+              onClick={onReenviar}
+              disabled={reenviando || esperaSegundos > 0}
+              title={esperaSegundos > 0 ? "Entre un código y otro hay que esperar un minuto" : undefined}
+            >
+              {reenviando ? "Enviando…" : esperaSegundos > 0 ? `Reenviar en ${esperaSegundos} s` : "Reenviar código"}
+            </button>
+          )}
+          <button type="button" className={estilos.accion} onClick={onEditar} aria-label={`Editar a ${nombre}`}>
+            Editar
           </button>
-        )}
-        <button type="button" className={estilos.accion} onClick={onEditar} aria-label={`Editar a ${nombre}`}>
-          Editar
-        </button>
-        {!esUsted && (
-          <button
-            type="button"
-            className={`${estilos.accion} ${estilos.eliminar}`}
-            onClick={onEliminar}
-            aria-label={`Eliminar a ${nombre}`}
-            title="Eliminar"
-          >
-            <IconoTacho tamano={16} />
-          </button>
-        )}
-      </div>
+          {!esUsted && (
+            <button
+              type="button"
+              className={`${estilos.accion} ${estilos.eliminar}`}
+              onClick={onEliminar}
+              aria-label={`Eliminar a ${nombre}`}
+              title="Eliminar"
+            >
+              <IconoTacho tamano={16} />
+            </button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

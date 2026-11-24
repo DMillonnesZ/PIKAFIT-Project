@@ -89,7 +89,7 @@ const enrutador = createBrowserRouter([
                     // Cada página la ve solo el rol (y alcance) de su opción del menú: constantes/menu.ts
                     element: <RutaPorRol />,
                     children: [
-                      // El administrador de sede solo ve lo suyo (HU-010, HU-057, HU-015)
+                      // El jefe de sede solo ve lo suyo (HU-010, HU-057, HU-015)
                       { path: RUTAS.sedes, element: <Sedes /> },
                       { path: RUTAS.clinicas, element: <Clinicas /> },
                       { path: RUTAS.socios, element: <Socios /> },
@@ -108,7 +108,7 @@ const enrutador = createBrowserRouter([
             ],
           },
           {
-            // Zona de la clínica: su administrador y su recepción
+            // Zona de la clínica: su jefe y su recepción
             element: <RutaDeZona zona="clinica" />,
             children: [
               {
@@ -120,7 +120,7 @@ const enrutador = createBrowserRouter([
                     children: [
                       // El socio pide su atención en la app y aquí se le genera el QR (HU-011)
                       { path: RUTAS.recepcion, element: <Recepcion /> },
-                      // Solo el administrador de la clínica
+                      // Solo el jefe de la clínica
                       { path: RUTAS.sociosAtendidos, element: <SociosAtendidos /> },
                       { path: RUTAS.recepcionistas, element: <Recepcionistas /> },
                       { path: RUTAS.miClinica, element: <MiClinica /> },

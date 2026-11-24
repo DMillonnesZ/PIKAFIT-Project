@@ -191,7 +191,7 @@ export function Planes() {
           <p className={estilos.subtitulo}>
             {general
               ? "Crea y gestiona los planes de tu gimnasio: sus beneficios, precios y duración."
-              : "Los planes del gimnasio y sus suscripciones en tu sede. Solo la administración general los modifica."}
+              : "Los planes del gimnasio y sus suscripciones en tu sede. Solo la gerencia general los modifica."}
           </p>
         </div>
         {general && (
@@ -294,7 +294,7 @@ export function Planes() {
           <p>
             {general
               ? "Crea el primero: se elige al registrar o renovar a un socio."
-              : "Cuando la administración general cree uno, aparecerá aquí."}
+              : "Cuando la gerencia general cree uno, aparecerá aquí."}
           </p>
           {general && (
             <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>

@@ -1,14 +1,16 @@
 import type { Rol } from "@/tipos/autenticacion";
+import type { Cargo } from "@/tipos/personal";
 
-/** Nombre visible de cada rol (los mismos textos que cuenta/dominio/roles.py del back). */
-export const NOMBRES_ROL: Record<Rol, string> = {
-  administrador_gimnasio: "Administrador del gimnasio",
-  administrador_clinica: "Administrador de la clínica",
-  recepcionista_clinica: "Recepcionista de la clínica",
+/** Nombre visible de cada cargo (los mismos textos que Cargo en cuenta/dominio/roles.py del back). */
+export const NOMBRES_CARGO: Record<Cargo, string> = {
+  gerente_general: "Gerente general",
+  jefe_sede: "Jefe de sede",
+  jefe_clinica: "Jefe de clínica",
+  recepcionista: "Recepcionista",
 };
-/** Todos los roles del personal: para las opciones que ve cualquier cuenta. */
-export const TODOS_LOS_ROLES = Object.keys(NOMBRES_ROL) as Rol[];
 
+/** Los cargos que registra la gerencia general en Personal (los recepcionistas los registra cada clínica). */
+export const CARGOS_DEL_GIMNASIO: readonly Cargo[] = ["gerente_general", "jefe_sede", "jefe_clinica"];
 
 /** Personal de las clínicas afiliadas (mismo grupo que ROLES_CLINICA del back). */
 export const ROLES_CLINICA: readonly Rol[] = ["administrador_clinica", "recepcionista_clinica"];

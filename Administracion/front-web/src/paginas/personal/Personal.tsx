@@ -8,7 +8,7 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
+import { GRUPOS_JEFES, GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -16,10 +16,10 @@ import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { personalServicio, type GestorPersonal } from "@/servicios/personalServicio";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { sedesServicio } from "@/servicios/sedesServicio";
-import type { Rol } from "@/tipos/autenticacion";
-import type { MiembroPersonal } from "@/tipos/personal";
+import type { Cargo, MiembroPersonal } from "@/tipos/personal";
 import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
+import { esGeneral } from "@/utils/alcance";
 import { codigoDe, normalizarBusqueda } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import estilos from "./Personal.module.css";
@@ -60,17 +60,20 @@ export interface ConfigPersonal {
   titulo: string;
   subtitulo: string;
   buscador: string;
-  agregar: string;
+  /** Texto del botón para registrar una cuenta (no lo hay si solo se consulta). */
+  agregar?: string;
   cargando: string;
   grupos: readonly Grupo[];
   servicio: GestorPersonal;
-  /** Clínica: todas las cuentas tienen este rol y su clínica (no se eligen rol, sede ni clínica). */
-  rolFijo?: Rol;
+  /** Clínica: todas las cuentas tienen este cargo y su clínica (no se eligen cargo, sede ni clínica). */
+  cargoFijo?: Cargo;
+  /** Solo consulta: sin alta, edición ni acciones (y el back no envía el DNI). */
+  soloLectura?: boolean;
 }
 
-const PERSONAL_GIMNASIO: ConfigPersonal = {
-  titulo: "Panel de Personal",
-  subtitulo: "Gestión de las cuentas del personal por rol.",
+const PERSONAL_GERENCIA: ConfigPersonal = {
+  titulo: "Personal",
+  subtitulo: "Cuentas de la gerencia, de los jefes de sede y de los jefes de clínica.",
   buscador: "Buscar por nombre, correo, DNI, sede o clínica…",
   agregar: "Agregar personal",
   cargando: "Cargando el personal…",
@@ -78,22 +81,36 @@ const PERSONAL_GIMNASIO: ConfigPersonal = {
   servicio: personalServicio,
 };
 
+const PERSONAL_CONSULTA: ConfigPersonal = {
+  titulo: "Personal",
+  subtitulo: "Los jefes de cada sede y de cada clínica. Solo la gerencia general los registra o modifica.",
+  buscador: "Buscar por nombre, correo, sede o clínica…",
+  cargando: "Cargando el personal…",
+  grupos: GRUPOS_JEFES,
+  servicio: personalServicio,
+  soloLectura: true,
+};
+
 /**
- * Personal del gimnasio y de las clínicas (HU-005 asignación de roles y HU-007 alta).
- * Las cuentas nunca se eliminan: se desactivan. El back vuelve a validar cada acción y la registra en la bitácora.
+ * Personal del gimnasio (HU-005 asignación de cargos y HU-007 alta): la gerencia general gestiona a la gerencia y a
+ * los jefes de sede y de clínica; un jefe de sede los consulta. Los recepcionistas los gestiona cada clínica.
+ * El back vuelve a validar cada acción y la registra en la bitácora.
  */
 export function Personal() {
-  return <PaginaPersonal config={PERSONAL_GIMNASIO} />;
+  const { administrador } = useSesion();
+  return <PaginaPersonal config={esGeneral(administrador) ? PERSONAL_GERENCIA : PERSONAL_CONSULTA} />;
 }
 
 /** Lista por grupos, alta, edición, activación, reenvío del código y eliminación de las cuentas. */
 export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
-  const { titulo, subtitulo, buscador, agregar, cargando, grupos, servicio, rolFijo } = config;
+  const { titulo, subtitulo, buscador, agregar, cargando, grupos, servicio, cargoFijo, soloLectura = false } = config;
+  // Las sedes y clínicas solo hacen falta para elegirlas en el formulario de la gerencia
+  const eligeAsignacion = !cargoFijo && !soloLectura;
   const { administrador } = useSesion();
   const [personal, setPersonal] = useState<MiembroPersonal[] | null>(null);
-  // Sedes activas: para elegir la sede de un administrador del gimnasio (HU-006)
+  // Sedes activas: para elegir la sede de un jefe de sede (HU-006)
   const [sedes, setSedes] = useState<Sede[]>([]);
-  // Clínicas activas: para elegir la clínica del personal de clínica (HU-010)
+  // Clínicas activas: para elegir la clínica de un jefe de clínica (HU-010)
   const [clinicas, setClinicas] = useState<Clinica[]>([]);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
@@ -127,11 +144,10 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
     const control = new AbortController();
     async function cargar() {
       try {
-        // Con rol fijo no se eligen sede ni clínica: no hace falta pedirlas
         const [lista, todas, afiliadas] = await Promise.all([
           servicio.listar({ signal: control.signal }),
-          rolFijo ? [] : sedesServicio.listar({ signal: control.signal }),
-          rolFijo ? [] : clinicasServicio.listar({ signal: control.signal }),
+          eligeAsignacion ? sedesServicio.listar({ signal: control.signal }) : [],
+          eligeAsignacion ? clinicasServicio.listar({ signal: control.signal }) : [],
         ]);
         setSedes(todas.filter((sede) => sede.activa));
         setClinicas(afiliadas.filter((clinica) => clinica.activa));
@@ -144,7 +160,7 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
     }
     void cargar();
     return () => control.abort();
-  }, [intentoCarga, servicio, rolFijo]);
+  }, [intentoCarga, servicio, eligeAsignacion]);
 
   const miCodigo = administrador ? codigoDe(administrador.identificador) : "";
   const filtrados = useMemo(() => {
@@ -152,7 +168,7 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
     if (!personal || !texto) return personal ?? [];
     return personal.filter((miembro) =>
       normalizarBusqueda(
-        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni} ${miembro.sede?.nombre ?? ""} ${miembro.clinica?.nombre ?? ""}`,
+        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni ?? ""} ${miembro.sede?.nombre ?? ""} ${miembro.clinica?.nombre ?? ""}`,
       ).includes(texto),
     );
   }, [personal, busqueda]);
@@ -229,9 +245,11 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
               placeholder={buscador}
             />
           </label>
-          <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
-            {agregar}
-          </Boton>
+          {agregar && !soloLectura && (
+            <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
+              {agregar}
+            </Boton>
+          )}
         </div>
       </header>
 
@@ -246,23 +264,23 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
         />
         {grupos.length > 1 &&
           grupos.map((grupo, i) => (
-          <TarjetaIndicador
-            key={grupo.rol}
-            titulo={grupo.corto}
-            Icono={grupo.Icono}
-            valor={personal.filter((miembro) => miembro.rol === grupo.rol).length}
-            vacio=""
-            retraso={120 + i * 60}
-          />
-        ))}
+            <TarjetaIndicador
+              key={grupo.cargo}
+              titulo={grupo.corto}
+              Icono={grupo.Icono}
+              valor={personal.filter((miembro) => miembro.cargo === grupo.cargo).length}
+              vacio=""
+              retraso={120 + i * 60}
+            />
+          ))}
       </div>
 
       <div className={estilos.grupos}>
         {grupos.map((grupo, i) => {
-          const miembros = filtrados.filter((miembro) => miembro.rol === grupo.rol);
+          const miembros = filtrados.filter((miembro) => miembro.cargo === grupo.cargo);
           return (
             <GrupoPersonal
-              key={grupo.rol}
+              key={grupo.cargo}
               titulo={grupo.titulo}
               Icono={grupo.Icono}
               cantidad={miembros.length}
@@ -274,7 +292,8 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
                   key={miembro.identificador}
                   miembro={miembro}
                   esUsted={codigoDe(miembro.identificador) === miCodigo}
-                  conClinica={!rolFijo}
+                  conClinica={!cargoFijo}
+                  soloLectura={soloLectura}
                   reenviando={procesando === codigoDe(miembro.identificador)}
                   esperaSegundos={esperas[miembro.identificador] ?? 0}
                   onEditar={() => setVentana({ tipo: "edicion", miembro })}
@@ -294,7 +313,7 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
           sedes={sedes}
           clinicas={clinicas}
           servicio={servicio}
-          rolFijo={rolFijo}
+          cargoFijo={cargoFijo}
           onCerrar={() => setVentana(null)}
           onActualizado={(miembro) => setPersonal((lista) => conMiembro(lista ?? [], miembro))}
           onGuardado={(miembro) => {

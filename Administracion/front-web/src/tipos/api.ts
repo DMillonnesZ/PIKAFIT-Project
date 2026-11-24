@@ -8,6 +8,7 @@ export type CodigoErrorApi =
   | "NO_AUTENTICADO"
   | "SESION_INVALIDA"
   | "CUENTA_INACTIVA"
+  | "CLINICA_INACTIVA"
   | "SIN_PERMISO"
   | "NO_ENCONTRADO"
   | "METODO_NO_PERMITIDO"

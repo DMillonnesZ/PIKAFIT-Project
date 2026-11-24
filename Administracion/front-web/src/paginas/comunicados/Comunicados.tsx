@@ -40,7 +40,7 @@ type Ventana =
   | { tipo: "eliminar"; comunicado: Comunicado };
 
 const ESPERA_BUSQUEDA_MS = 300;
-const MOTIVO_GENERAL = "Es de la administración general";
+const MOTIVO_GENERAL = "Es de la gerencia general";
 
 /**
  * Comunicados para los socios: tarjetas, filtros y la lista paginada, con consejos y la última actividad al lado.

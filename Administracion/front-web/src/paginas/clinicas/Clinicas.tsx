@@ -48,8 +48,8 @@ function conClinica(lista: Clinica[], clinica: Clinica): Clinica[] {
 
 /**
  * Clínicas afiliadas (HU-010): lista a la izquierda y el detalle a la derecha (en pantallas angostas, el detalle se
- * abre como panel). La administración general registra, edita, desactiva y elimina; un administrador de sede
- * solo consulta. El back valida cada regla.
+ * abre como panel). La gerencia general las afilia, edita su afiliación, las desactiva y elimina; un jefe de sede
+ * solo consulta. El contacto, el horario y la guía los mantiene cada clínica. El back valida cada regla.
  */
 export function Clinicas() {
   const { administrador } = useSesion();
@@ -171,7 +171,7 @@ export function Clinicas() {
           <h1 className={estilos.titulo}>Clínicas</h1>
           <p className={estilos.subtitulo}>
             {general
-              ? "Registra las clínicas afiliadas, su ubicación, su horario de atención y la guía del chequeo general."
+              ? "Afilia clínicas y asígnales su jefe en Personal; cada clínica mantiene su horario, contacto y guía."
               : "Las clínicas afiliadas al gimnasio, su horario y la guía del chequeo general."}
           </p>
         </div>
@@ -237,7 +237,7 @@ export function Clinicas() {
           <p>
             {general
               ? "Registra la primera: los socios verán su ubicación, su horario y la guía del chequeo general."
-              : "Cuando la administración general registre una, aparecerá aquí."}
+              : "Cuando la gerencia general registre una, aparecerá aquí."}
           </p>
           {general && (
             <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
@@ -298,6 +298,7 @@ export function Clinicas() {
             <strong>{ventana.clinica.nombre}</strong> dejará de mostrarse a los socios.
           </p>
           <ul>
+            <li>Su jefe y sus recepcionistas no podrán entrar al panel; se cierran sus sesiones abiertas.</li>
             <li>Su historial se conserva y puedes volver a activarla cuando quieras.</li>
           </ul>
         </Confirmacion>

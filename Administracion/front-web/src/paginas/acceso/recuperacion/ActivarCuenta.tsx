@@ -114,7 +114,7 @@ export function ActivarCuenta() {
       <div className={estilos.ayuda}>
         <IconoInfo />
         <p>
-          ¿No te llegó o ya venció? Revisa tu carpeta de spam o pide un código nuevo al administrador del gimnasio.
+          ¿No te llegó o ya venció? Revisa tu carpeta de spam o pide un código nuevo a quien registró tu cuenta.
           También puedes usar{" "}
           <Link className={estilos.enlace} to={RUTAS.recuperar}>
             ¿Olvidaste tu contraseña?

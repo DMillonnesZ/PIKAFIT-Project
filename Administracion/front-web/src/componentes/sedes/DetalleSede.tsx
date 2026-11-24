@@ -105,7 +105,7 @@ export function DetalleSede({ sede, esTuya, puedeGestionar, onEditar, onCerrar }
 
         <section className={estilos.bloque}>
           <div className={estilos.cabeceraBloque}>
-            <h3>Administradores asignados</h3>
+            <h3>Personal asignado</h3>
             <span className={estilos.contador}>{sede.administradores.length}</span>
           </div>
           {sede.administradores.length ? (
@@ -121,7 +121,7 @@ export function DetalleSede({ sede, esTuya, puedeGestionar, onEditar, onCerrar }
             </ul>
           ) : (
             <p className={estilos.vacio}>
-              {puedeGestionar ? "Asígnale administradores desde Personal." : "Sin administradores asignados."}
+              {puedeGestionar ? "Asígnale un jefe de sede desde Personal." : "Sin personal asignado."}
             </p>
           )}
         </section>

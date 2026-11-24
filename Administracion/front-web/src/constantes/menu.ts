@@ -28,7 +28,7 @@ export interface OpcionMenu {
   roles: readonly Rol[];
   /** true: solo se marca activa en su ruta exacta (Inicio no se marca dentro de /panel/configuracion). */
   exacta?: boolean;
-  /** true: solo la administración general (sede principal); un administrador de sede no la ve (HU-006). */
+  /** true: solo la gerencia general (sede principal); un jefe de sede no la ve (HU-006). */
   soloGeneral?: boolean;
 }
 
@@ -58,19 +58,20 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: "Gestión",
     opciones: [
-      // El administrador de sede ve y registra solo los socios de su sede
+      // El jefe de sede ve y registra solo los socios de su sede
       { etiqueta: "Socios", ruta: RUTAS.socios, Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
-      // El administrador de sede consulta el catálogo sin editarlo
+      // El jefe de sede consulta el catálogo sin editarlo
       { etiqueta: "Planes", ruta: RUTAS.planes, Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
-      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO, soloGeneral: true }, // HU-005, HU-007
+      // La gerencia general gestiona a la gerencia y a los jefes; un jefe de sede los consulta (HU-005, HU-007)
+      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO },
     ],
   },
   {
     titulo: "Instalaciones",
     opciones: [
-      // El administrador de sede la ve solo con su sede y sin poder editarla
+      // El jefe de sede la ve solo con su sede y sin poder editarla
       { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
-      // El administrador de sede la consulta sin editar (la guía le sirve para orientar al socio)
+      // El jefe de sede la consulta sin editar (la guía le sirve para orientar al socio)
       { etiqueta: "Clínicas", ruta: RUTAS.clinicas, Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
       // Cada sede registra y ve solo sus máquinas; la administración general, las de todas
       { etiqueta: "Máquinas", ruta: RUTAS.maquinas, Icono: IconoPesa, roles: GIMNASIO }, // HU-015

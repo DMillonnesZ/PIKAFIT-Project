@@ -25,10 +25,10 @@ export const RUTAS = {
   maquinas: "/panel/maquinas",
   comunicados: "/panel/comunicados",
   reportes: "/panel/reportes",
-  // Zona de la clínica (su administrador y su recepción)
+  // Zona de la clínica (su jefe y su recepción)
   clinica: "/clinica",
   recepcion: "/clinica/recepcionista",
-  // Solo el administrador de la clínica
+  // Solo el jefe de la clínica
   sociosAtendidos: "/clinica/historial",
   recepcionistas: "/clinica/personal",
   miClinica: "/clinica/configuracion",

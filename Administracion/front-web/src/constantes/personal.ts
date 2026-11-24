@@ -1,10 +1,15 @@
 import type { ComponentType } from "react";
-import { IconoClinicas, IconoEscudo, IconoMaletin, type PropsIcono } from "@/componentes/ui/Iconos";
-import type { Rol } from "@/tipos/autenticacion";
-import type { EstadoPersonal } from "@/tipos/personal";
+import {
+  IconoClinicas,
+  IconoEscudo,
+  IconoMaletin,
+  IconoSedes,
+  type PropsIcono,
+} from "@/componentes/ui/Iconos";
+import type { Cargo, EstadoPersonal } from "@/tipos/personal";
 
 export interface GrupoPersonal {
-  rol: Rol;
+  cargo: Cargo;
   titulo: string;
   /** Nombre corto para las tarjetas de arriba. */
   corto: string;
@@ -12,44 +17,54 @@ export interface GrupoPersonal {
   vacio: string;
 }
 
-/** Un grupo por rol, en el orden de la pantalla. */
-export const GRUPOS_PERSONAL: readonly GrupoPersonal[] = [
-  {
-    rol: "administrador_gimnasio",
-    titulo: "Administradores del gimnasio",
-    corto: "Administradores",
-    Icono: IconoEscudo,
-    vacio: "Aún no hay administradores del gimnasio.",
-  },
-  {
-    rol: "recepcionista_clinica",
-    titulo: "Recepcionistas de clínica",
-    corto: "Recepcionistas",
-    Icono: IconoMaletin,
-    vacio: "Aún no hay recepcionistas de clínica.",
-  },
-  {
-    rol: "administrador_clinica",
-    titulo: "Administradores de clínica",
-    corto: "Admin. de clínica",
-    Icono: IconoClinicas,
-    vacio: "Aún no hay administradores de clínica.",
-  },
-];
-
-export const TEXTO_ESTADO: Record<EstadoPersonal, string> = {
-  activo: "Activo",
-  inactivo: "Inactivo",
-  pendiente: "Pendiente de activación",
+const GERENCIA: GrupoPersonal = {
+  cargo: "gerente_general",
+  titulo: "Gerencia general",
+  corto: "Gerencia",
+  Icono: IconoEscudo,
+  vacio: "Aún no hay cuentas de la gerencia general.",
+};
+const JEFES_SEDE: GrupoPersonal = {
+  cargo: "jefe_sede",
+  titulo: "Jefes de sede",
+  corto: "Jefes de sede",
+  Icono: IconoSedes,
+  vacio: "Aún no hay jefes de sede.",
+};
+const JEFES_CLINICA: GrupoPersonal = {
+  cargo: "jefe_clinica",
+  titulo: "Jefes de clínica",
+  corto: "Jefes de clínica",
+  Icono: IconoClinicas,
+  vacio: "Aún no hay jefes de clínica.",
 };
 
-/** Pantalla de Recepcionistas del administrador de la clínica: un solo grupo. */
+/** Personal que gestiona la gerencia general, un grupo por cargo en el orden de la pantalla. */
+export const GRUPOS_PERSONAL: readonly GrupoPersonal[] = [GERENCIA, JEFES_SEDE, JEFES_CLINICA];
+
+/** Lo que consulta un jefe de sede: los demás jefes (sin la gerencia). */
+export const GRUPOS_JEFES: readonly GrupoPersonal[] = [JEFES_SEDE, JEFES_CLINICA];
+
+/** Pantalla de Recepcionistas del jefe de la clínica: un solo grupo. */
 export const GRUPOS_RECEPCION: readonly GrupoPersonal[] = [
   {
-    rol: "recepcionista_clinica",
+    cargo: "recepcionista",
     titulo: "Recepcionistas de tu clínica",
     corto: "Recepcionistas",
     Icono: IconoMaletin,
     vacio: "Aún no hay recepcionistas. Agrégalos para que generen el QR de atención.",
   },
 ];
+
+/** Qué hace cada cargo que registra la gerencia general (se muestra al elegirlo). */
+export const DESCRIPCION_CARGO: Partial<Record<Cargo, string>> = {
+  gerente_general: "Ve y gestiona todas las sedes.",
+  jefe_sede: "Gestiona solo la sede que le asignes.",
+  jefe_clinica: "Administra su clínica y registra a sus recepcionistas.",
+};
+
+export const TEXTO_ESTADO: Record<EstadoPersonal, string> = {
+  activo: "Activo",
+  inactivo: "Inactivo",
+  pendiente: "Pendiente de activación",
+};
