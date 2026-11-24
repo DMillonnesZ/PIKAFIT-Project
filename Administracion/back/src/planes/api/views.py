@@ -47,10 +47,11 @@ def _contexto(request, planes) -> dict[str, Any]:
 
 
 def _detalle(request, plan, estado=status.HTTP_200_OK):
-    """El plan con sus números y sus últimas suscripciones: lo devuelven el detalle y cada cambio."""
+    """El plan con sus números, sus últimas suscripciones y algunos socios: lo devuelven el detalle y cada cambio."""
     contexto = _contexto(request, [plan])
     contexto["estadisticas"] = estadisticas.del_plan(plan, _sede(request))
     contexto["ultimas"] = estadisticas.ultimas(plan, _sede(request))
+    contexto["muestra"] = services.socios_del_plan(plan, _sede(request))
     return Response(DetallePlanSerializer(plan, context=contexto).data, status=estado)
 
 

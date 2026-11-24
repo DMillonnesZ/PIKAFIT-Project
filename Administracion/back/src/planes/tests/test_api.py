@@ -18,7 +18,7 @@ URL_PLANES = "/api/v1/planes"
 CLAVES_PLAN = {
     "identificador", "nombre", "descripcion", "duracion", "unidad_duracion", "duracion_texto", "periodo_texto", "tipo",
     "tipo_texto", "precio", "precio_texto", "beneficios", "foto_url", "icono_url", "tema", "insignia", "nota", "activo", "socios", "fecha_creacion",
-    "estadisticas", "ultimas_suscripciones",
+    "estadisticas", "ultimas_suscripciones", "socios_muestra",
 }
 PLAN = {"nombre": "  Plan   Mensual ", "descripcion": "Acceso libre", "duracion": 1, "precio": "120",
         "beneficios": [" Acceso   ilimitado ", "Clases grupales"]}
@@ -66,7 +66,7 @@ class AltaPlanTests(PruebaPlanesApi):
         self.assertEqual((plan["periodo_texto"], plan["tipo"], plan["tipo_texto"]), ("mes", "mensual", "Mensual"))
         self.assertEqual(plan["beneficios"], ["Acceso ilimitado", "Clases grupales"])
         self.assertTrue(plan["activo"])
-        self.assertEqual(plan["socios"], 0)
+        self.assertEqual((plan["socios"], plan["socios_muestra"]), (0, []))
         self.assertEqual(RegistroBitacora.objects.filter(tipo=TipoEvento.ALTA_PLAN).count(), 1)
 
     def test_rechaza_un_nombre_repetido(self):

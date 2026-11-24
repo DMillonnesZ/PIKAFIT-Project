@@ -214,17 +214,29 @@ class SuscripcionSerializer(serializers.Serializer):
     estado_texto = serializers.CharField(read_only=True)
 
 
+class SocioDelPlanSerializer(serializers.Serializer):
+    identificador = serializers.CharField(read_only=True)
+    nombre = serializers.CharField(read_only=True)
+
+
 class DetallePlanSerializer(PlanSerializer):
-    """Detalle: además, los números del plan y sus últimas suscripciones (llegan en el contexto)."""
+    """
+    Detalle: además, los números del plan, sus últimas suscripciones y una muestra de sus socios (los avatares; el
+    total es socios). Todo llega en el contexto.
+    """
 
     estadisticas = serializers.SerializerMethodField()
     ultimas_suscripciones = serializers.SerializerMethodField()
+    socios_muestra = serializers.SerializerMethodField()
 
     def get_estadisticas(self, obj):
         return self.context["estadisticas"]
 
     def get_ultimas_suscripciones(self, obj):
         return SuscripcionSerializer(self.context["ultimas"], many=True).data
+
+    def get_socios_muestra(self, obj):
+        return SocioDelPlanSerializer(self.context["muestra"], many=True).data
 
 
 class EventoHistorialSerializer(serializers.Serializer):

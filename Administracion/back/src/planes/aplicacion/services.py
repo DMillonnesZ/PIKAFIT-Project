@@ -27,6 +27,7 @@ from planes.api.serializers import validar_duracion
 
 registro = logging.getLogger("planes")
 
+MUESTRA_SOCIOS = 12  # socios con nombre en el detalle; el resto se cuenta
 CAMPOS_DATOS = ("nombre", "descripcion", "duracion", "unidad_duracion", "precio", "beneficios", "tema", "insignia",
                 "nota")
 NOMBRES_CAMPOS = {"nombre": "nombre", "descripcion": "descripción", "duracion": "duración",
@@ -108,6 +109,20 @@ def socios_por_plan(planes, sede_id=None) -> dict[Any, int]:
     for plan_id in socios.values_list("plan_id", flat=True):
         conteo[plan_id] = conteo.get(plan_id, 0) + 1
     return conteo
+
+
+def socios_del_plan(plan, sede_id=None, limite=MUESTRA_SOCIOS) -> list[dict[str, str]]:
+    """
+    Los socios activos con este plan vigente o por iniciar, los que empezaron más recientemente primero (para los
+    avatares del detalle). Solo una muestra: el total ya llega en socios_por_plan.
+    """
+    from socios.persistencia.models import Socio  # import tardío: socios usa planes
+
+    socios = Socio.objects.filter(plan_id=plan.pk, activo=True, fecha_fin__gte=timezone.localdate())
+    if sede_id is not None:
+        socios = socios.filter(sede_id=sede_id)
+    return [{"identificador": socio.identificador, "nombre": socio.nombre_completo}
+            for socio in socios.order_by("-fecha_inicio", "apellidos")[:limite]]
 
 
 def historial(identificador) -> list[dict[str, Any]]:
