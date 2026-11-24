@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { GrupoAvatares } from "@/componentes/ui/GrupoAvatares";
 import { Paginacion } from "@/componentes/ui/Paginacion";
 import {
   IconoCalendarioCheck,
@@ -249,9 +250,17 @@ function Resumen({ plan, onVerTodas }: { plan: DetallePlan; onVerTodas: () => vo
               <dt>Socios nuevos</dt>
               <dd>{plan.activo ? "Se ofrece" : "No se ofrece"}</dd>
             </div>
-            <div>
+            <div className={estilos.conAvatares}>
               <dt>Socios con este plan</dt>
-              <dd>{plan.socios}</dd>
+              <dd className={estilos.socios}>
+                <GrupoAvatares
+                  personas={plan.socios_muestra.map((socio) => ({ clave: socio.identificador, nombre: socio.nombre }))}
+                  total={plan.socios}
+                  etiqueta="Socios con este plan"
+                  vacio=""
+                />
+                <span>{plan.socios}</span>
+              </dd>
             </div>
           </dl>
           <Link className={estilos.botonBloque} to={rutaSocios(plan)}>

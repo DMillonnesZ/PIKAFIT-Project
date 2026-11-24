@@ -59,8 +59,48 @@
 /* Inicio del administrador de la clínica: el periodo arriba a la derecha; mientras carga otro, se atenúa */
 .barraPeriodo {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--espacio-3);
+}
+
+/* Inicio del jefe de la clínica: su equipo a la izquierda y el periodo a la derecha */
+.conEquipo {
+  justify-content: space-between;
+}
+
+.equipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+}
+
+.equipoTitulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.equipoTexto {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.equipoEnlace {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.equipoEnlace:hover {
+  text-decoration: underline;
 }
 
 .actualizando {

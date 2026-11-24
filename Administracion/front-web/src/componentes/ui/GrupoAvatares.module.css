@@ -1,0 +1,182 @@
+/* Círculos superpuestos: cada uno tapa un poco al anterior, con un borde del color del fondo */
+.grupo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.circulo {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--color-superficie);
+  border-radius: 50%;
+  background: var(--color-superficie);
+}
+
+.circulo + .circulo {
+  margin-left: -10px;
+}
+
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: #0a0a0a;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.chico {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+/* Paleta fija: el mismo nombre siempre cae en el mismo color */
+.tono0 {
+  background: #fcd34d;
+}
+
+.tono1 {
+  background: var(--color-grafica-azul);
+}
+
+.tono2 {
+  background: var(--color-grafica-morado);
+}
+
+.tono3 {
+  background: #6ee7b7;
+}
+
+.tono4 {
+  background: #f9a8d4;
+}
+
+.tono5 {
+  background: #fdba74;
+}
+
+.punto {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-superficie);
+  border-radius: 50%;
+  background: var(--color-exito);
+}
+
+.mas {
+  padding: 0;
+  background: var(--color-superficie-hover);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.mas:hover,
+.mas:focus-visible,
+.abierto {
+  outline: none;
+  background: var(--color-primario);
+  color: #0a0a0a;
+}
+
+.vacio {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Lista del resto (en el body, sobre todo) */
+.lista {
+  position: fixed;
+  z-index: var(--capa-aviso);
+  display: grid;
+  gap: var(--espacio-1);
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--espacio-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  animation: abrir var(--duracion-rapida) var(--curva-salida) both;
+}
+
+.lista ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2);
+  border-radius: var(--radio-sm);
+}
+
+.lista li:hover {
+  background: var(--color-superficie-hover);
+}
+
+.titulo {
+  padding: var(--espacio-1) var(--espacio-2) 0;
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.textos {
+  display: grid;
+  min-width: 0;
+}
+
+.nombre {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detalle {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.pie {
+  padding: var(--espacio-1) var(--espacio-2);
+  border-top: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lista {
+    animation: none;
+  }
+}

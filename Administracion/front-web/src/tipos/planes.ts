@@ -76,10 +76,12 @@ export interface EstadisticasPlan {
   };
 }
 
-/** Detalle (y respuesta de cada cambio): con sus números y sus últimas suscripciones. */
+/** Detalle (y respuesta de cada cambio): con sus números, sus últimas suscripciones y algunos de sus socios. */
 export interface DetallePlan extends Plan {
   estadisticas: EstadisticasPlan;
   ultimas_suscripciones: Suscripcion[];
+  /** Hasta 12 socios con el plan vigente, los más recientes primero (el total es socios). */
+  socios_muestra: { identificador: string; nombre: string }[];
 }
 
 export interface PaginaSuscripciones {

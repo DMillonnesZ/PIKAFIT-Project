@@ -304,6 +304,17 @@
   text-align: right;
 }
 
+/* Socios con este plan: los avatares junto al total */
+.condiciones .conAvatares {
+  align-items: center;
+}
+
+.socios {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
 .condiciones .precio {
   font-size: var(--texto-lg);
   font-weight: 800;

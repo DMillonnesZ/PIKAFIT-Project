@@ -14,10 +14,12 @@ import { TablaAsistencias } from "@/componentes/reportes/TablaAsistencias";
 import { TablaReporte } from "@/componentes/reportes/TablaReporte";
 import { Alerta } from "@/componentes/ui/Alerta";
 import {
+  IconoArchivoPdf,
   IconoBillete,
   IconoCalendarioCheck,
   IconoCheck,
   IconoDescargar,
+  IconoHojaCalculo,
   IconoMaletin,
   IconoPersonal,
   IconoPesa,
@@ -277,18 +279,22 @@ export function Reportes() {
           {SOLO_EMPRESA.includes(pestana) && <span> · Toda la empresa</span>}
         </p>
         <div className={estilos.descargas}>
-          {opciones.formatos.map((formato) => (
-            <button
-              key={formato.valor}
-              type="button"
-              className={estilos.descargar}
-              disabled={descargando !== null || !datos}
-              onClick={() => void descargar(formato.valor)}
-            >
-              <IconoDescargar tamano={16} />
-              {descargando === formato.valor ? "Generando…" : formato.texto}
-            </button>
-          ))}
+          {opciones.formatos.map((formato) => {
+            const IconoFormato = formato.valor === "pdf" ? IconoArchivoPdf : IconoHojaCalculo;
+            return (
+              <button
+                key={formato.valor}
+                type="button"
+                className={`${estilos.descargar} ${estilos[formato.valor]}`}
+                disabled={descargando !== null || !datos}
+                onClick={() => void descargar(formato.valor)}
+                title={`Descargar en ${formato.texto}`}
+              >
+                {descargando === formato.valor ? <IconoDescargar tamano={16} /> : <IconoFormato tamano={17} />}
+                {descargando === formato.valor ? "Generando…" : formato.texto}
+              </button>
+            );
+          })}
         </div>
       </div>
 

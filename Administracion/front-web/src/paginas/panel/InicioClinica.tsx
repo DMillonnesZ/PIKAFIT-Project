@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Bloque, EnlaceBloque } from "@/componentes/inicio/Bloque";
 import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
 import { GraficaDona } from "@/componentes/inicio/GraficaDona";
@@ -6,14 +7,18 @@ import { GraficaLineas } from "@/componentes/inicio/GraficaLineas";
 import { SelectorPeriodo, type OpcionPeriodo } from "@/componentes/inicio/SelectorPeriodo";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { TablaAtenciones } from "@/componentes/recepcion/TablaAtenciones";
+import { GrupoAvatares } from "@/componentes/ui/GrupoAvatares";
 import { IconoCalendarioCheck, IconoCheck, IconoPase, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { TEXTO_ESTADO } from "@/constantes/personal";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { RUTAS } from "@/rutas/rutas";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { recepcionServicio } from "@/servicios/recepcionServicio";
+import { recepcionistasServicio } from "@/servicios/recepcionistasServicio";
 import type { DiasPanel, PanelClinica } from "@/tipos/panelClinica";
+import type { MiembroPersonal } from "@/tipos/personal";
 import estilos from "./Inicio.module.css";
 
 const PERIODOS: readonly OpcionPeriodo<DiasPanel>[] = [
@@ -32,14 +37,25 @@ const COLORES = [
 ];
 
 /**
- * Inicio del administrador de la clínica: pendientes y atendidas de hoy, y del periodo elegido las atenciones, los
- * socios distintos, las atenciones por día, por hora y por recepcionista, y los últimos socios atendidos.
+ * Inicio del jefe de la clínica: su equipo de recepcionistas, pendientes y atendidas de hoy, y del periodo elegido
+ * las atenciones, los socios distintos, las atenciones por día, por hora y por recepcionista, y los últimos atendidos.
  */
 export function InicioClinica() {
   const [dias, setDias] = useState<DiasPanel>(7);
   const [panel, setPanel] = useState<PanelClinica | null>(null);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
+  // Su equipo: si no carga, el Inicio sigue sin esa parte
+  const [equipo, setEquipo] = useState<MiembroPersonal[] | null>(null);
+
+  useEffect(() => {
+    const control = new AbortController();
+    recepcionistasServicio
+      .listar({ signal: control.signal })
+      .then(setEquipo)
+      .catch(() => undefined);
+    return () => control.abort();
+  }, []);
 
   useEffect(() => {
     const control = new AbortController();
@@ -75,7 +91,8 @@ export function InicioClinica() {
 
   return (
     <div className={`${estilos.cuadricula} ${cargando ? estilos.actualizando : ""}`}>
-      <div className={estilos.barraPeriodo}>
+      <div className={`${estilos.barraPeriodo} ${equipo ? estilos.conEquipo : ""}`}>
+        {equipo && <Equipo equipo={equipo} />}
         <SelectorPeriodo opciones={PERIODOS} valor={dias} deshabilitado={cargando} onCambiar={setDias} />
       </div>
 
@@ -152,6 +169,34 @@ export function InicioClinica() {
       >
         <TablaAtenciones filas={panel.ultimas} vacio="Aún no hay atenciones registradas en tu clínica." />
       </Bloque>
+    </div>
+  );
+}
+
+/** Sus recepcionistas en avatares, con un acceso a gestionarlos. */
+function Equipo({ equipo }: { equipo: MiembroPersonal[] }) {
+  const activos = equipo.filter((miembro) => miembro.estado === "activo").length;
+  return (
+    <div className={estilos.equipo}>
+      <span className={estilos.equipoTitulo}>Tu equipo</span>
+      <GrupoAvatares
+        personas={equipo.map((miembro) => ({
+          clave: miembro.identificador,
+          nombre: `${miembro.nombres} ${miembro.apellidos}`,
+          detalle: TEXTO_ESTADO[miembro.estado],
+          activa: miembro.estado === "activo",
+        }))}
+        etiqueta="Recepcionistas de tu clínica"
+        vacio=""
+      />
+      <span className={estilos.equipoTexto}>
+        {equipo.length === 0
+          ? "Aún no registras recepcionistas."
+          : `${equipo.length} ${equipo.length === 1 ? "recepcionista" : "recepcionistas"} · ${activos} ${activos === 1 ? "activo" : "activos"}`}
+      </span>
+      <Link className={estilos.equipoEnlace} to={RUTAS.recepcionistas}>
+        {equipo.length === 0 ? "Agregar" : "Gestionar"}
+      </Link>
     </div>
   );
 }

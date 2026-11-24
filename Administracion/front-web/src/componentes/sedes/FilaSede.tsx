@@ -1,3 +1,4 @@
+import { GrupoAvatares } from "@/componentes/ui/GrupoAvatares";
 import { IconoSedes } from "@/componentes/ui/Iconos";
 import { MenuAcciones, type AccionMenu } from "@/componentes/ui/MenuAcciones";
 import type { Sede } from "@/tipos/sedes";
@@ -25,7 +26,7 @@ function bloqueo(sede: Sede): string | undefined {
   return undefined;
 }
 
-/** Una sede en la tabla: foto, nombre y marcas, dirección, teléfono, horario, estado y acciones. */
+/** Una sede en la tabla: foto, nombre y marcas, dirección, teléfono, horario, personal, estado y acciones. */
 export function FilaSede({ sede, esTuya, puedeGestionar, onVer, onEditar, onPrincipal, onCambiarEstado, onEliminar }: Props) {
   const motivo = bloqueo(sede);
   const acciones: AccionMenu[] = [
@@ -81,6 +82,19 @@ export function FilaSede({ sede, esTuya, puedeGestionar, onVer, onEditar, onPrin
       <td className={estilos.dato}>
         <span className={estilos.etiquetaMovil}>Horario</span>
         <span className={estilos.principalTexto}>{horarioDe(sede)}</span>
+      </td>
+      <td className={`${estilos.dato} ${estilos.personal}`}>
+        <span className={estilos.etiquetaMovil}>Personal</span>
+        <GrupoAvatares
+          personas={sede.administradores.map((persona) => ({
+            clave: persona.identificador,
+            nombre: persona.nombre,
+            detalle: sede.principal ? "Gerencia general" : "Jefe de sede",
+          }))}
+          maximo={3}
+          etiqueta={`Personal de ${sede.nombre}`}
+          vacio="Sin asignar"
+        />
       </td>
       <td>
         <span className={`${estilos.estado} ${sede.activa ? estilos.activa : estilos.apagada}`}>
