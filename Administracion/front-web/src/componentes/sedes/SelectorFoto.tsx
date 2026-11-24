@@ -14,7 +14,11 @@ interface Props {
   onError: (mensaje: string) => void;
   /** Título del campo: "Foto del local", "Foto de la máquina", "Imagen"… */
   titulo?: string;
+  /** Icono: solo PNG o WebP y la vista previa entera sobre cuadros (para ver la transparencia). */
+  modo?: "foto" | "icono";
 }
+
+const TIPOS_ICONO = ["image/png", "image/webp"];
 
 /**
  * Foto del local con vista previa. Solo revisa el tipo: el tamaño máximo lo valida el back con el parámetro
@@ -28,15 +32,18 @@ export function SelectorFoto({
   error,
   onError,
   titulo = "Foto del local",
+  modo = "foto",
 }: Props) {
+  const esIcono = modo === "icono";
+  const tipos = esIcono ? TIPOS_ICONO : TIPOS_FOTO;
   const entrada = useRef<HTMLInputElement>(null);
   const id = useId();
   const imagen = vistaNueva ?? actual;
 
   function elegir(archivo: File | undefined) {
     if (!archivo) return;
-    if (!TIPOS_FOTO.includes(archivo.type)) {
-      onError("La foto debe ser una imagen JPG, PNG o WebP.");
+    if (!tipos.includes(archivo.type)) {
+      onError(esIcono ? "El icono debe ser PNG o WebP (mejor con fondo transparente)." : "La foto debe ser una imagen JPG, PNG o WebP.");
       return;
     }
     // Vista previa en memoria (no necesita liberarse como una URL temporal)
@@ -62,19 +69,31 @@ export function SelectorFoto({
         }}
       >
         {imagen ? (
-          <img className={estilos.vista} src={imagen} alt={`Vista previa: ${titulo.toLowerCase()}`} />
+          <img
+            className={`${estilos.vista} ${esIcono ? estilos.vistaIcono : ""}`}
+            src={imagen}
+            alt={`Vista previa: ${titulo.toLowerCase()}`}
+          />
         ) : (
           <span className={estilos.marcador} aria-hidden="true">
             <IconoImagen tamano={30} />
           </span>
         )}
         <div className={estilos.textos}>
-          <p className={estilos.titulo}>{imagen ? (vistaNueva ? "Lista para guardar" : "Imagen guardada") : "Arrastra una foto o elígela"}</p>
-          <p className={estilos.detalle}>JPG, PNG o WebP.</p>
+          <p className={estilos.titulo}>
+            {imagen
+              ? vistaNueva
+                ? "Lista para guardar"
+                : "Imagen guardada"
+              : esIcono
+                ? "Arrastra un icono o elígelo"
+                : "Arrastra una foto o elígela"}
+          </p>
+          <p className={estilos.detalle}>{esIcono ? "PNG o WebP con fondo transparente." : "JPG, PNG o WebP."}</p>
           <div className={estilos.acciones}>
             <button type="button" className={estilos.boton} onClick={() => entrada.current?.click()}>
               <IconoSubir tamano={16} />
-              {imagen ? "Cambiar" : "Elegir foto"}
+              {imagen ? "Cambiar" : esIcono ? "Elegir icono" : "Elegir foto"}
             </button>
             {imagen && (
               <button type="button" className={`${estilos.boton} ${estilos.quitar}`} onClick={onQuitar}>
@@ -86,7 +105,7 @@ export function SelectorFoto({
         <input
           ref={entrada}
           type="file"
-          accept={TIPOS_FOTO.join(",")}
+          accept={tipos.join(",")}
           className="solo-lectores"
           aria-labelledby={`${id}-etiqueta`}
           tabIndex={-1}

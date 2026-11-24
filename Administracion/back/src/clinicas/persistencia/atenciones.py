@@ -9,6 +9,7 @@ vencidas (índice TTL parcial de la app); las atendidas quedan de historial.
 import hashlib
 from datetime import datetime
 
+from django.conf import settings
 from django.db import connection
 from django.utils import timezone
 
@@ -43,8 +44,7 @@ def poner_qr(clinica_id, codigo, token: str, expira: datetime, cuenta) -> bool:
     return resultado.matched_count == 1
 
 
-def atendidas(clinica_id, desde: datetime | None, hasta: datetime | None, socios_ids=None, saltar=0, limite=20):
-    """(filas, total) de las atendidas de la clínica en el rango, la más reciente primero."""
+def _filtro_atendidas(clinica_id, desde: datetime | None, hasta: datetime | None, socios_ids=None) -> dict:
     filtro: dict = {"clinica_id": clinica_id, "estado": ATENDIDA}
     rango = {}
     if desde is not None:
@@ -55,6 +55,12 @@ def atendidas(clinica_id, desde: datetime | None, hasta: datetime | None, socios
         filtro["atendida_en"] = rango
     if socios_ids is not None:
         filtro["socio_id"] = {"$in": list(socios_ids)}
+    return filtro
+
+
+def atendidas(clinica_id, desde: datetime | None, hasta: datetime | None, socios_ids=None, saltar=0, limite=20):
+    """(filas, total) de las atendidas de la clínica en el rango, la más reciente primero."""
+    filtro = _filtro_atendidas(clinica_id, desde, hasta, socios_ids)
     total = _coleccion().count_documents(filtro)
     filas = list(_coleccion().find(filtro).sort("atendida_en", -1).skip(saltar).limit(limite))
     return filas, total
@@ -67,3 +73,55 @@ def contar(clinica_id, estado, desde: datetime | None = None) -> int:
     if desde is not None:
         filtro["atendida_en"] = {"$gte": desde}
     return _coleccion().count_documents(filtro)
+
+
+# Estadísticas del jefe de la clínica (atendidas en [desde, hasta), con la hora de Lima)
+def totales(clinica_id, desde: datetime, hasta: datetime) -> dict[str, int]:
+    """Atenciones y socios distintos atendidos en el rango."""
+    filtro = _filtro_atendidas(clinica_id, desde, hasta)
+    return {"atenciones": _coleccion().count_documents(filtro),
+            "socios": len(_coleccion().distinct("socio_id", filtro))}
+
+
+def _agrupar(clinica_id, desde: datetime, hasta: datetime, clave) -> dict:
+    filas = _coleccion().aggregate([
+        {"$match": _filtro_atendidas(clinica_id, desde, hasta)},
+        {"$group": {"_id": clave, "total": {"$sum": 1}}},
+    ])
+    return {fila["_id"]: fila["total"] for fila in filas}
+
+
+def por_dia(clinica_id, desde: datetime, hasta: datetime) -> dict[str, int]:
+    """{"2026-11-20": 3, ...}: solo los días con atenciones."""
+    return _agrupar(clinica_id, desde, hasta, {"$dateToString": {
+        "format": "%Y-%m-%d", "date": "$atendida_en", "timezone": settings.TIME_ZONE}})
+
+
+def por_hora(clinica_id, desde: datetime, hasta: datetime) -> dict[int, int]:
+    """{9: 4, 10: 7, ...}: solo las horas con atenciones."""
+    return _agrupar(clinica_id, desde, hasta, {"$hour": {"date": "$atendida_en", "timezone": settings.TIME_ZONE}})
+
+
+def por_recepcionista(clinica_id, desde: datetime, hasta: datetime) -> list[dict]:
+    """[{codigo, nombre, total}]: quién generó el QR de cada atención, de más a menos."""
+    filas = _coleccion().aggregate([
+        {"$match": _filtro_atendidas(clinica_id, desde, hasta)},
+        {"$sort": {"atendida_en": 1}},
+        {"$group": {"_id": "$qr.generado_por", "nombre": {"$last": "$qr.generado_por_nombre"},
+                    "total": {"$sum": 1}}},
+        {"$sort": {"total": -1, "nombre": 1}},
+    ])
+    return [{"codigo": fila["_id"], "nombre": fila["nombre"], "total": fila["total"]} for fila in filas]
+
+
+def por_socio(clinica_id, desde: datetime | None, hasta: datetime | None, socios_ids=None, saltar=0, limite=20):
+    """(filas, total) con {socio_id, visitas, ultima} por socio atendido, el más reciente primero."""
+    resultado = next(_coleccion().aggregate([
+        {"$match": _filtro_atendidas(clinica_id, desde, hasta, socios_ids)},
+        {"$group": {"_id": "$socio_id", "visitas": {"$sum": 1}, "ultima": {"$max": "$atendida_en"}}},
+        {"$sort": {"ultima": -1, "_id": 1}},
+        {"$facet": {"filas": [{"$skip": saltar}, {"$limit": limite}], "total": [{"$count": "total"}]}},
+    ]))
+    filas = [{"socio_id": fila["_id"], "visitas": fila["visitas"], "ultima": fila["ultima"]}
+             for fila in resultado["filas"]]
+    return filas, resultado["total"][0]["total"] if resultado["total"] else 0

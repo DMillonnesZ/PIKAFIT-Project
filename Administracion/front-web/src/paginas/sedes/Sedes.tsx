@@ -168,7 +168,7 @@ export function Sedes() {
           <p className={estilos.subtitulo}>
             {general
               ? "Gestiona los locales del gimnasio, su ubicación y su información de contacto."
-              : "La información de la sede donde trabajas. Los cambios los hace la administración general."}
+              : "La información de la sede donde trabajas. Los cambios los hace la gerencia general."}
           </p>
         </div>
         {general && (
@@ -234,8 +234,8 @@ export function Sedes() {
           <h2>{general ? "Aún no hay sedes" : "Aún no tienes una sede asignada"}</h2>
           <p>
             {general
-              ? "Registra el primer local del gimnasio: quedará como sede principal y sus administradores tendrán acceso total."
-              : "Pide a la administración general que te asigne una sede."}
+              ? "Registra el primer local del gimnasio: quedará como sede principal, la de la gerencia general."
+              : "Pide a la gerencia general que te asigne una sede."}
           </p>
           {general && (
             <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
@@ -332,8 +332,8 @@ export function Sedes() {
             <strong>{ventana.sede.nombre}</strong> pasará a ser la sede principal.
           </p>
           <ul>
-            <li>Sus administradores tendrán acceso total al panel desde su siguiente acción.</li>
-            <li>Los de la sede principal actual solo verán la información de su sede.</li>
+            <li>Quienes trabajan en ella pasan a la gerencia general (acceso total) desde su siguiente acción.</li>
+            <li>Los de la sede principal actual pasan a jefes de su sede y solo verán su información.</li>
           </ul>
         </Confirmacion>
       )}

@@ -23,6 +23,23 @@ export const ENDPOINTS = {
     codigoActivacion: (identificador: string) =>
       `/personal/${encodeURIComponent(identificador)}/codigo-activacion`,
   },
+  recepcion: {
+    miClinica: "/clinica",
+    resumen: "/clinica/resumen",
+    atenciones: "/clinica/atenciones",
+    pendientes: "/clinica/atenciones/pendientes",
+    atencion: (codigo: string) => `/clinica/atenciones/${encodeURIComponent(codigo)}`,
+    qr: (codigo: string) => `/clinica/atenciones/${encodeURIComponent(codigo)}/qr`,
+    panel: "/clinica/panel",
+    socios: "/clinica/socios",
+    socio: (identificador: string) => `/clinica/socios/${encodeURIComponent(identificador)}`,
+    recepcionistas: "/clinica/recepcionistas",
+    recepcionista: (identificador: string) => `/clinica/recepcionistas/${encodeURIComponent(identificador)}`,
+    estadoRecepcionista: (identificador: string) =>
+      `/clinica/recepcionistas/${encodeURIComponent(identificador)}/estado`,
+    codigoRecepcionista: (identificador: string) =>
+      `/clinica/recepcionistas/${encodeURIComponent(identificador)}/codigo-activacion`,
+  },
   clinicas: {
     lista: "/clinicas",
     clinica: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}`,
@@ -44,6 +61,7 @@ export const ENDPOINTS = {
     plan: (identificador: string) => `/planes/${encodeURIComponent(identificador)}`,
     estado: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/estado`,
     foto: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/foto`,
+    icono: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/icono`,
     suscripciones: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/suscripciones`,
     historial: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/historial`,
   },

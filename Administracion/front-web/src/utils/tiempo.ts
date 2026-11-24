@@ -121,3 +121,24 @@ export function horaDe(iso: string): string {
     timeZone: ZONA_LIMA,
   });
 }
+
+/** "2026-11-26" + 3 días → "2026-11-29" (fechas sin hora, sin zona). */
+export function sumarDias(fecha: string, dias: number): string {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  return new Date(Date.UTC(anio, mes - 1, dia + dias)).toISOString().slice(0, 10);
+}
+
+/**
+ * Último día de una membresía según la duración del plan, con la misma regla del back (socios/dominio/fechas.py):
+ * 23/11 con 1 mes → 22/12 (si el día no existe en el mes destino, el último del mes); con 1 día → 23/11.
+ */
+export function finDeMembresia(inicio: string, duracion: number, unidad: "dias" | "meses"): string {
+  if (unidad === "dias") return sumarDias(inicio, duracion - 1);
+  const [anio, mes, dia] = inicio.split("-").map(Number);
+  const indice = mes - 1 + duracion;
+  const anioFin = anio + Math.floor(indice / 12);
+  const mesFin = indice % 12;
+  const ultimoDia = new Date(Date.UTC(anioFin, mesFin + 1, 0)).getUTCDate();
+  const mismoDia = new Date(Date.UTC(anioFin, mesFin, Math.min(dia, ultimoDia))).toISOString().slice(0, 10);
+  return sumarDias(mismoDia, -1);
+}

@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGeneral
+from cuenta.api.permisos import EsGerenciaGeneral
 
 from parametros.aplicacion import services
 from parametros.api.serializers import (
@@ -21,10 +21,10 @@ class ParametrosView(APIView):
     """
     GET   /api/v1/parametros   Lista los parámetros con su valor vigente y su grupo.
     PATCH /api/v1/parametros   Guarda varios a la vez, todo o nada (el "Guardar" de una sección).
-    Solo la administración general del gimnasio.
+    Solo la gerencia general del gimnasio.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
         summary='Lista los parámetros con su valor vigente y su grupo.',
@@ -47,12 +47,12 @@ class ParametrosView(APIView):
 
 
 class ParametroView(APIView):
-    """PATCH /api/v1/parametros/<clave>   Cambia el valor de un parámetro dentro de su rango (solo administrador del gimnasio)."""
+    """PATCH /api/v1/parametros/<clave>   Cambia el valor de un parámetro dentro de su rango (solo la gerencia general)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
-        summary='Cambia el valor de un parámetro dentro de su rango (solo administrador del gimnasio).',
+        summary='Cambia el valor de un parámetro dentro de su rango (solo la gerencia general).',
         request=None,
         responses={200: ParametroSerializer},
     )

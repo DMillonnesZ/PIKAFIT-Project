@@ -2,11 +2,13 @@
 Reglas de las clínicas afiliadas (HU-010).
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
-- Las clínicas son de toda la empresa: todos los administradores del gimnasio las ven; solo la administración
-  general las registra y modifica.
+- Las clínicas son de toda la empresa: todo el personal del gimnasio las ve; solo la gerencia general las registra,
+  modifica su afiliación (nombre, RUC, ubicación, foto) y les asigna su jefe en Personal. El contacto, el horario y
+  la guía los registra la gerencia al afiliarla y luego los mantiene la propia clínica (mi_clinica).
 - El RUC no se repite entre clínicas vigentes.
-- Una clínica con personal asignado no se desactiva ni se elimina: primero se reasigna o elimina ese personal.
-- Eliminar solo quita de la lista una clínica registrada por error: el documento y su historial se conservan.
+- Desactivar una clínica deja a su personal sin acceso al panel hasta que se reactive (se cierran sus sesiones).
+- Eliminar solo quita de la lista una clínica registrada por error, sin personal: el documento y su historial se
+  conservan.
 """
 import logging
 from typing import Any
@@ -17,6 +19,7 @@ from bitacora.aplicacion import services as bitacora
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado
 from core.identificadores import extraer_codigo
+from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from sedes.persistencia import archivos
 from sedes.dominio import ubigeo
@@ -66,17 +69,26 @@ def _validar_ruc_unico(ruc, excluir=None):
         raise DatoDuplicado("ruc", "Ya hay una clínica registrada con este RUC.")
 
 
-def _personal_asignado(clinica) -> int:
-    return Administrador.objects.filter(clinica_id=clinica.pk, eliminado=False).count()
+def _personal(clinica):
+    return Administrador.objects.filter(clinica_id=clinica.pk, eliminado=False)
 
 
-def _rechazar_si_tiene_personal(clinica, accion):
-    asignados = _personal_asignado(clinica)
-    if asignados:
+def _rechazar_si_tiene_personal(clinica):
+    """Solo se elimina una clínica sin personal: con jefe, primero se lo elimina; con recepcionistas, se desactiva."""
+    if _personal(clinica).filter(rol=Rol.ADMINISTRADOR_CLINICA).exists():
+        raise OperacionNoPermitida("La clínica tiene un jefe de clínica. Elimínalo en Personal antes de eliminarla.")
+    if _personal(clinica).exists():
         raise OperacionNoPermitida(
-            f"La clínica tiene {asignados} cuenta(s) de personal asignada(s). Reasígnalas o elimínalas en Personal "
-            f"antes de {accion}la."
+            "La clínica ya registró a sus recepcionistas, así que no se puede eliminar. Desactívala si dejó de estar "
+            "afiliada."
         )
+
+
+def _cerrar_sesiones_del_personal(clinica):
+    """Al desactivar la clínica: su personal no puede seguir en el panel con las sesiones que ya tenía abiertas."""
+    for cuenta in _personal(clinica):
+        cuenta.version_sesion += 1  # invalida los tokens ya emitidos
+        cuenta.save(update_fields=["version_sesion"])
 
 
 def _registrar(tipo, cuenta, clinica, anterior, nuevo):
@@ -93,16 +105,21 @@ def obtener(identificador) -> Clinica:
     return _obtener(identificador)
 
 
-def personal_por_clinica(clinicas) -> dict[Any, list[dict[str, str]]]:
-    """Personal asignado a cada clínica (para la pestaña Personal del detalle), en una sola consulta."""
+def personal_por_clinica(clinicas) -> dict[Any, dict[str, Any]]:
+    """
+    Jefes de cada clínica y cuántos recepcionistas tiene (para la pestaña Personal del detalle), en una sola consulta.
+    De los recepcionistas solo va el número: los gestiona la propia clínica.
+    """
     claves = [clinica.pk for clinica in clinicas]
-    resultado: dict[Any, list[dict[str, str]]] = {clave: [] for clave in claves}
+    resultado: dict[Any, dict[str, Any]] = {clave: {"jefes": [], "recepcionistas": 0} for clave in claves}
     cuentas = Administrador.objects.filter(clinica_id__in=claves, eliminado=False).order_by("apellidos", "nombres")
     for cuenta in cuentas:
-        resultado[cuenta.clinica_id].append({
+        if cuenta.rol != Rol.ADMINISTRADOR_CLINICA:
+            resultado[cuenta.clinica_id]["recepcionistas"] += 1
+            continue
+        resultado[cuenta.clinica_id]["jefes"].append({
             "identificador": cuenta.identificador,
             "nombre": cuenta.nombre_completo,
-            "rol": cuenta.rol,
             "estado": cuenta.estado,
         })
     return resultado
@@ -172,12 +189,13 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Clinica:
 
 # Estado
 def cambiar_estado(identificador, activa: bool, cuenta) -> Clinica:
-    """Una clínica inactiva no se muestra a los socios ni se asigna a personal nuevo; su historial se conserva."""
+    """
+    Una clínica inactiva no se muestra a los socios, no se asigna a personal nuevo y su personal no entra al panel;
+    su historial se conserva.
+    """
     clinica = _obtener(identificador)
     if clinica.activa == activa:
         return clinica
-    if not activa:
-        _rechazar_si_tiene_personal(clinica, "desactivar")
     clinica.activa = activa
     clinica.fecha_actualizacion = timezone.now()
     clinica.save(update_fields=["activa", "fecha_actualizacion"])
@@ -188,6 +206,8 @@ def cambiar_estado(identificador, activa: bool, cuenta) -> Clinica:
     except Exception:
         Clinica.objects.filter(pk=clinica.pk).update(activa=not activa)
         raise
+    if not activa:
+        _cerrar_sesiones_del_personal(clinica)
     return clinica
 
 
@@ -195,7 +215,7 @@ def cambiar_estado(identificador, activa: bool, cuenta) -> Clinica:
 def eliminar(identificador, cuenta) -> None:
     """Para una clínica registrada por error. Se rechaza si tiene personal asignado."""
     clinica = _obtener(identificador)
-    _rechazar_si_tiene_personal(clinica, "eliminar")
+    _rechazar_si_tiene_personal(clinica)
     foto = clinica.foto
     clinica.eliminada = True
     clinica.activa = False
@@ -240,7 +260,7 @@ def quitar_foto(identificador, cuenta) -> Clinica:
     return clinica
 
 
-# Para Personal: clínica que se asigna a un administrador o recepcionista de clínica
+# Para Personal: clínica que se asigna a un jefe o recepcionista de clínica
 def clinica_asignable(identificador) -> Clinica:
     """Clínica activa y vigente por su identificador; si no, error de datos bajo el campo clinica."""
     from rest_framework.exceptions import ValidationError
@@ -254,6 +274,11 @@ def clinica_asignable(identificador) -> Clinica:
 
 def hay_clinicas_activas() -> bool:
     return _vigentes().filter(activa=True).exists()
+
+
+def clinica_activa(clinica_id) -> bool:
+    """Para el inicio de sesión: el personal de una clínica desactivada o eliminada no entra al panel."""
+    return _vigentes().filter(pk=clinica_id, activa=True).exists()
 
 
 def resumen_de(clinica_id) -> dict[str, str] | None:

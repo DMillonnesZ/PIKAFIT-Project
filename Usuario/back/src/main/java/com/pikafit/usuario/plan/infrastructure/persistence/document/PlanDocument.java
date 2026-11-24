@@ -25,6 +25,10 @@ public class PlanDocument {
     private BigDecimal precio;
     private List<String> beneficios;
     private String foto;
+    private String icono;
+    private String tema;
+    private String insignia;
+    private String nota;
     private boolean activo;
     private boolean eliminado;
 
@@ -62,6 +66,22 @@ public class PlanDocument {
 
     public String getFoto() {
         return foto;
+    }
+
+    public String getIcono() {
+        return icono;
+    }
+
+    public String getTema() {
+        return tema;
+    }
+
+    public String getInsignia() {
+        return insignia;
+    }
+
+    public String getNota() {
+        return nota;
     }
 
     public boolean isActivo() {

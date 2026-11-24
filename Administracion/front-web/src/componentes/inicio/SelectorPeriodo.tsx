@@ -1,23 +1,27 @@
-import type { Periodo } from "@/tipos/panel";
 import estilos from "./SelectorPeriodo.module.css";
 
-const PERIODOS: readonly { valor: Periodo; texto: string }[] = [
-  { valor: "30_dias", texto: "Últimos 30 días" },
-  { valor: "3_meses", texto: "Últimos 3 meses" },
-  { valor: "1_anio", texto: "Último año" },
-];
+export interface OpcionPeriodo<T> {
+  valor: T;
+  texto: string;
+}
 
-interface Props {
-  valor: Periodo;
+interface Props<T> {
+  opciones: readonly OpcionPeriodo<T>[];
+  valor: T;
   deshabilitado?: boolean;
-  onCambiar: (periodo: Periodo) => void;
+  onCambiar: (periodo: T) => void;
 }
 
 /** Píldoras para elegir el periodo de la gráfica. */
-export function SelectorPeriodo({ valor, deshabilitado = false, onCambiar }: Props) {
+export function SelectorPeriodo<T extends string | number>({
+  opciones,
+  valor,
+  deshabilitado = false,
+  onCambiar,
+}: Props<T>) {
   return (
     <div className={estilos.selector} role="group" aria-label="Periodo">
-      {PERIODOS.map((periodo) => (
+      {opciones.map((periodo) => (
         <button
           key={periodo.valor}
           type="button"

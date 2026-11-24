@@ -11,8 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.aplicacion.alcance import es_general
-from cuenta.api.permisos import EsAdministradorGeneral, EsAdministradorGimnasio
+from cuenta.api.permisos import EsGerenciaGeneral, LecturaGimnasioEscrituraGerencia
 from sedes.persistencia import archivos
 
 from clinicas.aplicacion import services
@@ -34,28 +33,21 @@ def _validar(serializer_class, request) -> dict[str, Any]:
 
 
 def _respuesta(request, clinicas, many=False, estado=status.HTTP_200_OK):
-    """Serializa una o varias clínicas. El personal asignado solo va para la administración general."""
+    """Serializa una o varias clínicas con sus jefes y cuántos recepcionistas tiene (solo las ve el gimnasio)."""
     lista = clinicas if many else [clinicas]
-    contexto: dict[str, Any] = {"request": request}
-    if es_general(request.user):
-        contexto["personal"] = services.personal_por_clinica(lista)
+    contexto: dict[str, Any] = {"request": request, "personal": services.personal_por_clinica(lista)}
     return Response(ClinicaSerializer(clinicas, many=many, context=contexto).data, status=estado)
 
 
-class _LecturaGimnasioEscrituraGeneral(APIView):
-    """Todo administrador del gimnasio consulta; solo la administración general modifica."""
-
-    def get_permissions(self):
-        if self.request.method == "GET":
-            return [IsAuthenticated(), EsAdministradorGimnasio()]
-        return [IsAuthenticated(), EsAdministradorGeneral()]
+class _LecturaGimnasioEscrituraGerencia(APIView):
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
 
 class _General(APIView):
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
 
-class ClinicasView(_LecturaGimnasioEscrituraGeneral):
+class ClinicasView(_LecturaGimnasioEscrituraGerencia):
     """
     GET  /api/v1/clinicas   Clínicas afiliadas (activas e inactivas), por nombre.
     POST /api/v1/clinicas   Registra una clínica (solo general).
@@ -75,10 +67,10 @@ class ClinicasView(_LecturaGimnasioEscrituraGeneral):
         return _respuesta(request, clinica, estado=status.HTTP_201_CREATED)
 
 
-class ClinicaView(_LecturaGimnasioEscrituraGeneral):
+class ClinicaView(_LecturaGimnasioEscrituraGerencia):
     """
     GET    /api/v1/clinicas/<identificador>   Detalle.
-    PATCH  /api/v1/clinicas/<identificador>   Cambia datos, horario o guía (solo general).
+    PATCH  /api/v1/clinicas/<identificador>   Cambia la afiliación: nombre, RUC, descripción o ubicación (solo general).
     DELETE /api/v1/clinicas/<identificador>   La quita de la lista si fue un registro por error (solo general).
     """
 
@@ -87,7 +79,7 @@ class ClinicaView(_LecturaGimnasioEscrituraGeneral):
         return _respuesta(request, services.obtener(identificador))
 
     @extend_schema(
-        summary='Cambia datos, horario o guía (solo general).',
+        summary='Cambia la afiliación: nombre, RUC, descripción o ubicación (solo general).',
         request=EditarClinicaSerializer,
         responses={200: ClinicaSerializer},
     )

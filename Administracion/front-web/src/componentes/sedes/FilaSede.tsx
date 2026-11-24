@@ -21,7 +21,7 @@ interface Props {
 function bloqueo(sede: Sede): string | undefined {
   if (sede.principal) return "Es la sede principal";
   const asignados = sede.administradores.length;
-  if (asignados) return `Tiene ${asignados} ${asignados === 1 ? "administrador asignado" : "administradores asignados"}`;
+  if (asignados) return `Tiene ${asignados} ${asignados === 1 ? "jefe de sede asignado" : "jefes de sede asignados"}`;
   return undefined;
 }
 

@@ -1,5 +1,5 @@
 """
-Resumen de la pantalla de Inicio del administrador del gimnasio.
+Resumen de la pantalla de Inicio del personal del gimnasio.
 
 Son datos del gimnasio (socios, membresías, máquinas, bitácora), así que solo lo recibe ese rol; el personal de
 clínica no llama a este endpoint. No tiene colección propia: lee de los demás módulos. Cada bloque viene en null
@@ -28,6 +28,7 @@ LIMITE_ACTIVIDAD = 5
 
 
 def _nombre_rol(valor: str) -> str:
+    """Los registros nuevos guardan el nombre del cargo; los anteriores, el valor del rol."""
     return Rol(valor).label if valor in Rol.values else valor
 
 
@@ -35,7 +36,7 @@ def _nombre_rol(valor: str) -> str:
 TEXTOS_PERSONAL = {
     TipoEvento.ALTA_PERSONAL: lambda nombre, r: f"Registró a {nombre} como {_nombre_rol(r.valor_nuevo)}",
     TipoEvento.CAMBIO_ROL: lambda nombre, r: (
-        f"Cambió el rol de {nombre} de {_nombre_rol(r.valor_anterior)} a {_nombre_rol(r.valor_nuevo)}"
+        f"Cambió el cargo de {nombre} de {_nombre_rol(r.valor_anterior)} a {_nombre_rol(r.valor_nuevo)}"
     ),
     TipoEvento.CAMBIO_DATOS_PERSONAL: lambda nombre, r: f"Actualizó los datos de {nombre}",
     TipoEvento.DESACTIVACION_CUENTA: lambda nombre, r: f"Desactivó la cuenta de {nombre}",
@@ -75,7 +76,7 @@ TEXTOS_PLAN = {
     TipoEvento.DESACTIVACION_PLAN: lambda nombre, r: f"Desactivó el plan {nombre}",
     TipoEvento.REACTIVACION_PLAN: lambda nombre, r: f"Reactivó el plan {nombre}",
     TipoEvento.ELIMINACION_PLAN: lambda nombre, r: f"Eliminó el plan {nombre}",
-    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la foto del plan {nombre}",
+    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la tarjeta del plan {nombre}",
 }
 TEXTOS_MAQUINA = {
     TipoEvento.ALTA_MAQUINA: lambda nombre, r: f"Registró la máquina {nombre}",
@@ -204,8 +205,8 @@ def estadisticas(en_mantenimiento: int | None = None) -> dict[str, int | None]:
 def resumen(general: bool = True, sede_id=None) -> dict[str, Any]:
     """
     Todos los bloques de Inicio del gimnasio. La actividad reciente (bitácora de toda la empresa) solo la ve la
-    administración general; un administrador de sede la recibe vacía. Los socios, membresías y máquinas son de todas
-    las sedes para la administración general y solo de su sede (sede_id) para un administrador de sede.
+    gerencia general; un jefe de sede la recibe vacía. Los socios, membresías y máquinas son de todas
+    las sedes para la gerencia general y solo de su sede (sede_id) para un jefe de sede.
     """
     actividad = actividad_reciente() if general else []
     alcance = None if general else sede_id

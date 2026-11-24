@@ -90,7 +90,7 @@ export function DetalleComunicado({ comunicado: inicial, version, onEditar, onCe
         </article>
 
         {!comunicado.editable && (
-          <p className={estilos.nota}>Lo publicó la administración general para todas las sedes.</p>
+          <p className={estilos.nota}>Lo publicó la gerencia general para todas las sedes.</p>
         )}
 
         <dl className={estilos.datos}>

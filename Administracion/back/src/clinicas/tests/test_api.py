@@ -19,7 +19,7 @@ URL_CLINICAS = "/api/v1/clinicas"
 CLAVES_CLINICA = {
     "identificador", "nombre", "ruc", "descripcion", "direccion", "departamento", "provincia", "distrito", "latitud",
     "longitud", "telefono", "correo", "horario", "horario_resumen", "requisitos", "guia", "activa", "foto_url",
-    "personal", "fecha_creacion",
+    "jefes", "recepcionistas", "fecha_creacion",
 }
 
 
@@ -96,7 +96,7 @@ class AltaClinicaApiTests(PruebaClinicasApi):
         self.assertEqual(clinica["horario_resumen"], "Lun – Vie 08:00–18:00 · Sáb 08:00–13:00")
         self.assertEqual(clinica["horario"][6], {"dia": "domingo", "abierto": False, "apertura": "", "cierre": ""})
         self.assertTrue(clinica["activa"])
-        self.assertEqual(clinica["personal"], [])
+        self.assertEqual((clinica["jefes"], clinica["recepcionistas"]), ([], 0))
         self.assertTrue(RegistroBitacora.objects.filter(tipo=TipoEvento.ALTA_CLINICA).exists())
 
     def test_rechaza_un_ruc_invalido_o_repetido(self):
@@ -137,24 +137,33 @@ class EdicionClinicaApiTests(PruebaClinicasApi):
         super().setUp()
         self.clinica = self.crear_clinica()
 
-    def test_edita_horario_y_guia_y_lo_registra(self):
-        respuesta = self.patch(url(self.clinica), {"horario": semana(sabado=None), "requisitos": ["Llevar DNI"]})
+    def test_edita_la_afiliacion_y_lo_registra(self):
+        respuesta = self.patch(url(self.clinica), {"nombre": "Clínica Vida Plena", "descripcion": "Chequeos"})
         self.assertEqual(respuesta.status_code, 200, respuesta.content)
-        self.assertEqual(respuesta.json()["horario_resumen"], "Lun – Vie 08:00–18:00")
+        self.assertEqual(respuesta.json()["nombre"], "Clínica Vida Plena")
         evento = RegistroBitacora.objects.get(tipo=TipoEvento.CAMBIO_DATOS_CLINICA)
-        self.assertEqual(evento.valor_nuevo, "Cambió: horario, guía")
+        self.assertEqual(evento.valor_nuevo, "Cambió: nombre, descripción")
+
+    def test_el_contacto_el_horario_y_la_guia_los_mantiene_la_clinica(self):
+        respuesta = self.patch(url(self.clinica), {"telefono": "987654321", "horario": semana(sabado=None),
+                                                   "requisitos": [], "nombre": "Otra"})
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(set(respuesta.json()["errors"]), {"telefono", "horario", "requisitos"})
+        self.assertIn("la propia clínica", respuesta.json()["errors"]["horario"][0])
+        guardada = self.get(url(self.clinica)).json()
+        self.assertEqual((guardada["nombre"], guardada["telefono"]), ("Clínica Vida Sana", "014445555"))
 
     def test_sin_cambios_no_registra(self):
-        self.patch(url(self.clinica), {"telefono": "014445555"})
+        self.patch(url(self.clinica), {"nombre": "Clínica Vida Sana"})
         self.assertFalse(RegistroBitacora.objects.filter(tipo=TipoEvento.CAMBIO_DATOS_CLINICA).exists())
 
     def test_historial(self):
-        self.patch(url(self.clinica), {"requisitos": []})
+        self.patch(url(self.clinica), {"descripcion": "Chequeos"})
         self.patch(url(self.clinica, "/estado"), {"activa": False})
         respuesta = self.get(url(self.clinica, "/historial"))
         self.assertEqual(respuesta.status_code, 200)
         acciones = [evento["accion"] for evento in respuesta.json()]
-        self.assertEqual(acciones, ["Desactivó la clínica", "Actualizó guía", "Registró la clínica"])
+        self.assertEqual(acciones, ["Desactivó la clínica", "Actualizó descripción", "Registró la clínica"])
 
 
 class EstadoYEliminarClinicaApiTests(PruebaClinicasApi):
@@ -162,21 +171,55 @@ class EstadoYEliminarClinicaApiTests(PruebaClinicasApi):
         super().setUp()
         self.clinica = self.crear_clinica()
 
-    def asignar_personal(self):
-        pk = Clinica.objects.get(codigo=self.clinica["identificador"].rsplit("-", 1)[-1]).pk
-        return datos.guardar(datos.administrador_clinica(clinica_id=pk, dni="55667788"))
+    def pk(self):
+        return Clinica.objects.get(codigo=self.clinica["identificador"].rsplit("-", 1)[-1]).pk
+
+    def asignar_jefe(self):
+        return datos.guardar(datos.administrador_clinica(clinica_id=self.pk(), dni="55667788"))
+
+    def asignar_recepcionista(self):
+        return datos.guardar(datos.administrador(correo="recepcion@vidasana.pe", dni="44556677",
+                                                 rol=Rol.RECEPCIONISTA_CLINICA, clinica_id=self.pk()))
 
     def test_desactiva_y_reactiva(self):
         self.assertFalse(self.patch(url(self.clinica, "/estado"), {"activa": False}).json()["activa"])
         self.assertTrue(self.patch(url(self.clinica, "/estado"), {"activa": True}).json()["activa"])
 
-    def test_con_personal_no_se_desactiva_ni_elimina(self):
-        cuenta = self.asignar_personal()
-        self.assertEqual(self.patch(url(self.clinica, "/estado"), {"activa": False}).status_code, 409)
-        self.assertEqual(self.delete(url(self.clinica)).status_code, 409)
-        personal = self.get(url(self.clinica)).json()["personal"]
-        self.assertEqual([p["identificador"] for p in personal], [cuenta.identificador])
-        self.assertEqual(personal[0]["rol"], Rol.ADMINISTRADOR_CLINICA)
+    def test_desactivada_su_personal_no_entra_hasta_reactivarla(self):
+        jefe = self.asignar_jefe()
+        token_jefe = self.entrar(jefe)["token_acceso"]
+        self.entrar(self.cuenta)
+
+        self.assertEqual(self.patch(url(self.clinica, "/estado"), {"activa": False}).status_code, 200)
+
+        self.autenticar(token_jefe)
+        self.assertEqual(self.get(datos.URL_SESION).status_code, 401)  # su sesión abierta se cerró
+        respuesta = self.iniciar_sesion(jefe.correo, datos.CONTRASENA_VALIDA)
+        self.assertEqual((respuesta.status_code, respuesta.json()["codigo"]), (403, "CLINICA_INACTIVA"))
+        self.autenticar(None)
+        self.entrar(self.cuenta)
+        self.patch(url(self.clinica, "/estado"), {"activa": True})
+        self.assertEqual(self.iniciar_sesion(jefe.correo, datos.CONTRASENA_VALIDA).status_code, 200)
+
+    def test_muestra_sus_jefes_y_solo_cuantos_recepcionistas_tiene(self):
+        jefe = self.asignar_jefe()
+        self.asignar_recepcionista()
+        clinica = self.get(url(self.clinica)).json()
+        self.assertEqual(clinica["jefes"], [{"identificador": jefe.identificador, "nombre": jefe.nombre_completo,
+                                             "estado": "activo"}])
+        self.assertEqual(clinica["recepcionistas"], 1)
+
+    def test_con_jefe_no_se_elimina(self):
+        self.asignar_jefe()
+        respuesta = self.delete(url(self.clinica))
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("jefe de clínica", respuesta.json()["message"])
+
+    def test_con_recepcionistas_no_se_elimina_sino_que_se_desactiva(self):
+        self.asignar_recepcionista()
+        respuesta = self.delete(url(self.clinica))
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("Desactívala", respuesta.json()["message"])
 
     def test_elimina_una_registrada_por_error(self):
         self.assertEqual(self.delete(url(self.clinica)).status_code, 204)
@@ -201,11 +244,11 @@ class AlcanceClinicasApiTests(PruebaClinicasApi):
         self.admin_surco = self.admin_de(surco)
         self.clinica = self.crear_clinica()
 
-    def test_el_admin_de_sede_consulta_sin_ver_personal_ni_historial(self):
+    def test_el_jefe_de_sede_consulta_con_sus_jefes_pero_sin_historial(self):
         self.entrar(self.admin_surco)
         lista = self.get(URL_CLINICAS).json()
         self.assertEqual([clinica["nombre"] for clinica in lista], ["Clínica Vida Sana"])
-        self.assertIsNone(lista[0]["personal"])
+        self.assertEqual(lista[0]["jefes"], [])
         self.assertEqual(self.get(url(self.clinica)).status_code, 200)
         self.assertEqual(self.get(url(self.clinica, "/historial")).status_code, 403)
 

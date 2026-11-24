@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
 from cuenta.persistencia.models import Administrador
+from cuenta.aplicacion.alcance import cargo_de
 from cuenta.dominio.roles import Rol
 
 
@@ -41,8 +42,9 @@ class Command(BaseCommand):
             raise CommandError(" ".join(error.messages))
 
         estado = "inactiva" if opciones["inactivo"] else "activa"
+        cargo = cargo_de(administrador).label
         self.stdout.write(self.style.SUCCESS(
-            f"Cuenta {estado} creada: {administrador.correo} · {administrador.get_rol_display()} · {administrador.identificador}"
+            f"Cuenta {estado} creada: {administrador.correo} · {cargo} · {administrador.identificador}"
         ))
 
     # Utilidades internas

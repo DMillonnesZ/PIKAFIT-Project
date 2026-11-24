@@ -11,6 +11,8 @@ from django.template.loader import render_to_string
 
 logger = logging.getLogger(__name__)
 
+CONSOLA = "django.core.mail.backends.console.EmailBackend"
+
 CARPETA_IMAGENES = Path(__file__).resolve().parent.parent / "static" / "emails"
 
 # Imágenes de la plantilla padre: Content-ID usado en el HTML (src="cid:logo") y archivo en static/emails
@@ -30,6 +32,12 @@ def enviar_correo(destinatario, asunto, plantilla, contexto):
     if not settings.EMAIL_ENABLED:
         logger.info("Envío de correos desactivado (EMAIL_ENABLED=False); plantilla %s no enviada", plantilla)
         return False
+
+    if settings.EMAIL_BACKEND == CONSOLA:
+        # EMAIL_MODO=consola (solo desarrollo): como la app del socio, una línea con el código en el log de admin-back
+        # en vez del correo entero (que trae las imágenes en base64 y esconde el código)
+        logger.warning("[correo consola] %s para %s: código %s", plantilla, destinatario, contexto.get("codigo", "—"))
+        return True
 
     contexto = {**contexto, "asunto": asunto}
     html = render_to_string(f"emails/{plantilla}.html", contexto)

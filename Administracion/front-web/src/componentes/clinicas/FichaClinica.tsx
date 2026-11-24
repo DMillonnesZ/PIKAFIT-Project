@@ -3,7 +3,6 @@ import { MapaUbicacion } from "@/componentes/sedes/MapaUbicacion";
 import { IconoClinicas, IconoEditar, IconoReloj, IconoUbicacion } from "@/componentes/ui/Iconos";
 import { MenuAcciones, type AccionMenu } from "@/componentes/ui/MenuAcciones";
 import { DIAS_SEMANA } from "@/constantes/clinicas";
-import { NOMBRES_ROL } from "@/constantes/roles";
 import { TEXTO_ESTADO } from "@/constantes/personal";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -18,18 +17,18 @@ type Pestana = "resumen" | "guia" | "personal" | "historial";
 
 interface Props {
   clinica: Clinica;
-  /** Administración general: edita y ve personal e historial. Un administrador de sede solo consulta. */
+  /** Gerencia general: edita la afiliación y ve el historial. Un jefe de sede solo consulta. */
   puedeGestionar: boolean;
   onEditar: () => void;
   onCambiarEstado: () => void;
   onEliminar: () => void;
 }
 
-/** Motivo por el que no se puede desactivar ni eliminar (la misma regla del back). */
-function bloqueo(clinica: Clinica): string | undefined {
-  const asignados = clinica.personal?.length ?? 0;
-  if (!asignados) return undefined;
-  return `Tiene ${asignados} ${asignados === 1 ? "cuenta de personal asignada" : "cuentas de personal asignadas"}`;
+/** Motivo por el que no se puede eliminar (la misma regla del back): solo se elimina una clínica sin personal. */
+function bloqueoEliminar(clinica: Clinica): string | undefined {
+  if (clinica.jefes?.length) return "Tiene un jefe de clínica: elimínalo antes en Personal";
+  if (clinica.recepcionistas) return "Ya tiene recepcionistas: desactívala en su lugar";
+  return undefined;
 }
 
 /** Detalle de una clínica: encabezado y pestañas Resumen · Guía · Personal · Historial. */
@@ -38,19 +37,12 @@ export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstad
   const pestanas: { id: Pestana; texto: string }[] = [
     { id: "resumen", texto: "Resumen" },
     { id: "guia", texto: "Guía" },
-    ...(puedeGestionar
-      ? [
-          { id: "personal" as const, texto: "Personal" },
-          { id: "historial" as const, texto: "Historial" },
-        ]
-      : []),
+    { id: "personal", texto: "Personal" },
+    ...(puedeGestionar ? [{ id: "historial" as const, texto: "Historial" }] : []),
   ];
-  const motivo = bloqueo(clinica);
   const acciones: AccionMenu[] = [
-    clinica.activa
-      ? { etiqueta: "Desactivar", onElegir: onCambiarEstado, motivo }
-      : { etiqueta: "Activar", onElegir: onCambiarEstado },
-    { etiqueta: "Eliminar", onElegir: onEliminar, peligro: true, motivo },
+    { etiqueta: clinica.activa ? "Desactivar" : "Activar", onElegir: onCambiarEstado },
+    { etiqueta: "Eliminar", onElegir: onEliminar, peligro: true, motivo: bloqueoEliminar(clinica) },
   ];
 
   return (
@@ -109,7 +101,7 @@ export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstad
       <div className={estilos.contenido} role="tabpanel">
         {pestana === "resumen" && <Resumen clinica={clinica} />}
         {pestana === "guia" && <Guia clinica={clinica} />}
-        {pestana === "personal" && <Personal clinica={clinica} />}
+        {pestana === "personal" && <Personal clinica={clinica} puedeGestionar={puedeGestionar} />}
         {pestana === "historial" && <Historial clinica={clinica} />}
       </div>
     </article>
@@ -186,32 +178,47 @@ function Guia({ clinica }: { clinica: Clinica }) {
         ))}
       </ol>
       {clinica.requisitos.length === 0 && (
-        <p className={estilos.vacio}>Aún no tiene requisitos propios. Agrégalos en Editar clínica.</p>
+        <p className={estilos.vacio}>Aún no tiene requisitos propios. Los agrega la clínica desde su panel.</p>
       )}
     </section>
   );
 }
 
-function Personal({ clinica }: { clinica: Clinica }) {
-  const personal = clinica.personal ?? [];
-  if (personal.length === 0) {
-    return <p className={estilos.vacio}>Aún no tiene personal asignado. Regístralo en Personal y elige esta clínica.</p>;
-  }
+/** Sus jefes y cuántos recepcionistas tiene: a los recepcionistas los gestiona la propia clínica. */
+function Personal({ clinica, puedeGestionar }: { clinica: Clinica; puedeGestionar: boolean }) {
+  const jefes = clinica.jefes ?? [];
+  const recepcionistas = clinica.recepcionistas ?? 0;
   return (
-    <ul className={estilos.personas}>
-      {personal.map((persona) => (
-        <li key={persona.identificador}>
-          <span className={estilos.avatar} aria-hidden="true">
-            {iniciales(persona.nombre)}
-          </span>
-          <span className={estilos.persona}>
-            {persona.nombre}
-            <small>{NOMBRES_ROL[persona.rol]}</small>
-          </span>
-          <span className={`${estilos.estadoPersona} ${estilos[persona.estado]}`}>{TEXTO_ESTADO[persona.estado]}</span>
-        </li>
-      ))}
-    </ul>
+    <div className={estilos.resumen}>
+      {jefes.length === 0 ? (
+        <p className={estilos.vacio}>
+          {puedeGestionar
+            ? "Aún no tiene jefe de clínica. Regístralo en Personal con el cargo Jefe de clínica."
+            : "Aún no tiene jefe de clínica."}
+        </p>
+      ) : (
+        <ul className={estilos.personas}>
+          {jefes.map((jefe) => (
+            <li key={jefe.identificador}>
+              <span className={estilos.avatar} aria-hidden="true">
+                {iniciales(jefe.nombre)}
+              </span>
+              <span className={estilos.persona}>
+                {jefe.nombre}
+                <small>Jefe de clínica</small>
+              </span>
+              <span className={`${estilos.estadoPersona} ${estilos[jefe.estado]}`}>{TEXTO_ESTADO[jefe.estado]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className={estilos.descripcion}>
+        {recepcionistas === 0
+          ? "La clínica aún no registra recepcionistas."
+          : `La clínica registró ${recepcionistas} ${recepcionistas === 1 ? "recepcionista" : "recepcionistas"}.`}{" "}
+        Los gestiona su jefe desde el panel de la clínica.
+      </p>
+    </div>
   );
 }
 

@@ -1,0 +1,244 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-6);
+  min-width: 0;
+}
+
+/* Que una tabla ancha o el video no empujen el menú: se desplazan dentro de su tarjeta */
+.pagina > *,
+.columnas > *,
+.lateral > * {
+  min-width: 0;
+}
+
+.cabecera {
+  position: relative;
+  z-index: 5; 
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+}
+
+.campoDni input {
+  height: 42px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  outline: none;
+  color-scheme: dark;
+  transition: border-color var(--duracion-rapida);
+}
+
+.campoDni input:focus {
+  border-color: var(--color-primario);
+}
+
+/* Pestañas: franja con la activa en amarillo */
+.pestanas {
+  display: flex;
+  gap: var(--espacio-1);
+  max-width: 720px;
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+}
+
+.pestana {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  height: 44px;
+  padding: 0 var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.pestana:hover {
+  color: var(--color-texto-fuerte);
+}
+
+.pestanaActiva,
+.pestanaActiva:hover {
+  background: var(--color-primario);
+  box-shadow: 0 0 16px rgba(252, 244, 0, 0.25);
+  color: var(--color-texto-sobre-primario);
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--espacio-5);
+  align-items: start;
+}
+
+.lateral {
+  display: grid;
+  gap: var(--espacio-5);
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.tituloTarjeta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ayuda {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Clínica de la cuenta */
+.clinica {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 42px;
+  padding: 0 var(--espacio-5);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.clinica svg {
+  color: var(--color-primario);
+}
+
+/* Buscar por DNI */
+.busqueda {
+  display: flex;
+  gap: var(--espacio-3);
+}
+
+.campoDni {
+  flex: 1;
+  min-width: 0;
+}
+
+.campoDni input {
+  width: 100%;
+  border-radius: var(--radio-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.campoDni input::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.buscar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 42px;
+  padding: 0 var(--espacio-5);
+  border: 0;
+  border-radius: var(--radio-md);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.buscar:hover:not(:disabled) {
+  background: var(--color-primario-claro);
+}
+
+.buscar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Últimos registros */
+.cabeceraLista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.chip {
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.verTodo {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.verTodo:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1023px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .busqueda {
+    flex-direction: column;
+  }
+}

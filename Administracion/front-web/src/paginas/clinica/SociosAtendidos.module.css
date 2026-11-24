@@ -1,0 +1,72 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-6);
+  min-width: 0;
+}
+
+.pagina > *,
+.tarjeta > * {
+  min-width: 0;
+}
+
+.cabecera {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.cabeceraTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.tituloTarjeta {
+  color: var(--color-texto-fuerte);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.chip {
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.reintentar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

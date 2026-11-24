@@ -30,7 +30,7 @@ class CrearComunicadoSerializer(serializers.Serializer):
     titulo = _texto("el título", LARGO_TITULO)
     mensaje = _texto("el mensaje", LARGO_MENSAJE)
     tipo = _opcion(Tipo.choices, "Elige el tipo de comunicado.")
-    # Vacío: todas las sedes (solo la administración general); el de sede siempre publica en la suya
+    # Vacío: todas las sedes (solo la gerencia general); el de sede siempre publica en la suya
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
     accion = _opcion(Accion.choices, "Elige cuándo publicarlo.")
     fecha_programada = _fecha("Ingresa una fecha y hora válidas.")

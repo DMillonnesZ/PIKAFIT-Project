@@ -24,7 +24,7 @@ def nuevo_token_qr() -> str:
 
 class OpcionMaquina(ConIdentificadorPublico):
     """
-    Una categoría o un grupo muscular del catálogo. La administración general los agrega, renombra o desactiva
+    Una categoría o un grupo muscular del catálogo. La gerencia general los agrega, renombra o desactiva
     desde el panel; una opción desactivada no se ofrece en máquinas nuevas, pero las que ya la tienen la conservan.
     """
 

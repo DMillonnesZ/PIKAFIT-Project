@@ -1,5 +1,6 @@
 import { IconoChevronDerecha, IconoPlanes } from "@/componentes/ui/Iconos";
 import type { Plan } from "@/tipos/planes";
+import { MiniaturaPlan } from "./MiniaturaPlan";
 import estilos from "./TarjetaPlan.module.css";
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
   onElegir: () => void;
 }
 
-/** Plan en la lista de la izquierda: foto, nombre, estado, descripción y precio por periodo. */
+/** Plan en la lista de la izquierda: icono o imagen, nombre, estado, descripción y precio por periodo. */
 export function TarjetaPlan({ plan, elegido, onElegir }: Props) {
   return (
     <button
@@ -17,13 +18,7 @@ export function TarjetaPlan({ plan, elegido, onElegir }: Props) {
       aria-current={elegido ? "true" : undefined}
       onClick={onElegir}
     >
-      {plan.foto_url ? (
-        <img className={estilos.foto} src={plan.foto_url} alt="" loading="lazy" />
-      ) : (
-        <span className={`${estilos.foto} ${estilos.sinFoto}`} aria-hidden="true">
-          <IconoPlanes tamano={22} />
-        </span>
-      )}
+      <MiniaturaPlan plan={plan} className={estilos.foto} claseVacia={estilos.sinFoto} tamanoIcono={22} />
       <span className={estilos.textos}>
         <span className={estilos.nombre}>{plan.nombre}</span>
         <span className={`${estilos.estado} ${plan.activo ? estilos.activo : ""}`}>

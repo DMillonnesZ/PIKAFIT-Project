@@ -11,13 +11,13 @@ import {
   IconoQr,
   IconoReportes,
   IconoSedes,
+  IconoUsuarioReloj,
   IconoUsuarios,
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
 import { RUTAS } from "@/rutas/rutas";
 import type { Administrador, Rol } from "@/tipos/autenticacion";
 import { esGeneral } from "@/utils/alcance";
-import { TODOS_LOS_ROLES } from "./roles";
 
 export interface OpcionMenu {
   etiqueta: string;
@@ -28,12 +28,13 @@ export interface OpcionMenu {
   roles: readonly Rol[];
   /** true: solo se marca activa en su ruta exacta (Inicio no se marca dentro de /panel/configuracion). */
   exacta?: boolean;
-  /** true: solo la administración general (sede principal); un administrador de sede no la ve (HU-006). */
+  /** true: solo la gerencia general (sede principal); un jefe de sede no la ve (HU-006). */
   soloGeneral?: boolean;
 }
 
 const GIMNASIO: readonly Rol[] = ["administrador_gimnasio"];
 const CLINICA: readonly Rol[] = ["administrador_clinica", "recepcionista_clinica"];
+const ADMIN_CLINICA: readonly Rol[] = ["administrador_clinica"];
 
 export interface GrupoMenu {
   /** null: grupo sin título (Inicio). */
@@ -48,24 +49,29 @@ export interface GrupoMenu {
 export const GRUPOS_MENU: readonly GrupoMenu[] = [
   {
     titulo: null,
-    opciones: [{ etiqueta: "Inicio", ruta: RUTAS.panel, Icono: IconoInicio, roles: TODOS_LOS_ROLES, exacta: true }],
+    // Cada zona tiene su inicio: el gimnasio en /panel y la clínica en /clinica
+    opciones: [
+      { etiqueta: "Inicio", ruta: RUTAS.panel, Icono: IconoInicio, roles: GIMNASIO, exacta: true },
+      { etiqueta: "Inicio", ruta: RUTAS.clinica, Icono: IconoInicio, roles: CLINICA, exacta: true },
+    ],
   },
   {
     titulo: "Gestión",
     opciones: [
-      // El administrador de sede ve y registra solo los socios de su sede
+      // El jefe de sede ve y registra solo los socios de su sede
       { etiqueta: "Socios", ruta: RUTAS.socios, Icono: IconoUsuarios, roles: GIMNASIO }, // HU-057, HU-003
-      // El administrador de sede consulta el catálogo sin editarlo
+      // El jefe de sede consulta el catálogo sin editarlo
       { etiqueta: "Planes", ruta: RUTAS.planes, Icono: IconoPlanes, roles: GIMNASIO }, // HU-057
-      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO, soloGeneral: true }, // HU-005, HU-007
+      // La gerencia general gestiona a la gerencia y a los jefes; un jefe de sede los consulta (HU-005, HU-007)
+      { etiqueta: "Personal", ruta: RUTAS.personal, Icono: IconoPersonal, roles: GIMNASIO },
     ],
   },
   {
     titulo: "Instalaciones",
     opciones: [
-      // El administrador de sede la ve solo con su sede y sin poder editarla
+      // El jefe de sede la ve solo con su sede y sin poder editarla
       { etiqueta: "Sedes", ruta: RUTAS.sedes, Icono: IconoSedes, roles: GIMNASIO }, // HU-010
-      // El administrador de sede la consulta sin editar (la guía le sirve para orientar al socio)
+      // El jefe de sede la consulta sin editar (la guía le sirve para orientar al socio)
       { etiqueta: "Clínicas", ruta: RUTAS.clinicas, Icono: IconoClinicas, roles: GIMNASIO }, // HU-010
       // Cada sede registra y ve solo sus máquinas; la administración general, las de todas
       { etiqueta: "Máquinas", ruta: RUTAS.maquinas, Icono: IconoPesa, roles: GIMNASIO }, // HU-015
@@ -73,7 +79,20 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
   },
   {
     titulo: "Clínica",
-    opciones: [{ etiqueta: "Pases médicos", Icono: IconoPase, roles: CLINICA }], // HU-011
+    // El socio pide su atención en la app y la recepción le genera el QR que escanea (HU-011)
+    opciones: [
+      { etiqueta: "Recepción", ruta: RUTAS.recepcion, Icono: IconoPase, roles: CLINICA },
+      // Historial por socio con sus visitas; la recepción solo ve las atenciones de hoy
+      { etiqueta: "Socios atendidos", ruta: RUTAS.sociosAtendidos, Icono: IconoUsuarioReloj, roles: ADMIN_CLINICA },
+    ],
+  },
+  {
+    titulo: "Mi clínica",
+    opciones: [
+      { etiqueta: "Recepcionistas", ruta: RUTAS.recepcionistas, Icono: IconoPersonal, roles: ADMIN_CLINICA },
+      // Contacto, horario y guía que el socio ve en la app
+      { etiqueta: "Configuración", ruta: RUTAS.miClinica, Icono: IconoClinicas, roles: ADMIN_CLINICA },
+    ],
   },
   {
     titulo: "Seguimiento",

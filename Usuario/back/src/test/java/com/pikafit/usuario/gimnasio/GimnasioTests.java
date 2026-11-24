@@ -141,6 +141,21 @@ class GimnasioTests extends PruebaIntegracion {
         assertThat((List<String>) leer(respuesta, "$[*].periodo")).containsExactly("día", "mes", "año");
         assertThat((List<String>) leer(respuesta, "$[*].tipo.texto")).containsExactly("Pase diario", "Mensual", "Anual");
         assertThat((List<Boolean>) leer(respuesta, "$[*].es_mi_plan")).containsExactly(false, true, false);
+        // Tarjeta: sin datos del panel sale con el tema claro (y sin icono_url, como los demás nulos)
+        assertThat((List<String>) leer(respuesta, "$[*].tema")).containsExactly("claro", "claro", "claro");
+    }
+
+    @Test
+    void laTarjetaDelPlanSaleComoLaArmaElPanel() throws Exception {
+        cambiar("planes", plan("Premium", 6, "meses", "600"), new Document("tema", "oscuro")
+                .append("icono", "corona.webp").append("insignia", "Más popular").append("nota", "Rinde al máximo"));
+        MvcResult respuesta = get("/api/v1/planes", acceso);
+        assertThat(estado(respuesta)).as(respuesta.getResponse().getContentAsString()).isEqualTo(200);
+        assertThat((String) leer(respuesta, "$[1].tema")).isEqualTo("oscuro");
+        assertThat((String) leer(respuesta, "$[1].icono_url"))
+                .isEqualTo("http://panel.pruebas/api/v1/archivos/planes/corona.webp");
+        assertThat((String) leer(respuesta, "$[1].insignia")).isEqualTo("Más popular");
+        assertThat((String) leer(respuesta, "$[1].nota")).isEqualTo("Rinde al máximo");
     }
 
     @Test

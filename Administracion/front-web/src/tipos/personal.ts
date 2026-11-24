@@ -4,20 +4,28 @@ import type { Rol, SedeDeCuenta } from "./autenticacion";
 /** activo · inactivo (no puede entrar) · pendiente (aún no usa su código de activación) */
 export type EstadoPersonal = "activo" | "inactivo" | "pendiente";
 
+/**
+ * Nombre visible de la cuenta (lo calcula el back). En el gimnasio depende de la sede: en la principal es la gerencia
+ * general; en otra, el jefe de esa sede.
+ */
+export type Cargo = "gerente_general" | "jefe_sede" | "jefe_clinica" | "recepcionista";
+
 export interface MiembroPersonal {
   identificador: string;
   nombres: string;
   apellidos: string;
   correo: string;
-  /** Vacío en las cuentas creadas antes por comando. */
-  dni: string;
+  /** Vacío en las cuentas creadas antes por comando. No llega cuando un jefe de sede solo consulta. */
+  dni?: string;
   rol: Rol;
+  cargo: Cargo;
   /** Solo personal de clínica: su clínica afiliada. */
   clinica: { identificador: string; nombre: string } | null;
-  /** Solo administradores del gimnasio; null = sin sede (acceso total, cuentas anteriores a las sedes). */
+  /** Solo personal del gimnasio; null = sin sede (acceso total, cuentas anteriores a las sedes). */
   sede: SedeDeCuenta | null;
   estado: EstadoPersonal;
-  ultimo_acceso: string | null;
+  /** No llega cuando un jefe de sede solo consulta. */
+  ultimo_acceso?: string | null;
   fecha_creacion: string;
 }
 
@@ -26,10 +34,11 @@ export interface PeticionCrearPersonal {
   apellidos: string;
   dni: string;
   correo: string;
-  rol: Rol;
-  /** Identificador de la clínica (personal de clínica). Obligatoria para esos roles. */
+  /** Lo usa el personal del gimnasio; el de los recepcionistas lo pone el back. */
+  cargo: Cargo;
+  /** Identificador de la clínica: obligatoria para el jefe de clínica. */
   clinica?: string | null;
-  /** Identificador de la sede (administradores del gimnasio). Obligatoria cuando ya hay sedes activas. */
+  /** Identificador de la sede: obligatoria para el jefe de sede (no puede ser la principal). */
   sede?: string | null;
 }
 

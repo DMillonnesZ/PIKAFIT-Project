@@ -12,14 +12,14 @@ import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type { DetalleSocio, PeticionCrearSocio, PeticionEditarSocio, Socio } from "@/tipos/socios";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
-import { hoyEnLima } from "@/utils/tiempo";
+import { hoyEnLima, sumarDias } from "@/utils/tiempo";
+import { FinSegunPlan } from "./FinSegunPlan";
 import { validarCorreo, validarDni, validarNombre, validarTelefono } from "@/utils/validaciones";
 import estilos from "./FormularioSocio.module.css";
 
 /** Lo que ya se eligió en el alta, para no volver a escribirlo si se pasa a renovar. */
 export interface PropuestaRenovacion {
   plan: string;
-  fecha_fin: string | null;
 }
 
 interface Props {
@@ -39,7 +39,9 @@ interface Props {
 
 const ERRORES_DE_CAMPO = new Set(["DATOS_INVALIDOS", "DATO_DUPLICADO", "SOCIO_RENOVABLE"]);
 
-type Campos = Omit<PeticionCrearSocio, "fecha_fin"> & { fecha_fin: string };
+type Campos = PeticionCrearSocio;
+/** El back acepta el inicio de hoy a 90 días más. */
+const DIAS_ADELANTE_INICIO = 90;
 type Errores = Partial<Record<keyof Campos, string>>;
 
 function textoPlan(plan: Plan): string {
@@ -61,7 +63,6 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
     sede: socio?.sede?.identificador ?? (sedes?.length === 1 ? sedes[0].identificador : ""),
     plan: "",
     fecha_inicio: hoyEnLima(),
-    fecha_fin: "",
   });
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -76,7 +77,14 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
       telefono: validarTelefono(datos.telefono, false),
       sede: sedes && !datos.sede ? "Elige la sede." : undefined,
       plan: !editando && !datos.plan ? "Elige el plan." : undefined,
-      fecha_inicio: !editando && !datos.fecha_inicio ? "Indica la fecha de inicio." : undefined,
+      fecha_inicio:
+        editando
+          ? undefined
+          : !datos.fecha_inicio
+            ? "Indica la fecha de inicio."
+            : datos.fecha_inicio < hoyEnLima()
+              ? "La fecha de inicio no puede ser anterior a hoy."
+              : undefined,
     };
     return Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje)) as Errores;
   }
@@ -100,8 +108,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
     setError(null);
     try {
       if (!socio) {
-        const peticion: PeticionCrearSocio = { ...datos, fecha_fin: datos.fecha_fin || null };
-        onGuardado(await sociosServicio.crear(peticion), true);
+        onGuardado(await sociosServicio.crear(datos), true);
         return;
       }
       const cambios: PeticionEditarSocio = {};
@@ -145,7 +152,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
             <p>{error?.errorDe("dni") ?? error?.errorDe("correo")}</p>
             <Boton
               tamano="compacto"
-              onClick={() => onRenovar(renovable, { plan: datos.plan, fecha_fin: datos.fecha_fin || null })}
+              onClick={() => onRenovar(renovable, { plan: datos.plan })}
             >
               Renovar su membresía
             </Boton>
@@ -233,16 +240,14 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                 <CampoFecha
                   etiqueta="Fecha de inicio"
                   valor={datos.fecha_inicio}
+                  minimo={hoyEnLima()}
+                  maximo={sumarDias(hoyEnLima(), DIAS_ADELANTE_INICIO)}
                   onCambiar={(fecha_inicio) => cambiar({ fecha_inicio })}
                   error={errorDe("fecha_inicio")}
                 />
-                <CampoFecha
-                  etiqueta="Fecha de fin (opcional)"
-                  valor={datos.fecha_fin}
-                  minimo={datos.fecha_inicio || undefined}
-                  onCambiar={(fecha_fin) => cambiar({ fecha_fin })}
-                  ayuda="Vacía: se calcula con la duración del plan."
-                  error={errorDe("fecha_fin")}
+                <FinSegunPlan
+                  plan={planes.find((plan) => plan.identificador === datos.plan)}
+                  inicio={datos.fecha_inicio}
                 />
               </div>
             </>

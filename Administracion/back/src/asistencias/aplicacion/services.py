@@ -8,7 +8,7 @@ Asistencias a la sede: el escáner lee el pase QR del socio en el panel (o se in
   salida. Antes de ese tiempo o con la salida ya registrada, solo avisa.
 - Por DNI (manual) siguen las mismas reglas; queda anotado el método para la auditoría.
 - El socio de otra sede también entra: se registra en la sede del escáner y se indica de qué sede es.
-- Alcance: un administrador de sede registra y ve solo su sede; la administración general elige la sede del escáner.
+- Alcance: un jefe de sede registra y ve solo su sede; la gerencia general elige la sede del escáner.
 """
 import math
 from datetime import date, timedelta

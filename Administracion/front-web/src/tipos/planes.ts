@@ -2,6 +2,9 @@
 
 export type UnidadDuracion = "dias" | "meses";
 
+/** Color de la tarjeta del plan (el panel y la app la dibujan igual). */
+export type TemaPlan = "claro" | "azul" | "oscuro" | "verde" | "morado" | "naranja";
+
 export interface Plan {
   identificador: string;
   nombre: string;
@@ -20,7 +23,15 @@ export interface Plan {
   /** "S/ 120.00": lo arma el back. */
   precio_texto: string;
   beneficios: string[];
+  /** Imagen de fondo de la tarjeta. */
   foto_url: string | null;
+  /** Icono de la tarjeta (con fondo transparente). */
+  icono_url: string | null;
+  tema: TemaPlan;
+  /** Etiqueta arriba de la tarjeta ("Más popular"); vacía: sin etiqueta. */
+  insignia: string;
+  /** Frase al pie de la tarjeta. */
+  nota: string;
   activo: boolean;
   /** Socios con membresía vigente o por iniciar en este plan (de tu sede si eres administrador de sede). */
   socios: number;
@@ -112,6 +123,9 @@ export interface DatosPlan {
   /** Se envía como texto ("120" o "99.90"): el back lo valida y lo redondea. */
   precio: string;
   beneficios: string[];
+  tema: TemaPlan;
+  insignia: string;
+  nota: string;
 }
 
 export type PeticionEditarPlan = Partial<DatosPlan>;

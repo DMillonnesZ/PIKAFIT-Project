@@ -20,6 +20,7 @@ from core.identificadores import extraer_codigo
 
 from cuenta.aplicacion.correos import enviar_codigo_activacion, enviar_codigo_recuperacion
 from cuenta.dominio.excepciones import (
+    ClinicaInactiva,
     CodigoInvalido,
     CredencialesInvalidas,
     CuentaBloqueada,
@@ -151,6 +152,15 @@ def _borrar_fallos(correo):
     IntentoInicioSesion.objects.filter(correo=correo).delete()
 
 
+def _clinica_activa(administrador) -> bool:
+    """El personal de una clínica desactivada no entra al panel (la del gimnasio no tiene clínica)."""
+    if administrador.clinica_id is None:
+        return True
+    from clinicas.aplicacion.services import clinica_activa  # import tardío: clinicas también usa cuenta
+
+    return clinica_activa(administrador.clinica_id)
+
+
 # Sesión
 def iniciar_sesion(correo, contrasena, ip):
     """ip: la del cliente (core.red.ip_cliente), para el bloqueo por correo + IP."""
@@ -176,6 +186,9 @@ def iniciar_sesion(correo, contrasena, ip):
     if not administrador.activo:  # solo se informa si la contraseña es correcta
         seguridad.warning("Inicio de sesión rechazado: cuenta inactiva (cuenta %s)", administrador.codigo)
         raise CuentaInactiva()
+    if not _clinica_activa(administrador):
+        seguridad.warning("Inicio de sesión rechazado: clínica inactiva (cuenta %s)", administrador.codigo)
+        raise ClinicaInactiva()
     if any(registros.values()):
         _borrar_fallos(correo)  # inicio correcto: los fallos anteriores ya no cuentan
     administrador.last_login = timezone.now()
@@ -191,7 +204,8 @@ def renovar_sesion(token_renovacion):
         seguridad.info("Renovación rechazada: token inválido o vencido")
         raise SesionInvalida()
     administrador = _buscar_por_codigo(refresh.get("user_id"))
-    if administrador is None or not administrador.activo or refresh.get("ver") != administrador.version_sesion:
+    if (administrador is None or not administrador.activo or refresh.get("ver") != administrador.version_sesion
+            or not _clinica_activa(administrador)):
         seguridad.info("Renovación rechazada: sesión cerrada o cuenta no disponible (cuenta %s)", refresh.get("user_id"))
         raise SesionInvalida()
     return emitir_tokens(administrador)["token_acceso"]  # con el rol actualizado

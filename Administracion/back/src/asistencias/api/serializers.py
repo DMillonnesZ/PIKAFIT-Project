@@ -35,6 +35,11 @@ class FiltrosAsistenciasSerializer(serializers.Serializer):
     por_pagina = serializers.ChoiceField(choices=[10, 20, 50], required=False, default=20,
                                          error_messages={"invalid_choice": "Muestra 10, 20 o 50 por página."})
 
+    def validate_fecha(self, valor):
+        if valor > timezone.localdate():
+            raise serializers.ValidationError("La fecha no puede ser posterior a hoy.")
+        return valor
+
 
 class FiltrosMovimientosSerializer(serializers.Serializer):
     """?rango (hoy, ayer, los de los reportes o personalizado con desde y hasta), sede, tipo, busqueda y página."""

@@ -8,20 +8,24 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { GRUPOS_PERSONAL } from "@/constantes/personal";
+import { GRUPOS_JEFES, GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import { personalServicio } from "@/servicios/personalServicio";
+import { personalServicio, type GestorPersonal } from "@/servicios/personalServicio";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { sedesServicio } from "@/servicios/sedesServicio";
-import type { MiembroPersonal } from "@/tipos/personal";
+import type { Cargo, MiembroPersonal } from "@/tipos/personal";
 import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
+import { esGeneral } from "@/utils/alcance";
 import { codigoDe, normalizarBusqueda } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import estilos from "./Personal.module.css";
+
+/** Al registrar una cuenta ya se envió su código: el back pide un minuto antes del siguiente. */
+const ESPERA_REENVIO_SEGUNDOS = 60;
 
 interface Aviso {
   /** Cambia en cada aviso para que la notificación vuelva a entrar aunque ya estuviera visible. */
@@ -51,22 +55,89 @@ function conMiembro(lista: MiembroPersonal[], miembro: MiembroPersonal): Miembro
   return nueva.sort((a, b) => `${a.apellidos} ${a.nombres}`.localeCompare(`${b.apellidos} ${b.nombres}`, "es"));
 }
 
+/** Qué personal gestiona la pantalla y con qué servicio. */
+export interface ConfigPersonal {
+  titulo: string;
+  subtitulo: string;
+  buscador: string;
+  /** Texto del botón para registrar una cuenta (no lo hay si solo se consulta). */
+  agregar?: string;
+  cargando: string;
+  grupos: readonly Grupo[];
+  servicio: GestorPersonal;
+  /** Clínica: todas las cuentas tienen este cargo y su clínica (no se eligen cargo, sede ni clínica). */
+  cargoFijo?: Cargo;
+  /** Solo consulta: sin alta, edición ni acciones (y el back no envía el DNI). */
+  soloLectura?: boolean;
+}
+
+const PERSONAL_GERENCIA: ConfigPersonal = {
+  titulo: "Personal",
+  subtitulo: "Cuentas de la gerencia, de los jefes de sede y de los jefes de clínica.",
+  buscador: "Buscar por nombre, correo, DNI, sede o clínica…",
+  agregar: "Agregar personal",
+  cargando: "Cargando el personal…",
+  grupos: GRUPOS_PERSONAL,
+  servicio: personalServicio,
+};
+
+const PERSONAL_CONSULTA: ConfigPersonal = {
+  titulo: "Personal",
+  subtitulo: "Los jefes de cada sede y de cada clínica. Solo la gerencia general los registra o modifica.",
+  buscador: "Buscar por nombre, correo, sede o clínica…",
+  cargando: "Cargando el personal…",
+  grupos: GRUPOS_JEFES,
+  servicio: personalServicio,
+  soloLectura: true,
+};
+
 /**
- * Personal del gimnasio y de las clínicas (HU-005 asignación de roles y HU-007 alta).
- * Las cuentas nunca se eliminan: se desactivan. El back vuelve a validar cada acción y la registra en la bitácora.
+ * Personal del gimnasio (HU-005 asignación de cargos y HU-007 alta): la gerencia general gestiona a la gerencia y a
+ * los jefes de sede y de clínica; un jefe de sede los consulta. Los recepcionistas los gestiona cada clínica.
+ * El back vuelve a validar cada acción y la registra en la bitácora.
  */
 export function Personal() {
   const { administrador } = useSesion();
+  return <PaginaPersonal config={esGeneral(administrador) ? PERSONAL_GERENCIA : PERSONAL_CONSULTA} />;
+}
+
+/** Lista por grupos, alta, edición, activación, reenvío del código y eliminación de las cuentas. */
+export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
+  const { titulo, subtitulo, buscador, agregar, cargando, grupos, servicio, cargoFijo, soloLectura = false } = config;
+  // Las sedes y clínicas solo hacen falta para elegirlas en el formulario de la gerencia
+  const eligeAsignacion = !cargoFijo && !soloLectura;
+  const { administrador } = useSesion();
   const [personal, setPersonal] = useState<MiembroPersonal[] | null>(null);
-  // Sedes activas: para elegir la sede de un administrador del gimnasio (HU-006)
+  // Sedes activas: para elegir la sede de un jefe de sede (HU-006)
   const [sedes, setSedes] = useState<Sede[]>([]);
-  // Clínicas activas: para elegir la clínica del personal de clínica (HU-010)
+  // Clínicas activas: para elegir la clínica de un jefe de clínica (HU-010)
   const [clinicas, setClinicas] = useState<Clinica[]>([]);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
   const [busqueda, setBusqueda] = useState("");
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [procesando, setProcesando] = useState<string | null>(null); // código de la cuenta en curso
+  // Segundos que faltan por cuenta para pedir otro código: al registrarla o reenviar ya se mandó uno
+  const [esperas, setEsperas] = useState<Record<string, number>>({});
+  const hayEsperas = Object.keys(esperas).length > 0;
+
+  useEffect(() => {
+    if (!hayEsperas) return;
+    const reloj = window.setInterval(() => {
+      setEsperas((actuales) =>
+        Object.fromEntries(
+          Object.entries(actuales)
+            .map(([cuenta, segundos]) => [cuenta, segundos - 1] as const)
+            .filter(([, segundos]) => segundos > 0),
+        ),
+      );
+    }, 1000);
+    return () => window.clearInterval(reloj);
+  }, [hayEsperas]);
+
+  function esperar(identificador: string, segundos: number) {
+    setEsperas((actuales) => ({ ...actuales, [identificador]: Math.ceil(segundos) }));
+  }
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   useEffect(() => {
@@ -74,9 +145,9 @@ export function Personal() {
     async function cargar() {
       try {
         const [lista, todas, afiliadas] = await Promise.all([
-          personalServicio.listar({ signal: control.signal }),
-          sedesServicio.listar({ signal: control.signal }),
-          clinicasServicio.listar({ signal: control.signal }),
+          servicio.listar({ signal: control.signal }),
+          eligeAsignacion ? sedesServicio.listar({ signal: control.signal }) : [],
+          eligeAsignacion ? clinicasServicio.listar({ signal: control.signal }) : [],
         ]);
         setSedes(todas.filter((sede) => sede.activa));
         setClinicas(afiliadas.filter((clinica) => clinica.activa));
@@ -89,7 +160,7 @@ export function Personal() {
     }
     void cargar();
     return () => control.abort();
-  }, [intentoCarga]);
+  }, [intentoCarga, servicio, eligeAsignacion]);
 
   const miCodigo = administrador ? codigoDe(administrador.identificador) : "";
   const filtrados = useMemo(() => {
@@ -97,7 +168,7 @@ export function Personal() {
     if (!personal || !texto) return personal ?? [];
     return personal.filter((miembro) =>
       normalizarBusqueda(
-        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni} ${miembro.sede?.nombre ?? ""} ${miembro.clinica?.nombre ?? ""}`,
+        `${miembro.nombres} ${miembro.apellidos} ${miembro.correo} ${miembro.dni ?? ""} ${miembro.sede?.nombre ?? ""} ${miembro.clinica?.nombre ?? ""}`,
       ).includes(texto),
     );
   }, [personal, busqueda]);
@@ -110,7 +181,7 @@ export function Personal() {
     const codigo = codigoDe(miembro.identificador);
     setProcesando(codigo);
     try {
-      await personalServicio.eliminar(miembro.identificador);
+      await servicio.eliminar(miembro.identificador);
       setPersonal((lista) => (lista ?? []).filter((otro) => codigoDe(otro.identificador) !== codigo));
       setVentana(null);
       avisar("exito", "Cuenta eliminada", `${nombreDe(miembro)} ya no está en la lista. El historial se conserva.`);
@@ -125,10 +196,15 @@ export function Personal() {
   async function reenviar(miembro: MiembroPersonal) {
     setProcesando(codigoDe(miembro.identificador));
     try {
-      await personalServicio.reenviarActivacion(miembro.identificador);
+      const respuesta = await servicio.reenviarActivacion(miembro.identificador);
+      esperar(miembro.identificador, respuesta.reenvio_segundos);
       avisar("exito", "Código reenviado", `Enviamos un nuevo código de activación a ${miembro.correo}.`);
     } catch (error) {
-      avisar("error", "No se pudo reenviar el código", mensajeParaMostrar(ErrorApi.desde(error)));
+      const fallo = ErrorApi.desde(error);
+      if (fallo.codigo === "DEMASIADAS_SOLICITUDES" && fallo.reintentarEn) {
+        esperar(miembro.identificador, fallo.reintentarEn); // el botón muestra cuánto falta
+      }
+      avisar("error", "No se pudo reenviar el código", mensajeParaMostrar(fallo));
     } finally {
       setProcesando(null);
     }
@@ -146,7 +222,7 @@ export function Personal() {
     );
   }
 
-  if (!personal) return <PantallaCarga mensaje="Cargando el personal…" />;
+  if (!personal) return <PantallaCarga mensaje={cargando} />;
 
   const activos = personal.filter((miembro) => miembro.estado === "activo").length;
   const pendientes = personal.filter((miembro) => miembro.estado === "pendiente").length;
@@ -155,53 +231,56 @@ export function Personal() {
     <section className={estilos.pagina}>
       <header className={`${estilos.cabecera} anim-entrar-arriba`}>
         <div className={estilos.encabezado}>
-          <h1 className={estilos.titulo}>Panel de Personal</h1>
-          <p className={estilos.subtitulo}>Gestión de las cuentas del personal por rol.</p>
+          <h1 className={estilos.titulo}>{titulo}</h1>
+          <p className={estilos.subtitulo}>{subtitulo}</p>
         </div>
         <div className={estilos.herramientas}>
           <label className={estilos.buscador}>
             <IconoBuscar />
-            <span className="solo-lectores">Buscar personal</span>
+            <span className="solo-lectores">Buscar</span>
             <input
               type="search"
               value={busqueda}
               onChange={(evento) => setBusqueda(evento.target.value)}
-              placeholder="Buscar por nombre, correo, DNI, sede o clínica…"
+              placeholder={buscador}
             />
           </label>
-          <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
-            Agregar personal
-          </Boton>
+          {agregar && !soloLectura && (
+            <Boton tamano="compacto" icono={<IconoMas />} onClick={() => setVentana({ tipo: "alta" })}>
+              {agregar}
+            </Boton>
+          )}
         </div>
       </header>
 
       <div className={estilos.tarjetas}>
         <TarjetaIndicador
-          titulo="Total de personal"
+          titulo={grupos.length > 1 ? "Total de personal" : grupos[0].corto}
           Icono={IconoUsuarios}
           valor={personal.length}
           detalle={`${activos} ${activos === 1 ? "activo" : "activos"} · ${pendientes} por activar`}
           vacio=""
           retraso={60}
         />
-        {GRUPOS_PERSONAL.map((grupo, i) => (
-          <TarjetaIndicador
-            key={grupo.rol}
-            titulo={grupo.corto}
-            Icono={grupo.Icono}
-            valor={personal.filter((miembro) => miembro.rol === grupo.rol).length}
-            vacio=""
-            retraso={120 + i * 60}
-          />
-        ))}
+        {grupos.length > 1 &&
+          grupos.map((grupo, i) => (
+            <TarjetaIndicador
+              key={grupo.cargo}
+              titulo={grupo.corto}
+              Icono={grupo.Icono}
+              valor={personal.filter((miembro) => miembro.cargo === grupo.cargo).length}
+              vacio=""
+              retraso={120 + i * 60}
+            />
+          ))}
       </div>
 
       <div className={estilos.grupos}>
-        {GRUPOS_PERSONAL.map((grupo, i) => {
-          const miembros = filtrados.filter((miembro) => miembro.rol === grupo.rol);
+        {grupos.map((grupo, i) => {
+          const miembros = filtrados.filter((miembro) => miembro.cargo === grupo.cargo);
           return (
             <GrupoPersonal
-              key={grupo.rol}
+              key={grupo.cargo}
               titulo={grupo.titulo}
               Icono={grupo.Icono}
               cantidad={miembros.length}
@@ -213,7 +292,10 @@ export function Personal() {
                   key={miembro.identificador}
                   miembro={miembro}
                   esUsted={codigoDe(miembro.identificador) === miCodigo}
+                  conClinica={!cargoFijo}
+                  soloLectura={soloLectura}
                   reenviando={procesando === codigoDe(miembro.identificador)}
+                  esperaSegundos={esperas[miembro.identificador] ?? 0}
                   onEditar={() => setVentana({ tipo: "edicion", miembro })}
                   onEliminar={() => setVentana({ tipo: "eliminar", miembro })}
                   onReenviar={() => void reenviar(miembro)}
@@ -230,12 +312,15 @@ export function Personal() {
           esUsted={ventana.tipo === "edicion" && codigoDe(ventana.miembro.identificador) === miCodigo}
           sedes={sedes}
           clinicas={clinicas}
+          servicio={servicio}
+          cargoFijo={cargoFijo}
           onCerrar={() => setVentana(null)}
           onActualizado={(miembro) => setPersonal((lista) => conMiembro(lista ?? [], miembro))}
           onGuardado={(miembro) => {
             setPersonal((lista) => conMiembro(lista ?? [], miembro));
             setVentana(null);
             if (ventana.tipo === "alta") {
+              esperar(miembro.identificador, ESPERA_REENVIO_SEGUNDOS);
               avisar("exito", "Personal registrado", `Enviamos el código de activación a ${miembro.correo}.`);
             } else {
               avisar("exito", "Cambios guardados", `Se actualizaron los datos de ${nombreDe(miembro)}.`);

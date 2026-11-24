@@ -21,7 +21,7 @@ class TipoEvento(models.TextChoices):
     DESACTIVACION_CUENTA = "desactivacion_cuenta", "Desactivación de cuenta"
     REACTIVACION_CUENTA = "reactivacion_cuenta", "Reactivación de cuenta"
     ELIMINACION_CUENTA = "eliminacion_cuenta", "Eliminación de cuenta"  # se quita de la lista; el historial queda
-    ASIGNACION_SEDE = "asignacion_sede", "Asignación de sede"  # sede (alcance) de un administrador del gimnasio
+    ASIGNACION_SEDE = "asignacion_sede", "Asignación de sede"  # sede (alcance) de una cuenta del gimnasio
     ASIGNACION_CLINICA = "asignacion_clinica", "Asignación de clínica"  # clínica del personal de clínica
     # Sedes (HU-010): en estos eventos "afectado" es el código público de la sede
     ALTA_SEDE = "alta_sede", "Alta de sede"

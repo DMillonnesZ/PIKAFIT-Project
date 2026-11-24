@@ -149,6 +149,8 @@ class ConsultaTests(PruebaAsistencias):
         self.assertEqual(fila["sede"]["nombre"], "PikaFit Miraflores")
         ayer = (self.hoy - timedelta(days=1)).isoformat()
         self.assertEqual(self.get(f"{URL}?fecha={ayer}").json()["total"], 0)
+        manana = (timezone.localdate() + timedelta(days=1)).isoformat()
+        self.assertIn("fecha", self.get(f"{URL}?fecha={manana}").json()["errors"])
 
     def test_historial_del_socio_y_ultima_asistencia_en_socios(self):
         self.leer(self.pase())

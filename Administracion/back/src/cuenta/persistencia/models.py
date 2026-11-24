@@ -104,7 +104,7 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
         if self.rol in ROLES_CLINICA and not self.clinica_id:
             raise ValidationError({"clinica_id": "El rol seleccionado requiere una clínica asignada."})
         if self.rol == Rol.ADMINISTRADOR_GIMNASIO and self.clinica_id:
-            raise ValidationError({"clinica_id": "El administrador del gimnasio no puede estar asignado a una clínica."})
+            raise ValidationError({"clinica_id": "El personal del gimnasio no puede estar asignado a una clínica."})
         if self.rol in ROLES_CLINICA and self.sede_id:
             raise ValidationError({"sede": "El personal de clínica no tiene sede del gimnasio."})
 

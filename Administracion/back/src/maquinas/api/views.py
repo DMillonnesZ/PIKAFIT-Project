@@ -11,7 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGeneral, EsAdministradorGimnasio
+from cuenta.api.permisos import EsGerenciaGeneral, EsPersonalGimnasio, LecturaGimnasioEscrituraGerencia
 from sedes.persistencia import archivos
 
 from maquinas.aplicacion import catalogo, services
@@ -42,9 +42,9 @@ def _respuesta(request, maquina, estado=status.HTTP_200_OK):
 
 
 class _Gimnasio(APIView):
-    """Todo administrador del gimnasio: la administración general, todas las sedes; uno de sede, solo la suya."""
+    """Todo el personal del gimnasio: la gerencia general, todas las sedes; uno de sede, solo la suya."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
 
 class MaquinasView(_Gimnasio):
@@ -88,7 +88,7 @@ class ResumenMaquinasView(_Gimnasio):
 class MaquinaView(_Gimnasio):
     """
     GET    /api/v1/maquinas/<identificador>   Detalle.
-    PATCH  /api/v1/maquinas/<identificador>   Cambia sus datos (la sede, solo la administración general).
+    PATCH  /api/v1/maquinas/<identificador>   Cambia sus datos (la sede, solo la gerencia general).
     DELETE /api/v1/maquinas/<identificador>   La quita de la lista (el historial se conserva).
     """
 
@@ -97,7 +97,7 @@ class MaquinaView(_Gimnasio):
         return _respuesta(request, services.obtener(identificador, request.user))
 
     @extend_schema(
-        summary='Cambia sus datos (la sede, solo la administración general).',
+        summary='Cambia sus datos (la sede, solo la gerencia general).',
         request=EditarMaquinaSerializer,
         responses={200: MaquinaSerializer},
     )
@@ -191,12 +191,10 @@ def _opcion(opcion, estado=status.HTTP_200_OK):
 class CatalogoMaquinasView(APIView):
     """
     GET  /api/v1/maquinas/catalogo   Categorías y grupos musculares con cuántas máquinas usan cada uno.
-    POST /api/v1/maquinas/catalogo   Agrega una opción {tipo, nombre, descripcion} (solo la administración general).
+    POST /api/v1/maquinas/catalogo   Agrega una opción {tipo, nombre, descripcion} (solo la gerencia general).
     """
 
-    def get_permissions(self):
-        clases = [IsAuthenticated, EsAdministradorGimnasio if self.request.method == "GET" else EsAdministradorGeneral]
-        return [clase() for clase in clases]
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
     @extend_schema(
         summary='Categorías y grupos musculares con cuántas máquinas usan cada uno.',
@@ -206,7 +204,7 @@ class CatalogoMaquinasView(APIView):
         return Response(catalogo.listar())
 
     @extend_schema(
-        summary='Agrega una opción {tipo, nombre, descripcion} (solo la administración general).',
+        summary='Agrega una opción {tipo, nombre, descripcion} (solo la gerencia general).',
         request=CrearOpcionSerializer,
         responses={201: OpcionSerializer},
     )
@@ -221,7 +219,7 @@ class OpcionMaquinaView(APIView):
     DELETE /api/v1/maquinas/catalogo/<identificador>   Elimina una opción que ninguna máquina usa.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
         summary='Renombra, cambia la descripción o activa/desactiva.',

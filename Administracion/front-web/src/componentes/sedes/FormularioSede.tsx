@@ -317,7 +317,7 @@ export function FormularioSede({ sede, esPrimera, onActualizado, onGuardado, onC
                 ? "La primera sede siempre es la principal."
                 : yaEraPrincipal
                   ? "Para cambiarla, marca otra sede como principal."
-                  : "Sus administradores tienen acceso total al panel."
+                  : "Quienes trabajan en ella son la gerencia general (acceso total)."
             }
             activo={principal}
             onCambiar={setPrincipal}

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from django.contrib.auth.models import AnonymousUser
 from django.test import SimpleTestCase, override_settings
 
-from cuenta.api.permisos import EsAdministradorGimnasio, TieneRol
+from cuenta.api.permisos import EsPersonalGimnasio, TieneRol
 
 from cuenta.tests import datos
 
@@ -18,9 +18,9 @@ def peticion(usuario, metodo="GET", ruta="/api/v1/parametros"):
 
 
 @override_settings(PASSWORD_HASHERS=datos.HASHER_RAPIDO)
-class EsAdministradorGimnasioTests(SimpleTestCase):
+class EsPersonalGimnasioTests(SimpleTestCase):
     def setUp(self):
-        self.permiso = EsAdministradorGimnasio()
+        self.permiso = EsPersonalGimnasio()
 
     def test_administrador_del_gimnasio_puede_pasar(self):
         self.assertTrue(self.permiso.has_permission(peticion(datos.administrador()), None))

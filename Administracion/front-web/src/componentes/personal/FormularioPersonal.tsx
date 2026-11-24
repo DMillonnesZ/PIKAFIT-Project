@@ -5,11 +5,11 @@ import { CampoTexto } from "@/componentes/ui/CampoTexto";
 import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
-import { NOMBRES_ROL, ROLES_CLINICA, TODOS_LOS_ROLES } from "@/constantes/roles";
+import { DESCRIPCION_CARGO } from "@/constantes/personal";
+import { CARGOS_DEL_GIMNASIO, NOMBRES_CARGO } from "@/constantes/roles";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import { personalServicio } from "@/servicios/personalServicio";
-import type { Rol } from "@/tipos/autenticacion";
-import type { MiembroPersonal, PeticionEditarPersonal } from "@/tipos/personal";
+import type { GestorPersonal } from "@/servicios/personalServicio";
+import type { Cargo, MiembroPersonal, PeticionEditarPersonal } from "@/tipos/personal";
 import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
 import { codigoDe } from "@/utils/identificadores";
@@ -18,14 +18,18 @@ import { validarCorreo, validarDni, validarNombre } from "@/utils/validaciones";
 import estilos from "./FormularioPersonal.module.css";
 
 interface Props {
-  /** Sin miembro: alta (HU-007). Con miembro: edición de datos, rol (HU-005) y si la cuenta está activa. */
+  /** Sin miembro: alta (HU-007). Con miembro: edición de datos, cargo (HU-005) y si la cuenta está activa. */
   miembro?: MiembroPersonal;
-  /** La cuenta con la sesión abierta: no puede cambiar su propio rol ni su sede, ni desactivarse. */
+  /** La cuenta con la sesión abierta: no puede cambiar su propio cargo ni su sede, ni desactivarse. */
   esUsted?: boolean;
-  /** Sedes activas para asignar a un administrador del gimnasio (HU-006). Vacío: aún no hay sedes. */
+  /** Sedes activas (HU-006): las que no son la principal se asignan a un jefe de sede. */
   sedes: readonly Sede[];
-  /** Clínicas activas para asignar al personal de clínica. Vacío: aún no hay (esos roles quedan bloqueados). */
+  /** Clínicas activas para asignar a un jefe de clínica. Vacío: aún no hay (ese cargo queda bloqueado). */
   clinicas: readonly Clinica[];
+  /** A qué API van los cambios (personal del gimnasio o recepcionistas de la clínica). */
+  servicio: GestorPersonal;
+  /** Todas las cuentas tienen este cargo y su clínica la pone el back: no se eligen cargo, sede ni clínica. */
+  cargoFijo?: Cargo;
   /** Cada vez que el back confirma un cambio (para actualizar la lista aunque el siguiente falle). */
   onActualizado: (miembro: MiembroPersonal) => void;
   /** Todo se guardó: se cierra la ventana. */
@@ -56,6 +60,8 @@ export function FormularioPersonal({
   esUsted = false,
   sedes,
   clinicas,
+  servicio,
+  cargoFijo,
   onActualizado,
   onGuardado,
   onCerrar,
@@ -65,15 +71,20 @@ export function FormularioPersonal({
   const [apellidos, setApellidos] = useState(miembro?.apellidos ?? "");
   const [dni, setDni] = useState(miembro?.dni ?? "");
   const [correo, setCorreo] = useState("");
-  const [rol, setRol] = useState<Rol>(miembro?.rol ?? "administrador_gimnasio");
+  const [cargo, setCargo] = useState<Cargo>(miembro?.cargo ?? cargoFijo ?? "gerente_general");
   const [activa, setActiva] = useState(miembro?.estado !== "inactivo");
-  // Identificador de la sede elegida; vacío = sin elegir (o sin sede en una cuenta anterior a las sedes)
-  const [sede, setSede] = useState(miembro?.sede?.identificador ?? "");
-  // Identificador de la clínica elegida (personal de clínica)
+  // Identificador de la sede del jefe de sede (la gerencia general queda en la principal sin elegirla)
+  const [sede, setSede] = useState(miembro?.cargo === "jefe_sede" ? (miembro.sede?.identificador ?? "") : "");
+  // Identificador de la clínica del jefe de clínica
   const [clinica, setClinica] = useState(miembro?.clinica?.identificador ?? "");
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<ErrorApi | null>(null);
+
+  const asignable = cargoFijo === undefined;
+  const deClinica = asignable && cargo === "jefe_clinica";
+  const conSede = asignable && cargo === "jefe_sede";
+  const sedesDeJefe = sedes.filter((opcion) => !opcion.principal);
 
   // Primero la validación del front; si pasa, el mensaje que haya devuelto el back para ese campo
   const errores = {
@@ -81,37 +92,35 @@ export function FormularioPersonal({
     apellidos: (intentado ? validarNombre(apellidos, "apellidos") : undefined) ?? error?.errorDe("apellidos"),
     dni: (intentado && (!editando || dni) ? validarDni(dni) : undefined) ?? error?.errorDe("dni"),
     correo: (intentado && !editando ? validarCorreoEmpresa(correo) : undefined) ?? error?.errorDe("correo"),
-    rol: error?.errorDe("rol"),
+    cargo: error?.errorDe("cargo"),
     sede: (intentado ? validarSede() : undefined) ?? error?.errorDe("sede"),
     clinica: (intentado ? validarClinica() : undefined) ?? error?.errorDe("clinica"),
   };
-  const deClinica = ROLES_CLINICA.includes(rol);
   const opcionesClinica = clinicas.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }));
   // Si su clínica actual ya no está activa, igual se muestra para no perderla al editar
   if (miembro?.clinica && !clinicas.some((opcion) => mismoCodigo(opcion.identificador, miembro.clinica?.identificador))) {
     opcionesClinica.unshift({ valor: miembro.clinica.identificador, texto: `${miembro.clinica.nombre} (inactiva)` });
   }
 
-  /** El personal de clínica necesita su clínica. */
+  /** El jefe de clínica necesita su clínica. */
   function validarClinica(): string | undefined {
-    if (!ROLES_CLINICA.includes(rol) || clinica) return undefined;
+    if (!deClinica || clinica) return undefined;
     return "Elige la clínica.";
   }
-  const conSede = rol === "administrador_gimnasio" && sedes.length > 0;
-  const opcionesSede = sedes.map((opcion) => ({
-    valor: opcion.identificador,
-    texto: opcion.principal ? `${opcion.nombre} (principal · acceso total)` : opcion.nombre,
-  }));
-
-  /** La sede es obligatoria para un administrador del gimnasio cuando ya hay sedes (salvo que no la cambie). */
-  function validarSede(): string | undefined {
-    if (rol !== "administrador_gimnasio" || sedes.length === 0 || sede) return undefined;
-    if (miembro && !miembro.sede && miembro.rol === rol) return undefined;
-    return "Elige la sede de este administrador.";
+  const opcionesSede = sedesDeJefe.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }));
+  // Si su sede actual ya no está activa, igual se muestra para no perderla al editar
+  if (
+    miembro?.cargo === "jefe_sede" &&
+    miembro.sede &&
+    !sedesDeJefe.some((opcion) => mismoCodigo(opcion.identificador, miembro.sede?.identificador))
+  ) {
+    opcionesSede.unshift({ valor: miembro.sede.identificador, texto: `${miembro.sede.nombre} (inactiva)` });
   }
 
-  function mismaSede(a: string, b: string | undefined): boolean {
-    return mismoCodigo(a, b);
+  /** El jefe de sede necesita una sede que no sea la principal. */
+  function validarSede(): string | undefined {
+    if (!conSede || sede) return undefined;
+    return "Elige la sede de este jefe.";
   }
   const mostrarAlerta = error !== null && !ERRORES_DE_CAMPO.has(error.codigo);
 
@@ -123,16 +132,17 @@ export function FormularioPersonal({
     };
   }
 
-  /** En la edición solo se envía lo que cambió. */
+  /** En la edición solo se envía lo que cambió; al cambiar de cargo va también su sede o su clínica. */
   function cambios(): PeticionEditarPersonal {
     if (!miembro) return {};
     const datos: PeticionEditarPersonal = {};
+    const cambiaCargo = cargo !== miembro.cargo;
     if (nombres.trim() !== miembro.nombres) datos.nombres = nombres.trim();
     if (apellidos.trim() !== miembro.apellidos) datos.apellidos = apellidos.trim();
-    if (dni.trim() !== miembro.dni) datos.dni = dni.trim();
-    if (rol !== miembro.rol) datos.rol = rol;
-    if (conSede && sede && !mismaSede(sede, miembro.sede?.identificador)) datos.sede = sede;
-    if (deClinica && clinica && !mismoCodigo(clinica, miembro.clinica?.identificador)) datos.clinica = clinica;
+    if (dni.trim() !== (miembro.dni ?? "")) datos.dni = dni.trim();
+    if (cambiaCargo) datos.cargo = cargo;
+    if (conSede && (cambiaCargo || !mismoCodigo(sede, miembro.sede?.identificador))) datos.sede = sede;
+    if (deClinica && (cambiaCargo || !mismoCodigo(clinica, miembro.clinica?.identificador))) datos.clinica = clinica;
     return datos;
   }
 
@@ -153,26 +163,26 @@ export function FormularioPersonal({
     setError(null);
     try {
       if (miembro) {
-        // Datos y rol primero; luego, si cambió, el estado. Sin cambios no hay nada que guardar.
+        // Datos y cargo primero; luego, si cambió, el estado. Sin cambios no hay nada que guardar.
         let actual = miembro;
         const datos = cambios();
         if (Object.keys(datos).length) {
-          actual = await personalServicio.editar(miembro.identificador, datos);
+          actual = await servicio.editar(miembro.identificador, datos);
           onActualizado(actual);
         }
         if (activa !== (miembro.estado !== "inactivo")) {
-          actual = await personalServicio.cambiarEstado(miembro.identificador, activa);
+          actual = await servicio.cambiarEstado(miembro.identificador, activa);
           onActualizado(actual);
         }
         onGuardado(actual);
       } else {
         onGuardado(
-          await personalServicio.crear({
+          await servicio.crear({
             nombres: nombres.trim(),
             apellidos: apellidos.trim(),
             dni: dni.trim(),
             correo: correo.trim(),
-            rol,
+            cargo,
             ...(conSede ? { sede } : {}),
             ...(deClinica ? { clinica } : {}),
           }),
@@ -187,11 +197,13 @@ export function FormularioPersonal({
 
   return (
     <Dialogo
-      titulo={editando ? "Editar personal" : "Agregar personal"}
+      titulo={editando ? "Editar cuenta" : asignable ? "Agregar personal" : `Agregar ${NOMBRES_CARGO[cargo].toLowerCase()}`}
       descripcion={
-        editando
-          ? "El nuevo rol rige desde su siguiente acción en el panel, sin que tenga que volver a iniciar sesión."
-          : "Le enviaremos un código a su correo para que active su cuenta y cree su contraseña."
+        !editando
+          ? "Le enviaremos un código a su correo para que active su cuenta y cree su contraseña."
+          : asignable
+            ? "El nuevo cargo rige desde su siguiente acción en el panel, sin que tenga que volver a iniciar sesión."
+            : "Cambia sus datos o desactiva su cuenta por un tiempo."
       }
       bloqueado={guardando}
       onCerrar={onCerrar}
@@ -244,37 +256,46 @@ export function FormularioPersonal({
           />
         )}
 
-        <fieldset className={estilos.roles} disabled={esUsted || guardando}>
-          <legend className={estilos.leyenda}>Rol</legend>
-          {TODOS_LOS_ROLES.map((opcion) => {
-            // Sin clínicas activas no hay a cuál asignar: esos roles quedan bloqueados (salvo el que ya tiene)
-            const sinClinicas = ROLES_CLINICA.includes(opcion) && clinicas.length === 0 && miembro?.rol !== opcion;
-            return (
-              <label
-                key={opcion}
-                className={`${estilos.rol} ${rol === opcion ? estilos.elegido : ""} ${sinClinicas ? estilos.bloqueado : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="rol"
-                  value={opcion}
-                  checked={rol === opcion}
-                  disabled={sinClinicas}
-                  onChange={() => {
-                    setRol(opcion);
-                    if (error?.errorDe("rol") || error?.errorDe("clinica")) setError(null);
-                  }}
-                />
-                <span className={estilos.textoRol}>
-                  {NOMBRES_ROL[opcion]}
-                  {sinClinicas && <small>Primero registra una clínica en Clínicas</small>}
-                </span>
-              </label>
-            );
-          })}
-          {esUsted && <p className={estilos.nota}>No puedes cambiar tu propio rol.</p>}
-          {errores.rol && <p className={estilos.error}>{errores.rol}</p>}
-        </fieldset>
+        {asignable && (
+          <fieldset className={estilos.roles} disabled={esUsted || guardando}>
+            <legend className={estilos.leyenda}>Cargo</legend>
+            {CARGOS_DEL_GIMNASIO.map((opcion) => {
+              // Sin una sede (aparte de la principal) o sin clínicas activas, ese cargo queda bloqueado (salvo el suyo)
+              const falta =
+                miembro?.cargo === opcion
+                  ? undefined
+                  : opcion === "jefe_sede" && sedesDeJefe.length === 0
+                    ? "Primero registra otra sede en Sedes"
+                    : opcion === "jefe_clinica" && clinicas.length === 0
+                      ? "Primero registra una clínica en Clínicas"
+                      : undefined;
+              return (
+                <label
+                  key={opcion}
+                  className={`${estilos.rol} ${cargo === opcion ? estilos.elegido : ""} ${falta ? estilos.bloqueado : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="cargo"
+                    value={opcion}
+                    checked={cargo === opcion}
+                    disabled={falta !== undefined}
+                    onChange={() => {
+                      setCargo(opcion);
+                      if (error?.errorDe("cargo") || error?.errorDe("sede") || error?.errorDe("clinica")) setError(null);
+                    }}
+                  />
+                  <span className={estilos.textoRol}>
+                    {NOMBRES_CARGO[opcion]}
+                    <small>{falta ?? DESCRIPCION_CARGO[opcion]}</small>
+                  </span>
+                </label>
+              );
+            })}
+            {esUsted && <p className={estilos.nota}>No puedes cambiar tu propio cargo.</p>}
+            {errores.cargo && <p className={estilos.error}>{errores.cargo}</p>}
+          </fieldset>
+        )}
 
         {conSede && (
           <CampoSeleccion
@@ -285,13 +306,13 @@ export function FormularioPersonal({
               if (error?.errorDe("sede")) setError(null);
             }}
             opciones={opcionesSede}
-            vacio={miembro && !miembro.sede ? "Sin sede (acceso total)" : "Elige la sede…"}
+            vacio="Elige la sede…"
             deshabilitado={esUsted || guardando}
             error={errores.sede}
             ayuda={
               esUsted
                 ? "No puedes cambiar tu propia sede."
-                : "En la sede principal ve todo el panel; en otra sede, solo la información de esa sede."
+                : "La sede principal es de la gerencia general: el jefe solo ve la información de su sede."
             }
           />
         )}

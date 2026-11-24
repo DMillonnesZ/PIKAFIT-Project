@@ -10,7 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGimnasio
+from cuenta.api.permisos import EsPersonalGimnasio
 
 from reportes.aplicacion import services
 from reportes.dominio.constantes import Tipo
@@ -29,9 +29,9 @@ def _validar(serializer_class, datos) -> dict[str, Any]:
 
 
 class _Gimnasio(APIView):
-    """Todo administrador del gimnasio: la administración general, de todas las sedes; uno de sede, de la suya."""
+    """Todo el personal del gimnasio: la gerencia general, de todas las sedes; uno de sede, de la suya."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
 
 class OpcionesReportesView(_Gimnasio):

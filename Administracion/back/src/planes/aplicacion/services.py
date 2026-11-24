@@ -1,6 +1,6 @@
 """
-Catálogo de planes de membresía (HU-057): nombre, duración (días o meses), precio, beneficios y foto que mantiene el
-administrador.
+Catálogo de planes de membresía (HU-057): nombre, duración (días o meses), precio, beneficios y la tarjeta que ve el
+socio (tema de color, imagen de fondo, icono, insignia y nota) que mantiene el administrador.
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
 - El nombre no se repite entre los planes vigentes.
@@ -27,16 +27,21 @@ from planes.api.serializers import validar_duracion
 
 registro = logging.getLogger("planes")
 
-CAMPOS_DATOS = ("nombre", "descripcion", "duracion", "unidad_duracion", "precio", "beneficios")
+MUESTRA_SOCIOS = 12  # socios con nombre en el detalle; el resto se cuenta
+CAMPOS_DATOS = ("nombre", "descripcion", "duracion", "unidad_duracion", "precio", "beneficios", "tema", "insignia",
+                "nota")
 NOMBRES_CAMPOS = {"nombre": "nombre", "descripcion": "descripción", "duracion": "duración",
-                  "unidad_duracion": "duración", "precio": "precio", "beneficios": "beneficios"}
+                  "unidad_duracion": "duración", "precio": "precio", "beneficios": "beneficios", "tema": "color",
+                  "insignia": "insignia", "nota": "nota"}
+TEXTOS_IMAGEN = {"foto nueva": "Cambió la imagen de fondo", "sin foto": "Quitó la imagen de fondo",
+                 "icono nuevo": "Cambió el icono", "sin icono": "Quitó el icono"}
 MENSAJE_SIN_PLANES = "Aún no hay planes activos. Primero crea uno en Planes."
 CARPETA_FOTOS = "planes"
 LIMITE_HISTORIAL = 50
 TEXTOS_HISTORIAL = {
     TipoEvento.ALTA_PLAN: lambda r: "Creó el plan",
     TipoEvento.CAMBIO_DATOS_PLAN: lambda r: r.valor_nuevo.replace("Cambió:", "Actualizó") or "Actualizó el plan",
-    TipoEvento.CAMBIO_FOTO_PLAN: lambda r: "Quitó la foto" if r.valor_nuevo == "sin foto" else "Cambió la foto",
+    TipoEvento.CAMBIO_FOTO_PLAN: lambda r: TEXTOS_IMAGEN.get(r.valor_nuevo, "Cambió la imagen"),
     TipoEvento.DESACTIVACION_PLAN: lambda r: "Desactivó el plan",
     TipoEvento.REACTIVACION_PLAN: lambda r: "Reactivó el plan",
 }
@@ -72,7 +77,7 @@ def _en_dias(plan: Plan) -> int:
     return plan.duracion if plan.unidad_duracion == textos.DIAS else plan.duracion * 30
 
 
-# Consulta (todo administrador del gimnasio)
+# Consulta (todo el personal del gimnasio)
 def listar(filtros: dict[str, Any] | None = None) -> list[Plan]:
     """
     Activos primero, luego por duración y nombre. Filtros: busqueda (nombre o descripción), estado (activo o
@@ -106,6 +111,20 @@ def socios_por_plan(planes, sede_id=None) -> dict[Any, int]:
     return conteo
 
 
+def socios_del_plan(plan, sede_id=None, limite=MUESTRA_SOCIOS) -> list[dict[str, str]]:
+    """
+    Los socios activos con este plan vigente o por iniciar, los que empezaron más recientemente primero (para los
+    avatares del detalle). Solo una muestra: el total ya llega en socios_por_plan.
+    """
+    from socios.persistencia.models import Socio  # import tardío: socios usa planes
+
+    socios = Socio.objects.filter(plan_id=plan.pk, activo=True, fecha_fin__gte=timezone.localdate())
+    if sede_id is not None:
+        socios = socios.filter(sede_id=sede_id)
+    return [{"identificador": socio.identificador, "nombre": socio.nombre_completo}
+            for socio in socios.order_by("-fecha_inicio", "apellidos")[:limite]]
+
+
 def historial(identificador) -> list[dict[str, Any]]:
     """Cambios del plan en la bitácora, del más nuevo al más antiguo."""
     plan = _obtener(identificador)
@@ -122,7 +141,7 @@ def activos() -> int:
     return _vigentes().filter(activo=True).count()
 
 
-# Alta y edición (solo la administración general)
+# Alta y edición (solo la gerencia general)
 def crear(datos: dict[str, Any], cuenta) -> Plan:
     _validar_nombre_unico(datos["nombre"])
     plan = Plan(**{campo: datos[campo] for campo in CAMPOS_DATOS if campo in datos})
@@ -203,34 +222,52 @@ def eliminar(identificador, cuenta) -> None:
     registro.info("Plan %s eliminado de la lista (por %s)", plan.codigo, cuenta.codigo)
 
 
-# Foto
-def cambiar_foto(identificador, archivo, cuenta) -> Plan:
+# Imágenes de la tarjeta: la "foto" es el fondo; el icono va con fondo transparente
+def _cambiar_imagen(identificador, archivo, cuenta, campo: str) -> Plan:
     plan = _obtener(identificador)
-    anterior = plan.foto
-    plan.foto = archivos.guardar_foto(archivo, CARPETA_FOTOS)
+    anterior = getattr(plan, campo)
+    guardar = archivos.guardar_foto if campo == "foto" else archivos.guardar_icono
+    setattr(plan, campo, guardar(archivo, CARPETA_FOTOS))
     plan.fecha_actualizacion = timezone.now()
-    plan.save(update_fields=["foto", "fecha_actualizacion"])
+    plan.save(update_fields=[campo, "fecha_actualizacion"])
     try:
-        bitacora.registrar(TipoEvento.CAMBIO_FOTO_PLAN, cuenta, plan.codigo, "foto anterior" if anterior else "",
-                           "foto nueva")
+        bitacora.registrar(TipoEvento.CAMBIO_FOTO_PLAN, cuenta, plan.codigo, f"{campo} anterior" if anterior else "",
+                           "foto nueva" if campo == "foto" else "icono nuevo")
     except Exception:
-        archivos.borrar_foto(plan.foto, CARPETA_FOTOS)
-        Plan.objects.filter(pk=plan.pk).update(foto=anterior)
+        archivos.borrar_foto(getattr(plan, campo), CARPETA_FOTOS)
+        Plan.objects.filter(pk=plan.pk).update(**{campo: anterior})
         raise
     archivos.borrar_foto(anterior, CARPETA_FOTOS)
     return plan
 
 
-def quitar_foto(identificador, cuenta) -> Plan:
+def _quitar_imagen(identificador, cuenta, campo: str) -> Plan:
     plan = _obtener(identificador)
-    if not plan.foto:
+    anterior = getattr(plan, campo)
+    if not anterior:
         return plan
-    anterior = plan.foto
-    plan.foto = ""
-    plan.save(update_fields=["foto"])
-    bitacora.registrar(TipoEvento.CAMBIO_FOTO_PLAN, cuenta, plan.codigo, "foto anterior", "sin foto")
+    setattr(plan, campo, "")
+    plan.save(update_fields=[campo])
+    bitacora.registrar(TipoEvento.CAMBIO_FOTO_PLAN, cuenta, plan.codigo, f"{campo} anterior",
+                       "sin foto" if campo == "foto" else "sin icono")
     archivos.borrar_foto(anterior, CARPETA_FOTOS)
     return plan
+
+
+def cambiar_foto(identificador, archivo, cuenta) -> Plan:
+    return _cambiar_imagen(identificador, archivo, cuenta, "foto")
+
+
+def quitar_foto(identificador, cuenta) -> Plan:
+    return _quitar_imagen(identificador, cuenta, "foto")
+
+
+def cambiar_icono(identificador, archivo, cuenta) -> Plan:
+    return _cambiar_imagen(identificador, archivo, cuenta, "icono")
+
+
+def quitar_icono(identificador, cuenta) -> Plan:
+    return _quitar_imagen(identificador, cuenta, "icono")
 
 
 # Para Socios: plan que se asigna en el alta o la renovación

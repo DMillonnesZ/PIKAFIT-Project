@@ -4,7 +4,7 @@ import { Bloque } from "@/componentes/inicio/Bloque";
 import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries } from "@/componentes/inicio/GraficaLineas";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
-import { GraficaBarras } from "@/componentes/planes/GraficaBarras";
+import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
 import { FiltrosAsistencias } from "@/componentes/reportes/FiltrosAsistencias";
 import { guardarReporte } from "@/componentes/reportes/guardarReporte";
 import { MapaHorario } from "@/componentes/reportes/MapaHorario";

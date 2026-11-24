@@ -8,7 +8,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGeneral
+from cuenta.aplicacion.alcance import es_general
+from cuenta.api.permisos import EsGerenciaGeneral, LecturaGimnasioEscrituraGerencia
 
 from personal.aplicacion import services
 from personal.api.serializers import (
@@ -21,9 +22,10 @@ from personal.api.serializers import (
 MENSAJE_REENVIO = "Enviamos un nuevo código de activación al correo de la cuenta."
 
 
-def _salida(cuentas, many=False):
-    """Serializa con el nombre de su sede o clínica (cada colección en una sola consulta)."""
-    return PersonalSerializer(cuentas, many=many, context=services.referencias()).data
+def _salida(cuentas, many=False, solo_lectura=False):
+    """Serializa con el nombre de su sede o clínica y su cargo (cada colección en una sola consulta)."""
+    contexto = {**services.referencias(), "solo_lectura": solo_lectura}
+    return PersonalSerializer(cuentas, many=many, context=contexto).data
 
 
 def _validar(serializer_class, request) -> dict[str, Any]:
@@ -35,16 +37,19 @@ def _validar(serializer_class, request) -> dict[str, Any]:
 
 class PersonalView(APIView):
     """
-    GET  /api/v1/personal   Lista el personal del gimnasio y de las clínicas.
-    POST /api/v1/personal   Registra una cuenta y envía su código de activación (HU-007).
-    Solo la administración general del gimnasio.
+    GET  /api/v1/personal   Gerencia, jefes de sede y jefes de clínica (un jefe de sede solo consulta a los jefes).
+    POST /api/v1/personal   Registra una cuenta y envía su código de activación (HU-007), solo la gerencia general.
+    Los recepcionistas no están aquí: los gestiona el jefe de cada clínica.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
-    @extend_schema(summary='Lista el personal del gimnasio y de las clínicas.', responses={200: PersonalSerializer})
+    @extend_schema(summary='Gerencia, jefes de sede y jefes de clínica (un jefe de sede solo consulta a los jefes).',
+                   responses={200: PersonalSerializer})
     def get(self, request):
-        return Response(_salida(services.listar(), many=True), status=status.HTTP_200_OK)
+        cuentas = services.listar(request.user)
+        return Response(_salida(cuentas, many=True, solo_lectura=not es_general(request.user)),
+                        status=status.HTTP_200_OK)
 
     @extend_schema(
         summary='Registra una cuenta y envía su código de activación (HU-007).',
@@ -58,15 +63,15 @@ class PersonalView(APIView):
 
 class MiembroPersonalView(APIView):
     """
-    PATCH  /api/v1/personal/<identificador>   Cambia datos o rol (HU-005).
+    PATCH  /api/v1/personal/<identificador>   Cambia datos o cargo (HU-005).
     DELETE /api/v1/personal/<identificador>   La quita de la lista y le impide entrar; el historial se conserva.
-    Solo la administración general del gimnasio.
+    Solo la gerencia general del gimnasio.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
-        summary='Cambia datos o rol (HU-005).',
+        summary='Cambia datos o cargo (HU-005).',
         request=EditarPersonalSerializer,
         responses={200: PersonalSerializer},
     )
@@ -83,7 +88,7 @@ class MiembroPersonalView(APIView):
 class EstadoPersonalView(APIView):
     """PATCH /api/v1/personal/<identificador>/estado   Activa o desactiva la cuenta (nunca se elimina)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
         summary='Activa o desactiva la cuenta (nunca se elimina).',
@@ -99,7 +104,7 @@ class EstadoPersonalView(APIView):
 class CodigoActivacionView(APIView):
     """POST /api/v1/personal/<identificador>/codigo-activacion   Reenvía el código a una cuenta pendiente."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
     @extend_schema(
         summary='Reenvía el código a una cuenta pendiente.',

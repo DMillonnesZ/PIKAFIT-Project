@@ -2,6 +2,7 @@
 from django.utils import timezone
 
 from core.emails import enviar_correo_en_segundo_plano
+from cuenta.aplicacion.alcance import cargo_de
 
 ASUNTO_CODIGO = "PikaFit: tu código para restablecer la contraseña"
 ASUNTO_ACTIVACION = "PikaFit: activa tu cuenta del panel de administración"
@@ -25,7 +26,7 @@ def enviar_codigo_activacion(administrador, codigo, fecha_expiracion, horas):
     limite = timezone.localtime(fecha_expiracion)
     contexto = {
         "nombre": administrador.nombre_completo,
-        "rol": administrador.get_rol_display(),
+        "rol": cargo_de(administrador).label,
         "codigo": codigo,
         "horas": horas,
         "fecha_limite": limite.strftime("%d/%m/%Y"),

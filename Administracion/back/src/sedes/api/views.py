@@ -11,7 +11,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from cuenta.api.permisos import EsAdministradorGeneral, EsAdministradorGimnasio
+from cuenta.api.permisos import EsGerenciaGeneral, EsPersonalGimnasio, LecturaGimnasioEscrituraGerencia
 
 from sedes.persistencia import archivos
 from sedes.aplicacion import services
@@ -39,9 +39,9 @@ def _respuesta(request, sedes, many=False, estado=status.HTTP_200_OK):
 
 
 class _General(APIView):
-    """Escritura: solo la administración general (sede principal)."""
+    """Escritura: solo la gerencia general (sede principal)."""
 
-    permission_classes = [IsAuthenticated, EsAdministradorGeneral]
+    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
 
 
 class SedesView(APIView):
@@ -50,10 +50,7 @@ class SedesView(APIView):
     POST /api/v1/sedes   Registra una sede (solo general). La primera queda como principal.
     """
 
-    def get_permissions(self):
-        if self.request.method == "GET":
-            return [IsAuthenticated(), EsAdministradorGimnasio()]
-        return [IsAuthenticated(), EsAdministradorGeneral()]
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
     @extend_schema(
         summary='General: todas (la principal primero). De sede: solo la suya.',
@@ -79,10 +76,7 @@ class SedeView(APIView):
     DELETE /api/v1/sedes/<identificador>   La quita de la lista si fue un registro por error (solo general).
     """
 
-    def get_permissions(self):
-        if self.request.method == "GET":
-            return [IsAuthenticated(), EsAdministradorGimnasio()]
-        return [IsAuthenticated(), EsAdministradorGeneral()]
+    permission_classes = [IsAuthenticated, LecturaGimnasioEscrituraGerencia]
 
     @extend_schema(summary='Detalle (general o su propia sede).', responses={200: SedeSerializer})
     def get(self, request, identificador):
@@ -178,7 +172,7 @@ class UbigeoView(APIView):
     Es fijo: el navegador lo guarda un día.
     """
 
-    permission_classes = [IsAuthenticated, EsAdministradorGimnasio]
+    permission_classes = [IsAuthenticated, EsPersonalGimnasio]
 
     @extend_schema(
         summary='Departamentos, provincias y distritos del Perú para las listas de la dirección.',

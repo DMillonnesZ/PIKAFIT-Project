@@ -18,11 +18,17 @@ import { Clinicas } from "@/paginas/clinicas/Clinicas";
 import { Comunicados } from "@/paginas/comunicados/Comunicados";
 import { Maquinas } from "@/paginas/maquinas/Maquinas";
 import { Planes } from "@/paginas/planes/Planes";
+import { MiClinica } from "@/paginas/clinica/MiClinica";
+import { Recepcionistas } from "@/paginas/clinica/Recepcionistas";
+import { SociosAtendidos } from "@/paginas/clinica/SociosAtendidos";
+import { Recepcion } from "@/paginas/recepcion/Recepcion";
 import { Reportes } from "@/paginas/reportes/Reportes";
 import { Sedes } from "@/paginas/sedes/Sedes";
 import { Socios } from "@/paginas/socios/Socios";
 import { Inicio } from "@/paginas/panel/Inicio";
+import { IrAlInicio } from "./IrAlInicio";
 import { Raiz } from "./Raiz";
+import { RutaDeZona } from "./RutaDeZona";
 import { RutaPorRol } from "./RutaPorRol";
 import { RutaPrivada } from "./RutaPrivada";
 import { RutaPublica } from "./RutaPublica";
@@ -34,7 +40,7 @@ const enrutador = createBrowserRouter([
     // Si una pantalla falla al dibujarse, se muestra la página de error 500
     errorElement: <ErrorRuta />,
     children: [
-      { path: RUTAS.inicio, element: <Navigate to={RUTAS.panel} replace /> },
+      { path: RUTAS.inicio, element: <IrAlInicio /> },
       {
         element: <RutaPublica />,
         children: [
@@ -72,35 +78,62 @@ const enrutador = createBrowserRouter([
         element: <RutaPrivada />,
         children: [
           {
-            element: <LayoutPanel />,
+            // Zona del gimnasio: administración general y de sede
+            element: <RutaDeZona zona="gimnasio" />,
             children: [
-              { path: RUTAS.panel, element: <Inicio /> },
               {
-                // Cualquier administrador del gimnasio; el de sede solo ve la suya y sin editar (HU-010)
-                element: <RutaPorRol roles={["administrador_gimnasio"]} />,
+                element: <LayoutPanel />,
                 children: [
-                  { path: RUTAS.sedes, element: <Sedes /> },
-                  { path: RUTAS.clinicas, element: <Clinicas /> }, // HU-010
-                  { path: RUTAS.socios, element: <Socios /> }, // HU-057 (cada administrador, su alcance)
-                  { path: RUTAS.asistencias, element: <Asistencias /> }, // lector QR de la sede
-                  { path: RUTAS.planes, element: <Planes /> }, // HU-057 (el de sede solo consulta)
-                  { path: RUTAS.maquinas, element: <Maquinas /> }, // HU-015 (cada sede, las suyas)
-                  { path: RUTAS.comunicados, element: <Comunicados /> }, // cada sede publica en la suya
-                  { path: RUTAS.reportes, element: <Reportes /> }, // actividad y personal: solo la general
+                  { path: RUTAS.panel, element: <Inicio /> },
+                  {
+                    // Cada página la ve solo el rol (y alcance) de su opción del menú: constantes/menu.ts
+                    element: <RutaPorRol />,
+                    children: [
+                      // El jefe de sede solo ve lo suyo (HU-010, HU-057, HU-015)
+                      { path: RUTAS.sedes, element: <Sedes /> },
+                      { path: RUTAS.clinicas, element: <Clinicas /> },
+                      { path: RUTAS.socios, element: <Socios /> },
+                      { path: RUTAS.asistencias, element: <Asistencias /> }, // lector QR de la sede
+                      { path: RUTAS.planes, element: <Planes /> },
+                      { path: RUTAS.maquinas, element: <Maquinas /> },
+                      { path: RUTAS.comunicados, element: <Comunicados /> },
+                      { path: RUTAS.reportes, element: <Reportes /> },
+                      // Solo la administración general (HU-060, HU-005, HU-007)
+                      { path: RUTAS.configuracion, element: <Configuracion /> },
+                      { path: RUTAS.personal, element: <Personal /> },
+                    ],
+                  },
                 ],
               },
+            ],
+          },
+          {
+            // Zona de la clínica: su jefe y su recepción
+            element: <RutaDeZona zona="clinica" />,
+            children: [
               {
-                // Solo la administración general (HU-060, HU-005, HU-006); el back también responde 403 a los demás
-                element: <RutaPorRol roles={["administrador_gimnasio"]} soloGeneral />,
+                element: <LayoutPanel />,
                 children: [
-                  { path: RUTAS.configuracion, element: <Configuracion /> },
-                  { path: RUTAS.personal, element: <Personal /> }, // HU-005 y HU-007
+                  { path: RUTAS.clinica, element: <Inicio /> },
+                  {
+                    element: <RutaPorRol />,
+                    children: [
+                      // El socio pide su atención en la app y aquí se le genera el QR (HU-011)
+                      { path: RUTAS.recepcion, element: <Recepcion /> },
+                      // Solo el jefe de la clínica
+                      { path: RUTAS.sociosAtendidos, element: <SociosAtendidos /> },
+                      { path: RUTAS.recepcionistas, element: <Recepcionistas /> },
+                      { path: RUTAS.miClinica, element: <MiClinica /> },
+                    ],
+                  },
                 ],
               },
             ],
           },
         ],
       },
+      // Dirección anterior de la recepción
+      { path: RUTAS.recepcionAnterior, element: <Navigate to={RUTAS.recepcion} replace /> },
       { path: "*", element: <NoEncontrada /> },
     ],
   },

@@ -6,6 +6,7 @@ import { FILTROS_VACIOS, OPCIONES_ASISTENCIA, OPCIONES_ESTADO } from "@/constant
 import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type { EstadoSocio, FiltrosSocios as Filtros } from "@/tipos/socios";
+import { hoyEnLima } from "@/utils/tiempo";
 import estilos from "./FiltrosSocios.module.css";
 
 interface Props {
@@ -70,13 +71,14 @@ export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
           <CampoFecha
             etiqueta="Alta desde"
             valor={borrador.alta_desde}
-            maximo={borrador.alta_hasta || undefined}
+            maximo={borrador.alta_hasta || hoyEnLima()}
             onCambiar={(alta_desde) => cambiar({ alta_desde })}
           />
           <CampoFecha
             etiqueta="Alta hasta"
             valor={borrador.alta_hasta}
             minimo={borrador.alta_desde || undefined}
+            maximo={hoyEnLima()}
             onCambiar={(alta_hasta) => cambiar({ alta_hasta })}
           />
         </fieldset>

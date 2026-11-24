@@ -1,6 +1,5 @@
 /** Contrato de la API de clínicas afiliadas (back: clinicas/api/serializers.py). */
 import type { EstadoPersonal } from "./personal";
-import type { Rol } from "./autenticacion";
 
 export type DiaSemana = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
 
@@ -12,10 +11,9 @@ export interface HorarioDia {
   cierre: string;
 }
 
-export interface PersonalDeClinica {
+export interface JefeDeClinica {
   identificador: string;
   nombre: string;
-  rol: Rol;
   estado: EstadoPersonal;
 }
 
@@ -36,35 +34,30 @@ export interface Clinica {
   horario: HorarioDia[];
   /** "Lun – Vie 08:00–18:00 · Sáb 08:00–13:00" (lo arma el back). */
   horario_resumen: string;
-  /** Requisitos que escribe el gimnasio. */
+  /** Requisitos que registra la gerencia al afiliarla y luego mantiene la propia clínica. */
   requisitos: string[];
   /** Lo que ve el socio: el paso del QR primero y luego los requisitos. */
   guia: string[];
   activa: boolean;
   foto_url: string | null;
-  /** Personal asignado; null para un administrador de sede (no lo ve). */
-  personal: PersonalDeClinica[] | null;
+  /** Sus jefes de clínica (solo para el personal del gimnasio; null para la clínica). */
+  jefes: JefeDeClinica[] | null;
+  /** Cuántos recepcionistas registró la clínica (los gestiona ella; null para la clínica). */
+  recepcionistas: number | null;
   fecha_creacion: string;
 }
 
-export type DatosClinica = Pick<
+/** Lo que mantiene la gerencia general: quién es la clínica y dónde está. */
+export type AfiliacionClinica = Pick<
   Clinica,
-  | "nombre"
-  | "ruc"
-  | "descripcion"
-  | "direccion"
-  | "departamento"
-  | "provincia"
-  | "distrito"
-  | "latitud"
-  | "longitud"
-  | "telefono"
-  | "correo"
-  | "horario"
-  | "requisitos"
+  "nombre" | "ruc" | "descripcion" | "direccion" | "departamento" | "provincia" | "distrito" | "latitud" | "longitud"
 >;
 
-export type PeticionEditarClinica = Partial<DatosClinica>;
+/** Al afiliarla también van su contacto, horario y guía; después los mantiene la propia clínica. */
+export type DatosClinica = AfiliacionClinica & Pick<Clinica, "telefono" | "correo" | "horario" | "requisitos">;
+
+/** La gerencia solo edita la afiliación. */
+export type PeticionEditarClinica = Partial<AfiliacionClinica>;
 
 export interface EventoHistorial {
   fecha: string;

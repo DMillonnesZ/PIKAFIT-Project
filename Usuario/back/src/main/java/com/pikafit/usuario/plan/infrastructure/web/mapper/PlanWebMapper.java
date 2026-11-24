@@ -21,6 +21,7 @@ public class PlanWebMapper {
     public PlanResponse respuesta(PlanOfrecido ofrecido) {
         Plan plan = ofrecido.plan();
         TextosPlan.Tipo tipo = TextosPlan.tipo(plan.getDuracion(), plan.getUnidadDuracion());
+        Plan.Tarjeta tarjeta = plan.getTarjeta();
         return new PlanResponse(
                 Identificadores.armar(plan.getCodigo(), plan.getNombre()),
                 plan.getNombre(),
@@ -31,6 +32,10 @@ public class PlanWebMapper {
                 new PlanResponse.TipoResponse(tipo.codigo(), tipo.texto()),
                 plan.getBeneficios(),
                 archivos.url("planes", plan.getFoto()),
+                archivos.url("planes", tarjeta.icono()),
+                tarjeta.tema(),
+                tarjeta.insignia(),
+                tarjeta.nota(),
                 ofrecido.esMiPlan());
     }
 }
