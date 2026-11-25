@@ -22,7 +22,6 @@ from maquinas.api.serializers import (
     CrearOpcionSerializer,
     EditarOpcionSerializer,
     EditarMaquinaSerializer,
-    EventoHistorialSerializer,
     FiltrosMaquinasSerializer,
     FotoMaquinaSerializer,
     MaquinaSerializer,
@@ -153,14 +152,6 @@ class QrMaquinaView(_Gimnasio):
         respuesta["Content-Disposition"] = f'attachment; filename="{nombre}"'
         respuesta["Cache-Control"] = "no-store"
         return respuesta
-
-
-class HistorialMaquinaView(_Gimnasio):
-    """GET /api/v1/maquinas/<identificador>/historial   Cambios de la máquina (bitácora)."""
-
-    @extend_schema(summary='Cambios de la máquina (bitácora).', responses={200: EventoHistorialSerializer(many=True)})
-    def get(self, request, identificador):
-        return Response(EventoHistorialSerializer(services.historial(identificador, request.user), many=True).data)
 
 
 class ArchivoMaquinaView(APIView):
