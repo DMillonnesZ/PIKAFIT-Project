@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { CampoFecha, CampoSeleccion } from "@/componentes/sedes/CamposSede";
+import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
@@ -12,8 +12,8 @@ import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type { DetalleSocio, PeticionCrearSocio, PeticionEditarSocio, Socio } from "@/tipos/socios";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
-import { hoyEnLima, sumarDias } from "@/utils/tiempo";
-import { FinSegunPlan } from "./FinSegunPlan";
+import { hoyEnLima } from "@/utils/tiempo";
+import { FechasMembresia } from "./FechasMembresia";
 import { validarCorreo, validarDni, validarNombre, validarTelefono } from "@/utils/validaciones";
 import estilos from "./FormularioSocio.module.css";
 
@@ -40,8 +40,6 @@ interface Props {
 const ERRORES_DE_CAMPO = new Set(["DATOS_INVALIDOS", "DATO_DUPLICADO", "SOCIO_RENOVABLE"]);
 
 type Campos = PeticionCrearSocio;
-/** El back acepta el inicio de hoy a 90 días más. */
-const DIAS_ADELANTE_INICIO = 90;
 type Errores = Partial<Record<keyof Campos, string>>;
 
 function textoPlan(plan: Plan): string {
@@ -49,8 +47,9 @@ function textoPlan(plan: Plan): string {
 }
 
 /**
- * Panel para registrar a un socio con su membresía (HU-057) o editar sus datos. El back valida los duplicados
- * (DNI y correo), las fechas y el plan, y al guardar la cuenta queda activa para entrar a la app.
+ * Panel para registrar a un socio con su membresía (HU-057) o editar sus datos. La membresía empieza el día del
+ * registro y dura lo que dice el plan: las fechas solo se muestran. El back valida los duplicados (DNI y correo) y el
+ * plan, y al guardar la cuenta queda activa para entrar a la app.
  */
 export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, onRenovar, onCerrar }: Props) {
   const editando = socio !== undefined;
@@ -62,7 +61,6 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
     telefono: socio?.telefono ?? "",
     sede: socio?.sede?.identificador ?? (sedes?.length === 1 ? sedes[0].identificador : ""),
     plan: "",
-    fecha_inicio: hoyEnLima(),
   });
   const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -77,14 +75,6 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
       telefono: validarTelefono(datos.telefono, false),
       sede: sedes && !datos.sede ? "Elige la sede." : undefined,
       plan: !editando && !datos.plan ? "Elige el plan." : undefined,
-      fecha_inicio:
-        editando
-          ? undefined
-          : !datos.fecha_inicio
-            ? "Indica la fecha de inicio."
-            : datos.fecha_inicio < hoyEnLima()
-              ? "La fecha de inicio no puede ser anterior a hoy."
-              : undefined,
     };
     return Object.fromEntries(Object.entries(errores).filter(([, mensaje]) => mensaje)) as Errores;
   }
@@ -236,20 +226,10 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                 deshabilitado={planes.length === 0}
                 error={errorDe("plan")}
               />
-              <div className={estilos.fila2}>
-                <CampoFecha
-                  etiqueta="Fecha de inicio"
-                  valor={datos.fecha_inicio}
-                  minimo={hoyEnLima()}
-                  maximo={sumarDias(hoyEnLima(), DIAS_ADELANTE_INICIO)}
-                  onCambiar={(fecha_inicio) => cambiar({ fecha_inicio })}
-                  error={errorDe("fecha_inicio")}
-                />
-                <FinSegunPlan
-                  plan={planes.find((plan) => plan.identificador === datos.plan)}
-                  inicio={datos.fecha_inicio}
-                />
-              </div>
+              <FechasMembresia
+                plan={planes.find((plan) => plan.identificador === datos.plan)}
+                inicio={hoyEnLima()}
+              />
             </>
           )}
           {editando && <p className={estilos.nota}>El plan y las fechas cambian al renovar la membresía.</p>}

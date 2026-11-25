@@ -1,6 +1,13 @@
+/* Las dos fechas lado a lado; en pantallas angostas, una debajo de la otra */
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
 .caja {
   display: grid;
-  align-content: start;
+  align-content: center;
   gap: 2px;
   min-height: 56px;
   padding: var(--espacio-2) var(--espacio-4);
@@ -9,8 +16,7 @@
   background: var(--color-fondo);
 }
 
-.etiqueta,
-.ayuda {
+.etiqueta {
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
 }
@@ -19,4 +25,10 @@
   color: var(--color-texto-fuerte);
   font-size: var(--texto-md);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 539px) {
+  .fechas {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
