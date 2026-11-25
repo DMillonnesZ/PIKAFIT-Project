@@ -40,7 +40,7 @@ class PruebaSociosApi(PruebaPlanesApi):
         return {
             "nombres": " Carlos ", "apellidos": "Ramírez  Soto", "dni": "45678912", "correo": "Carlos.R@Gmail.com",
             "telefono": "987 654 321", "sede": self.sede["identificador"], "plan": self.mensual["identificador"],
-            "fecha_inicio": self.hoy.isoformat(), **cambios,
+            **cambios,
         }
 
     def crear_socio(self, **cambios):
@@ -80,18 +80,16 @@ class AltaSocioTests(PruebaSociosApi):
         respuesta = self.post(URL_SOCIOS, {"dni": "1234"})
         self.assertEqual(respuesta.status_code, 400)
         errores = respuesta.json()["errors"]
-        for campo in ("nombres", "apellidos", "correo", "plan", "fecha_inicio"):
+        for campo in ("nombres", "apellidos", "correo", "plan"):
             self.assertIn(campo, errores)
         self.assertEqual(errores["dni"], ["El DNI tiene 8 dígitos."])
 
-    def test_el_inicio_no_es_pasado_y_el_fin_lo_pone_el_plan(self):
+    def test_el_inicio_es_el_dia_del_registro_y_el_fin_lo_pone_el_plan(self):
+        # Aunque lleguen otras fechas, la membresía empieza hoy y dura lo que dice el plan (mensual)
         ayer = (self.hoy - timedelta(days=1)).isoformat()
-        respuesta = self.post(URL_SOCIOS, self.datos_socio(fecha_inicio=ayer))
-        self.assertEqual(respuesta.status_code, 400)
-        self.assertEqual(respuesta.json()["errors"]["fecha_inicio"], ["La fecha de inicio no puede ser anterior a hoy."])
-        # Aunque llegue una fecha de fin, manda la duración del plan (mensual)
         otro_dia = (self.hoy + timedelta(days=200)).isoformat()
-        socio = self.post(URL_SOCIOS, self.datos_socio(fecha_fin=otro_dia)).json()
+        socio = self.post(URL_SOCIOS, self.datos_socio(fecha_inicio=ayer, fecha_fin=otro_dia)).json()
+        self.assertEqual(socio["membresia"]["fecha_inicio"], self.hoy.isoformat())
         self.assertEqual(socio["membresia"]["fecha_fin"],
                          fechas.fin_por_defecto(self.hoy, 1, "meses").isoformat())
 
@@ -107,6 +105,16 @@ class AltaSocioTests(PruebaSociosApi):
         respuesta = self.post(URL_SOCIOS, self.datos_socio(sede=otra["identificador"]))
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("sede", respuesta.json()["errors"])
+
+
+    def test_el_detalle_del_plan_muestra_a_sus_socios(self):
+        socio = self.crear_socio()
+        plan = self.get(f"/api/v1/planes/{self.mensual['identificador']}").json()
+        self.assertEqual(plan["socios"], 1)
+        self.assertEqual(plan["socios_muestra"], [{"identificador": socio["identificador"],
+                                                   "nombre": "Carlos Ramírez Soto"}])
+        anual = self.get(f"/api/v1/planes/{self.anual['identificador']}").json()
+        self.assertEqual(anual["socios_muestra"], [])
 
 
 class DuplicadosTests(PruebaSociosApi):
@@ -158,12 +166,14 @@ class RenovacionTests(PruebaSociosApi):
         nuevo_fin = fechas.fin_por_defecto(fin_actual + timedelta(days=1), 1)
         self.assertEqual(renovado["membresia"]["fecha_fin"], nuevo_fin.isoformat())
 
-    def test_la_renovacion_no_se_superpone(self):
+    def test_la_renovacion_no_elige_su_inicio_ni_se_superpone(self):
         socio = self.crear_socio()
+        fin_actual = fechas.date.fromisoformat(socio["membresia"]["fecha_fin"])
         respuesta = self.post(url(socio, "/membresias"), {"plan": self.mensual["identificador"],
                                                           "fecha_inicio": self.hoy.isoformat()})
-        self.assertEqual(respuesta.status_code, 400)
-        self.assertIn("fecha_inicio", respuesta.json()["errors"])
+        self.assertEqual(respuesta.status_code, 201, respuesta.content)
+        renovacion = respuesta.json()["membresias"][0]
+        self.assertEqual(renovacion["fecha_inicio"], (fin_actual + timedelta(days=1)).isoformat())
 
     def test_cambiar_el_precio_no_altera_lo_vendido(self):
         socio = self.crear_socio()

@@ -41,8 +41,6 @@ CAMPOS_DATOS = ("nombres", "apellidos", "dni", "correo", "telefono")
 NOMBRES_CAMPOS = {"nombres": "nombres", "apellidos": "apellidos", "dni": "DNI", "correo": "correo",
                   "telefono": "teléfono", "sede_id": "sede"}
 LARGO_VALOR_BITACORA = 200
-# Límites razonables de las fechas de una membresía
-DIAS_ADELANTE_INICIO = 90
 MENSAJE_SIN_SEDES = "Aún no hay sedes activas. Primero registra una sede en Sedes."
 
 
@@ -105,17 +103,9 @@ def _resolver_sede(cuenta, identificador_sede) -> Sede:
     return sedes.sede_asignable(identificador_sede)
 
 
-def _fechas(plan: Plan, inicio: date, hoy: date) -> tuple[date, date]:
-    """
-    El inicio va de hoy a 90 días más (nunca en el pasado) y el fin lo pone siempre la duración del plan: el
-    administrador no lo elige.
-    """
-    if inicio < hoy:
-        raise ValidationError({"fecha_inicio": ["La fecha de inicio no puede ser anterior a hoy."]})
-    if inicio > hoy + timedelta(days=DIAS_ADELANTE_INICIO):
-        raise ValidationError({"fecha_inicio": [f"La fecha de inicio puede estar como máximo a {DIAS_ADELANTE_INICIO} "
-                                                "días de hoy."]})
-    return inicio, fechas.fin_por_defecto(inicio, plan.duracion, plan.unidad_duracion)
+def _fin(plan: Plan, inicio: date) -> date:
+    """El fin lo pone siempre la duración del plan: nadie lo elige."""
+    return fechas.fin_por_defecto(inicio, plan.duracion, plan.unidad_duracion)
 
 
 def _membresia(socio: Socio, plan: Plan, inicio: date, fin: date, tipo, cuenta) -> Membresia:
@@ -248,7 +238,8 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
     sede = _resolver_sede(cuenta, datos.get("sede"))
     _validar_unicos(dni=datos["dni"], correo=datos["correo"], cuenta=cuenta, hoy=hoy)
     plan = planes.plan_asignable(datos["plan"])
-    inicio, fin = _fechas(plan, datos["fecha_inicio"], hoy)
+    inicio = hoy  # la membresía empieza el día en que se registra al socio (fecha del sistema)
+    fin = _fin(plan, inicio)
 
     socio = Socio(
         **{campo: datos[campo] for campo in CAMPOS_DATOS if campo in datos},
@@ -315,20 +306,16 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Socio:
 # Renovación de la membresía
 def renovar(identificador, datos: dict[str, Any], cuenta) -> Socio:
     """
-    Registra una nueva membresía. Empieza después de la actual (sin superponerse); si no se indica, al día siguiente
-    de su fin o, si ya venció, hoy. Si es continua, el socio no pierde ni un día de acceso.
+    Registra una nueva membresía. El inicio no se elige: al día siguiente del fin de la actual (sin superponerse) o,
+    si ya venció, hoy. Si es continua, el socio no pierde ni un día de acceso.
     """
     socio = _obtener(identificador, cuenta)
     if not socio.activo:
         raise OperacionNoPermitida("La cuenta del socio está desactivada. Reactívala antes de renovar su membresía.")
     hoy = fechas.hoy()
     plan = planes.plan_asignable(datos["plan"])
-    inicio = datos.get("fecha_inicio") or inicio_renovacion(socio, hoy)
-    if inicio <= socio.fecha_fin:
-        raise ValidationError({"fecha_inicio": [
-            f"La membresía actual termina el {fechas.texto(socio.fecha_fin)}: la nueva debe empezar después."
-        ]})
-    inicio, fin = _fechas(plan, inicio, hoy)
+    inicio = inicio_renovacion(socio, hoy)
+    fin = _fin(plan, inicio)
 
     anteriores = {campo: getattr(socio, campo) for campo in ("plan_id", "plan_nombre", "fecha_inicio", "fecha_fin")}
     continua = inicio == socio.fecha_fin + timedelta(days=1)

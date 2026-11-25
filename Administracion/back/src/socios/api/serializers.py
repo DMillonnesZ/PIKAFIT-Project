@@ -24,14 +24,6 @@ def _identificador(campo, requerido=True):
     )
 
 
-def _fecha(nombre, requerido=True):
-    mensaje = f"Indica la fecha de {nombre}."
-    return serializers.DateField(
-        required=requerido, allow_null=not requerido,
-        error_messages={"required": mensaje, "null": mensaje, "invalid": "Usa una fecha válida (AAAA-MM-DD)."},
-    )
-
-
 def _limpiar_datos(attrs):
     for campo in ("nombres", "apellidos"):
         if campo in attrs:
@@ -50,16 +42,18 @@ class _DatosSocio(serializers.Serializer):
 
 
 class _DatosMembresia(serializers.Serializer):
-    """El fin no se elige: lo pone la duración del plan."""
+    """Solo el plan: el inicio lo pone el sistema y el fin, la duración del plan."""
 
     plan = _identificador("plan")
 
 
 class CrearSocioSerializer(_DatosSocio, _DatosMembresia):
-    """Alta con su primera membresía. Un jefe de sede no elige sede: va la suya."""
+    """
+    Alta con su primera membresía, que empieza el día del registro (las fechas no se envían). Un jefe de sede no
+    elige sede: va la suya.
+    """
 
     sede = _identificador("sede", requerido=False)
-    fecha_inicio = _fecha("inicio")
 
     def validate(self, attrs):
         return _limpiar_datos(attrs)
@@ -82,8 +76,7 @@ class EditarSocioSerializer(_DatosSocio):
 
 
 class RenovarMembresiaSerializer(_DatosMembresia):
-    # Vacía: al día siguiente del fin de la membresía actual o, si ya venció, hoy
-    fecha_inicio = _fecha("inicio", requerido=False)
+    """Empieza al día siguiente del fin de la membresía actual o, si ya venció, hoy."""
 
 
 class CambiarEstadoSocioSerializer(serializers.Serializer):
