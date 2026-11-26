@@ -32,10 +32,28 @@
   --color-aviso-texto: #fff9b8;
   --color-peligro: #ff4d4f;
   --color-exito: #3ddc84;
+  --color-exito-oscuro: #15803d; /* sobre fondo claro */
 
   /* Series de las gráficas (después del primario y el éxito) */
   --color-grafica-azul: #4da3ff;
   --color-grafica-morado: #a78bfa;
+
+  /* Avatares: el mismo nombre siempre cae en el mismo color */
+  --color-avatar-1: #fcd34d;
+  --color-avatar-2: #4da3ff;
+  --color-avatar-3: #a78bfa;
+  --color-avatar-4: #6ee7b7;
+  --color-avatar-5: #f9a8d4;
+  --color-avatar-6: #fdba74;
+
+  /* Formatos de descarga: el color con que se los reconoce */
+  --color-excel: #1d6f42;
+  --color-excel-hover: #21834d;
+  --color-pdf: #c5221f;
+  --color-pdf-hover: #d93025;
+
+  /* Flecha de las listas desplegables (la misma en todo el panel) */
+  --flecha-lista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;

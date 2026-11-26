@@ -25,7 +25,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  color: #0a0a0a;
+  color: var(--color-texto-sobre-primario);
   font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -39,27 +39,27 @@
 
 /* Paleta fija: el mismo nombre siempre cae en el mismo color */
 .tono0 {
-  background: #fcd34d;
+  background: var(--color-avatar-1);
 }
 
 .tono1 {
-  background: var(--color-grafica-azul);
+  background: var(--color-avatar-2);
 }
 
 .tono2 {
-  background: var(--color-grafica-morado);
+  background: var(--color-avatar-3);
 }
 
 .tono3 {
-  background: #6ee7b7;
+  background: var(--color-avatar-4);
 }
 
 .tono4 {
-  background: #f9a8d4;
+  background: var(--color-avatar-5);
 }
 
 .tono5 {
-  background: #fdba74;
+  background: var(--color-avatar-6);
 }
 
 .punto {
@@ -90,7 +90,7 @@
 .abierto {
   outline: none;
   background: var(--color-primario);
-  color: #0a0a0a;
+  color: var(--color-texto-sobre-primario);
 }
 
 .vacio {

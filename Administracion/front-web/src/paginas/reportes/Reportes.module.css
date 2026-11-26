@@ -142,7 +142,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radio-pildora);
   background: var(--fondo-formato);
-  color: #ffffff;
+  color: var(--color-texto-fuerte);
   font-size: var(--texto-sm);
   font-weight: 700;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -152,13 +152,13 @@
 }
 
 .xlsx {
-  --fondo-formato: #1d6f42;
-  --fondo-formato-hover: #21834d;
+  --fondo-formato: var(--color-excel);
+  --fondo-formato-hover: var(--color-excel-hover);
 }
 
 .pdf {
-  --fondo-formato: #c5221f;
-  --fondo-formato-hover: #d93025;
+  --fondo-formato: var(--color-pdf);
+  --fondo-formato-hover: var(--color-pdf-hover);
 }
 
 .descargar:hover:not(:disabled) {
