@@ -99,6 +99,5 @@ export const ENDPOINTS = {
     estado: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/estado`,
     foto: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/foto`,
     qr: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/qr`,
-    historial: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/historial`,
   },
 } as const;

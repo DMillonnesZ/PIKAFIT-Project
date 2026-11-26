@@ -4,14 +4,14 @@ import { IconoPesa, IconoQr } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { maquinasServicio } from "@/servicios/maquinasServicio";
-import type { EventoHistorialMaquina, Maquina } from "@/tipos/maquinas";
-import { formatearFecha, formatearHace } from "@/utils/tiempo";
+import type { Maquina } from "@/tipos/maquinas";
+import { formatearFecha } from "@/utils/tiempo";
 import { InsigniaMaquina } from "./InsigniaMaquina";
 import estilos from "./DetalleMaquina.module.css";
 
 interface Props {
   maquina: Maquina;
-  /** Sube tras cada cambio: recarga la máquina y su historial. */
+  /** Sube tras cada cambio: recarga la máquina. */
   version: number;
   onEditar: (maquina: Maquina) => void;
   onDescargarQr: (maquina: Maquina) => void;
@@ -24,31 +24,20 @@ const TEXTO_DISPONIBLE = {
   fuera_servicio: "No se ofrece a los socios: está fuera de servicio.",
 } as const;
 
-/** Detalle de la máquina: foto, datos, su QR (para imprimirlo) y el historial de cambios. */
+/** Detalle de la máquina: foto, datos y su QR (para imprimirlo). Sus cambios quedan en la bitácora (Reportes). */
 export function DetalleMaquina({ maquina: inicial, version, onEditar, onDescargarQr, onCerrar }: Props) {
   const [maquina, setMaquina] = useState(inicial);
   const [qr, setQr] = useState<string | null>(null);
   const [falloQr, setFalloQr] = useState(false);
-  const [eventos, setEventos] = useState<EventoHistorialMaquina[] | null>(null);
-  const [falloHistorial, setFalloHistorial] = useState(false);
   const identificador = inicial.identificador;
 
-  // La máquina al día (otro administrador pudo cambiarla) y su historial
+  // La máquina al día (otra cuenta pudo cambiarla)
   useEffect(() => {
     const control = new AbortController();
     maquinasServicio
       .obtener(identificador, { signal: control.signal })
       .then(setMaquina)
       .catch(() => undefined); // se queda con la de la grilla
-    maquinasServicio
-      .historial(identificador, { signal: control.signal })
-      .then((lista) => {
-        setEventos(lista);
-        setFalloHistorial(false);
-      })
-      .catch((e: unknown) => {
-        if (!esCancelacion(e)) setFalloHistorial(true);
-      });
     return () => control.abort();
   }, [identificador, version]);
 
@@ -145,33 +134,6 @@ export function DetalleMaquina({ maquina: inicial, version, onEditar, onDescarga
               </button>
             </div>
           </div>
-        </section>
-
-        <section className={estilos.bloque} aria-labelledby="titulo-historial">
-          <h4 id="titulo-historial" className={estilos.subtitulo}>
-            Historial
-          </h4>
-          {falloHistorial ? (
-            <p className={estilos.vacio}>No se pudo cargar el historial. Inténtalo más tarde.</p>
-          ) : !eventos ? (
-            <p className={estilos.vacio}>Cargando el historial…</p>
-          ) : eventos.length === 0 ? (
-            <p className={estilos.vacio}>Aún no hay cambios registrados.</p>
-          ) : (
-            <ol className={estilos.historial}>
-              {eventos.map((evento, i) => (
-                <li key={`${evento.fecha}-${i}`}>
-                  <span className={estilos.marcaTiempo} aria-hidden="true" />
-                  <div>
-                    <p className={estilos.accion}>{evento.accion}</p>
-                    <p className={estilos.meta}>
-                      {evento.responsable} · <time dateTime={evento.fecha}>{formatearHace(evento.fecha)}</time>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
         </section>
       </div>
     </PanelLateral>

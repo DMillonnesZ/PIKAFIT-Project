@@ -154,43 +154,6 @@
   background: var(--color-primario-suave);
 }
 
-.historial {
-  display: grid;
-  gap: var(--espacio-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.historial li {
-  display: flex;
-  gap: var(--espacio-3);
-}
-
-.marcaTiempo {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  border: 2px solid var(--color-primario);
-  border-radius: 50%;
-}
-
-.accion {
-  color: var(--color-texto-fuerte);
-  font-size: var(--texto-sm);
-}
-
-.meta {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
-}
-
-.vacio {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
-}
-
 @media (max-width: 419px) {
   .qr {
     flex-direction: column;
