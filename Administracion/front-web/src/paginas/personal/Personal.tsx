@@ -310,6 +310,11 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
         <FormularioPersonal
           miembro={ventana.tipo === "edicion" ? ventana.miembro : undefined}
           esUsted={ventana.tipo === "edicion" && codigoDe(ventana.miembro.identificador) === miCodigo}
+          hayGerente={(personal ?? []).some(
+            (otro) =>
+              otro.cargo === "gerente_general" &&
+              (ventana.tipo !== "edicion" || codigoDe(otro.identificador) !== codigoDe(ventana.miembro.identificador)),
+          )}
           sedes={sedes}
           clinicas={clinicas}
           servicio={servicio}
