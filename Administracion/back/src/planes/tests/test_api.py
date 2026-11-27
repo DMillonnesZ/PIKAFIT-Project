@@ -116,8 +116,11 @@ class EdicionPlanTests(PruebaPlanesApi):
         self.assertEqual(respuesta.json()["precio_texto"], "S/ 135.50")
         evento = RegistroBitacora.objects.get(tipo=TipoEvento.CAMBIO_DATOS_PLAN)
         self.assertEqual(evento.valor_nuevo, "Cambió: precio")
-        historial = self.get(url(plan, "/historial")).json()
-        self.assertEqual([e["accion"] for e in historial], ["Actualizó precio", "Creó el plan"])
+        # Su historial está en la bitácora (Reportes > Actividad), filtrado por el plan
+        bitacora = self.get(f"/api/v1/reportes/actividad?registro={plan['identificador']}").json()
+        self.assertEqual([fila[2] for fila in bitacora["tabla"]["filas"]],
+                         [f"Actualizó el plan {plan['nombre']} (precio)", f"Creó el plan {plan['nombre']}"])
+        self.assertEqual(bitacora["registro"]["nombre"], plan["nombre"])
 
     def test_cambiar_a_dias_valida_el_maximo(self):
         plan = self.crear_plan(duracion=6)
@@ -156,9 +159,10 @@ class EdicionPlanTests(PruebaPlanesApi):
         jpg = self.cliente.put(url(plan, "/icono"), {"icono": imagen()}, format="multipart")
         self.assertIn("icono", jpg.json()["errors"])
         self.assertIsNone(self.cliente.delete(url(plan, "/icono")).json()["icono_url"])
-        historial = [evento["accion"] for evento in self.get(url(plan, "/historial")).json()]
-        self.assertIn("Cambió el icono", historial)
-        self.assertIn("Quitó el icono", historial)
+        bitacora = self.get(f"/api/v1/reportes/actividad?registro={plan['identificador']}").json()
+        acciones = [fila[2] for fila in bitacora["tabla"]["filas"]]
+        self.assertIn(f"Cambió el icono del plan {plan['nombre']}", acciones)
+        self.assertIn(f"Quitó el icono del plan {plan['nombre']}", acciones)
 
     def test_eliminar_un_plan_sin_membresias(self):
         plan = self.crear_plan()

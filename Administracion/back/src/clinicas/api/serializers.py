@@ -198,9 +198,3 @@ class ClinicaSerializer(serializers.Serializer):
     def get_recepcionistas(self, obj):
         personal = self._personal(obj)
         return None if personal is None else personal["recepcionistas"]
-
-
-class EventoHistorialSerializer(serializers.Serializer):
-    fecha = FechaHoraUTCField(read_only=True)
-    responsable = serializers.CharField(read_only=True)
-    accion = serializers.CharField(read_only=True)

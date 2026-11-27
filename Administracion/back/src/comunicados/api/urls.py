@@ -7,7 +7,6 @@ from comunicados.api.views import (
     ComunicadoView,
     DuplicarComunicadoView,
     FotoComunicadoView,
-    HistorialComunicadoView,
     PublicarComunicadoView,
     ResumenComunicadosView,
 )
@@ -22,6 +21,5 @@ urlpatterns = [
     path("comunicados/<str:identificador>/archivar", ArchivarComunicadoView.as_view(), name="archivar"),
     path("comunicados/<str:identificador>/duplicar", DuplicarComunicadoView.as_view(), name="duplicar"),
     path("comunicados/<str:identificador>/foto", FotoComunicadoView.as_view(), name="foto"),
-    path("comunicados/<str:identificador>/historial", HistorialComunicadoView.as_view(), name="historial"),
     path("archivos/comunicados/<str:nombre>", ArchivoComunicadoView.as_view(), name="archivo-foto"),
 ]

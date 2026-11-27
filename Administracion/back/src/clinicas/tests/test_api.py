@@ -157,13 +157,15 @@ class EdicionClinicaApiTests(PruebaClinicasApi):
         self.patch(url(self.clinica), {"nombre": "Clínica Vida Sana"})
         self.assertFalse(RegistroBitacora.objects.filter(tipo=TipoEvento.CAMBIO_DATOS_CLINICA).exists())
 
-    def test_historial(self):
+    def test_su_historial_esta_en_la_bitacora(self):
         self.patch(url(self.clinica), {"descripcion": "Chequeos"})
         self.patch(url(self.clinica, "/estado"), {"activa": False})
-        respuesta = self.get(url(self.clinica, "/historial"))
+        respuesta = self.get(f"/api/v1/reportes/actividad?registro={self.clinica['identificador']}&modulo=clinicas")
         self.assertEqual(respuesta.status_code, 200)
-        acciones = [evento["accion"] for evento in respuesta.json()]
-        self.assertEqual(acciones, ["Desactivó la clínica", "Actualizó descripción", "Registró la clínica"])
+        acciones = [fila[2] for fila in respuesta.json()["tabla"]["filas"]]
+        self.assertEqual(acciones, ["Desactivó la clínica Clínica Vida Sana",
+                                    "Actualizó la clínica Clínica Vida Sana (descripción)",
+                                    "Registró la clínica Clínica Vida Sana"])
 
 
 class EstadoYEliminarClinicaApiTests(PruebaClinicasApi):
@@ -250,7 +252,9 @@ class AlcanceClinicasApiTests(PruebaClinicasApi):
         self.assertEqual([clinica["nombre"] for clinica in lista], ["Clínica Vida Sana"])
         self.assertEqual(lista[0]["jefes"], [])
         self.assertEqual(self.get(url(self.clinica)).status_code, 200)
-        self.assertEqual(self.get(url(self.clinica, "/historial")).status_code, 403)
+        # La bitácora (Reportes > Actividad) es de la gerencia general
+        self.assertEqual(self.get(f"/api/v1/reportes/actividad?registro={self.clinica['identificador']}").status_code,
+                         403)
 
     def test_el_admin_de_sede_no_modifica(self):
         self.entrar(self.admin_surco)

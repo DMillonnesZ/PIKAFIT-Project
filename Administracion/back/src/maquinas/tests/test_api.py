@@ -198,7 +198,7 @@ class ListaYAlcanceTests(PruebaMaquinasApi):
         self.assertEqual(datos["maquinas"]["total"], 1)
         self.assertEqual(datos["estadisticas"]["maquinas_mantenimiento"], 1)
         acciones = [evento["accion"] for evento in datos["actividad_reciente"]]
-        self.assertIn("Marcó la máquina Caminadora T100 como en mantenimiento", acciones)
+        self.assertIn("Cambió el estado de la máquina Caminadora T100 a en mantenimiento", acciones)
 
 
 class CatalogoTests(PruebaMaquinasApi):

@@ -23,6 +23,7 @@ from cuenta.aplicacion.alcance import es_general
 from maquinas.aplicacion import services as maquinas
 
 from reportes.aplicacion import asistencias, datos, documento
+from reportes.dominio import actividad
 from reportes.dominio.constantes import (
     CARPETA_ARCHIVOS,
     NOMBRES_REPORTE,
@@ -46,7 +47,7 @@ DOCUMENTOS = {Tipo.RESUMEN: datos.documento_resumen, Tipo.SOCIOS: datos.document
               Tipo.ACTIVIDAD: datos.documento_actividad, Tipo.PERSONAL: datos.documento_personal,
               Tipo.INSTALACIONES: datos.documento_instalaciones}
 # Filtros propios de una pestaña (además del rango y la sede)
-FILTROS_EXTRA = {Tipo.ASISTENCIAS: ("plan", "estado")}
+FILTROS_EXTRA = {Tipo.ASISTENCIAS: ("plan", "estado"), Tipo.ACTIVIDAD: ("modulo", "accion", "responsable", "registro")}
 
 
 def _extra(tipo, filtros: dict[str, Any]) -> dict[str, Any]:
@@ -73,6 +74,8 @@ def opciones(cuenta) -> dict[str, Any]:
         "rangos": [{"valor": v, "texto": t} for v, t in Rango.choices],
         "formatos": [{"valor": v, "texto": t} for v, t in Formato.choices],
         "tamanos_pagina": list(TAMANOS_PAGINA),
+        # Filtros de la bitácora (pestaña Actividad, solo la gerencia general)
+        "modulos": actividad.opciones() if general else [],
     }
 
 
@@ -85,8 +88,9 @@ def consultar(tipo: str, filtros: dict[str, Any], cuenta) -> dict[str, Any]:
                                       por_pagina=filtros.get("por_pagina") or TAMANOS_PAGINA[0],
                                       **_extra(Tipo(tipo), filtros))
     sin_rango = tipo == Tipo.INSTALACIONES
-    return {**resultado, "rango": {"desde": rango.desde, "hasta": rango.hasta,
-                                   "texto": "Estado actual" if sin_rango else rango.texto}}
+    # El historial de un registro (Actividad) es completo: no depende del rango
+    texto = "Estado actual" if sin_rango else "Todo el historial" if resultado.get("registro") else rango.texto
+    return {**resultado, "rango": {"desde": rango.desde, "hasta": rango.hasta, "texto": texto}}
 
 
 def generar(datos_descarga: dict[str, Any], cuenta) -> ReporteGenerado:

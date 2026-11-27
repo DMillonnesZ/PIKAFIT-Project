@@ -368,7 +368,8 @@ class PlanesConSociosTests(PruebaSociosApi):
         self.assertEqual(detalle["estadisticas"]["suscripciones_activas"]["total"], 0)
         self.assertEqual(detalle["socios"], 0)
         self.assertEqual(detalle["ultimas_suscripciones"], [])
-        self.assertEqual(self.get(f"{URL_PLANES}/{self.mensual['identificador']}/historial").status_code, 403)
+        self.assertEqual(self.get(f"/api/v1/reportes/actividad?registro={self.mensual['identificador']}").status_code,
+                         403)
 
 
 class CodigoActivacionTests(PruebaSociosApi):

@@ -26,6 +26,11 @@ from comunicados.dominio import textos as textos_comunicados
 LIMITE_ACTIVIDAD = 5
 
 
+def _campos(registro) -> str:
+    """Qué campos cambió una edición ("Cambió: precio, nombre" -> " (precio, nombre)"); vacío si no se anotaron."""
+    texto = registro.valor_nuevo or ""
+    return f" ({texto.removeprefix('Cambió:').strip()})" if texto.startswith("Cambió:") else ""
+
 
 def _nombre_rol(valor: str) -> str:
     """Los registros nuevos guardan el nombre del cargo; los anteriores, el valor del rol."""
@@ -51,19 +56,21 @@ TEXTOS_PERSONAL = {
 # Eventos de sedes: el texto lleva el nombre actual de la sede (en la bitácora se guarda su código)
 TEXTOS_SEDE = {
     TipoEvento.ALTA_SEDE: lambda nombre, r: f"Registró la sede {nombre}",
-    TipoEvento.CAMBIO_DATOS_SEDE: lambda nombre, r: f"Actualizó la sede {nombre}",
+    TipoEvento.CAMBIO_DATOS_SEDE: lambda nombre, r: f"Actualizó la sede {nombre}{_campos(r)}",
     TipoEvento.CAMBIO_FOTO_SEDE: lambda nombre, r: f"Cambió la foto de la sede {nombre}",
     TipoEvento.DESACTIVACION_SEDE: lambda nombre, r: f"Desactivó la sede {nombre}",
     TipoEvento.REACTIVACION_SEDE: lambda nombre, r: f"Reactivó la sede {nombre}",
-    TipoEvento.CAMBIO_SEDE_PRINCIPAL: lambda nombre, r: f"Marcó la sede {nombre} como principal",
+    TipoEvento.CAMBIO_SEDE_PRINCIPAL: lambda nombre, r: f"Cambió la sede principal a {nombre}",
     TipoEvento.ELIMINACION_SEDE: lambda nombre, r: f"Eliminó la sede {nombre}",
 }
 
 # Eventos de clínicas: el texto lleva el nombre actual de la clínica (en la bitácora se guarda su código)
 TEXTOS_CLINICA = {
     TipoEvento.ALTA_CLINICA: lambda nombre, r: f"Registró la clínica {nombre}",
-    TipoEvento.CAMBIO_DATOS_CLINICA: lambda nombre, r: f"Actualizó la clínica {nombre}",
-    TipoEvento.CAMBIO_FOTO_CLINICA: lambda nombre, r: f"Cambió la foto de la clínica {nombre}",
+    TipoEvento.CAMBIO_DATOS_CLINICA: lambda nombre, r: f"Actualizó la clínica {nombre}{_campos(r)}",
+    TipoEvento.CAMBIO_FOTO_CLINICA: lambda nombre, r: (
+        f"{'Quitó' if r.valor_nuevo == 'sin foto' else 'Cambió'} la foto de la clínica {nombre}"
+    ),
     TipoEvento.DESACTIVACION_CLINICA: lambda nombre, r: f"Desactivó la clínica {nombre}",
     TipoEvento.REACTIVACION_CLINICA: lambda nombre, r: f"Reactivó la clínica {nombre}",
     TipoEvento.ELIMINACION_CLINICA: lambda nombre, r: f"Eliminó la clínica {nombre}",
@@ -72,16 +79,18 @@ TEXTOS_CLINICA = {
 # Eventos de planes y socios (HU-057): el texto lleva el nombre actual del plan o del socio
 TEXTOS_PLAN = {
     TipoEvento.ALTA_PLAN: lambda nombre, r: f"Creó el plan {nombre}",
-    TipoEvento.CAMBIO_DATOS_PLAN: lambda nombre, r: f"Actualizó el plan {nombre}",
+    TipoEvento.CAMBIO_DATOS_PLAN: lambda nombre, r: f"Actualizó el plan {nombre}{_campos(r)}",
     TipoEvento.DESACTIVACION_PLAN: lambda nombre, r: f"Desactivó el plan {nombre}",
     TipoEvento.REACTIVACION_PLAN: lambda nombre, r: f"Reactivó el plan {nombre}",
     TipoEvento.ELIMINACION_PLAN: lambda nombre, r: f"Eliminó el plan {nombre}",
-    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: f"Cambió la tarjeta del plan {nombre}",
+    TipoEvento.CAMBIO_FOTO_PLAN: lambda nombre, r: (
+        f"{planes.TEXTOS_IMAGEN.get(r.valor_nuevo, 'Cambió la tarjeta')} del plan {nombre}"
+    ),
 }
 TEXTOS_MAQUINA = {
     TipoEvento.ALTA_MAQUINA: lambda nombre, r: f"Registró la máquina {nombre}",
-    TipoEvento.CAMBIO_DATOS_MAQUINA: lambda nombre, r: f"Actualizó la máquina {nombre}",
-    TipoEvento.CAMBIO_ESTADO_MAQUINA: lambda nombre, r: f"Marcó la máquina {nombre} como {r.valor_nuevo}",
+    TipoEvento.CAMBIO_DATOS_MAQUINA: lambda nombre, r: f"Actualizó la máquina {nombre}{_campos(r)}",
+    TipoEvento.CAMBIO_ESTADO_MAQUINA: lambda nombre, r: f"Cambió el estado de la máquina {nombre} a {r.valor_nuevo}",
     TipoEvento.CAMBIO_FOTO_MAQUINA: lambda nombre, r: f"Cambió la foto de la máquina {nombre}",
     # Una máquina eliminada ya no está en la lista: su nombre queda en valor_anterior
     TipoEvento.ELIMINACION_MAQUINA: lambda nombre, r: f"Eliminó la máquina {r.valor_anterior}",
@@ -103,7 +112,7 @@ TEXTOS_OPCION_MAQUINA = {
 }
 TEXTOS_SOCIO = {
     TipoEvento.ALTA_SOCIO: lambda nombre, r: f"Registró al socio {nombre}",
-    TipoEvento.CAMBIO_DATOS_SOCIO: lambda nombre, r: f"Actualizó los datos del socio {nombre}",
+    TipoEvento.CAMBIO_DATOS_SOCIO: lambda nombre, r: f"Actualizó los datos del socio {nombre}{_campos(r)}",
     TipoEvento.RENOVACION_MEMBRESIA: lambda nombre, r: f"Renovó la membresía de {nombre}",
     TipoEvento.DESACTIVACION_SOCIO: lambda nombre, r: f"Desactivó la cuenta del socio {nombre}",
     TipoEvento.REACTIVACION_SOCIO: lambda nombre, r: f"Reactivó la cuenta del socio {nombre}",

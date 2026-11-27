@@ -21,7 +21,6 @@ from planes.api.serializers import (
     CrearPlanSerializer,
     DetallePlanSerializer,
     EditarPlanSerializer,
-    EventoHistorialSerializer,
     FiltrosPlanesSerializer,
     FotoPlanSerializer,
     IconoPlanSerializer,
@@ -204,19 +203,6 @@ class SuscripcionesPlanView(APIView):
         datos = estadisticas.suscripciones(services.obtener(identificador), _sede(request), pagina)
         datos["resultados"] = SuscripcionSerializer(datos["resultados"], many=True).data
         return Response(datos)
-
-
-class HistorialPlanView(APIView):
-    """GET /api/v1/planes/<identificador>/historial   Cambios del plan (bitácora), solo la gerencia general."""
-
-    permission_classes = [IsAuthenticated, EsGerenciaGeneral]
-
-    @extend_schema(
-        summary='Cambios del plan (bitácora), solo la gerencia general.',
-        responses={200: EventoHistorialSerializer(many=True)},
-    )
-    def get(self, request, identificador):
-        return Response(EventoHistorialSerializer(services.historial(identificador), many=True).data)
 
 
 class ArchivoPlanView(APIView):

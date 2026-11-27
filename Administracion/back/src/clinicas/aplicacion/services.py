@@ -16,7 +16,7 @@ from typing import Any
 from django.utils import timezone
 
 from bitacora.aplicacion import services as bitacora
-from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from bitacora.persistencia.models import TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado
 from core.identificadores import extraer_codigo
 from cuenta.dominio.roles import Rol
@@ -37,14 +37,6 @@ NOMBRES_CAMPOS = {
     "nombre": "nombre", "ruc": "RUC", "descripcion": "descripción", "direccion": "dirección",
     "departamento": "ubicación", "provincia": "ubicación", "distrito": "ubicación", "latitud": "ubicación",
     "longitud": "ubicación", "telefono": "teléfono", "correo": "correo", "horario": "horario", "requisitos": "guía",
-}
-LIMITE_HISTORIAL = 30
-TEXTOS_HISTORIAL = {
-    TipoEvento.ALTA_CLINICA: lambda r: "Registró la clínica",
-    TipoEvento.CAMBIO_DATOS_CLINICA: lambda r: r.valor_nuevo.replace("Cambió:", "Actualizó") or "Actualizó la clínica",
-    TipoEvento.CAMBIO_FOTO_CLINICA: lambda r: "Quitó la foto" if r.valor_nuevo == "sin foto" else "Cambió la foto",
-    TipoEvento.DESACTIVACION_CLINICA: lambda r: "Desactivó la clínica",
-    TipoEvento.REACTIVACION_CLINICA: lambda r: "Reactivó la clínica",
 }
 
 
@@ -123,18 +115,6 @@ def personal_por_clinica(clinicas) -> dict[Any, dict[str, Any]]:
             "estado": cuenta.estado,
         })
     return resultado
-
-
-def historial(identificador) -> list[dict[str, Any]]:
-    """Cambios de la clínica en la bitácora, del más nuevo al más antiguo."""
-    clinica = _obtener(identificador)
-    registros = RegistroBitacora.objects.filter(
-        afectado=clinica.codigo, tipo__in=list(TEXTOS_HISTORIAL)
-    ).order_by("-fecha")[:LIMITE_HISTORIAL]
-    return [
-        {"fecha": r.fecha, "responsable": r.realizado_por_nombre, "accion": TEXTOS_HISTORIAL[TipoEvento(r.tipo)](r)}
-        for r in registros
-    ]
 
 
 # Alta

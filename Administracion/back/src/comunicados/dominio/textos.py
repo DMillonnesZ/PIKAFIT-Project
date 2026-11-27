@@ -1,5 +1,5 @@
 """
-Textos de la bitácora de comunicados (para "Última actividad", Inicio y el historial de cada comunicado).
+Textos de la bitácora de comunicados (para "Última actividad", Inicio y la Actividad de Reportes).
 En cada registro: "afectado" es el código del comunicado, "valor_anterior" su título y "valor_nuevo" lo que pasó.
 """
 from bitacora.persistencia.models import TipoEvento
@@ -12,31 +12,28 @@ TIPOS = (
     TipoEvento.ELIMINACION_COMUNICADO,
 )
 
-VERBOS_ALTA = {"borrador": "Guardó el borrador", "programado": "Programó el comunicado",
-               "publicado": "Publicó el comunicado"}
+# Cada texto empieza con el mismo verbo que su acción en el filtro de la bitácora (reportes.dominio.actividad)
+VERBOS_ALTA = {"borrador": "Creó como borrador", "programado": "Creó y programó", "publicado": "Creó y publicó"}
+VERBOS_PUBLICACION = {"programado": "Programó", "publicado": "Publicó"}
 
 
 def actividad(registro) -> str:
     """Con el título: "Publicó el comunicado «Horario de feriado»"."""
     titulo = f"«{registro.valor_anterior}»"
-    if registro.tipo in (TipoEvento.ALTA_COMUNICADO, TipoEvento.PUBLICACION_COMUNICADO):
-        return f"{VERBOS_ALTA.get(registro.valor_nuevo, 'Publicó el comunicado')} {titulo}"
+    if registro.tipo == TipoEvento.ALTA_COMUNICADO:
+        return f"{VERBOS_ALTA.get(registro.valor_nuevo, 'Creó y publicó')} el comunicado {titulo}"
+    if registro.tipo == TipoEvento.PUBLICACION_COMUNICADO:
+        return f"{VERBOS_PUBLICACION.get(registro.valor_nuevo, 'Publicó')} el comunicado {titulo}"
     if registro.tipo == TipoEvento.ARCHIVO_COMUNICADO:
         return f"Archivó el comunicado {titulo}"
     if registro.tipo == TipoEvento.ELIMINACION_COMUNICADO:
         return f"Eliminó el comunicado {titulo}"
     if registro.valor_nuevo == "pasó a borrador":
-        return f"Pasó a borrador el comunicado {titulo}"
-    return f"Editó el comunicado {titulo}"
+        detalle = "lo pasó a borrador"
+    elif registro.valor_nuevo == "Quitó la imagen":
+        detalle = "quitó la imagen"
+    else:
+        detalle = registro.valor_nuevo.removeprefix("Cambió:").strip() if registro.valor_nuevo.startswith("Cambió:") \
+            else ""
+    return f"Editó el comunicado {titulo}" + (f" ({detalle})" if detalle else "")
 
-
-def historial(registro) -> str:
-    """Sin el título (ya se ve en el detalle): "Lo programó", "Cambió: título, mensaje"."""
-    if registro.tipo in (TipoEvento.ALTA_COMUNICADO, TipoEvento.PUBLICACION_COMUNICADO):
-        return {"borrador": "Lo guardó como borrador", "programado": "Lo programó"}.get(registro.valor_nuevo,
-                                                                                         "Lo publicó")
-    if registro.tipo == TipoEvento.ARCHIVO_COMUNICADO:
-        return "Lo archivó"
-    if registro.valor_nuevo == "pasó a borrador":
-        return "Lo pasó a borrador"
-    return registro.valor_nuevo

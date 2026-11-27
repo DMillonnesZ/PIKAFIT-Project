@@ -237,9 +237,3 @@ class DetallePlanSerializer(PlanSerializer):
 
     def get_socios_muestra(self, obj):
         return SocioDelPlanSerializer(self.context["muestra"], many=True).data
-
-
-class EventoHistorialSerializer(serializers.Serializer):
-    fecha = FechaHoraUTCField(read_only=True)
-    responsable = serializers.CharField(read_only=True)
-    accion = serializers.CharField(read_only=True)
