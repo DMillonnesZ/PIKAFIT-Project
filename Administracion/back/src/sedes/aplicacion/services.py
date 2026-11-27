@@ -2,7 +2,8 @@
 Reglas de las sedes del gimnasio (HU-010) y del alcance por sede (HU-006).
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
-- Siempre hay una sola sede principal (la primera que se crea lo es). Su personal es la gerencia general (acceso total).
+- Siempre hay una sola sede principal (la primera que se crea lo es): es la del gerente general. También puede tener
+  jefes de sede, que solo ven lo de esa sede.
 - La principal no se desactiva ni se elimina; para cambiarla se marca otra como principal.
 - Una sede con jefes asignados no se desactiva ni se elimina: primero se los reasigna.
 - Eliminar solo quita de la lista una sede registrada por error (sin socios): el documento y su historial se conservan.
@@ -10,6 +11,7 @@ No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada camb
 import logging
 from typing import Any
 
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -83,11 +85,18 @@ def obtener(identificador, cuenta) -> Sede:
 
 
 def administradores_por_sede(sedes) -> dict[Any, list[dict[str, str]]]:
-    """Administradores asignados a cada sede (para mostrarlos en la tarjeta), en una sola consulta."""
+    """
+    Administradores de cada sede (para mostrarlos en la tarjeta), en una sola consulta. El gerente general va en la
+    principal: es su sede aunque no la tenga guardada.
+    """
     claves = [sede.pk for sede in sedes]
+    principal = next((sede.pk for sede in sedes if sede.principal), None)
     resultado: dict[Any, list[dict[str, str]]] = {clave: [] for clave in claves}
-    for cuenta in Administrador.objects.filter(sede_id__in=claves, eliminado=False).order_by("apellidos", "nombres"):
-        resultado[cuenta.sede_id].append({"identificador": cuenta.identificador, "nombre": cuenta.nombre_completo})
+    cuentas = Administrador.objects.filter(Q(sede_id__in=claves) | Q(gerente_general=True), eliminado=False)
+    for cuenta in cuentas.order_by("apellidos", "nombres"):
+        clave = principal if cuenta.gerente_general else cuenta.sede_id
+        if clave in resultado:
+            resultado[clave].append({"identificador": cuenta.identificador, "nombre": cuenta.nombre_completo})
     return resultado
 
 
@@ -180,8 +189,8 @@ def cambiar_estado(identificador, activa: bool, cuenta) -> Sede:
 # Sede principal
 def establecer_principal(identificador, cuenta) -> Sede:
     """
-    Marca la sede como principal y quita la marca a la anterior. Sus administradores pasan a tener acceso total y
-    los de la anterior quedan solo con su sede, desde su siguiente petición.
+    Marca la sede como principal y quita la marca a la anterior. Pasa a ser la sede del gerente general; los jefes de
+    sede de ambas siguen en la suya con los mismos permisos.
     """
     sede = _obtener(identificador)
     if sede.principal:
@@ -290,8 +299,3 @@ def sede_asignable(identificador) -> Sede:
 
 def hay_sedes_activas() -> bool:
     return _vigentes().filter(activa=True).exists()
-
-
-def hay_sedes_para_jefes() -> bool:
-    """Sedes activas que no son la principal: las que se asignan a un jefe de sede."""
-    return _vigentes().filter(activa=True, principal=False).exists()

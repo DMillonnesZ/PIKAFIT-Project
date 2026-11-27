@@ -22,7 +22,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from bitacora.aplicacion import services as bitacora
-from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from bitacora.persistencia.models import TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado, SinPermiso
 from core.identificadores import extraer_codigo
 from cuenta.aplicacion.alcance import es_general
@@ -52,14 +52,7 @@ NOMBRES_CAMPOS = {"nombre": "nombre", "codigo_equipo": "código", "numero_serie"
                   "impacto": "impacto", "categoria_id": "categoría", "grupos_ids": "grupos musculares",
                   "sede_id": "sede"}
 MENSAJE_SIN_SEDES = "Aún no hay sedes activas. Primero registra una sede en Sedes."
-LIMITE_HISTORIAL = 50
 MESES_SERIE = 6
-TEXTOS_HISTORIAL = {
-    TipoEvento.ALTA_MAQUINA: lambda r: "Registró la máquina",
-    TipoEvento.CAMBIO_DATOS_MAQUINA: lambda r: r.valor_nuevo.replace("Cambió:", "Actualizó"),
-    TipoEvento.CAMBIO_ESTADO_MAQUINA: lambda r: f"Cambió el estado a {r.valor_nuevo}",
-    TipoEvento.CAMBIO_FOTO_MAQUINA: lambda r: "Quitó la foto" if r.valor_nuevo == "sin foto" else "Cambió la foto",
-}
 
 
 # Utilidades internas
@@ -221,18 +214,6 @@ def resumen(cuenta, identificador_sede=None) -> dict[str, Any]:
 
 def obtener(identificador, cuenta) -> Maquina:
     return _obtener(identificador, cuenta)
-
-
-def historial(identificador, cuenta) -> list[dict[str, Any]]:
-    """Cambios de la máquina en la bitácora, del más nuevo al más antiguo."""
-    maquina = _obtener(identificador, cuenta)
-    registros = RegistroBitacora.objects.filter(
-        afectado=maquina.codigo, tipo__in=list(TEXTOS_HISTORIAL)
-    ).order_by("-fecha")[:LIMITE_HISTORIAL]
-    return [
-        {"fecha": r.fecha, "responsable": r.realizado_por_nombre, "accion": TEXTOS_HISTORIAL[TipoEvento(r.tipo)](r)}
-        for r in registros
-    ]
 
 
 def qr_png(identificador, cuenta) -> tuple[bytes, str]:

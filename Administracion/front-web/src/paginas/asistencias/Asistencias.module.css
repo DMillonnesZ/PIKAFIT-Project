@@ -54,13 +54,25 @@
   padding: 0 var(--espacio-4);
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-pildora);
-  background: var(--color-fondo);
+  background-color: var(--color-fondo);
   color: var(--color-texto-fuerte);
   font: inherit;
   font-size: var(--texto-sm);
   outline: none;
   color-scheme: dark;
   transition: border-color var(--duracion-rapida);
+}
+
+/* Listas: flecha propia con aire a la derecha, la misma en todo el panel */
+.selectorSede select,
+.selectorPequeno select {
+  padding-right: 40px;
+  appearance: none;
+  background-image: var(--flecha-lista);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+  text-overflow: ellipsis;
 }
 
 .selectorSede select {
@@ -89,7 +101,6 @@
 .pestanas {
   display: flex;
   gap: var(--espacio-1);
-  max-width: 720px;
   padding: var(--espacio-1);
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-pildora);
@@ -230,9 +241,10 @@
   justify-self: center;
   gap: var(--espacio-4);
   width: 100%;
-  max-width: 420px;
+  max-width: 300px;
 }
 
+/* Zona de lectura en blanco, como una hoja: el pase se distingue mejor */
 .zonaLector {
   position: relative;
   display: block;
@@ -240,27 +252,27 @@
   width: 100%;
   border: 1px solid var(--color-primario-borde);
   border-radius: var(--radio-md);
-  background: var(--color-fondo);
+  background: var(--color-claro-fondo);
   cursor: pointer;
 }
 
-/* Mismo recuadro que la cámara: esquinas amarillas y la línea que recorre */
+/* Mismo recuadro que la cámara: esquinas oscuras y la línea que recorre */
 .marcoLector {
   position: absolute;
   inset: 46% auto auto 50%;
-  width: min(55%, 190px);
+  width: min(52%, 140px);
   aspect-ratio: 1;
-  border-radius: 14px;
+  border-radius: 12px;
   transform: translate(-50%, -50%);
   background:
-    linear-gradient(var(--color-primario), var(--color-primario)) top left / 26px 4px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top left / 4px 26px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top right / 26px 4px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top right / 4px 26px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 26px 4px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 4px 26px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 26px 4px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 4px 26px no-repeat;
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) top left / 22px 4px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) top left / 4px 22px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) top right / 22px 4px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) top right / 4px 22px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) bottom left / 22px 4px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) bottom left / 4px 22px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) bottom right / 22px 4px no-repeat,
+    linear-gradient(var(--color-claro-titulo), var(--color-claro-titulo)) bottom right / 4px 22px no-repeat;
 }
 
 .lineaLector {
@@ -268,8 +280,8 @@
   inset: 8% 8% auto;
   height: 2px;
   border-radius: var(--radio-pildora);
-  background: var(--color-primario);
-  box-shadow: 0 0 12px var(--color-primario-brillo);
+  background: var(--color-claro-titulo);
+  opacity: 0.55;
   animation: recorrer 2.2s ease-in-out infinite alternate;
 }
 
@@ -294,9 +306,20 @@
 .zonaLector .estadoLector {
   position: absolute;
   right: 0;
-  bottom: var(--espacio-4);
+  bottom: var(--espacio-3);
   left: 0;
   justify-content: center;
+  color: var(--color-claro-texto);
+  font-size: var(--texto-xs);
+}
+
+.zonaLector .estadoListo {
+  color: var(--color-exito-oscuro);
+}
+
+.zonaLector .estadoListo::before {
+  background: var(--color-exito-oscuro);
+  box-shadow: none;
 }
 
 .estadoLector {

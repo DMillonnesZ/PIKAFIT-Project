@@ -5,7 +5,6 @@ from maquinas.api.views import (
     CatalogoMaquinasView,
     EstadoMaquinaView,
     FotoMaquinaView,
-    HistorialMaquinaView,
     MaquinasView,
     MaquinaView,
     OpcionMaquinaView,
@@ -24,6 +23,5 @@ urlpatterns = [
     path("maquinas/<str:identificador>/estado", EstadoMaquinaView.as_view(), name="estado"),
     path("maquinas/<str:identificador>/foto", FotoMaquinaView.as_view(), name="foto"),
     path("maquinas/<str:identificador>/qr", QrMaquinaView.as_view(), name="qr"),
-    path("maquinas/<str:identificador>/historial", HistorialMaquinaView.as_view(), name="historial"),
     path("archivos/maquinas/<str:nombre>", ArchivoMaquinaView.as_view(), name="archivo-foto"),
 ]

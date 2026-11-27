@@ -21,7 +21,6 @@ from clinicas.api.serializers import (
     ClinicaSerializer,
     CrearClinicaSerializer,
     EditarClinicaSerializer,
-    EventoHistorialSerializer,
     FotoClinicaSerializer,
 )
 
@@ -126,17 +125,6 @@ class FotoClinicaView(_General):
     @extend_schema(summary='Quita la foto.', responses={200: ClinicaSerializer})
     def delete(self, request, identificador):
         return _respuesta(request, services.quitar_foto(identificador, request.user))
-
-
-class HistorialClinicaView(_General):
-    """GET /api/v1/clinicas/<identificador>/historial   Cambios de la clínica (bitácora), del más nuevo al más antiguo."""
-
-    @extend_schema(
-        summary='Cambios de la clínica (bitácora), del más nuevo al más antiguo.',
-        responses={200: EventoHistorialSerializer(many=True)},
-    )
-    def get(self, request, identificador):
-        return Response(EventoHistorialSerializer(services.historial(identificador), many=True).data)
 
 
 class ArchivoClinicaView(APIView):

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bloque } from "@/componentes/inicio/Bloque";
-import { IconoDescargar, IconoDocumento } from "@/componentes/ui/Iconos";
+import { IconoArchivoPdf, IconoDescargar, IconoHojaCalculo } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Paginacion } from "@/componentes/ui/Paginacion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -25,7 +25,7 @@ function Filas({ reportes, onDescargar }: { reportes: readonly ReporteGenerado[]
       {reportes.map((reporte) => (
         <li key={reporte.identificador} className={estilos.fila}>
           <span className={`${estilos.formato} ${reporte.formato === "pdf" ? estilos.pdf : ""}`}>
-            <IconoDocumento tamano={16} />
+            {reporte.formato === "pdf" ? <IconoArchivoPdf tamano={16} /> : <IconoHojaCalculo tamano={16} />}
             {reporte.formato_texto}
           </span>
           <span className={estilos.texto}>

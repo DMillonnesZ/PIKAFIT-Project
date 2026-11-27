@@ -5,7 +5,6 @@ from planes.api.views import (
     EstadoPlanView,
     FotoPlanView,
     IconoPlanView,
-    HistorialPlanView,
     PlanesView,
     PlanView,
     ResumenPlanesView,
@@ -22,6 +21,5 @@ urlpatterns = [
     path("planes/<str:identificador>/foto", FotoPlanView.as_view(), name="foto"),
     path("planes/<str:identificador>/icono", IconoPlanView.as_view(), name="icono"),
     path("planes/<str:identificador>/suscripciones", SuscripcionesPlanView.as_view(), name="suscripciones"),
-    path("planes/<str:identificador>/historial", HistorialPlanView.as_view(), name="historial"),
     path("archivos/planes/<str:nombre>", ArchivoPlanView.as_view(), name="archivo-foto"),
 ]

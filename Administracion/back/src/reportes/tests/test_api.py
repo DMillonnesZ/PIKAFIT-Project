@@ -8,6 +8,7 @@ from io import BytesIO
 from unittest import mock
 
 from bson import ObjectId
+from django.test import SimpleTestCase
 from openpyxl import load_workbook
 
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
@@ -181,3 +182,81 @@ class IntegridadTests(PruebaReportesApi):
         self.assertEqual(sum(p["total"] for p in actividad["por_persona"]), actividad["tabla"]["total"])
         instalaciones = self.get(f"{URL_REPORTES}/instalaciones").json()
         self.assertEqual(instalaciones["socios_por_sede"][0], {"nombre": "PikaFit Miraflores", "total": 2})
+
+
+class FiltrosActividadTests(PruebaReportesApi):
+    """La bitácora con filtros (HU-008): módulo, acción, quién la hizo y el historial completo de un registro."""
+
+    def filas(self, consulta=""):
+        respuesta = self.get(f"{URL_REPORTES}/actividad{consulta}")
+        self.assertEqual(respuesta.status_code, 200, respuesta.content)
+        return respuesta.json()
+
+    def test_las_opciones_traen_los_modulos_con_sus_acciones(self):
+        modulos = {m["valor"]: m for m in self.get(f"{URL_REPORTES}/opciones").json()["modulos"]}
+        self.assertEqual(list(modulos)[:3], ["socios", "planes", "personal"])
+        self.assertIn({"valor": "alta_plan", "texto": "Creó un plan"}, modulos["planes"]["acciones"])
+        self.assertIn({"valor": "alta_socio", "texto": "Registró un socio"}, modulos["socios"]["acciones"])
+        self.assertIn("asignacion_sede", [a["valor"] for a in modulos["personal"]["acciones"]])
+
+    def test_filtra_por_modulo_accion_y_responsable(self):
+        todos = self.filas()
+        solo_planes = self.filas("?modulo=planes")
+        self.assertTrue(solo_planes["tabla"]["total"])
+        self.assertEqual({fila[3] for fila in solo_planes["tabla"]["filas"]}, {"Planes"})
+        self.assertLess(solo_planes["tabla"]["total"], todos["tabla"]["total"])
+        altas = self.filas("?modulo=planes&accion=alta_plan")
+        self.assertTrue(all(fila[2].startswith("Creó el plan") for fila in altas["tabla"]["filas"]))
+        self.assertEqual(self.filas("?modulo=socios&accion=alta_plan")["tabla"]["total"], 0)  # no es de ese módulo
+        responsable = todos["responsables"][0]
+        suyas = self.filas(f"?responsable={responsable['valor']}")
+        self.assertEqual({fila[1] for fila in suyas["tabla"]["filas"]}, {responsable["texto"]})
+        self.assertEqual(self.filas("?responsable=zzzzzz")["tabla"]["total"], 0)
+
+    def test_valida_los_filtros(self):
+        respuesta = self.get(f"{URL_REPORTES}/actividad?modulo=cocina&accion=otra")
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(set(respuesta.json()["errors"]), {"modulo", "accion"})
+
+    def test_el_registro_inexistente_no_trae_nada(self):
+        datos = self.filas("?registro=no-existe")
+        self.assertEqual((datos["tabla"]["total"], datos["registro"]["nombre"]), (0, ""))
+
+    def test_el_archivo_lleva_los_filtros(self):
+        reporte = self.descargar(tipo="actividad", formato="xlsx", modulo="planes", accion="alta_plan")
+        archivo = self.cliente.get(f"{URL_DESCARGAS}/{reporte['identificador']}/archivo")
+        hoja = load_workbook(BytesIO(b"".join(archivo.streaming_content)))["Resumen"]
+        valores = [str(celda.value) for fila in hoja.iter_rows() for celda in fila if celda.value]
+        self.assertIn("Planes", valores)
+        self.assertIn("Creó un plan", valores)
+
+
+class AccionesBitacoraTests(SimpleTestCase):
+    def test_cada_tipo_de_evento_tiene_su_accion_y_su_modulo(self):
+        """Un tipo nuevo de la bitácora sin texto propio saldría con su nombre interno en el filtro."""
+        from bitacora.persistencia.models import TipoEvento
+        from reportes.dominio.actividad import ACCIONES, Modulo, modulo_de
+
+        self.assertEqual(set(ACCIONES), set(TipoEvento))
+        self.assertTrue(all(modulo_de(tipo) in Modulo for tipo in TipoEvento.values))
+
+    def test_la_tabla_usa_el_mismo_verbo_que_el_filtro(self):
+        """Lo que dice la tabla ("Registró al socio Carla…") empieza con el verbo de su acción en el filtro."""
+        from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+        from panel.aplicacion.services import describir
+        from reportes.dominio.actividad import accion_de
+
+        ejemplos = {"afectado": "abc123", "valor_anterior": "Anterior", "valor_nuevo": "Cambió: nombre"}
+        especiales = {
+            TipoEvento.CAMBIO_PARAMETRO: {"afectado": "dias_aviso_vencimiento"},
+            TipoEvento.CAMBIO_OPCION_MAQUINA: {"valor_nuevo": "la categoría Cardio: desactivada"},
+            TipoEvento.ALTA_COMUNICADO: {"valor_nuevo": "borrador"},
+            TipoEvento.PUBLICACION_COMUNICADO: {"valor_nuevo": "programado"},
+            TipoEvento.CAMBIO_FOTO_PLAN: {"valor_nuevo": "sin icono"},
+            TipoEvento.CAMBIO_FOTO_CLINICA: {"valor_nuevo": "sin foto"},
+        }
+        for tipo in TipoEvento:
+            with self.subTest(tipo=tipo):
+                registro = RegistroBitacora(tipo=tipo, **{**ejemplos, **especiales.get(tipo, {})})
+                verbo = describir(registro, {"abc123": "Nombre"}).split()[0].lower()
+                self.assertIn(verbo, accion_de(tipo).lower().replace(",", "").split())

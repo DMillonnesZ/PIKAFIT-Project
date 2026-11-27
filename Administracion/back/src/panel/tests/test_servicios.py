@@ -76,7 +76,7 @@ class ActividadRecienteTests(TestCase):
         cambio(afectado=sede.codigo, anterior="", nuevo="Surco", tipo=TipoEvento.ALTA_SEDE, hace_minutos=1)
         cambio(afectado=sede.codigo, anterior="Surco", nuevo="Surco", tipo=TipoEvento.CAMBIO_SEDE_PRINCIPAL)
         acciones = [evento["accion"] for evento in services.actividad_reciente()]
-        self.assertEqual(acciones, ["Marcó la sede Surco como principal", "Registró la sede Surco"])
+        self.assertEqual(acciones, ["Cambió la sede principal a Surco", "Registró la sede Surco"])
 
     def test_sin_eventos_la_lista_esta_vacia(self):
         self.assertEqual(services.actividad_reciente(), [])

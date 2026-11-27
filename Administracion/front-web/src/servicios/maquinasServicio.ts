@@ -1,7 +1,6 @@
 import type {
   CatalogoMaquinas,
   EstadoMaquina,
-  EventoHistorialMaquina,
   FiltrosMaquinas,
   Maquina,
   OpcionCatalogo,
@@ -93,11 +92,6 @@ export const maquinasServicio = {
   /** GET maquinas/<id>/qr: la imagen PNG del QR que el socio escanea en la máquina. */
   async qr(identificador: string, { signal }: Opciones = {}): Promise<Blob> {
     const { data } = await clienteHttp.get<Blob>(rutas.qr(identificador), { responseType: "blob", signal });
-    return data;
-  },
-
-  async historial(identificador: string, { signal }: Opciones = {}): Promise<EventoHistorialMaquina[]> {
-    const { data } = await clienteHttp.get<EventoHistorialMaquina[]>(rutas.historial(identificador), { signal });
     return data;
   },
 

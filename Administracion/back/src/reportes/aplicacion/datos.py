@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from bitacora.persistencia.models import RegistroBitacora
 from clinicas.persistencia.models import Clinica
+from core.identificadores import extraer_codigo
 from cuenta.aplicacion.alcance import cargo_de, es_general
 from cuenta.persistencia.models import Administrador
 from cuenta.dominio.roles import Rol
@@ -26,6 +27,7 @@ from socios.aplicacion.estadisticas import variacion
 from socios.persistencia.models import Membresia, Socio, TipoMembresia
 from socios.aplicacion.services import dias_aviso
 
+from reportes.dominio.actividad import Modulo, accion_de, modulo_de, tipos_de
 from reportes.dominio.constantes import TOP_PLANES
 from reportes.aplicacion.documento import (
     FECHA,
@@ -330,17 +332,10 @@ def documento_ventas(sede_id, rango: Rango, cuenta) -> Documento:
     return _documento("Reporte de ventas", rango, sede_id, cuenta, datos["tarjetas"], tablas)
 
 
-# Actividad (solo la gerencia general)
+# Actividad (solo la gerencia general): la bitácora con filtros (HU-008)
 def modulo(tipo: str) -> str:
     """En qué parte del panel ocurrió el evento."""
-    if tipo.startswith("asignacion_"):
-        return "Personal"
-    for fragmento, nombre in (("comunicado", "Comunicados"), ("maquina", "Máquinas"), ("socio", "Socios"),
-                              ("membresia", "Socios"), ("plan", "Planes"), ("clinica", "Clínicas"),
-                              ("sede", "Sedes"), ("parametro", "Configuración"), ("reporte", "Reportes")):
-        if fragmento in tipo:
-            return nombre
-    return "Personal"
+    return modulo_de(tipo).label
 
 
 def _registros(rango: Rango):
@@ -349,10 +344,61 @@ def _registros(rango: Rango):
     return RegistroBitacora.objects.filter(fecha__gte=desde, fecha__lt=hasta)
 
 
-def _actividad_numeros(rango: Rango) -> tuple[dict[str, Any], list]:
-    registros = list(_registros(rango).order_by("-fecha"))
-    anteriores = _registros(rango.anterior).count()
-    por_modulo = Counter(modulo(r.tipo) for r in registros).most_common()
+def _base(rango: Rango, registro: str):
+    """
+    Eventos del rango. Con registro (el historial de un plan, una clínica, un comunicado…) van todos los de ese
+    registro, de cualquier fecha: así se ve su historia completa.
+    """
+    if registro:
+        return RegistroBitacora.objects.filter(afectado=extraer_codigo(registro) or "-")
+    return _registros(rango)
+
+
+def _filtrar(registros, modulo="", accion="", responsable=""):
+    if modulo:
+        registros = registros.filter(tipo__in=tipos_de(modulo))
+    if accion:
+        registros = registros.filter(tipo=accion)
+    if responsable:
+        registros = registros.filter(realizado_por=responsable)
+    return registros
+
+
+def _responsables(base) -> list[dict[str, str]]:
+    """Quienes hicieron algo (en el rango o en el registro), con su nombre más reciente, por nombre."""
+    nombres: dict[str, str] = {}
+    for codigo, nombre in base.order_by("-fecha").values_list("realizado_por", "realizado_por_nombre"):
+        nombres.setdefault(codigo, nombre)
+    return [{"valor": codigo, "texto": nombre} for codigo, nombre in sorted(nombres.items(), key=lambda par: par[1])]
+
+
+# Eventos que guardan el nombre del registro en valor_anterior (comunicados siempre; planes al eliminarse)
+NOMBRE_EN_VALOR_ANTERIOR = {Modulo.COMUNICADOS, Modulo.PLANES}
+
+
+def _registro(registro: str, base) -> dict[str, str] | None:
+    """Nombre del registro cuyo historial se ve (el actual, o el que quedó en la bitácora si ya no está)."""
+    if not registro:
+        return None
+    eventos = list(base.order_by("-fecha")[:50])
+    codigo = extraer_codigo(registro) or ""
+    nombre = panel.nombres_de(eventos).get(codigo) or next(
+        (evento.valor_anterior for evento in eventos if modulo_de(evento.tipo) in NOMBRE_EN_VALOR_ANTERIOR
+         and evento.valor_anterior), "")
+    return {"identificador": registro, "nombre": nombre}
+
+
+def _acciones(total: int) -> str:
+    return f"{total} {'acción' if total == 1 else 'acciones'}"
+
+
+def _actividad_numeros(rango: Rango, modulo="", accion="", responsable="", registro="") -> tuple[dict[str, Any], list]:
+    filtros = {"modulo": modulo, "accion": accion, "responsable": responsable}
+    base = _base(rango, registro)
+    registros = list(_filtrar(base, **filtros).order_by("-fecha"))
+    # Sin comparación en el historial de un registro: no depende del rango
+    anteriores = None if registro else _filtrar(_registros(rango.anterior), **filtros).count()
+    por_modulo = Counter(modulo_de(r.tipo).label for r in registros).most_common()
     personas = Counter(r.realizado_por_nombre for r in registros).most_common()
     return {
         "tarjetas": [
@@ -362,13 +408,15 @@ def _actividad_numeros(rango: Rango) -> tuple[dict[str, Any], list]:
                                                  detalle="Hicieron al menos un cambio")},
             {"etiqueta": "Módulo más usado", **_tarjeta(por_modulo[0][1] if por_modulo else 0,
                                                          por_modulo[0][0] if por_modulo else "—",
-                                                         detalle=f"{por_modulo[0][1]} acciones" if por_modulo else "")},
+                                                         detalle=_acciones(por_modulo[0][1]) if por_modulo else "")},
             {"etiqueta": "Más activo", **_tarjeta(personas[0][1] if personas else 0,
                                                    personas[0][0] if personas else "—",
-                                                   detalle=f"{personas[0][1]} acciones" if personas else "")},
+                                                   detalle=_acciones(personas[0][1]) if personas else "")},
         ],
         "por_modulo": [{"nombre": nombre, "total": total} for nombre, total in por_modulo],
         "por_persona": [{"nombre": nombre, "total": total} for nombre, total in personas[:8]],
+        "responsables": _responsables(base),
+        "registro": _registro(registro, base),
     }, registros
 
 
@@ -380,8 +428,9 @@ def _tabla_actividad(registros) -> Tabla:
     ], [[r.fecha, r.realizado_por_nombre, panel.describir(r, nombres), modulo(r.tipo)] for r in registros])
 
 
-def actividad(sede_id, rango: Rango, pagina=1, por_pagina=10) -> dict[str, Any]:
-    datos, registros = _actividad_numeros(rango)
+def actividad(sede_id, rango: Rango, pagina=1, por_pagina=10, **filtros) -> dict[str, Any]:
+    """filtros: modulo, accion, responsable y registro (los de la pestaña; vacíos = sin filtrar)."""
+    datos, registros = _actividad_numeros(rango, **filtros)
     # Solo se describen los de la página (los nombres se buscan en la base)
     total = len(registros)
     paginas = max(1, -(-total // por_pagina))
@@ -393,12 +442,31 @@ def actividad(sede_id, rango: Rango, pagina=1, por_pagina=10) -> dict[str, Any]:
     return {**datos, "tabla": tabla}
 
 
-def documento_actividad(sede_id, rango: Rango, cuenta) -> Documento:
-    datos, registros = _actividad_numeros(rango)
+def _texto_filtros(datos: dict[str, Any], modulo="", accion="", responsable="", registro="") -> list[tuple[str, str]]:
+    """Filtros aplicados, para el encabezado del archivo."""
+    lineas = []
+    if datos["registro"]:
+        lineas.append(("Historial de", datos["registro"]["nombre"] or "Registro"))
+    if modulo:
+        lineas.append(("Módulo", Modulo(modulo).label))
+    if accion:
+        lineas.append(("Acción", accion_de(accion)))
+    if responsable:
+        lineas.append(("Responsable", next((r["texto"] for r in datos["responsables"] if r["valor"] == responsable),
+                                           responsable)))
+    return lineas
+
+
+def documento_actividad(sede_id, rango: Rango, cuenta, **filtros) -> Documento:
+    datos, registros = _actividad_numeros(rango, **filtros)
     modulos = Tabla("Acciones por módulo", [Columna("Módulo", ancho=24), Columna("Acciones", NUMERO)],
                     [[m["nombre"], m["total"]] for m in datos["por_modulo"]])
-    return _documento("Reporte de actividad", rango, None, cuenta, datos["tarjetas"],
-                      [_tabla_actividad(registros), modulos])
+    doc = _documento("Reporte de actividad", rango, None, cuenta, datos["tarjetas"],
+                     [_tabla_actividad(registros), modulos])
+    if filtros.get("registro"):
+        doc.encabezado[0] = ("Rango", "Todo el historial")
+    doc.encabezado[1:1] = _texto_filtros(datos, **filtros)
+    return doc
 
 
 # Personal (solo la gerencia general): la gerencia y los jefes; los recepcionistas los gestiona cada clínica
@@ -408,7 +476,6 @@ def _personal_numeros(rango: Rango) -> tuple[dict[str, Any], Tabla]:
     acciones = Counter(_registros(rango).values_list("realizado_por", flat=True))
     sedes = _sedes()
     clinicas = {c.pk: f"{c.nombre} (eliminada)" if c.eliminada else c.nombre for c in Clinica.objects.all()}
-    principal = next((s for s in sedes.values() if s.principal and not s.eliminada), None)
 
     def estado(cuenta) -> str:
         if cuenta.pendiente_activacion:
@@ -418,7 +485,7 @@ def _personal_numeros(rango: Rango) -> tuple[dict[str, Any], Tabla]:
     def asignacion(cuenta) -> str:
         if cuenta.rol != Rol.ADMINISTRADOR_GIMNASIO:
             return clinicas.get(cuenta.clinica_id, "Sin clínica")
-        if es_general(cuenta, principal):
+        if es_general(cuenta):
             return "Todas las sedes"
         return sedes[cuenta.sede_id].nombre if cuenta.sede_id in sedes else SIN_SEDE
 
@@ -427,7 +494,7 @@ def _personal_numeros(rango: Rango) -> tuple[dict[str, Any], Tabla]:
         Columna("Nombre", ancho=28), Columna("Correo", ancho=30), Columna("Cargo", ancho=20),
         Columna("Asignación", ancho=24), Columna("Estado", ancho=18), Columna("Acciones en el rango", NUMERO, 12),
         Columna("Último acceso", FECHA_HORA, 17),
-    ], [[c.nombre_completo, c.correo, cargo_de(c, principal).label, asignacion(c), estado(c),
+    ], [[c.nombre_completo, c.correo, cargo_de(c).label, asignacion(c), estado(c),
          acciones.get(c.codigo, 0), c.last_login] for c in cuentas])
     return {
         "tarjetas": [

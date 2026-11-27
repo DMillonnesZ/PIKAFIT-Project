@@ -148,12 +148,6 @@ class MaquinaSerializer(serializers.Serializer):
         return request.build_absolute_uri(ruta) if request else ruta
 
 
-class EventoHistorialSerializer(serializers.Serializer):
-    fecha = FechaHoraUTCField(read_only=True)
-    responsable = serializers.CharField(read_only=True)
-    accion = serializers.CharField(read_only=True)
-
-
 # Catálogo
 class CrearOpcionSerializer(serializers.Serializer):
     tipo = _opcion(TipoOpcion.choices, "Elige si es categoría o grupo muscular.")

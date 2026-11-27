@@ -130,23 +130,45 @@
   gap: var(--espacio-2);
 }
 
+/* Cada formato con el color con que se le reconoce: verde la hoja de cálculo, rojo el PDF */
 .descargar {
+  --fondo-formato: var(--color-superficie-hover);
+  --fondo-formato-hover: var(--color-superficie-hover);
   display: inline-flex;
   align-items: center;
   gap: var(--espacio-2);
   height: 38px;
   padding: 0 var(--espacio-4);
-  border: 1px solid var(--color-primario-borde);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radio-pildora);
-  background: transparent;
-  color: var(--color-primario);
+  background: var(--fondo-formato);
+  color: var(--color-texto-fuerte);
   font-size: var(--texto-sm);
   font-weight: 700;
-  transition: background var(--duracion-rapida);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition:
+    background var(--duracion-rapida),
+    transform var(--duracion-rapida);
+}
+
+.xlsx {
+  --fondo-formato: var(--color-excel);
+  --fondo-formato-hover: var(--color-excel-hover);
+}
+
+.pdf {
+  --fondo-formato: var(--color-pdf);
+  --fondo-formato-hover: var(--color-pdf-hover);
 }
 
 .descargar:hover:not(:disabled) {
-  background: var(--color-primario-suave);
+  background: var(--fondo-formato-hover);
+  transform: translateY(-1px);
+}
+
+.descargar:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
 }
 
 .descargar:disabled {

@@ -106,8 +106,14 @@ class EstadosTests(PruebaComunicadosApi):
         otro = self.crear_comunicado(accion="borrador")
         self.assertEqual(self.delete(url(otro)).status_code, 204)
         self.assertEqual(Comunicado.objects.count(), 1)
-        acciones = [evento["accion"] for evento in self.get(url(archivado, "/historial")).json()]
-        self.assertEqual(acciones, ["Lo archivó", "Lo publicó", "Lo guardó como borrador"])
+        # Su historial está en la bitácora (Reportes > Actividad), filtrado por el comunicado
+        bitacora = self.get(f"/api/v1/reportes/actividad?registro={archivado['identificador']}").json()
+        self.assertEqual([fila[2] for fila in bitacora["tabla"]["filas"]],
+                         [f"Archivó el comunicado «{archivado['titulo']}»",
+                          f"Publicó el comunicado «{archivado['titulo']}»",
+                          f"Creó como borrador el comunicado «{archivado['titulo']}»"])
+        self.assertEqual(bitacora["registro"]["nombre"], archivado["titulo"])
+        self.assertEqual(bitacora["rango"]["texto"], "Todo el historial")
 
 
 class EdicionTests(PruebaComunicadosApi):
@@ -157,7 +163,7 @@ class ConsultaTests(PruebaComunicadosApi):
         numeros = ("total", "total_mes", "publicados", "borradores", "programados")
         self.assertEqual(tuple(resumen[clave] for clave in numeros), (13, 13, 8, 4, 1))
         self.assertEqual(len(resumen["actividad"]), 5)
-        self.assertEqual(resumen["actividad"][0]["accion"], "Programó el comunicado «Clase de spinning»")
+        self.assertEqual(resumen["actividad"][0]["accion"], "Creó y programó el comunicado «Clase de spinning»")
 
 
 class AlcanceTests(PruebaComunicadosApi):
@@ -185,4 +191,4 @@ class AlcanceTests(PruebaComunicadosApi):
         self.assertEqual([c["titulo"] for c in recientes], ["Publicado"])
         self.assertTrue(recientes[0]["resumen"].endswith("…"))
         acciones = [evento["accion"] for evento in panel.resumen()["actividad_reciente"]]
-        self.assertIn("Publicó el comunicado «Publicado»", acciones)
+        self.assertIn("Creó y publicó el comunicado «Publicado»", acciones)

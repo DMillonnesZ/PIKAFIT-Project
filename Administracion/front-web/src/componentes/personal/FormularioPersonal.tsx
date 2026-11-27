@@ -22,7 +22,9 @@ interface Props {
   miembro?: MiembroPersonal;
   /** La cuenta con la sesión abierta: no puede cambiar su propio cargo ni su sede, ni desactivarse. */
   esUsted?: boolean;
-  /** Sedes activas (HU-006): las que no son la principal se asignan a un jefe de sede. */
+  /** Ya hay un gerente general (otra cuenta): ese cargo queda bloqueado. El back también lo rechaza. */
+  hayGerente?: boolean;
+  /** Sedes activas (HU-006): cualquiera, también la principal, se asigna a un jefe de sede. */
   sedes: readonly Sede[];
   /** Clínicas activas para asignar a un jefe de clínica. Vacío: aún no hay (ese cargo queda bloqueado). */
   clinicas: readonly Clinica[];
@@ -58,6 +60,7 @@ function mismoCodigo(a: string | undefined, b: string | undefined): boolean {
 export function FormularioPersonal({
   miembro,
   esUsted = false,
+  hayGerente = false,
   sedes,
   clinicas,
   servicio,
@@ -71,9 +74,11 @@ export function FormularioPersonal({
   const [apellidos, setApellidos] = useState(miembro?.apellidos ?? "");
   const [dni, setDni] = useState(miembro?.dni ?? "");
   const [correo, setCorreo] = useState("");
-  const [cargo, setCargo] = useState<Cargo>(miembro?.cargo ?? cargoFijo ?? "gerente_general");
+  const [cargo, setCargo] = useState<Cargo>(
+    miembro?.cargo ?? cargoFijo ?? (!hayGerente ? "gerente_general" : sedes.length || !clinicas.length ? "jefe_sede" : "jefe_clinica"),
+  );
   const [activa, setActiva] = useState(miembro?.estado !== "inactivo");
-  // Identificador de la sede del jefe de sede (la gerencia general queda en la principal sin elegirla)
+  // Identificador de la sede del jefe de sede (el gerente general no la elige: la suya es la principal)
   const [sede, setSede] = useState(miembro?.cargo === "jefe_sede" ? (miembro.sede?.identificador ?? "") : "");
   // Identificador de la clínica del jefe de clínica
   const [clinica, setClinica] = useState(miembro?.clinica?.identificador ?? "");
@@ -84,7 +89,6 @@ export function FormularioPersonal({
   const asignable = cargoFijo === undefined;
   const deClinica = asignable && cargo === "jefe_clinica";
   const conSede = asignable && cargo === "jefe_sede";
-  const sedesDeJefe = sedes.filter((opcion) => !opcion.principal);
 
   // Primero la validación del front; si pasa, el mensaje que haya devuelto el back para ese campo
   const errores = {
@@ -107,17 +111,20 @@ export function FormularioPersonal({
     if (!deClinica || clinica) return undefined;
     return "Elige la clínica.";
   }
-  const opcionesSede = sedesDeJefe.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }));
+  const opcionesSede = sedes.map((opcion) => ({
+    valor: opcion.identificador,
+    texto: opcion.principal ? `${opcion.nombre} (principal)` : opcion.nombre,
+  }));
   // Si su sede actual ya no está activa, igual se muestra para no perderla al editar
   if (
     miembro?.cargo === "jefe_sede" &&
     miembro.sede &&
-    !sedesDeJefe.some((opcion) => mismoCodigo(opcion.identificador, miembro.sede?.identificador))
+    !sedes.some((opcion) => mismoCodigo(opcion.identificador, miembro.sede?.identificador))
   ) {
     opcionesSede.unshift({ valor: miembro.sede.identificador, texto: `${miembro.sede.nombre} (inactiva)` });
   }
 
-  /** El jefe de sede necesita una sede que no sea la principal. */
+  /** El jefe de sede necesita su sede (puede ser la principal). */
   function validarSede(): string | undefined {
     if (!conSede || sede) return undefined;
     return "Elige la sede de este jefe.";
@@ -260,15 +267,17 @@ export function FormularioPersonal({
           <fieldset className={estilos.roles} disabled={esUsted || guardando}>
             <legend className={estilos.leyenda}>Cargo</legend>
             {CARGOS_DEL_GIMNASIO.map((opcion) => {
-              // Sin una sede (aparte de la principal) o sin clínicas activas, ese cargo queda bloqueado (salvo el suyo)
+              // Con gerente general ya registrado, sin sedes o sin clínicas activas, ese cargo queda bloqueado (salvo el suyo)
               const falta =
                 miembro?.cargo === opcion
                   ? undefined
-                  : opcion === "jefe_sede" && sedesDeJefe.length === 0
-                    ? "Primero registra otra sede en Sedes"
-                    : opcion === "jefe_clinica" && clinicas.length === 0
-                      ? "Primero registra una clínica en Clínicas"
-                      : undefined;
+                  : opcion === "gerente_general" && hayGerente
+                    ? "Ya hay un gerente general registrado."
+                    : opcion === "jefe_sede" && sedes.length === 0
+                      ? "Primero registra una sede en Sedes"
+                      : opcion === "jefe_clinica" && clinicas.length === 0
+                        ? "Primero registra una clínica en Clínicas"
+                        : undefined;
               return (
                 <label
                   key={opcion}
@@ -312,7 +321,7 @@ export function FormularioPersonal({
             ayuda={
               esUsted
                 ? "No puedes cambiar tu propia sede."
-                : "La sede principal es de la gerencia general: el jefe solo ve la información de su sede."
+                : "Puede haber varios jefes en una misma sede. Cada jefe solo ve la información de su sede."
             }
           />
         )}

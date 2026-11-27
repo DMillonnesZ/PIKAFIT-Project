@@ -3,7 +3,7 @@
   justify-self: center;
   gap: var(--espacio-4);
   width: 100%;
-  max-width: 420px;
+  max-width: 300px;
 }
 
 .acciones {
@@ -42,7 +42,7 @@
   overflow: hidden;
   border: 1px solid var(--color-primario-borde);
   border-radius: var(--radio-md);
-  background: var(--color-fondo);
+  background: var(--color-claro-fondo); /* en blanco mientras la cámara no da imagen */
 }
 
 .video {
@@ -56,9 +56,9 @@
 .marco {
   position: absolute;
   inset: 50% auto auto 50%;
-  width: min(55%, 190px);
+  width: min(52%, 140px);
   aspect-ratio: 1;
-  border-radius: 14px;
+  border-radius: 12px;
   transform: translate(-50%, -50%);
   background:
     linear-gradient(var(--color-primario), var(--color-primario)) top left / 26px 4px no-repeat,
@@ -100,8 +100,8 @@
   justify-items: center;
   gap: var(--espacio-3);
   margin: 0;
-  padding: var(--espacio-6);
-  color: var(--color-texto-secundario);
+  padding: var(--espacio-5);
+  color: var(--color-claro-texto);
   font-size: var(--texto-sm);
   text-align: center;
 }
@@ -109,16 +109,16 @@
 .reintentar {
   height: 36px;
   padding: 0 var(--espacio-5);
-  border: 1px solid var(--color-primario-borde);
+  border: 0;
   border-radius: var(--radio-pildora);
-  background: transparent;
-  color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
   font-size: var(--texto-sm);
   font-weight: 700;
 }
 
 .reintentar:hover {
-  background: var(--color-primario-suave);
+  background: var(--color-primario-claro);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -58,8 +58,8 @@ export const GRUPOS_RECEPCION: readonly GrupoPersonal[] = [
 
 /** Qué hace cada cargo que registra la gerencia general (se muestra al elegirlo). */
 export const DESCRIPCION_CARGO: Partial<Record<Cargo, string>> = {
-  gerente_general: "Ve y gestiona todas las sedes.",
-  jefe_sede: "Gestiona solo la sede que le asignes.",
+  gerente_general: "Uno solo. Su sede es la principal; ve y gestiona todas.",
+  jefe_sede: "Gestiona solo la sede que le asignes, también la principal.",
   jefe_clinica: "Administra su clínica y registra a sus recepcionistas.",
 };
 

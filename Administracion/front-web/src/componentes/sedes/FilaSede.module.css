@@ -100,6 +100,10 @@
   font-size: var(--texto-sm);
 }
 
+.personal {
+  white-space: nowrap;
+}
+
 .direccion > span,
 .dato > span {
   display: block;
@@ -198,7 +202,7 @@
 
   .direccion,
   .dato,
-  .fila td:nth-child(5) {
+  .fila td:nth-child(6) {
     grid-column: 1 / -1;
   }
 
@@ -206,6 +210,7 @@
   .dato {
     display: flex !important;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0 var(--espacio-2);
   }
 

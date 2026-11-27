@@ -53,7 +53,6 @@ NOMBRES_CAMPOS = {"titulo": "título", "mensaje": "mensaje", "tipo": "tipo", "vi
 SIN_PUBLICAR = (Estado.BORRADOR, Estado.PROGRAMADO)
 MENSAJE_SIN_SEDES = "Aún no hay sedes activas. Primero registra una sede en Sedes."
 LIMITE_ACTIVIDAD = 5
-LIMITE_HISTORIAL = 50
 LIMITE_RECIENTES = 5
 LARGO_RESUMEN = 120
 
@@ -239,15 +238,6 @@ def resumen(cuenta, identificador_sede=None) -> dict[str, Any]:
 
 def obtener(identificador, cuenta) -> Comunicado:
     return _obtener(identificador, cuenta, para_cambiar=False)
-
-
-def historial(identificador, cuenta) -> list[dict[str, Any]]:
-    comunicado = _obtener(identificador, cuenta, para_cambiar=False)
-    registros = RegistroBitacora.objects.filter(
-        afectado=comunicado.codigo, tipo__in=list(textos.TIPOS)
-    ).order_by("-fecha")[:LIMITE_HISTORIAL]
-    return [{"fecha": r.fecha, "responsable": r.realizado_por_nombre, "accion": textos.historial(r)}
-            for r in registros]
 
 
 # Alta

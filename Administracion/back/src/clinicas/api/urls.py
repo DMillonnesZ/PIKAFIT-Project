@@ -6,7 +6,6 @@ from clinicas.api.views import (
     ClinicaView,
     EstadoClinicaView,
     FotoClinicaView,
-    HistorialClinicaView,
 )
 
 from clinicas.api.views_clinica import (
@@ -32,7 +31,6 @@ urlpatterns = [
     path("clinicas/<str:identificador>", ClinicaView.as_view(), name="detalle"),
     path("clinicas/<str:identificador>/estado", EstadoClinicaView.as_view(), name="estado"),
     path("clinicas/<str:identificador>/foto", FotoClinicaView.as_view(), name="foto"),
-    path("clinicas/<str:identificador>/historial", HistorialClinicaView.as_view(), name="historial"),
     path("archivos/clinicas/<str:nombre>", ArchivoClinicaView.as_view(), name="archivo-foto"),
     # Personal de la clínica: siempre su propia clínica
     path("clinica", MiClinicaView.as_view(), name="mi-clinica"),

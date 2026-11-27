@@ -252,6 +252,7 @@ export function Sedes() {
                 <th scope="col">Dirección</th>
                 <th scope="col">Teléfono</th>
                 <th scope="col">Horario</th>
+                <th scope="col">Personal</th>
                 <th scope="col">Estado</th>
                 <th scope="col">
                   <span className="solo-lectores">Acciones</span>

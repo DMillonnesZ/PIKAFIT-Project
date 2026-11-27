@@ -1,9 +1,11 @@
 """Entrada y salida JSON del módulo reportes. Validan forma y tipo; las reglas van en services.py y rango.py."""
 from rest_framework import serializers
 
+from bitacora.persistencia.models import TipoEvento
 from core.campos import FechaHoraUTCField
 from socios.dominio.estados import Estado
 
+from reportes.dominio.actividad import Modulo
 from reportes.dominio.constantes import TAMANOS_DESCARGAS, TAMANOS_PAGINA, Formato, Rango, Tipo
 
 
@@ -19,6 +21,13 @@ class _Rango(serializers.Serializer):
     plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
     estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
                                      error_messages={"invalid_choice": "Elige un estado de la lista."})
+    # Solo Actividad (la bitácora): módulo, acción, quién la hizo (código de su cuenta) y el registro afectado
+    modulo = serializers.ChoiceField(choices=Modulo.choices, required=False, allow_blank=True,
+                                     error_messages={"invalid_choice": "Elige un módulo de la lista."})
+    accion = serializers.ChoiceField(choices=TipoEvento.choices, required=False, allow_blank=True,
+                                     error_messages={"invalid_choice": "Elige una acción de la lista."})
+    responsable = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    registro = serializers.CharField(max_length=120, required=False, allow_blank=True)
 
 
 class FiltrosReporteSerializer(_Rango):

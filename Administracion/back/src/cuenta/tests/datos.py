@@ -45,7 +45,7 @@ CLAVES_ERROR = {"timestamp", "status", "error", "message", "path", "codigo", "er
 
 # Cuentas
 def administrador(**cambios):
-    """Cuenta activa del gimnasio en memoria (no se guarda). Los cambios reemplazan los valores por defecto."""
+    """Cuenta activa del gimnasio en memoria (no se guarda); sin sede es el gerente general. Los cambios reemplazan los valores por defecto."""
     datos = {
         "correo": CORREO_GIMNASIO,
         "nombres": "Ana María",
@@ -54,6 +54,8 @@ def administrador(**cambios):
         "activo": True,
     }
     datos.update(cambios)
+    # Del gimnasio y sin sede: el gerente general. Con sede, un jefe de esa sede.
+    datos.setdefault("gerente_general", datos["rol"] == Rol.ADMINISTRADOR_GIMNASIO and not datos.get("sede_id"))
     contrasena = datos.pop("contrasena", CONTRASENA_VALIDA)
     cuenta = Administrador(**datos)
     cuenta.set_password(contrasena)

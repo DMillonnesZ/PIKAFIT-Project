@@ -16,7 +16,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from bitacora.aplicacion import services as bitacora
-from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from bitacora.persistencia.models import TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado
 from core.identificadores import extraer_codigo
 from sedes.persistencia import archivos
@@ -37,14 +37,6 @@ TEXTOS_IMAGEN = {"foto nueva": "Cambió la imagen de fondo", "sin foto": "Quitó
                  "icono nuevo": "Cambió el icono", "sin icono": "Quitó el icono"}
 MENSAJE_SIN_PLANES = "Aún no hay planes activos. Primero crea uno en Planes."
 CARPETA_FOTOS = "planes"
-LIMITE_HISTORIAL = 50
-TEXTOS_HISTORIAL = {
-    TipoEvento.ALTA_PLAN: lambda r: "Creó el plan",
-    TipoEvento.CAMBIO_DATOS_PLAN: lambda r: r.valor_nuevo.replace("Cambió:", "Actualizó") or "Actualizó el plan",
-    TipoEvento.CAMBIO_FOTO_PLAN: lambda r: TEXTOS_IMAGEN.get(r.valor_nuevo, "Cambió la imagen"),
-    TipoEvento.DESACTIVACION_PLAN: lambda r: "Desactivó el plan",
-    TipoEvento.REACTIVACION_PLAN: lambda r: "Reactivó el plan",
-}
 
 
 # Utilidades internas
@@ -123,18 +115,6 @@ def socios_del_plan(plan, sede_id=None, limite=MUESTRA_SOCIOS) -> list[dict[str,
         socios = socios.filter(sede_id=sede_id)
     return [{"identificador": socio.identificador, "nombre": socio.nombre_completo}
             for socio in socios.order_by("-fecha_inicio", "apellidos")[:limite]]
-
-
-def historial(identificador) -> list[dict[str, Any]]:
-    """Cambios del plan en la bitácora, del más nuevo al más antiguo."""
-    plan = _obtener(identificador)
-    registros = RegistroBitacora.objects.filter(
-        afectado=plan.codigo, tipo__in=list(TEXTOS_HISTORIAL)
-    ).order_by("-fecha")[:LIMITE_HISTORIAL]
-    return [
-        {"fecha": r.fecha, "responsable": r.realizado_por_nombre, "accion": TEXTOS_HISTORIAL[TipoEvento(r.tipo)](r)}
-        for r in registros
-    ]
 
 
 def activos() -> int:

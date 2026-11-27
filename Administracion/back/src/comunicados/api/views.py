@@ -163,14 +163,6 @@ class FotoComunicadoView(_Gimnasio):
         return _respuesta(request, services.quitar_foto(identificador, request.user))
 
 
-class HistorialComunicadoView(_Gimnasio):
-    """GET /api/v1/comunicados/<identificador>/historial   Cambios del comunicado (bitácora)."""
-
-    @extend_schema(summary='Cambios del comunicado (bitácora).', responses={200: EventoSerializer(many=True)})
-    def get(self, request, identificador):
-        return Response(EventoSerializer(services.historial(identificador, request.user), many=True).data)
-
-
 class ArchivoComunicadoView(APIView):
     """GET /api/v1/archivos/comunicados/<nombre>   Imagen de un comunicado (pública: la muestran el panel y la app)."""
 

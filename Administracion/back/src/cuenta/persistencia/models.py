@@ -24,7 +24,9 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
     rol = models.CharField(max_length=30, choices=Rol.choices)
     # Referencia a "clinicas". Su existencia la valida el módulo clinica.
     clinica_id = ObjectIdField(null=True, blank=True)
-    # Solo administradores del gimnasio: su sede define su alcance (ver cuenta.alcance). Vacía = acceso total.
+    # Solo el personal del gimnasio. El gerente general es uno solo (lo revisa personal.services) y no guarda sede: la
+    # suya es la principal vigente. Los jefes de sede tienen la suya, que define su alcance (ver cuenta.alcance).
+    gerente_general = models.BooleanField(default=False)
     sede_id = ObjectIdField(null=True, blank=True)
     activo = models.BooleanField(default=True)
     # Eliminada desde el panel (HU-007): ya no se lista ni puede entrar, pero el documento y su historial se conservan.
@@ -107,6 +109,8 @@ class Administrador(AbstractBaseUser, ConIdentificadorPublico):
             raise ValidationError({"clinica_id": "El personal del gimnasio no puede estar asignado a una clínica."})
         if self.rol in ROLES_CLINICA and self.sede_id:
             raise ValidationError({"sede": "El personal de clínica no tiene sede del gimnasio."})
+        if self.gerente_general and (self.rol != Rol.ADMINISTRADOR_GIMNASIO or self.sede_id):
+            raise ValidationError({"sede": "El gerente general es del gimnasio y su sede es la principal."})
 
 
 class CodigoRecuperacion(models.Model):

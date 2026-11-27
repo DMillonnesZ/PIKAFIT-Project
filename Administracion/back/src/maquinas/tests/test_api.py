@@ -1,6 +1,6 @@
 """
 Pruebas de integración de máquinas (HU-014, HU-015 y HU-019): alta con QR, duplicados, estado, filtros y
-paginación, alcance por sede, foto, historial, sede con máquinas, Inicio y el catálogo de categorías y grupos.
+paginación, alcance por sede, foto, bitácora, sede con máquinas, Inicio y el catálogo de categorías y grupos.
 """
 import logging
 from unittest import mock
@@ -125,8 +125,8 @@ class EstadoYEdicionTests(PruebaMaquinasApi):
         self.assertEqual(respuesta.status_code, 200)
         cuerpo = respuesta.json()
         self.assertEqual((cuerpo["estado_texto"], cuerpo["disponible"]), ("Fuera de servicio", False))
-        historial = self.get(url(maquina, "/historial")).json()
-        self.assertEqual(historial[0]["accion"], "Cambió el estado a fuera de servicio")
+        cambio = RegistroBitacora.objects.filter(tipo=TipoEvento.CAMBIO_ESTADO_MAQUINA).first()
+        self.assertEqual(cambio.valor_nuevo, "fuera de servicio")  # queda en la bitácora (Reportes · Actividad)
 
     def test_editar_datos(self):
         maquina = self.crear_maquina()
@@ -198,7 +198,7 @@ class ListaYAlcanceTests(PruebaMaquinasApi):
         self.assertEqual(datos["maquinas"]["total"], 1)
         self.assertEqual(datos["estadisticas"]["maquinas_mantenimiento"], 1)
         acciones = [evento["accion"] for evento in datos["actividad_reciente"]]
-        self.assertIn("Marcó la máquina Caminadora T100 como en mantenimiento", acciones)
+        self.assertIn("Cambió el estado de la máquina Caminadora T100 a en mantenimiento", acciones)
 
 
 class CatalogoTests(PruebaMaquinasApi):

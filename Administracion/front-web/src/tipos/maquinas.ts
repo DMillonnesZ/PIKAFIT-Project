@@ -98,12 +98,6 @@ export interface PeticionCrearMaquina extends DatosMaquina {
 
 export type PeticionEditarMaquina = Partial<DatosMaquina & { sede: string }>;
 
-export interface EventoHistorialMaquina {
-  fecha: string;
-  responsable: string;
-  accion: string;
-}
-
 /** Catálogo editable por la administración general. */
 export type TipoOpcion = "categoria" | "grupo_muscular";
 

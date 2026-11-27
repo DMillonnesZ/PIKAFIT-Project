@@ -59,7 +59,7 @@ export function FilaPersonal({
               <IconoSedes tamano={13} />
               <span>
                 {miembro.sede.nombre}
-                {miembro.sede.principal && " · acceso total"}
+                {miembro.cargo === "gerente_general" ? " · acceso total" : miembro.sede.principal && " · principal"}
               </span>
             </p>
           )}
