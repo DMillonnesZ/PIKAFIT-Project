@@ -275,14 +275,17 @@ class EstadoYPrincipalApiTests(PruebaSedesApi):
         self.patch(url(self.surco, "/estado"), {"activa": False})
         self.assertEqual(self.post(url(self.surco, "/principal")).status_code, 409)
 
-    def test_el_cambio_de_principal_cambia_el_alcance_al_instante(self):
+    def test_el_cambio_de_principal_mueve_al_gerente_y_no_cambia_a_los_jefes(self):
         admin_surco = self.admin_de(self.surco)
-        self.entrar(admin_surco)
-        self.assertEqual(self.get("/api/v1/parametros").status_code, 403)
-        self.entrar(self.cuenta)
         self.post(url(self.surco, "/principal"))
-        self.entrar(admin_surco)
-        self.assertEqual(self.get("/api/v1/parametros").status_code, 200)
+        # El jefe de Surco sigue siendo jefe de su sede, ahora la principal
+        sesion = self.entrar(admin_surco)
+        self.assertEqual(sesion["usuario"]["organizacion"]["alcance"], "sede")
+        self.assertEqual(self.get("/api/v1/parametros").status_code, 403)
+        # El gerente sigue con todo y su sede pasa a ser la nueva principal
+        sesion = self.entrar(self.cuenta)
+        self.assertEqual(sesion["usuario"]["organizacion"]["alcance"], "general")
+        self.assertEqual(sesion["usuario"]["organizacion"]["sede"]["nombre"], "PikaFit Surco")
 
 
 class EliminarSedeApiTests(PruebaSedesApi):
@@ -416,26 +419,43 @@ class AlcancePorSedeApiTests(PruebaSedesApi):
     def test_la_sede_aparece_en_la_tarjeta_con_sus_administradores(self):
         sede = self.get(url(self.surco)).json()
         self.assertEqual([admin["nombre"] for admin in sede["administradores"]], ["Ana María Torres Ríos"])
+        # El gerente general va en la principal, junto a los jefes de esa sede
+        self.admin_de(self.principal, correo="jefe.principal@pikafit.pe", dni="22334466")
+        principal = self.get(url(self.principal)).json()
+        self.assertEqual([admin["identificador"] for admin in principal["administradores"]].count(
+            self.cuenta.identificador), 1)
+        self.assertEqual(len(principal["administradores"]), 2)
 
-    def test_el_jefe_de_sede_nuevo_necesita_una_sede_que_no_sea_la_principal(self):
+    def test_el_jefe_de_sede_nuevo_necesita_una_sede_y_puede_ser_la_principal(self):
         respuesta = self.post(URL_PERSONAL, NUEVO_ADMIN)
         self.assertEqual(respuesta.status_code, 400)
         self.assertEqual(respuesta.json()["errors"]["sede"], ["Elige la sede de este jefe."])
         respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "sede": self.principal["identificador"]})
-        self.assertIn("gerencia general", respuesta.json()["errors"]["sede"][0])
-        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "sede": self.surco["identificador"]})
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
         cuerpo = respuesta.json()
-        self.assertEqual((cuerpo["sede"]["nombre"], cuerpo["cargo"]), ("PikaFit Surco", "jefe_sede"))
-
-    def test_la_gerencia_general_queda_en_la_sede_principal(self):
-        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "cargo": Cargo.GERENTE_GENERAL})
+        self.assertEqual((cuerpo["sede"]["nombre"], cuerpo["cargo"]), ("PikaFit Miraflores", "jefe_sede"))
+        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "sede": self.surco["identificador"],
+                                             "correo": "b@pikafit.pe", "dni": "45678913"})
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
-        self.assertEqual((respuesta.json()["sede"]["nombre"], respuesta.json()["cargo"]),
-                         ("PikaFit Miraflores", "gerente_general"))
-        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "cargo": Cargo.GERENTE_GENERAL, "correo": "b@pikafit.pe",
-                                             "dni": "45678913", "sede": self.surco["identificador"]})
+        self.assertEqual(respuesta.json()["sede"]["nombre"], "PikaFit Surco")
+
+    def test_el_jefe_de_la_principal_solo_ve_su_sede(self):
+        jefe = self.admin_de(self.principal, correo="jefe.principal@pikafit.pe", dni="22334466")
+        sesion = self.entrar(jefe)
+        self.assertEqual(sesion["usuario"]["organizacion"]["alcance"], "sede")
+        self.assertEqual([sede["nombre"] for sede in self.get(URL_SEDES).json()], ["PikaFit Miraflores"])
+        self.assertEqual(self.get(url(self.surco)).status_code, 403)
+        self.assertEqual(self.get("/api/v1/parametros").status_code, 403)
+
+    def test_hay_un_solo_gerente_general_y_su_sede_es_la_principal(self):
+        lista = {cuenta["correo"]: cuenta for cuenta in self.get(URL_PERSONAL).json()}
+        gerente = lista[self.cuenta.correo]
+        self.assertEqual((gerente["cargo"], gerente["sede"]["nombre"]), ("gerente_general", "PikaFit Miraflores"))
+        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "cargo": Cargo.GERENTE_GENERAL})
         self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(respuesta.json()["errors"]["cargo"], ["Ya hay un gerente general registrado. Elige otro cargo."])
+        respuesta = self.post(URL_PERSONAL, {**NUEVO_ADMIN, "cargo": Cargo.GERENTE_GENERAL,
+                                             "sede": self.surco["identificador"]})
         self.assertIn("sede", respuesta.json()["errors"])
 
     def test_no_se_asigna_una_sede_inactiva(self):
@@ -445,15 +465,20 @@ class AlcancePorSedeApiTests(PruebaSedesApi):
         self.assertEqual(respuesta.status_code, 400)
         self.assertIn("sede", respuesta.json()["errors"])
 
-    def test_pasar_un_jefe_de_sede_a_la_gerencia_queda_en_la_bitacora(self):
+    def test_un_jefe_de_sede_no_pasa_a_gerente_mientras_haya_uno(self):
         respuesta = self.patch(f"{URL_PERSONAL}/{self.admin_surco.identificador}", {"cargo": Cargo.GERENTE_GENERAL})
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertIn("cargo", respuesta.json()["errors"])
+        self.assertFalse(RegistroBitacora.objects.filter(tipo=TipoEvento.CAMBIO_ROL).exists())
+
+    def test_pasar_un_jefe_a_la_principal_queda_en_la_bitacora(self):
+        respuesta = self.patch(f"{URL_PERSONAL}/{self.admin_surco.identificador}",
+                               {"sede": self.principal["identificador"]})
         self.assertEqual(respuesta.status_code, 200, respuesta.content)
-        self.assertTrue(respuesta.json()["sede"]["principal"])
-        self.assertEqual(respuesta.json()["cargo"], "gerente_general")
+        self.assertEqual((respuesta.json()["sede"]["nombre"], respuesta.json()["cargo"]),
+                         ("PikaFit Miraflores", "jefe_sede"))
         evento = RegistroBitacora.objects.get(tipo=TipoEvento.ASIGNACION_SEDE)
         self.assertEqual((evento.valor_anterior, evento.valor_nuevo), ("PikaFit Surco", "PikaFit Miraflores"))
-        cargo = RegistroBitacora.objects.get(tipo=TipoEvento.CAMBIO_ROL)
-        self.assertEqual((cargo.valor_anterior, cargo.valor_nuevo), ("Jefe de sede", "Gerente general"))
 
     def test_cambia_la_sede_de_un_jefe_de_sede(self):
         tercera = self.crear(nombre="PikaFit Lince")

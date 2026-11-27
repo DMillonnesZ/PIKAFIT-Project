@@ -2,7 +2,7 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
-from cuenta.aplicacion.alcance import cargo_de
+from cuenta.aplicacion.alcance import cargo_de, es_general
 from cuenta.dominio.roles import CARGOS_DEL_GIMNASIO
 
 PATRON_NOMBRE = r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]+$"
@@ -121,7 +121,7 @@ class PersonalSerializer(serializers.Serializer):
                 self.fields.pop(campo)
 
     def get_cargo(self, obj):
-        return cargo_de(obj, self.context.get("principal")).value
+        return cargo_de(obj).value
 
     def get_clinica(self, obj):
         """{identificador, nombre} de su clínica, o null. Las clínicas llegan en el contexto (una consulta)."""
@@ -131,8 +131,14 @@ class PersonalSerializer(serializers.Serializer):
         return {"identificador": clinica.identificador, "nombre": clinica.nombre}
 
     def get_sede(self, obj):
-        """{identificador, nombre, principal} de su sede, o null. Las sedes llegan en el contexto (una consulta)."""
-        sede = self.context.get("sedes", {}).get(obj.sede_id) if obj.sede_id else None
+        """
+        {identificador, nombre, principal} de su sede, o null. La del gerente general es la principal. Las sedes llegan
+        en el contexto (una consulta).
+        """
+        if es_general(obj):
+            sede = self.context.get("principal")
+        else:
+            sede = self.context.get("sedes", {}).get(obj.sede_id) if obj.sede_id else None
         if sede is None:
             return None
         return {"identificador": sede.identificador, "nombre": sede.nombre, "principal": sede.principal}

@@ -70,6 +70,11 @@ class PruebaPersonalApi(PruebaApi):
                                    distrito="Miraflores", telefono="987654321", hora_apertura="06:00",
                                    hora_cierre="22:00", principal=principal)
 
+    def jefe_de_la_principal(self):
+        """Cargo y sede de un jefe de la sede principal (la crea): el alta que siempre se puede hacer."""
+        principal = Sede.objects.filter(principal=True).first() or self.sede("PikaFit Miraflores", principal=True)
+        return {"cargo": Cargo.JEFE_SEDE, "sede": principal.identificador}
+
     def recepcionista(self, clinica):
         return datos.guardar(datos.administrador(correo="recepcion@vida.pe", dni="77889900",
                                                  rol=Rol.RECEPCIONISTA_CLINICA, clinica_id=clinica.pk))
@@ -108,13 +113,16 @@ class ConsultaPersonalApiTests(PruebaPersonalApi):
         surco = self.sede("PikaFit Surco")
         jefe = self.otro_administrador(sede_id=surco.pk)
         jefe_clinica = datos.guardar(datos.administrador_clinica(dni="66778899"))
-        self.otro_administrador(correo="gerente@pikafit.pe", dni="11223355", sede_id=principal.pk)
+        jefe_principal = self.otro_administrador(correo="jefe.principal@pikafit.pe", dni="11223355",
+                                                 sede_id=principal.pk)
         self.entrar(jefe)
 
         respuesta = self.get(URL_PERSONAL)
         self.assertEqual(respuesta.status_code, 200)
+        # Al gerente general (self.cuenta) no lo ve; a los jefes, también a los de la sede principal, sí
         self.assertEqual({(p["correo"], p["cargo"]) for p in respuesta.json()},
-                         {(jefe.correo, "jefe_sede"), (jefe_clinica.correo, "jefe_clinica")})
+                         {(jefe.correo, "jefe_sede"), (jefe_principal.correo, "jefe_sede"),
+                          (jefe_clinica.correo, "jefe_clinica")})
         self.assertNotIn("dni", respuesta.json()[0])  # no lo necesita para ubicar a cada jefe
         self.assertNotIn("ultimo_acceso", respuesta.json()[0])
         self.assertError(self.post(URL_PERSONAL, NUEVO), 403, "SIN_PERMISO")
@@ -132,7 +140,7 @@ class ConsultaPersonalApiTests(PruebaPersonalApi):
 
 class AltaPersonalApiTests(PruebaPersonalApi):
     def test_crea_la_cuenta_pendiente_y_envia_el_codigo_de_activacion(self):
-        respuesta = self.post(URL_PERSONAL, NUEVO)
+        respuesta = self.post(URL_PERSONAL, {**NUEVO, **self.jefe_de_la_principal()})
 
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
         cuerpo = respuesta.json()
@@ -141,13 +149,20 @@ class AltaPersonalApiTests(PruebaPersonalApi):
         correo = self.correos_enviados()[-1]
         self.assertEqual(correo.to, ["laura.martinez@pikafit.pe"])
         self.assertIn("activa tu cuenta", correo.subject.lower())
-        self.assertEqual((cuerpo["cargo"], cuerpo["rol"]), ("gerente_general", Rol.ADMINISTRADOR_GIMNASIO))
-        self.assertIn("como Gerente general", correo.body)
+        self.assertEqual((cuerpo["cargo"], cuerpo["rol"]), ("jefe_sede", Rol.ADMINISTRADOR_GIMNASIO))
+        self.assertEqual(cuerpo["sede"]["nombre"], "PikaFit Miraflores")
+        self.assertIn("como Jefe de sede", correo.body)
         alta = self.eventos(TipoEvento.ALTA_PERSONAL)[0]
-        self.assertEqual((alta.realizado_por, alta.valor_nuevo), (self.cuenta.codigo, "Gerente general"))
+        self.assertEqual((alta.realizado_por, alta.valor_nuevo), (self.cuenta.codigo, "Jefe de sede"))
+
+    def test_solo_hay_un_gerente_general(self):
+        cuerpo = self.assertError(self.post(URL_PERSONAL, NUEVO), 400, "DATOS_INVALIDOS")
+        self.assertEqual(cuerpo["errors"]["cargo"], ["Ya hay un gerente general registrado. Elige otro cargo."])
+        self.assertFalse(Administrador.objects.filter(dni=NUEVO["dni"]).exists())
+
 
     def test_la_persona_activa_su_cuenta_con_el_codigo_y_luego_inicia_sesion(self):
-        self.post(URL_PERSONAL, NUEVO)
+        self.post(URL_PERSONAL, {**NUEVO, **self.jefe_de_la_principal()})
         self.autenticar(None)
         # Sin activar: mismo rechazo genérico que una contraseña incorrecta
         self.assertError(self.iniciar_sesion("laura.martinez@pikafit.pe", "cualquiera"), 401, "CREDENCIALES_INVALIDAS")
@@ -214,10 +229,21 @@ class AltaPersonalApiTests(PruebaPersonalApi):
                                                            "clinica": inactiva.identificador}), 400, "DATOS_INVALIDOS")
         self.assertIn("inactiva", cuerpo["errors"]["clinica"][0])
 
-    def test_un_jefe_de_sede_necesita_otra_sede_ademas_de_la_principal(self):
-        self.sede("PikaFit Miraflores", principal=True)
-        cuerpo = self.assertError(self.post(URL_PERSONAL, {**NUEVO, "cargo": Cargo.JEFE_SEDE}), 400, "DATOS_INVALIDOS")
-        self.assertIn("Primero registra otra sede", cuerpo["errors"]["sede"][0])
+    def test_el_jefe_de_sede_necesita_una_sede_y_puede_ser_la_principal(self):
+        jefe = {**NUEVO, "cargo": Cargo.JEFE_SEDE}
+        cuerpo = self.assertError(self.post(URL_PERSONAL, jefe), 400, "DATOS_INVALIDOS")
+        self.assertEqual(cuerpo["errors"]["sede"], ["Primero registra una sede en Sedes."])
+        principal = self.sede("PikaFit Miraflores", principal=True)
+        cuerpo = self.assertError(self.post(URL_PERSONAL, jefe), 400, "DATOS_INVALIDOS")
+        self.assertEqual(cuerpo["errors"]["sede"], ["Elige la sede de este jefe."])
+
+        # Varios jefes en la misma sede, también en la principal: atienden a la vez
+        primero = self.post(URL_PERSONAL, {**jefe, "sede": principal.identificador})
+        segundo = self.post(URL_PERSONAL, {**jefe, "sede": principal.identificador, "dni": "45678913",
+                                           "correo": "otro.jefe@pikafit.pe"})
+        self.assertEqual((primero.status_code, segundo.status_code), (201, 201), segundo.content)
+        self.assertEqual({primero.json()["cargo"], segundo.json()["cargo"]}, {"jefe_sede"})
+        self.assertEqual(segundo.json()["sede"]["identificador"], principal.identificador)
 
     def test_la_gerencia_no_tiene_clinica(self):
         clinica = self.clinica()
@@ -334,7 +360,8 @@ class EliminacionPersonalApiTests(PruebaPersonalApi):
         otro = self.otro_administrador()
         self.cliente.delete(url(otro))
 
-        respuesta = self.post(URL_PERSONAL, {**NUEVO, "correo": otro.correo, "dni": otro.dni})
+        respuesta = self.post(URL_PERSONAL, {**NUEVO, **self.jefe_de_la_principal(), "correo": otro.correo,
+                                             "dni": otro.dni})
 
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
 
@@ -350,7 +377,7 @@ class EliminacionPersonalApiTests(PruebaPersonalApi):
 
 class ReenvioActivacionApiTests(PruebaPersonalApi):
     def test_reenvia_a_una_cuenta_pendiente_con_espera_minima(self):
-        self.post(URL_PERSONAL, NUEVO)
+        self.post(URL_PERSONAL, {**NUEVO, **self.jefe_de_la_principal()})
         cuenta = Administrador.objects.get(correo="laura.martinez@pikafit.pe")
 
         self.assertError(self.post(url(cuenta, "/codigo-activacion")), 429, "DEMASIADAS_SOLICITUDES")

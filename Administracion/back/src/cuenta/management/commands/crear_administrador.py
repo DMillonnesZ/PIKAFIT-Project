@@ -13,7 +13,10 @@ from cuenta.dominio.roles import Rol
 
 
 class Command(BaseCommand):
-    help = "Crea una cuenta del personal. La contraseña se pide por teclado y solo se guarda su hash."
+    help = (
+        "Crea una cuenta del personal. La contraseña se pide por teclado y solo se guarda su hash. Con el rol del "
+        "gimnasio crea al gerente general (hay uno solo); los jefes de sede se registran desde Personal."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument("--correo", required=True)
@@ -24,6 +27,9 @@ class Command(BaseCommand):
         parser.add_argument("--inactivo", action="store_true", help="Crea la cuenta desactivada")
 
     def handle(self, *args, **opciones):
+        gerente = opciones["rol"] == Rol.ADMINISTRADOR_GIMNASIO
+        if gerente and Administrador.objects.filter(gerente_general=True, eliminado=False).exists():
+            raise CommandError("Ya hay un gerente general. Registra a los jefes de sede desde Personal en el panel.")
         clinica_id = self._clinica_id(opciones["clinica_id"])
         contrasena = self._pedir_contrasena()
 
@@ -35,6 +41,7 @@ class Command(BaseCommand):
                 nombres=opciones["nombres"],
                 apellidos=opciones["apellidos"],
                 rol=opciones["rol"],
+                gerente_general=gerente,
                 clinica_id=clinica_id,
                 activo=not opciones["inactivo"],
             )

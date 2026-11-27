@@ -2,7 +2,7 @@
 Permisos por cargo del personal (HU-006). Cada vista usa una de estas clases; ninguna arma sus permisos a mano.
 
   Gimnasio:  EsPersonalGimnasio (gerencia general y jefes de sede; cada servicio filtra por su sede)
-             EsGerenciaGeneral (solo la gerencia general, la de la sede principal)
+             EsGerenciaGeneral (solo el gerente general)
              LecturaGimnasioEscrituraGerencia (todo el gimnasio consulta; solo la gerencia modifica)
   Clínica:   EsPersonalClinica (jefe y recepcionistas, solo lo de su clínica)
              EsJefeClinica (solo el jefe de la clínica)
@@ -61,7 +61,7 @@ class EsPersonalGimnasio(TieneRol):
 
 
 class EsGerenciaGeneral(EsPersonalGimnasio):
-    """Solo la gerencia general (sede principal): parámetros, personal, gestión de sedes, clínicas y planes."""
+    """Solo el gerente general: parámetros, personal, gestión de sedes, clínicas y planes."""
 
     message = "Esta acción es solo para la gerencia general del gimnasio."
 

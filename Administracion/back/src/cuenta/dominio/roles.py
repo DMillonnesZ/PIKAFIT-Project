@@ -12,9 +12,9 @@ class Rol(models.TextChoices):
 
 class Cargo(models.TextChoices):
     """
-    Nombre visible de cada cuenta. El personal del gimnasio se divide por su sede: en la principal (o sin sede) es la
-    gerencia general y ve todo; en otra sede, es el jefe de esa sede. No se guarda: se calcula con la sede principal
-    vigente, así que cambiar la sede principal cambia el cargo de inmediato.
+    Nombre visible de cada cuenta. En el gimnasio hay un solo gerente general (ve todo; su sede es la principal) y
+    jefes de sede, varios por sede si hace falta (también en la principal), cada uno solo con lo de su sede. No se
+    guarda: se calcula con el rol y la marca gerente_general de la cuenta.
     """
 
     GERENTE_GENERAL = "gerente_general", "Gerente general"
