@@ -58,9 +58,3 @@ export type DatosClinica = AfiliacionClinica & Pick<Clinica, "telefono" | "corre
 
 /** La gerencia solo edita la afiliación. */
 export type PeticionEditarClinica = Partial<AfiliacionClinica>;
-
-export interface EventoHistorial {
-  fecha: string;
-  responsable: string;
-  accion: string;
-}

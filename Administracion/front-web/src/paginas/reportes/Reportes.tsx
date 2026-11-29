@@ -5,6 +5,7 @@ import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries } from "@/componentes/inicio/GraficaLineas";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
+import { FiltrosActividad } from "@/componentes/reportes/FiltrosActividad";
 import { FiltrosAsistencias } from "@/componentes/reportes/FiltrosAsistencias";
 import { guardarReporte } from "@/componentes/reportes/guardarReporte";
 import { MapaHorario } from "@/componentes/reportes/MapaHorario";
@@ -37,7 +38,7 @@ import {
 } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
+import { FILTROS_ACTIVIDAD_VACIOS, FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -47,6 +48,7 @@ import type {
   Agrupado,
   DatosReporte,
   FiltroRango,
+  FiltrosActividad as FiltrosBitacora,
   FiltrosAsistencias as Filtros,
   FormatoReporte,
   OpcionesReportes,
@@ -112,6 +114,11 @@ export function Reportes() {
   const [sede, setSede] = useState("");
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_ASISTENCIAS_VACIOS);
+  // Bitácora: ?registro=<id> llega desde el detalle de un plan, clínica o comunicado ("Ver historial")
+  const [filtrosActividad, setFiltrosActividad] = useState<FiltrosBitacora>(() => ({
+    ...FILTROS_ACTIVIDAD_VACIOS,
+    registro: parametros.get("registro") ?? "",
+  }));
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState<number>(TAMANOS[0]);
   const [datos, setDatos] = useState<DatosReporte | null>(null);
@@ -122,7 +129,7 @@ export function Reportes() {
   const [versionRecientes, setVersionRecientes] = useState(0);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
-  // ?pestana=actividad (desde Inicio) solo sirve para entrar
+  // ?pestana=actividad (desde Inicio o el detalle de un registro) solo sirve para entrar
   useEffect(() => {
     if (parametros.size) setParametros({}, { replace: true });
   }, [parametros, setParametros]);
@@ -148,8 +155,9 @@ export function Reportes() {
   }, [general]);
 
   const sedeEfectiva = SOLO_EMPRESA.includes(pestana) ? "" : sede;
-  // Plan y estado solo filtran la pestaña Asistencias
-  const extra = pestana === "asistencias" ? filtros : FILTROS_ASISTENCIAS_VACIOS;
+  // Plan y estado solo filtran Asistencias; módulo, acción, responsable y registro, Actividad
+  const extra =
+    pestana === "asistencias" ? filtros : pestana === "actividad" ? filtrosActividad : FILTROS_ASISTENCIAS_VACIOS;
 
   const consulta = JSON.stringify([pestana, rango, sedeEfectiva, extra, pagina, porPagina, reintento]);
   const cargando = cargada !== consulta;
@@ -297,6 +305,19 @@ export function Reportes() {
           })}
         </div>
       </div>
+
+      {pestana === "actividad" && (
+        <FiltrosActividad
+          modulos={opciones.modulos}
+          responsables={datos?.responsables ?? []}
+          aplicados={filtrosActividad}
+          nombreRegistro={datos?.registro?.nombre}
+          onCambiar={(nuevos) => {
+            setFiltrosActividad(nuevos);
+            setPagina(1);
+          }}
+        />
+      )}
 
       {pestana === "asistencias" && (
         <FiltrosAsistencias

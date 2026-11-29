@@ -1,26 +1,28 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Boton } from "@/componentes/ui/Boton";
+import { IconoReloj } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
-import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { comunicadosServicio } from "@/servicios/comunicadosServicio";
-import type { Comunicado, EventoComunicado } from "@/tipos/comunicados";
-import { formatearFechaHora, formatearHace } from "@/utils/tiempo";
+import type { Comunicado } from "@/tipos/comunicados";
+import { rutaHistorial } from "@/utils/bitacora";
+import { formatearFechaHora } from "@/utils/tiempo";
 import { InsigniaComunicado } from "./InsigniaComunicado";
 import estilos from "./DetalleComunicado.module.css";
 
 interface Props {
   comunicado: Comunicado;
-  /** Sube tras cada cambio: recarga el comunicado y su historial. */
+  /** Sube tras cada cambio: recarga el comunicado. */
   version: number;
+  /** Gerencia general: enlace a su historial en la bitácora (Reportes > Actividad). */
+  conHistorial?: boolean;
   onEditar: (comunicado: Comunicado) => void;
   onCerrar: () => void;
 }
 
-/** Detalle: cómo lo verá el socio (imagen, título y mensaje), sus datos de publicación y el historial. */
-export function DetalleComunicado({ comunicado: inicial, version, onEditar, onCerrar }: Props) {
+/** Detalle: cómo lo verá el socio (imagen, título y mensaje) y sus datos de publicación. */
+export function DetalleComunicado({ comunicado: inicial, version, conHistorial = false, onEditar, onCerrar }: Props) {
   const [comunicado, setComunicado] = useState(inicial);
-  const [eventos, setEventos] = useState<EventoComunicado[] | null>(null);
-  const [falloHistorial, setFalloHistorial] = useState(false);
   const identificador = inicial.identificador;
 
   useEffect(() => {
@@ -29,15 +31,6 @@ export function DetalleComunicado({ comunicado: inicial, version, onEditar, onCe
       .obtener(identificador, { signal: control.signal })
       .then(setComunicado)
       .catch(() => undefined); // se queda con el de la lista
-    comunicadosServicio
-      .historial(identificador, { signal: control.signal })
-      .then((lista) => {
-        setEventos(lista);
-        setFalloHistorial(false);
-      })
-      .catch((e: unknown) => {
-        if (!esCancelacion(e)) setFalloHistorial(true);
-      });
     return () => control.abort();
   }, [identificador, version]);
 
@@ -102,32 +95,12 @@ export function DetalleComunicado({ comunicado: inicial, version, onEditar, onCe
           ))}
         </dl>
 
-        <section className={estilos.bloque} aria-labelledby="titulo-historial-comunicado">
-          <h4 id="titulo-historial-comunicado" className={estilos.subtitulo}>
-            Historial
-          </h4>
-          {falloHistorial ? (
-            <p className={estilos.vacio}>No se pudo cargar el historial. Inténtalo más tarde.</p>
-          ) : !eventos ? (
-            <p className={estilos.vacio}>Cargando el historial…</p>
-          ) : eventos.length === 0 ? (
-            <p className={estilos.vacio}>Aún no hay cambios registrados.</p>
-          ) : (
-            <ol className={estilos.historial}>
-              {eventos.map((evento, i) => (
-                <li key={`${evento.fecha}-${i}`}>
-                  <span className={estilos.marca} aria-hidden="true" />
-                  <div>
-                    <p className={estilos.accion}>{evento.accion}</p>
-                    <p className={estilos.meta}>
-                      {evento.responsable} · <time dateTime={evento.fecha}>{formatearHace(evento.fecha)}</time>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
+        {conHistorial && (
+          <Link className={estilos.enlaceHistorial} to={rutaHistorial(identificador)}>
+            <IconoReloj tamano={16} />
+            Ver su historial en la bitácora
+          </Link>
+        )}
       </div>
     </PanelLateral>
   );

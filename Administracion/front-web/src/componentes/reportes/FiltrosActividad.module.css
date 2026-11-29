@@ -1,0 +1,150 @@
+.filtros {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+/* Historial de un registro: franja amarilla suave con el nombre y la salida a toda la actividad */
+.registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-primario-suave);
+}
+
+.iconoRegistro {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.registro p {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.registro strong {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+}
+
+.registro p span {
+  color: var(--color-texto-secundario);
+}
+
+.registro button {
+  height: 34px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  transition: background var(--duracion-rapida);
+}
+
+.registro button:hover {
+  background: var(--color-primario-suave);
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.campo {
+  display: grid;
+  flex: 1 1 190px;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.etiqueta {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+/* Flecha propia con aire a la derecha, la misma en todo el panel */
+.campo select {
+  width: 100%;
+  height: 42px;
+  padding: 0 40px 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  appearance: none;
+  background-color: var(--color-fondo);
+  background-image: var(--flecha-lista);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+  color-scheme: dark;
+  transition: border-color var(--duracion-rapida);
+}
+
+.campo select:focus {
+  border-color: var(--color-primario);
+}
+
+.campo option,
+.campo optgroup {
+  background: var(--color-superficie);
+}
+
+.limpiar {
+  flex: none;
+  height: 42px;
+  padding: 0 var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transition:
+    background var(--duracion-rapida),
+    opacity var(--duracion-rapida);
+}
+
+.limpiar:hover:not(:disabled) {
+  background: var(--color-superficie-hover);
+}
+
+.limpiar:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+@media (max-width: 599px) {
+  .campo,
+  .limpiar {
+    flex-basis: 100%;
+  }
+
+  .registro button {
+    width: 100%;
+  }
+}

@@ -45,7 +45,6 @@ export const ENDPOINTS = {
     clinica: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}`,
     estado: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/estado`,
     foto: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/foto`,
-    historial: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/historial`,
   },
   sedes: {
     lista: "/sedes",
@@ -63,7 +62,6 @@ export const ENDPOINTS = {
     foto: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/foto`,
     icono: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/icono`,
     suscripciones: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/suscripciones`,
-    historial: (identificador: string) => `/planes/${encodeURIComponent(identificador)}/historial`,
   },
   asistencias: {
     lista: "/asistencias",
@@ -81,7 +79,7 @@ export const ENDPOINTS = {
     lista: "/comunicados",
     resumen: "/comunicados/resumen",
     comunicado: (identificador: string) => `/comunicados/${encodeURIComponent(identificador)}`,
-    accion: (identificador: string, accion: "publicar" | "archivar" | "duplicar" | "foto" | "historial") =>
+    accion: (identificador: string, accion: "publicar" | "archivar" | "duplicar" | "foto") =>
       `/comunicados/${encodeURIComponent(identificador)}/${accion}`,
   },
   reportes: {

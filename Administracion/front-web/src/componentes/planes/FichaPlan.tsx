@@ -13,30 +13,30 @@ import {
 } from "@/componentes/ui/Iconos";
 import { MenuAcciones, type AccionMenu } from "@/componentes/ui/MenuAcciones";
 import { RUTAS } from "@/rutas/rutas";
+import { rutaHistorial } from "@/utils/bitacora";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { planesServicio } from "@/servicios/planesServicio";
 import type {
   DetallePlan,
-  EventoHistorialPlan,
   NumeroDelMes,
   PaginaSuscripciones,
   Plan,
   Suscripcion,
 } from "@/tipos/planes";
-import { formatearDia, formatearFechaCorta, formatearHace, formatearMomento } from "@/utils/tiempo";
+import { formatearDia, formatearFechaCorta, formatearMomento } from "@/utils/tiempo";
 import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
 import { MiniaturaPlan } from "./MiniaturaPlan";
 import { TarjetaVistaPlan } from "./TarjetaVistaPlan";
 import estilos from "./FichaPlan.module.css";
 
-type Pestana = "resumen" | "suscripciones" | "historial";
+type Pestana = "resumen" | "suscripciones";
 
 interface Props {
   /** El plan de la lista: con él se pinta la cabecera mientras llega el detalle con sus números. */
   plan: Plan;
   /** Sube tras cada cambio del plan: vuelve a pedir el detalle. */
   version: number;
-  /** Administración general: edita, activa, desactiva, elimina y ve el historial. */
+  /** Administración general: edita, activa, desactiva, elimina y ve su historial (en la bitácora). */
   puedeGestionar: boolean;
   onEditar: (plan: DetallePlan) => void;
   onCambiarEstado: (plan: Plan) => void;
@@ -54,7 +54,7 @@ const textoActivas = (total: number) => `${total} ${total === 1 ? "suscripción 
 /** Socios que tienen este plan, en la pantalla de Socios. */
 const rutaSocios = (plan: Plan) => `${RUTAS.socios}?plan=${encodeURIComponent(plan.identificador)}`;
 
-/** Detalle de un plan: cabecera y pestañas Resumen · Suscripciones · Historial. */
+/** Detalle de un plan: cabecera y pestañas Resumen · Suscripciones. Su historial está en la bitácora (Reportes). */
 export function FichaPlan({ plan, version, puedeGestionar, onEditar, onCambiarEstado, onEliminar }: Props) {
   const navegar = useNavigate();
   const [pestana, setPestana] = useState<Pestana>("resumen");
@@ -79,10 +79,10 @@ export function FichaPlan({ plan, version, puedeGestionar, onEditar, onCambiarEs
   const pestanas: { id: Pestana; texto: string }[] = [
     { id: "resumen", texto: "Resumen" },
     { id: "suscripciones", texto: "Suscripciones" },
-    ...(puedeGestionar ? [{ id: "historial" as const, texto: "Historial" }] : []),
   ];
   const acciones: AccionMenu[] = [
     { etiqueta: "Ver socios con este plan", onElegir: () => void navegar(rutaSocios(actual)) },
+    { etiqueta: "Ver historial", onElegir: () => void navegar(rutaHistorial(actual.identificador)) },
     { etiqueta: actual.activo ? "Desactivar" : "Activar", onElegir: () => onCambiarEstado(actual) },
     {
       etiqueta: "Eliminar",
@@ -153,10 +153,9 @@ export function FichaPlan({ plan, version, puedeGestionar, onEditar, onCambiarEs
 
       <div className={estilos.contenido} role="tabpanel">
         {fallo && <p className={estilos.vacio}>No se pudo cargar el detalle del plan. Inténtalo más tarde.</p>}
-        {!fallo && !detalle && pestana !== "historial" && <p className={estilos.vacio}>Cargando…</p>}
+        {!fallo && !detalle && <p className={estilos.vacio}>Cargando…</p>}
         {pestana === "resumen" && detalle && <Resumen plan={detalle} onVerTodas={() => setPestana("suscripciones")} />}
         {pestana === "suscripciones" && detalle && <Suscripciones plan={detalle} />}
-        {pestana === "historial" && <Historial plan={actual} version={version} />}
       </div>
     </article>
   );
@@ -394,40 +393,5 @@ function Suscripciones({ plan }: { plan: DetallePlan }) {
         <Paginacion pagina={datos.pagina} paginas={datos.paginas} onCambiar={setPagina} />
       </footer>
     </div>
-  );
-}
-
-function Historial({ plan, version }: { plan: Plan; version: number }) {
-  const [eventos, setEventos] = useState<EventoHistorialPlan[] | null>(null);
-  const [fallo, setFallo] = useState(false);
-
-  useEffect(() => {
-    const control = new AbortController();
-    planesServicio
-      .historial(plan.identificador, { signal: control.signal })
-      .then(setEventos)
-      .catch((e: unknown) => {
-        if (!esCancelacion(e)) setFallo(true);
-      });
-    return () => control.abort();
-  }, [plan.identificador, version]);
-
-  if (fallo) return <p className={estilos.vacio}>No se pudo cargar el historial. Inténtalo más tarde.</p>;
-  if (!eventos) return <p className={estilos.vacio}>Cargando el historial…</p>;
-  if (eventos.length === 0) return <p className={estilos.vacio}>Aún no hay cambios registrados.</p>;
-  return (
-    <ol className={estilos.historial}>
-      {eventos.map((evento, i) => (
-        <li key={`${evento.fecha}-${i}`}>
-          <span className={estilos.marcaTiempo} aria-hidden="true" />
-          <div>
-            <p className={estilos.accion}>{evento.accion}</p>
-            <p className={estilos.meta}>
-              {evento.responsable} · <time dateTime={evento.fecha}>{formatearHace(evento.fecha)}</time>
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }

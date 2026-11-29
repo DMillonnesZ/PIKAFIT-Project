@@ -131,9 +131,3 @@ export interface DatosPlan {
 }
 
 export type PeticionEditarPlan = Partial<DatosPlan>;
-
-export interface EventoHistorialPlan {
-  fecha: string;
-  responsable: string;
-  accion: string;
-}

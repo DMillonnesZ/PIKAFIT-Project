@@ -421,6 +421,7 @@ export function Comunicados() {
         <DetalleComunicado
           comunicado={ventana.comunicado}
           version={version}
+          conHistorial={general}
           onEditar={(comunicado) => setVentana({ tipo: "edicion", comunicado })}
           onCerrar={() => setVentana(null)}
         />
