@@ -66,6 +66,7 @@ export function Asistencias() {
   const campoLector = useRef<HTMLInputElement>(null);
   const [pestana, setPestana] = useState<Pestana>("escanear");
   const [modo, setModo] = useState<Modo>(() => (leerGuardado(CLAVE_MODO) === "lector" ? "lector" : "camara"));
+  const lectorActivo = useLectorActivo(campoLector, modo);
   const [qr, setQr] = useState("");
   const [dni, setDni] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -288,11 +289,18 @@ export function Asistencias() {
                 />
               ) : (
                 <div className={estilos.lectorUsb}>
-                  <button type="button" className={estilos.zonaLector} onClick={() => campoLector.current?.focus()}>
+                  <button
+                    type="button"
+                    className={`${estilos.zonaLector} ${lectorActivo ? "" : estilos.zonaInactiva}`}
+                    aria-label={lectorActivo ? "Lector QR activo" : "Activar el lector QR"}
+                    onClick={() => campoLector.current?.focus()}
+                  >
                     <span className={`${estilos.marcoLector} ${enviando ? estilos.marcoLeyendo : ""}`} aria-hidden="true">
+                      <span className={estilos.qrGuia}>
+                        <IconoQr tamano={44} />
+                      </span>
                       <span className={estilos.lineaLector} />
                     </span>
-                    <LectorEstado campo={campoLector} />
                   </button>
                   <div className={estilos.acciones}>
                     <button type="button" className={estilos.accion} onClick={() => cambiarModo("camara")}>
@@ -394,23 +402,22 @@ export function Asistencias() {
   );
 }
 
-/** "Lector listo" mientras el campo oculto tiene el foco; si no, pide un clic para activarlo. */
-function LectorEstado({ campo }: { campo: RefObject<HTMLInputElement | null> }) {
-  const [listo, setListo] = useState(false); // el foco llega después (efecto de la página) y lo avisa el evento
+/**
+ * True mientras el campo oculto del lector USB tiene el foco (el lector puede escribir en él). Sin texto en pantalla: si
+ * lo pierde, el recuadro se apaga y un clic en la zona lo vuelve a activar.
+ */
+function useLectorActivo(campo: RefObject<HTMLInputElement | null>, modo: string): boolean {
+  const [activo, setActivo] = useState(false); // el foco llega después (efecto de la página) y lo avisa el evento
   useEffect(() => {
     const elemento = campo.current;
     if (!elemento) return;
-    const actualizar = () => setListo(document.activeElement === elemento);
+    const actualizar = () => setActivo(document.activeElement === elemento);
     elemento.addEventListener("focus", actualizar);
     elemento.addEventListener("blur", actualizar);
     return () => {
       elemento.removeEventListener("focus", actualizar);
       elemento.removeEventListener("blur", actualizar);
     };
-  }, [campo]);
-  return (
-    <span className={`${estilos.estadoLector} ${listo ? estilos.estadoListo : ""}`}>
-      {listo ? "Lector listo" : "Haz clic aquí para activar el lector"}
-    </span>
-  );
+  }, [campo, modo]);
+  return activo;
 }
