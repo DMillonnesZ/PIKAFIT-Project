@@ -10,7 +10,7 @@ interface Props {
   hasta: PuntoRuta;
   /** "ubicacion": punto azul de "Mi ubicación" · "sede": marca de la sede. */
   origen: "ubicacion" | "sede";
-  /** Puntos [latitud, longitud] de la ruta elegida; vacío si no se pudo calcular (se une con una línea punteada). */
+  /** Puntos [latitud, longitud] de la ruta elegida; vacío si no se pudo calcular (solo se ven los marcadores). */
   trazo: [number, number][];
   /** Posición en vivo del socio: mueve el punto azul sin volver a encuadrar el mapa. */
   enVivo: { latitud: number; longitud: number } | null;
@@ -47,12 +47,11 @@ export function MapaRuta({ desde, hasta, origen, trazo, enVivo }: Props) {
 
     const inicio = L.latLng(desde.latitud, desde.longitud);
     const fin = L.latLng(hasta.latitud, hasta.longitud);
+    // Sin ruta calculada solo van los dos marcadores: una línea recta cruzaría casas y confundiría
     const puntos = trazo.length > 1 ? trazo.map(([lat, lng]) => L.latLng(lat, lng)) : [inicio, fin];
     if (trazo.length > 1) {
       L.polyline(puntos, { className: estilos.halo, interactive: false }).addTo(capa);
       L.polyline(puntos, { className: estilos.linea, interactive: false }).addTo(capa);
-    } else {
-      L.polyline(puntos, { className: estilos.lineaRecta, interactive: false }).addTo(capa);
     }
 
     L.marker(fin, { icon: iconoClinica(hasta.nombre), keyboard: false, title: hasta.nombre }).addTo(capa);
@@ -99,10 +98,15 @@ function iconoSede(nombre: string): L.DivIcon {
   });
 }
 
+/** Cruz de clínica para el marcador (el SVG va dentro del HTML de Leaflet). */
+const CRUZ =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ' +
+  'stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
 function iconoClinica(nombre: string): L.DivIcon {
   return L.divIcon({
     className: estilos.marca,
-    html: `<span class="${estilos.pin}" title="${escapar(nombre)}"><span>PIKA<b>FIT</b></span></span>`,
+    html: `<span class="${estilos.pin}"><span class="${estilos.cruz}">${CRUZ}</span><span class="${estilos.pinNombre}">${escapar(nombre)}</span></span>`,
     iconSize: [0, 0],
   });
 }

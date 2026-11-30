@@ -10,21 +10,24 @@ const METROS_CONSULTA = 100;
 const OPCIONES_GPS: PositionOptions = { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 };
 
 function estadoInicial(): EstadoUbicacion {
-  return typeof navigator !== "undefined" && "geolocation" in navigator ? "buscando" : "no_disponible";
+  return typeof navigator !== "undefined" && "geolocation" in navigator ? "sin_pedir" : "no_disponible";
 }
 
 /**
- * Sigue la ubicación del socio en tiempo real (web y celular, con su permiso) y la comparte con las pantallas del
- * espacio del socio. Si el socio da el permiso después, en la configuración del navegador, empieza sola.
+ * Sigue la ubicación del socio en tiempo real (web y celular) y la comparte con las pantallas del espacio del socio.
+ * El permiso se pide solo cuando una pantalla la necesita (solicitar, en el detalle de la clínica); si el socio ya lo
+ * había dado, se usa desde el inicio sin preguntar. Si cambia el permiso en el navegador, se adapta sola.
  */
 export function ProveedorUbicacion({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoUbicacion>(estadoInicial);
   const [posicion, setPosicion] = useState<Posicion | null>(null);
   const [posicionParaConsultar, setPosicionParaConsultar] = useState<Posicion | null>(null);
   const [intento, setIntento] = useState(0);
+  // Una pantalla la pidió o el permiso ya estaba dado: recién entonces se lee el GPS
+  const [activa, setActiva] = useState(false);
 
   useEffect(() => {
-    if (!("geolocation" in navigator)) return;
+    if (!activa || !("geolocation" in navigator)) return;
 
     const alLeer = ({ coords }: GeolocationPosition) => {
       const nueva: Posicion = { latitud: coords.latitude, longitud: coords.longitude, precision: coords.accuracy };
@@ -44,31 +47,42 @@ export function ProveedorUbicacion({ children }: { children: ReactNode }) {
     };
     const vigilancia = navigator.geolocation.watchPosition(alLeer, alFallar, OPCIONES_GPS);
     return () => navigator.geolocation.clearWatch(vigilancia);
-  }, [intento]);
+  }, [intento, activa]);
 
   // Si el socio cambia el permiso en el navegador, se vuelve a empezar sin recargar la página
   useEffect(() => {
     if (!navigator.permissions?.query) return;
     let permiso: PermissionStatus | null = null;
-    const alCambiar = () => setIntento((n) => n + 1);
+    const usarSiYaEstaPermitida = (estadoPermiso: PermissionStatus) => {
+      if (estadoPermiso.state === "granted") {
+        setActiva(true);
+        setEstado((actual) => (actual === "sin_pedir" ? "buscando" : actual));
+      }
+    };
+    const alCambiar = () => {
+      if (permiso) usarSiYaEstaPermitida(permiso);
+      setIntento((n) => n + 1);
+    };
     navigator.permissions
       .query({ name: "geolocation" })
       .then((estadoPermiso) => {
         permiso = estadoPermiso;
+        usarSiYaEstaPermitida(estadoPermiso);
         permiso.addEventListener("change", alCambiar);
       })
       .catch(() => undefined);
     return () => permiso?.removeEventListener("change", alCambiar);
   }, []);
 
-  const reintentar = useCallback(() => {
-    setEstado("buscando");
-    setIntento((n) => n + 1);
+  const solicitar = useCallback(() => {
+    if (!("geolocation" in navigator)) return;
+    setActiva(true);
+    setEstado((actual) => (actual === "sin_pedir" ? "buscando" : actual));
   }, []);
 
   const valor = useMemo<ValorUbicacion>(
-    () => ({ estado, posicion, posicionParaConsultar, reintentar }),
-    [estado, posicion, posicionParaConsultar, reintentar],
+    () => ({ estado, posicion, posicionParaConsultar, solicitar }),
+    [estado, posicion, posicionParaConsultar, solicitar],
   );
 
   return <UbicacionContexto value={valor}>{children}</UbicacionContexto>;

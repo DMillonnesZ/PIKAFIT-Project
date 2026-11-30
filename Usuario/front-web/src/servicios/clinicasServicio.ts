@@ -50,9 +50,15 @@ export const clinicasServicio = {
     return data;
   },
 
-  /** GET atencion: la pendiente de hoy, o null si no tiene (204). */
-  async atencionActual({ signal }: Opciones = {}): Promise<Atencion | null> {
-    const respuesta = await clienteHttp.get<Atencion | "">(ENDPOINTS.atencion.actual, { signal });
+  /**
+   * GET atencion: la pendiente de hoy, o null si no tiene (204). Con la ubicación, el back dice si ya llegó a la
+   * clínica (en_la_clinica).
+   */
+  async atencionActual(punto: Punto | null = null, { signal }: Opciones = {}): Promise<Atencion | null> {
+    const respuesta = await clienteHttp.get<Atencion | "">(ENDPOINTS.atencion.actual, {
+      params: ubicacion(punto),
+      signal,
+    });
     return respuesta.status === 204 || !respuesta.data ? null : respuesta.data;
   },
 

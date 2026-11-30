@@ -3,19 +3,24 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-borde-suave);
+  border: 2px solid var(--color-primario);
   border-radius: var(--radio-lg);
   background: var(--color-superficie);
+  box-shadow: 0 0 14px var(--color-primario-suave);
   transition:
-    transform var(--duracion-media) var(--curva-salida),
+    translate var(--duracion-media) var(--curva-salida),
     border-color var(--duracion-media) ease,
     box-shadow var(--duracion-media) ease;
 }
 
-.tarjeta:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-primario-borde);
-  box-shadow: var(--sombra-tarjeta);
+/* Se levanta al pasar el mouse (translate no choca con la animación de entrada de la tarjeta) */
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow:
+      var(--sombra-tarjeta),
+      0 0 18px var(--color-primario-suave);
+  }
 }
 
 /* La más cercana: borde amarillo como en el diseño */
@@ -39,11 +44,54 @@
   pointer-events: none;
 }
 
-.estado {
+/* Cerrada: en gris, sin brillo, con la franja "Sin servicio" cruzando la foto de esquina a esquina */
+.cerrada,
+.cerrada:hover {
+  border-color: var(--color-borde);
+  box-shadow: none;
+}
+
+/* La foto, o el fondo con el ícono si la clínica no tiene foto */
+.cerrada .foto > :first-child {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.cerrada .nombre {
+  color: var(--color-texto-suave);
+}
+
+.sinServicio {
   position: absolute;
-  top: var(--espacio-3);
-  left: var(--espacio-3);
+  top: 50%;
+  left: 50%;
   z-index: 1;
+  /* La foto es 16:9: su diagonal sube 29.36° y mide 1.147 veces su ancho */
+  width: 120%;
+  padding: 6px 0;
+  border-block: 1px solid var(--color-borde);
+  background: var(--color-velo-insignia);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-29.36deg);
+  pointer-events: none;
+}
+
+.cerrada .accion {
+  border-color: var(--color-borde);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto-suave);
+}
+
+.cerrada .accion:hover:not(:disabled) {
+  border-color: var(--color-texto-suave);
+  color: var(--color-texto-fuerte);
+  box-shadow: none;
 }
 
 .cercana {
@@ -151,13 +199,6 @@
   opacity: 0.6;
 }
 
-.pedida,
-.pedida:hover:not(:disabled) {
-  border-color: var(--color-exito-borde);
-  background: var(--color-exito-suave);
-  color: var(--color-exito-texto);
-  box-shadow: none;
-}
 
 .spinner {
   width: 18px;
@@ -165,4 +206,82 @@
   border: 2.4px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
+}
+
+/* Atención pedida: botón verde con el check en un círculo blanco */
+.pedida {
+  position: relative;
+  z-index: 2; /* encima del enlace estirado */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  min-height: 44px;
+  margin-top: var(--espacio-3);
+  padding: 0 var(--espacio-5) 0 var(--espacio-2);
+  border: 1.5px solid var(--color-exito);
+  border-radius: var(--radio-pildora);
+  background: var(--degradado-exito);
+  box-shadow: 0 0 18px var(--color-exito-suave);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+  transition: box-shadow var(--duracion-media) ease;
+}
+
+.pedida:hover:not(:disabled) {
+  box-shadow: 0 0 24px var(--color-exito-borde);
+}
+
+.pedidaIcono {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  color: var(--color-exito-fuerte);
+}
+
+.no {
+  min-height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.confirmar {
+  position: relative;
+  z-index: 2; /* encima del enlace estirado */
+  display: flex;
+  min-height: 44px;
+  margin-top: var(--espacio-3);
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.confirmar span {
+  flex: 1;
+}
+
+.si {
+  min-height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-pildora);
+  background: var(--color-peligro);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
 }

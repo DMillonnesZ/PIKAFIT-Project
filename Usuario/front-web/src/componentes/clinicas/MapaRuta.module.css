@@ -29,19 +29,17 @@
   fill: none;
 }
 
-/* Sin ruta calculada: solo la dirección en línea recta */
-.lineaRecta {
-  stroke: var(--color-primario);
-  stroke-width: 3;
-  stroke-dasharray: 2 10;
-  stroke-linecap: round;
-  fill: none;
-}
-
 /* Contenedor de los marcadores: Leaflet le pone fondo blanco por defecto */
 .marca {
   background: none;
   border: 0;
+}
+
+/* Marcadores del mapa de Google: caja de 0×0 en la coordenada, el contenido se ubica igual que en Leaflet */
+.ancla {
+  position: relative;
+  width: 0;
+  height: 0;
 }
 
 .yo {
@@ -81,31 +79,45 @@
   white-space: nowrap;
 }
 
-/* Clínica: pin amarillo con el logo */
+/* Clínica: pin amarillo con una cruz y su nombre */
 .pin {
   position: absolute;
   bottom: 0;
-  transform: translate(-50%, -6px);
-  display: grid;
-  place-items: center;
-  padding: 5px 10px;
+  transform: translate(-50%, -8px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 4px 10px 4px 4px;
   border: 2px solid var(--color-texto-sobre-primario);
-  border-radius: var(--radio-sm);
+  border-radius: var(--radio-pildora);
   background: var(--color-primario);
   box-shadow: 0 0 18px var(--color-primario-brillo);
   color: var(--color-texto-sobre-primario);
-  font-family: var(--fuente-titulo);
-  font-size: 15px;
-  font-style: italic;
-  font-weight: 900;
-  line-height: 1;
+  font-family: var(--fuente-texto);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-.pin b {
-  font-weight: 900;
+.cruz {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-texto-sobre-primario);
+  color: var(--color-primario);
 }
 
+.pinNombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Piquito que apunta a la clínica */
 .pin::after {
   content: "";
   position: absolute;

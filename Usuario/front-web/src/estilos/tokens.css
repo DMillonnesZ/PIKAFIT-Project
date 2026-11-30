@@ -33,9 +33,6 @@
   --color-peligro: #ff4d4f;
   --color-exito: #3ddc84;
 
-  /* Flecha de las listas desplegables (la misma en toda la app) */
-  --flecha-lista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;
   --color-claro-titulo: #111111;
@@ -105,11 +102,16 @@
   --color-superficie-elevada: #1c1c1c;
   --color-exito-suave: rgba(61, 220, 132, 0.14);
   --color-exito-borde: rgba(61, 220, 132, 0.42);
-  --color-exito-texto: #b6f5d2;
+  --color-exito-fuerte: #16a34a;
+  /* Botón "Atención pedida para hoy" */
+  --degradado-exito: linear-gradient(180deg, #1e8a47 0%, #126333 100%);
   --color-neutro-suave: rgba(255, 255, 255, 0.08);
+  --color-velo-insignia: rgba(10, 10, 10, 0.78); /* fondo de las insignias sobre fotos */
   --color-barra: rgba(10, 10, 10, 0.86); /* barra superior fija, sobre el contenido al desplazar */
   --degradado-foto: linear-gradient(180deg, rgba(10, 10, 10, 0) 45%, rgba(10, 10, 10, 0.78) 100%);
   --sombra-tarjeta: 0 10px 28px rgba(0, 0, 0, 0.45);
+  /* Cuánto sube una tarjeta al pasar el mouse */
+  --elevar-tarjeta: 0 -3px;
 
   /* Confeti de las celebraciones (atención solicitada…) */
   --color-confeti-1: #fcf400;

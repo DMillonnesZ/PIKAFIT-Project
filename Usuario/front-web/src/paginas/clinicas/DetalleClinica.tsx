@@ -1,16 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ComoLlegar } from "@/componentes/clinicas/ComoLlegar";
-import { EstadoAbierta } from "@/componentes/clinicas/EstadoAbierta";
 import { FotoClinica } from "@/componentes/clinicas/FotoClinica";
-import { UbicacionEnVivo } from "@/componentes/clinicas/UbicacionEnVivo";
 import { Alerta } from "@/componentes/ui/Alerta";
-import { Boton } from "@/componentes/ui/Boton";
-import { Celebracion } from "@/componentes/ui/Celebracion";
 import {
-  IconoCheck,
   IconoFlechaAtras,
-  IconoQr,
   IconoReloj,
   IconoRuta,
   IconoTelefono,
@@ -22,35 +16,33 @@ import { RUTAS } from "@/rutas/rutas";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import type { Atencion, ComoLlegar as Ruta, DetalleClinica as Detalle } from "@/tipos/clinicas";
+import type { ComoLlegar as Ruta, DetalleClinica as Detalle } from "@/tipos/clinicas";
 import estilos from "./DetalleClinica.module.css";
 
 /** Si el navegador aún no responde con la ubicación, la ruta se calcula desde la sede pasado este tiempo. */
 const ESPERA_UBICACION_MS = 4_000;
-const REVISAR_ATENCION_MS = 5_000;
 const REVISAR_DETALLE_MS = 60_000;
 
-/** Detalle de la clínica: cómo llegar (mapa, modos e indicaciones), horario, guía del chequeo y pedir la atención. */
+/** Detalle de la clínica: cómo llegar (mapa, modos e indicaciones), horario y guía del chequeo. */
 export function DetalleClinica() {
   const { identificador = "" } = useParams();
-  const { estado: estadoUbicacion, posicion, posicionParaConsultar } = useUbicacion();
+  const { estado: estadoUbicacion, posicion, posicionParaConsultar, solicitar } = useUbicacion();
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [errorDetalle, setErrorDetalle] = useState<ErrorApi | null>(null);
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [problemaRuta, setProblemaRuta] = useState<string | null>(null);
   const [intentoRuta, setIntentoRuta] = useState(0);
   const [esperaVencida, setEsperaVencida] = useState(false);
-  const [atencion, setAtencion] = useState<Atencion | null>(null);
-  const [accion, setAccion] = useState<"pedir" | "cancelar" | null>(null);
-  const [errorAccion, setErrorAccion] = useState<string | null>(null);
-  const [celebrar, setCelebrar] = useState<string | null>(null);
-  const terminarCelebracion = useCallback(() => setCelebrar(null), []);
 
   const refrescoDetalle = useRefresco(REVISAR_DETALLE_MS);
-  const refrescoAtencion = useRefresco(atencion?.estado === "pendiente" ? REVISAR_ATENCION_MS : null);
   const latitud = posicionParaConsultar?.latitud;
   const longitud = posicionParaConsultar?.longitud;
-  const esperandoUbicacion = estadoUbicacion === "buscando" && !esperaVencida;
+  const esperandoUbicacion = (estadoUbicacion === "sin_pedir" || estadoUbicacion === "buscando") && !esperaVencida;
+
+  // Aquí se necesita la ubicación (el mapa de Cómo llegar): si aún no dio permiso, el navegador lo pide
+  useEffect(() => {
+    solicitar();
+  }, [solicitar]);
 
   useEffect(() => {
     const reloj = window.setTimeout(() => setEsperaVencida(true), ESPERA_UBICACION_MS);
@@ -91,42 +83,6 @@ export function DetalleClinica() {
     return () => controlador.abort();
   }, [identificador, latitud, longitud, esperandoUbicacion, intentoRuta]);
 
-  useEffect(() => {
-    const controlador = new AbortController();
-    clinicasServicio
-      .atencionActual({ signal: controlador.signal })
-      .then(setAtencion)
-      .catch(() => undefined);
-    return () => controlador.abort();
-  }, [refrescoAtencion, refrescoDetalle]);
-
-  async function pedirAtencion() {
-    setAccion("pedir");
-    setErrorAccion(null);
-    try {
-      const nueva = await clinicasServicio.pedirAtencion(identificador);
-      setAtencion(nueva);
-      setCelebrar(nueva.clinica.nombre);
-    } catch (e) {
-      setErrorAccion(ErrorApi.desde(e).message);
-    } finally {
-      setAccion(null);
-    }
-  }
-
-  async function cancelarAtencion() {
-    setAccion("cancelar");
-    setErrorAccion(null);
-    try {
-      await clinicasServicio.cancelarAtencion();
-      setAtencion(null);
-    } catch (e) {
-      setErrorAccion(ErrorApi.desde(e).message);
-    } finally {
-      setAccion(null);
-    }
-  }
-
   if (errorDetalle && !detalle) {
     return (
       <div className={estilos.pagina}>
@@ -147,33 +103,26 @@ export function DetalleClinica() {
     );
   }
 
-  const pendiente = atencion?.estado === "pendiente" ? atencion : null;
-  const aqui = pendiente?.clinica.identificador === detalle.identificador;
   const direccion = [detalle.direccion, detalle.distrito, detalle.provincia].filter(Boolean).join(", ");
 
   return (
     <div className={`${estilos.pagina} anim-pagina-entrar`}>
-      {celebrar && (
-        <Celebracion titulo="¡Atención solicitada!" detalle={celebrar} onTerminar={terminarCelebracion} />
-      )}
-      <div className={estilos.arriba}>
-        <Volver />
-        <UbicacionEnVivo />
-      </div>
-
+      {/* La flecha y, a su lado, el nombre con su dirección: sin espacio vacío arriba */}
       <header className={estilos.cabecera}>
-        <div>
-          <EstadoAbierta abierta={detalle.abierta_ahora} />
+        <Volver />
+        <div className={estilos.encabezado}>
           <h1 className={estilos.nombre}>{detalle.nombre}</h1>
-          <p className={estilos.dato}>
-            <IconoUbicacion tamano={16} />
-            {direccion}
-          </p>
-          {detalle.distancia_texto && (
+          <div className={estilos.datos}>
             <p className={estilos.dato}>
-              <IconoRuta tamano={16} />a {detalle.distancia_texto} de tu ubicación
+              <IconoUbicacion tamano={16} />
+              {direccion}
             </p>
-          )}
+            {detalle.distancia_texto && (
+              <p className={estilos.dato}>
+                <IconoRuta tamano={16} />a {detalle.distancia_texto} de tu ubicación
+              </p>
+            )}
+          </div>
         </div>
       </header>
 
@@ -187,43 +136,6 @@ export function DetalleClinica() {
         />
 
         <aside className={estilos.lateral}>
-          <section className={`${estilos.tarjeta} ${estilos.atencion}`}>
-            <h2>Tu atención</h2>
-            {aqui && pendiente ? (
-              <>
-                <p className={estilos.pedida}>
-                  <IconoCheck />
-                  Atención pedida para hoy
-                </p>
-                <p className={estilos.texto}>{pendiente.mensaje}</p>
-                <div className={estilos.cancelar}>
-                  <Boton variante="discreto" onClick={cancelarAtencion} cargando={accion === "cancelar"}>
-                    Cancelar atención
-                  </Boton>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className={estilos.texto}>
-                  Pídela antes de ir. En recepción das tu DNI y escaneas con la app PikaFit el QR que te muestren.
-                </p>
-                {pendiente && (
-                  <p className={estilos.nota}>Ya pediste atención en {pendiente.clinica.nombre}: se reemplazará.</p>
-                )}
-                <div className={estilos.accion}>
-                  <Boton tamano="compacto" icono={<IconoQr />} onClick={pedirAtencion} cargando={accion === "pedir"}>
-                    Pedir atención
-                  </Boton>
-                </div>
-              </>
-            )}
-            {errorAccion && (
-              <Alerta>
-                <span>{errorAccion}</span>
-              </Alerta>
-            )}
-          </section>
-
           <section className={`${estilos.tarjeta} ${estilos.sinRelleno}`}>
             <div className={estilos.foto}>
               <FotoClinica url={detalle.foto_url} nombre={detalle.nombre} />

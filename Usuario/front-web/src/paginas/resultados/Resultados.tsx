@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CargaResultados } from "@/componentes/resultados/CargaResultados";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
-import { IconoDocumento, IconoFlechaAtras, IconoSubir } from "@/componentes/ui/Iconos";
+import { IconoDocumento, IconoFlechaAtras } from "@/componentes/ui/Iconos";
 import { useSesion } from "@/hooks/useSesion";
 import { RUTAS } from "@/rutas/rutas";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -12,29 +13,20 @@ import type { ArchivoResultado, MisResultados } from "@/tipos/resultados";
 import { formatearFecha } from "@/utils/tiempo";
 import estilos from "./Resultados.module.css";
 
-interface Aviso {
-  tipo: "error" | "exito";
-  textos: string[];
-}
-
 const ESTADOS = { pendiente: "Pendiente", vigente: "Vigentes", vencido: "Vencidos" } as const;
 
-/** "Subir resultados": el socio sube en PDF los resultados del chequeo que le hizo la clínica. */
+/** "Mis resultados": el socio sube en PDF los resultados del chequeo y ve, abre o elimina los que ya subió. */
 export function Resultados() {
   const { socio, actualizarSocio } = useSesion();
   const [datos, setDatos] = useState<MisResultados | null>(null);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
-  const [subiendo, setSubiendo] = useState(false);
-  const [arrastrando, setArrastrando] = useState(false);
-  const [aviso, setAviso] = useState<Aviso | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [porEliminar, setPorEliminar] = useState<string | null>(null);
   const [eliminando, setEliminando] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
-  const selector = useRef<HTMLInputElement>(null);
 
   const debeAtenderse = socio?.pendientes.includes("atencion") ?? false;
   const lleno = datos ? datos.archivos.length >= datos.maximo_archivos : false;
-  const bloqueado = debeAtenderse || subiendo || lleno || !datos;
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -50,25 +42,6 @@ export function Resultados() {
     return () => controlador.abort();
   }, [intento]);
 
-  async function subir(lista: FileList | null) {
-    const archivos = lista ? Array.from(lista) : [];
-    if (archivos.length === 0 || bloqueado) return;
-    setSubiendo(true);
-    setAviso(null);
-    try {
-      setDatos(await resultadosServicio.subir(archivos));
-      setAviso({ tipo: "exito", textos: [archivos.length === 1 ? "Resultado subido." : "Resultados subidos."] });
-      await actualizarSocio();
-    } catch (e) {
-      const fallo = ErrorApi.desde(e);
-      const detalle = fallo.errores.archivos ?? [];
-      setAviso({ tipo: "error", textos: detalle.length > 0 ? detalle : [fallo.message] });
-    } finally {
-      setSubiendo(false);
-      if (selector.current) selector.current.value = "";
-    }
-  }
-
   async function ver(archivo: ArchivoResultado) {
     // La pestaña se abre ya (en el clic) para que el navegador no la bloquee; el PDF llega después
     const pestana = window.open("", "_blank");
@@ -80,7 +53,7 @@ export function Resultados() {
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (e) {
       pestana?.close();
-      setAviso({ tipo: "error", textos: [ErrorApi.desde(e).message] });
+      setAviso(ErrorApi.desde(e).message);
     }
   }
 
@@ -92,16 +65,10 @@ export function Resultados() {
       setPorEliminar(null);
       await actualizarSocio();
     } catch (e) {
-      setAviso({ tipo: "error", textos: [ErrorApi.desde(e).message] });
+      setAviso(ErrorApi.desde(e).message);
     } finally {
       setEliminando(null);
     }
-  }
-
-  function alSoltar(evento: DragEvent<HTMLLabelElement>) {
-    evento.preventDefault();
-    setArrastrando(false);
-    void subir(evento.dataTransfer.files);
   }
 
   return (
@@ -132,50 +99,28 @@ export function Resultados() {
         </div>
       )}
 
-      {debeAtenderse && (
-        <Alerta tipo="aviso">
-          <span>Se habilita cuando la clínica registre tu atención. Pide tu atención en una clínica afiliada.</span>
-        </Alerta>
-      )}
-
       {aviso && (
-        <Alerta tipo={aviso.tipo}>
-          {aviso.textos.map((texto) => (
-            <span key={texto}>{texto}</span>
-          ))}
+        <Alerta>
+          <span>{aviso}</span>
         </Alerta>
       )}
 
-      <label
-        className={`${estilos.zona} ${arrastrando ? estilos.arrastrando : ""} ${bloqueado ? estilos.zonaBloqueada : ""}`}
-        onDragOver={(evento) => {
-          evento.preventDefault();
-          if (!bloqueado) setArrastrando(true);
-        }}
-        onDragLeave={() => setArrastrando(false)}
-        onDrop={alSoltar}
-      >
-        <input
-          ref={selector}
-          type="file"
-          accept="application/pdf,.pdf"
-          multiple
-          className="solo-lectores"
-          disabled={bloqueado}
-          onChange={(evento) => void subir(evento.target.files)}
-        />
-        <span className={estilos.zonaIcono} aria-hidden="true">
-          {subiendo ? <span className={`${estilos.spinner} anim-girar`} /> : <IconoSubir tamano={26} />}
-        </span>
-        <strong>{subiendo ? "Subiendo…" : "Elige o arrastra tus PDF aquí"}</strong>
-        {datos && (
-          <small>
-            {lleno
+      <CargaResultados
+        titulo="Sube tus resultados"
+        descripcion={
+          debeAtenderse
+            ? "Se habilita cuando la clínica registre tu atención."
+            : lleno && datos
               ? `Ya tienes ${datos.maximo_archivos} archivos. Elimina alguno para subir otros.`
-              : `Solo PDF de hasta ${datos.tamano_maximo_mb} MB cada uno.`}
-          </small>
-        )}
-      </label>
+              : "Arrastra aquí los PDF que te entregó la clínica."
+        }
+        bloqueado={debeAtenderse || lleno || !datos}
+        limite={datos ? `Solo PDF de hasta ${datos.tamano_maximo_mb} MB cada uno.` : undefined}
+        onSubido={(nuevos) => {
+          setDatos(nuevos);
+          void actualizarSocio();
+        }}
+      />
 
       {datos && datos.archivos.length > 0 && (
         <section className={estilos.archivos}>

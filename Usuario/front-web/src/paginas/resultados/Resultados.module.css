@@ -86,71 +86,6 @@
   gap: var(--espacio-3);
 }
 
-/* Zona para elegir o soltar los PDF */
-.zona {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espacio-2);
-  padding: var(--espacio-8) var(--espacio-5);
-  border: 2px dashed var(--color-primario-borde);
-  border-radius: var(--radio-lg);
-  background: var(--color-superficie);
-  color: var(--color-texto-fuerte);
-  text-align: center;
-  cursor: pointer;
-  transition:
-    border-color var(--duracion-rapida) ease,
-    background var(--duracion-rapida) ease;
-}
-
-.zona:hover,
-.arrastrando {
-  border-color: var(--color-primario);
-  background: var(--color-primario-suave);
-}
-
-.zona:focus-within {
-  outline: 3px solid var(--color-primario);
-  outline-offset: 3px;
-}
-
-.zona small {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
-}
-
-.zonaBloqueada,
-.zonaBloqueada:hover {
-  border-color: var(--color-borde-suave);
-  background: var(--color-superficie);
-  color: var(--color-texto-tenue);
-  cursor: not-allowed;
-}
-
-.zonaIcono {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-primario-suave);
-  color: var(--color-primario);
-}
-
-.zonaBloqueada .zonaIcono {
-  background: var(--color-neutro-suave);
-  color: var(--color-texto-tenue);
-}
-
-.spinner {
-  width: 24px;
-  height: 24px;
-  border: 3px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-}
-
 .archivos h2 {
   margin-bottom: var(--espacio-3);
   color: var(--color-texto-fuerte);
@@ -227,4 +162,19 @@
   border-color: var(--color-peligro);
   background: var(--color-peligro);
   color: var(--color-texto-fuerte);
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.archivos li {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .archivos li:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+  }
 }

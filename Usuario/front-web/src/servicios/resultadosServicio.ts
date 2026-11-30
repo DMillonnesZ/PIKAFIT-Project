@@ -15,11 +15,23 @@ export const resultadosServicio = {
     return data;
   },
 
-  /** POST resultados (multipart, campo "archivos"): si uno no es válido, no se guarda ninguno. */
-  async subir(archivos: File[]): Promise<MisResultados> {
+  /**
+   * POST resultados (multipart, campo "archivos"): si uno no es válido, no se guarda ninguno. onProgreso recibe cuánto
+   * se envió (0 a 1) para las barras de la pantalla.
+   */
+  async subir(
+    archivos: File[],
+    { signal, onProgreso }: Opciones & { onProgreso?: (fraccion: number) => void } = {},
+  ): Promise<MisResultados> {
     const formulario = new FormData();
     archivos.forEach((archivo) => formulario.append("archivos", archivo));
-    const { data } = await clienteHttp.post<MisResultados>(rutas.lista, formulario, { timeout: 120_000 });
+    const { data } = await clienteHttp.post<MisResultados>(rutas.lista, formulario, {
+      timeout: 120_000,
+      signal,
+      onUploadProgress: (evento) => {
+        if (onProgreso && evento.total) onProgreso(evento.loaded / evento.total);
+      },
+    });
     return data;
   },
 

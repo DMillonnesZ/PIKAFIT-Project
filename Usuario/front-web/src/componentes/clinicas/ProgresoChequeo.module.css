@@ -1,0 +1,205 @@
+.pasos {
+  position: relative;
+  width: min(100%, 440px);
+}
+
+/* Cuatro columnas iguales: el riel va del centro del primer círculo al centro del último */
+.lista {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riel {
+  position: absolute;
+  top: 19px;
+  right: 12.5%;
+  left: 12.5%;
+  height: 2px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+}
+
+.relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--avance);
+  border-radius: inherit;
+  background: var(--color-exito);
+  box-shadow: 0 0 12px var(--color-exito-borde);
+  transition: width 700ms var(--curva-salida);
+}
+
+/* La bola recorre el riel hasta el paso actual y salta al llegar */
+.bola {
+  position: absolute;
+  top: 50%;
+  left: var(--avance);
+  width: 0;
+  height: 0;
+  transition: left 700ms var(--curva-salida);
+}
+
+.salto {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  box-shadow:
+    0 0 8px var(--color-exito),
+    0 0 18px var(--color-exito-borde);
+  animation: saltar 700ms var(--curva-salida) both;
+}
+
+.paso {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  outline: none;
+  cursor: default;
+}
+
+/* Fondo sólido: la línea del riel no se ve a través del círculo */
+.circulo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-borde);
+  border-radius: 50%;
+  background: var(--color-superficie-elevada);
+  background-clip: padding-box;
+  color: var(--color-texto-secundario);
+  transition:
+    background var(--duracion-media) ease,
+    border-color var(--duracion-media) ease,
+    color var(--duracion-media) ease,
+    box-shadow var(--duracion-media) ease;
+}
+
+.nombre {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hecho .circulo {
+  border-color: var(--color-exito);
+  background: var(--color-exito);
+  box-shadow: 0 0 14px var(--color-exito-borde);
+  color: var(--color-texto-sobre-primario);
+}
+
+.hecho .nombre {
+  color: var(--color-texto-suave);
+}
+
+.actual .circulo {
+  border-color: var(--color-primario);
+  background:
+    linear-gradient(var(--color-primario-suave), var(--color-primario-suave)),
+    var(--color-fondo);
+  color: var(--color-primario);
+  animation: latir 2s ease-in-out infinite;
+}
+
+.actual .nombre {
+  color: var(--color-primario);
+}
+
+.paso:hover .circulo,
+.paso:focus-visible .circulo {
+  border-color: var(--color-primario);
+}
+
+/* Explicación del paso al pasar el mouse (o con el teclado) */
+.globo {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: var(--capa-globo);
+  width: 200px;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-elevada);
+  box-shadow: var(--sombra-flotante);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--duracion-rapida) ease,
+    transform var(--duracion-rapida) ease;
+}
+
+.paso:hover .globo,
+.paso:focus-visible .globo {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Los de los extremos no se salen de la pantalla */
+.paso:first-child .globo {
+  left: 0;
+  transform: translate(0, -4px);
+}
+
+.paso:first-child:hover .globo,
+.paso:first-child:focus-visible .globo {
+  transform: translate(0, 0);
+}
+
+.paso:last-child .globo {
+  right: 0;
+  left: auto;
+  transform: translate(0, -4px);
+}
+
+.paso:last-child:hover .globo,
+.paso:last-child:focus-visible .globo {
+  transform: translate(0, 0);
+}
+
+@keyframes saltar {
+  0% {
+    transform: translateY(0) scale(0.6);
+  }
+  45% {
+    transform: translateY(-14px) scale(1.15);
+  }
+  75% {
+    transform: translateY(0) scale(0.9);
+  }
+  88% {
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes latir {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--color-primario-brillo);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}

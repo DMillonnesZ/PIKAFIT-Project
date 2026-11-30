@@ -63,5 +63,6 @@
   width: min(var(--ancho-contenido), 100%);
   margin: 0 auto;
   padding: var(--espacio-6) var(--espacio-4) var(--espacio-12);
+  overflow-x: clip; /* las animaciones de entrada nunca abren un scroll horizontal en el celular */
 }
 

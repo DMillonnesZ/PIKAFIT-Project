@@ -4,16 +4,9 @@
   gap: var(--espacio-5);
 }
 
-.arriba {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-}
-
 .volver {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   align-self: flex-start;
   width: 42px;
@@ -33,26 +26,54 @@
 
 .cabecera {
   display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+  align-items: flex-start;
+  gap: var(--espacio-4);
 }
 
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+/* Como en la lista: línea amarilla inclinada antes del nombre */
 .nombre {
-  margin: var(--espacio-2) 0 var(--espacio-1);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
   color: var(--color-texto-fuerte);
   font-family: var(--fuente-titulo);
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   font-style: italic;
   font-weight: 900;
   line-height: 1.05;
   text-transform: uppercase;
 }
 
+.nombre::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  transform: skewX(-14deg);
+}
+
+/* Dirección y distancia en una sola línea (bajan si no entran) */
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-5);
+}
+
 .dato {
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
-  margin-top: var(--espacio-1);
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
 }
@@ -120,36 +141,10 @@
   background: var(--color-superficie-elevada);
 }
 
-.atencion {
-  border-color: var(--color-primario-borde);
-}
-
-.cancelar,
-.accion {
-  display: flex;
-}
-
-.accion > button {
-  flex: 1;
-}
-
 .texto {
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
   line-height: 1.55;
-}
-
-.nota {
-  color: var(--color-aviso-texto);
-  font-size: var(--texto-xs);
-}
-
-.pedida {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espacio-2);
-  color: var(--color-exito);
-  font-weight: 800;
 }
 
 .telefono {
@@ -225,5 +220,22 @@
 @media (max-width: 900px) {
   .columnas {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.tarjeta {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
   }
 }

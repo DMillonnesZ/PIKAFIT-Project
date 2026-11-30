@@ -93,16 +93,6 @@ export function IconoUbicacion({ tamano = 18 }: PropsIcono) {
   );
 }
 
-export function IconoMira({ tamano = 18 }: PropsIcono) {
-  return (
-    <Trazo tamano={tamano}>
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="12" cy="12" r="2.5" />
-      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-    </Trazo>
-  );
-}
-
 export function IconoAuto({ tamano = 20 }: PropsIcono) {
   return (
     <Trazo tamano={tamano}>
@@ -153,6 +143,16 @@ export function IconoChevron({ tamano = 18 }: PropsIcono) {
   );
 }
 
+/** Nube con la flecha hacia arriba: subir archivos. */
+export function IconoNube({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M7 18.5h-.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.6 8.1 4.75 4.75 0 0 1 17.5 18.5H17" />
+      <path d="M12 20v-8M8.75 14.75 12 11.5l3.25 3.25" />
+    </Trazo>
+  );
+}
+
 export function IconoSubir({ tamano = 18 }: PropsIcono) {
   return (
     <Trazo tamano={tamano}>
@@ -179,6 +179,26 @@ export function IconoTelefono({ tamano = 18 }: PropsIcono) {
   );
 }
 
+export function IconoCalendario({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4" />
+    </Trazo>
+  );
+}
+
+/** Documento de identidad (DNI). */
+export function IconoDni({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <circle cx="8.5" cy="11" r="2" />
+      <path d="M5.5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M14 10h4.5M14 13.5h3" />
+    </Trazo>
+  );
+}
+
 export function IconoReloj({ tamano = 18 }: PropsIcono) {
   return (
     <Trazo tamano={tamano}>
@@ -193,22 +213,6 @@ export function IconoEnlaceExterno({ tamano = 18 }: PropsIcono) {
     <Trazo tamano={tamano}>
       <path d="M14 4h6v6M20 4l-9 9" />
       <path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
-    </Trazo>
-  );
-}
-
-export function IconoSalir({ tamano = 18 }: PropsIcono) {
-  return (
-    <Trazo tamano={tamano}>
-      <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H15M10 16l-4-4 4-4M6 12h10" />
-    </Trazo>
-  );
-}
-
-export function IconoBasura({ tamano = 18 }: PropsIcono) {
-  return (
-    <Trazo tamano={tamano}>
-      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7" />
     </Trazo>
   );
 }
@@ -251,6 +255,10 @@ export function IconoIndicacion({ icono, tamano = 20 }: PropsIcono & { icono: st
       );
     case "llegada":
       return <IconoUbicacion tamano={tamano} />;
+    case "bus":
+      return <IconoBus tamano={tamano} />;
+    case "caminar":
+      return <IconoCaminar tamano={tamano} />;
     case "salida":
       return (
         <Trazo tamano={tamano}>
