@@ -155,13 +155,13 @@ class QrMaquinaView(_Gimnasio):
 
 
 class ArchivoMaquinaView(APIView):
-    """GET /api/v1/archivos/maquinas/<nombre>   Foto de una máquina (pública: la muestran el panel y la app)."""
+    """GET /api/v1/archivos/maquinas/<nombre>   Foto de una máquina (pública: la muestran el panel y la app del socio)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary='Foto de una máquina (pública: la muestran el panel y la app).',
+        summary='Foto de una máquina (pública: la muestran el panel y la app del socio).',
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

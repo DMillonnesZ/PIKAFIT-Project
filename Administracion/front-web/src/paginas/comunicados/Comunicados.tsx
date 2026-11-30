@@ -437,7 +437,7 @@ export function Comunicados() {
             <p>
               <strong>{ventana.comunicado.titulo}</strong>{" "}
               {ventana.tipo === "archivar"
-                ? "dejará de verse en la app de los socios. Su historial se conserva."
+                ? "dejará de verse en PikaFit. Su historial se conserva."
                 : "se borrará: aún no se publicó, así que ningún socio lo vio."}
             </p>
           </div>
@@ -454,7 +454,7 @@ export function Comunicados() {
                 void (ventana.tipo === "archivar"
                   ? ejecutar(
                       () => comunicadosServicio.archivar(comunicado.identificador),
-                      ["Comunicado archivado", `${comunicado.titulo} ya no se ve en la app.`],
+                      ["Comunicado archivado", `${comunicado.titulo} ya no lo ven los socios.`],
                       "No se pudo archivar",
                     )
                   : ejecutar(

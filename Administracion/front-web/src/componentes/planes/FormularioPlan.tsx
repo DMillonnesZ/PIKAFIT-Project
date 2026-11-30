@@ -258,7 +258,7 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
 
         <Seccion numero={4} titulo="Tarjeta del plan">
           <div className={estilos.vistaPrevia}>
-            <span className={estilos.etiquetaVista}>Así la ve el socio en la app</span>
+            <span className={estilos.etiquetaVista}>Así la ve el socio en PikaFit</span>
             <TarjetaVistaPlan
               plan={{
                 nombre: campos.nombre.trim(),

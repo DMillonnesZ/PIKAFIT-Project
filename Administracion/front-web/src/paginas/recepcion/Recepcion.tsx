@@ -20,7 +20,7 @@ const FILAS_ULTIMAS = 5;
 const PEDIR_ULTIMAS = 10; // el back pagina de 10, 20 o 50: se muestran las 5 primeras
 
 /**
- * Recepción de la clínica. El socio pide su atención en la app y aparece en "Solicitudes pendientes"; al elegirlo se
+ * Recepción de la clínica. El socio pide su atención en PikaFit (web o app) y aparece en "Solicitudes pendientes"; al elegirlo se
  * genera su QR en la tarjeta del socio, el socio lo escanea con la app y queda atendido. El back valida todo.
  */
 export function Recepcion() {
@@ -101,7 +101,7 @@ export function Recepcion() {
             Recepción
           </h1>
           <p className={estilos.subtitulo}>
-            Genera el QR de atención de los socios que la pidieron en la app y regístralos al escanearlo.
+            Genera el QR de atención de los socios que la pidieron en PikaFit y regístralos al escanearlo.
           </p>
         </div>
         {clinica && (

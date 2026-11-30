@@ -122,10 +122,10 @@ class PublicarComunicadoView(_Gimnasio):
 
 
 class ArchivarComunicadoView(_Gimnasio):
-    """POST /api/v1/comunicados/<identificador>/archivar   Lo retira de la app (queda su historial)."""
+    """POST /api/v1/comunicados/<identificador>/archivar   Lo retira de la web y la app del socio (queda su historial)."""
 
     @extend_schema(
-        summary='Lo retira de la app (queda su historial).',
+        summary='Lo retira de la web y la app del socio (queda su historial).',
         request=None,
         responses={200: ComunicadoSerializer},
     )
@@ -164,13 +164,13 @@ class FotoComunicadoView(_Gimnasio):
 
 
 class ArchivoComunicadoView(APIView):
-    """GET /api/v1/archivos/comunicados/<nombre>   Imagen de un comunicado (pública: la muestran el panel y la app)."""
+    """GET /api/v1/archivos/comunicados/<nombre>   Imagen de un comunicado (pública: la muestran el panel, la web y la app del socio)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary='Imagen de un comunicado (pública: la muestran el panel y la app).',
+        summary='Imagen de un comunicado (pública: la muestran el panel, la web y la app del socio).',
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

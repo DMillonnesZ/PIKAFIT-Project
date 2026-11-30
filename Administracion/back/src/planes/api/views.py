@@ -206,13 +206,13 @@ class SuscripcionesPlanView(APIView):
 
 
 class ArchivoPlanView(APIView):
-    """GET /api/v1/archivos/planes/<nombre>   Fondo o icono de un plan (público: lo muestran el panel y la app)."""
+    """GET /api/v1/archivos/planes/<nombre>   Fondo o icono de un plan (público: lo muestran el panel, la web y la app)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary="Fondo o icono de un plan (público: lo muestran el panel y la app del socio).",
+        summary="Fondo o icono de un plan (público: lo muestran el panel, la web y la app del socio).",
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

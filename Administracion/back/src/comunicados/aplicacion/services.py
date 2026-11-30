@@ -331,7 +331,7 @@ def publicar(identificador, cuenta) -> Comunicado:
 
 
 def archivar(identificador, cuenta) -> Comunicado:
-    """Retira un comunicado publicado (o finalizado): deja de verse en la app y queda su historial."""
+    """Retira un comunicado publicado (o finalizado): deja de verse en la web y la app del socio y queda su historial."""
     ahora = timezone.now()
     comunicado = _obtener(identificador, cuenta)
     estado = estado_de(comunicado, ahora)

@@ -219,7 +219,7 @@ function Resumen({ plan, onVerTodas }: { plan: DetallePlan; onVerTodas: () => vo
 
       <div className={estilos.bloques}>
         <section className={`${estilos.bloque} ${estilos.bloqueTarjeta}`}>
-          <h3>Tarjeta en la app del socio</h3>
+          <h3>Tarjeta que ve el socio</h3>
           <TarjetaVistaPlan
             plan={{ ...plan, fondo: plan.foto_url, icono: plan.icono_url }}
           />

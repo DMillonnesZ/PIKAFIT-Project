@@ -146,7 +146,7 @@ class FotoSedeView(_General):
 
 class ArchivoSedeView(APIView):
     """
-    GET /api/v1/archivos/sedes/<nombre>   Foto de una sede (pública: la muestran el panel y la app del socio).
+    GET /api/v1/archivos/sedes/<nombre>   Foto de una sede (pública: la muestran el panel, la web y la app del socio).
     El nombre es aleatorio y solo se aceptan los que genera el back.
     """
 
@@ -154,7 +154,7 @@ class ArchivoSedeView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary='Foto de una sede (pública: la muestran el panel y la app del socio).',
+        summary='Foto de una sede (pública: la muestran el panel, la web y la app del socio).',
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

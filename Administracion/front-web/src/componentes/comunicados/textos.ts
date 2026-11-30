@@ -9,6 +9,6 @@ export function textoFecha(comunicado: Comunicado): string {
     return hasta ? `Visible hasta el ${formatearFechaHora(hasta)}` : `Publicado ${formatearHace(publicacion).toLowerCase()}`;
   }
   if (estado === "finalizado" && hasta) return `Terminó el ${formatearFechaHora(hasta)}`;
-  if (estado === "archivado") return "Retirado de la app";
+  if (estado === "archivado") return "Retirado de PikaFit";
   return `Creado ${formatearHace(comunicado.fecha_creacion).toLowerCase()}`;
 }

@@ -128,13 +128,13 @@ class FotoClinicaView(_General):
 
 
 class ArchivoClinicaView(APIView):
-    """GET /api/v1/archivos/clinicas/<nombre>   Foto de una clínica (pública: la muestran el panel y la app del socio)."""
+    """GET /api/v1/archivos/clinicas/<nombre>   Foto de una clínica (pública: la muestran el panel, la web y la app del socio)."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
-        summary='Foto de una clínica (pública: la muestran el panel y la app del socio).',
+        summary='Foto de una clínica (pública: la muestran el panel, la web y la app del socio).',
         responses={200: OpenApiTypes.BINARY},
     )
     def get(self, request, nombre):

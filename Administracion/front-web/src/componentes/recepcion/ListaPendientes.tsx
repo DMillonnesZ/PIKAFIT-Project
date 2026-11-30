@@ -12,7 +12,7 @@ interface Props {
   onElegir: (atencion: Atencion) => void;
 }
 
-/** Socios que pidieron su atención en la app para esta clínica, por orden de llegada; cada uno con "Generar QR". */
+/** Socios que pidieron su atención en PikaFit (web o app) para esta clínica, por orden de llegada; cada uno con "Generar QR". */
 export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Props) {
   return (
     <section className={estilos.tarjeta}>
@@ -29,7 +29,7 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
         <p className={estilos.vacio}>
           {filtrada
             ? "Ninguna solicitud con ese DNI."
-            : "Aún no hay solicitudes. Aparecen aquí cuando el socio pide su atención en la app."}
+            : "Aún no hay solicitudes. Aparecen aquí cuando el socio pide su atención en PikaFit."}
         </p>
       ) : (
         <ul className={estilos.lista}>

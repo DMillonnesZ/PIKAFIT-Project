@@ -107,7 +107,7 @@ class _AfiliacionClinica(serializers.Serializer):
 
 
 class CrearClinicaSerializer(_AfiliacionClinica):
-    """Al afiliarla también van su contacto, horario y guía: la app del socio los muestra desde el primer día."""
+    """Al afiliarla también van su contacto, horario y guía: la web y la app del socio los muestran desde el primer día."""
 
     telefono = TelefonoField(max_length=20, error_messages={"required": "Ingresa el teléfono.",
                                                             "blank": "Ingresa el teléfono."})

@@ -245,7 +245,7 @@ export function FormularioComunicado({
             onCambiar={(mensaje) => cambiar({ mensaje })}
             maximo={LARGO_MENSAJE}
             filas={6}
-            pista="Lo que verán los socios en la app."
+            pista="Lo que verán los socios en PikaFit."
             error={errorDe("mensaje", "mensaje")}
           />
           <SelectorFoto

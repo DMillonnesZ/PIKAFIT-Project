@@ -11,7 +11,7 @@ interface Props {
   editable: boolean;
 }
 
-/** Datos de la clínica que el socio ve en la app: dirección, teléfono, correo y horario. */
+/** Datos de la clínica que el socio ve en PikaFit (web y app): dirección, teléfono, correo y horario. */
 export function DatosClinica({ clinica, editable }: Props) {
   return (
     <section className={estilos.tarjeta}>

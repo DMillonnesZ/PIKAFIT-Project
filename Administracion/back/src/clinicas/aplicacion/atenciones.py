@@ -72,7 +72,7 @@ def _socio(socio) -> dict | None:
 
 
 def _habilitado(socio, hoy) -> bool:
-    """Membresía en curso: lo mismo que pide la app para solicitar la atención."""
+    """Membresía en curso: lo mismo que pide el back del socio para solicitar la atención."""
     return socio is not None and estados.de(socio, hoy, socios.dias_aviso()) in (
         estados.Estado.VIGENTE, estados.Estado.POR_VENCER)
 
@@ -127,7 +127,7 @@ def generar_qr(cuenta, codigo) -> dict:
     if atencion["estado"] != atenciones.PENDIENTE:
         raise OperacionNoPermitida("Esta atención ya está registrada.")
     if _utc(atencion["vence_en"]) <= timezone.now():
-        raise OperacionNoPermitida("La solicitud venció. Pide al socio que vuelva a pedir su atención en la app.")
+        raise OperacionNoPermitida("La solicitud venció. Pide al socio que vuelva a pedir su atención en PikaFit.")
     if not _habilitado(Socio.objects.filter(pk=atencion["socio_id"]).first(), fechas.hoy()):
         raise OperacionNoPermitida(SIN_MEMBRESIA)
     minutos = parametros.obtener_valor(CLAVE_PASE_MEDICO_MINUTOS)
