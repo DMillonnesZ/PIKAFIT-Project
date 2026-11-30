@@ -16,6 +16,8 @@ app:
     secreto: clave-de-pruebas-automaticas-0123456789abcdef
   archivos:
     url-base: http://panel.pruebas/
+  rutas:
+    habilitado: false  # las pruebas usan un servicio de rutas de mentira (PruebaIntegracion.Dobles)
   correo:
     modo: consola
   cuenta:

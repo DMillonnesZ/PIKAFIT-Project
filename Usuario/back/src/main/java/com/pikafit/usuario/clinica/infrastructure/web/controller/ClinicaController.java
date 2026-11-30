@@ -2,6 +2,7 @@ package com.pikafit.usuario.clinica.infrastructure.web.controller;
 
 import com.pikafit.usuario.clinica.application.service.ClinicaService;
 import com.pikafit.usuario.clinica.infrastructure.web.dto.response.ClinicasCercanasResponse;
+import com.pikafit.usuario.clinica.infrastructure.web.dto.response.ComoLlegarResponse;
 import com.pikafit.usuario.clinica.infrastructure.web.dto.response.DetalleClinicaResponse;
 import com.pikafit.usuario.clinica.infrastructure.web.mapper.ClinicaMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
@@ -50,5 +51,18 @@ public class ClinicaController {
             @RequestParam(required = false) Double latitud,
             @RequestParam(required = false) Double longitud) {
         return mapper.respuesta(clinicas.detalle(identificador, latitud, longitud));
+    }
+
+    @Operation(summary = "Cómo llegar a una clínica",
+            description = "Desde la ubicación del celular (o, sin ella, desde la sede del socio): en auto y a pie "
+                    + "con el tiempo aproximado, el trazo para el mapa y las indicaciones; en transporte público, el "
+                    + "enlace a Google Maps. 409 si no hay desde dónde calcular o la clínica no tiene su punto.")
+    @GetMapping("/{identificador}/ruta")
+    ComoLlegarResponse ruta(
+            @AuthenticationPrincipal SocioAutenticado socio,
+            @PathVariable String identificador,
+            @Parameter(description = "Latitud del celular") @RequestParam(required = false) Double latitud,
+            @Parameter(description = "Longitud del celular") @RequestParam(required = false) Double longitud) {
+        return mapper.respuesta(clinicas.comoLlegar(socio.socioId(), identificador, latitud, longitud));
     }
 }

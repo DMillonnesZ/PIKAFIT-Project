@@ -63,6 +63,8 @@ public abstract class PruebaIntegracion {
     @Autowired
     protected CorreosCapturados correos;
     @Autowired
+    protected RutasDePrueba rutas;
+    @Autowired
     private SolicitudesCodigoService solicitudes;
     protected MockMvc mvc;
 
@@ -88,6 +90,7 @@ public abstract class PruebaIntegracion {
             mongo.remove(new Query(), coleccion);  // vacía sin borrar los índices
         }
         correos.limpiar();
+        rutas.reiniciar();
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
     }
 
@@ -280,6 +283,12 @@ public abstract class PruebaIntegracion {
         @Primary
         CorreosCapturados correosCapturados() {
             return new CorreosCapturados();
+        }
+
+        @Bean
+        @Primary
+        RutasDePrueba rutasDePrueba() {
+            return new RutasDePrueba();
         }
 
         /** Google de mentira: el token "google|sub|correo" es válido; cualquier otro no. */

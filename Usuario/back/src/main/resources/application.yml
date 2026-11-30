@@ -78,6 +78,13 @@ app:
   # USUARIO_ARCHIVOS_URL solo hace falta si difiere de ADMIN_API_URL (emulador de Android: http://10.0.2.2:8000)
   archivos:
     url-base: ${USUARIO_ARCHIVOS_URL:${ADMIN_API_URL:http://localhost:8000}}
+  # "Cómo llegar" a una clínica: rutas en auto y a pie con el servidor público de OSRM (no pide llave). El
+  # transporte público se abre en Google Maps
+  rutas:
+    habilitado: ${RUTAS_HABILITADO:true}
+    url-base: ${RUTAS_URL:https://routing.openstreetmap.de}
+    tiempo-espera: 10s
+    cache: 10m
   correo:
     habilitado: ${EMAIL_ENABLED:true}
     modo: ${EMAIL_MODO:consola}
