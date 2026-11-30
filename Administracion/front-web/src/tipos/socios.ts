@@ -115,7 +115,8 @@ export interface PeticionCrearSocio extends DatosPersonalesSocio {
   plan: string;
 }
 
-export type PeticionEditarSocio = Partial<DatosPersonalesSocio & { sede: string }>;
+/** Del socio solo se cambian el correo y el teléfono: nombres, apellidos, DNI y sede quedan como se registraron. */
+export type PeticionEditarSocio = Partial<Pick<DatosPersonalesSocio, "correo" | "telefono">>;
 
 /** Solo el plan: empieza al día siguiente del fin actual o, si ya venció, hoy. */
 export interface PeticionRenovar {

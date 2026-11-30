@@ -47,7 +47,7 @@ function descripcionCuenta(cuenta: CuentaApp, activo: boolean): string {
     case "enviando":
       return "Le estamos enviando a su correo el código para activar su cuenta…";
     default:
-      return "Aún no recibe un código para activar su cuenta. Envíale uno para que pueda entrar a PikaFit.";
+      return "No tiene un código para activar su cuenta con su correo actual. Envíale uno para que pueda entrar a PikaFit.";
   }
 }
 

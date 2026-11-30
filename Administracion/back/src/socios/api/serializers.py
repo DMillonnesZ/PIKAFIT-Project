@@ -60,17 +60,22 @@ class CrearSocioSerializer(_DatosSocio, _DatosMembresia):
         return _limpiar_datos(attrs)
 
 
-class EditarSocioSerializer(_DatosSocio):
-    """Solo cambia lo enviado. La membresía no se edita: se renueva."""
+EDITABLES = ("correo", "telefono")
 
-    sede = _identificador("sede", requerido=False)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for campo in self.fields.values():
-            campo.required = False
+class EditarSocioSerializer(serializers.Serializer):
+    """
+    Solo el correo y el teléfono, y solo lo enviado. Nombres, apellidos, DNI y sede quedan como se registraron; la
+    membresía no se edita: se renueva.
+    """
+
+    correo = serializers.EmailField(max_length=254, required=False, error_messages=CORREO)
+    telefono = TelefonoField(max_length=15, required=False, allow_blank=True)
 
     def validate(self, attrs):
+        otros = set(self.initial_data) - set(EDITABLES)
+        if otros:
+            raise serializers.ValidationError("Del socio solo se pueden cambiar el correo y el teléfono.")
         if not attrs:
             raise serializers.ValidationError("Indica al menos un dato para cambiar.")
         return _limpiar_datos(attrs)

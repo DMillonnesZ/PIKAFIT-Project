@@ -189,18 +189,29 @@ class RenovacionTests(PruebaSociosApi):
 
 
 class EdicionYEstadoTests(PruebaSociosApi):
-    def test_edita_datos_y_los_registra(self):
+    def test_edita_correo_y_telefono_y_los_registra(self):
         socio = self.crear_socio()
-        respuesta = self.patch(url(socio), {"telefono": "912345678", "nombres": "Carlos Alberto"})
+        respuesta = self.patch(url(socio), {"telefono": "912345678", "correo": " Carlos.Nuevo@Gmail.com "})
         self.assertEqual(respuesta.status_code, 200, respuesta.content)
-        self.assertEqual(respuesta.json()["nombres"], "Carlos Alberto")
+        self.assertEqual((respuesta.json()["correo"], respuesta.json()["telefono"]),
+                         ("carlos.nuevo@gmail.com", "912345678"))
         evento = RegistroBitacora.objects.get(tipo=TipoEvento.CAMBIO_DATOS_SOCIO)
-        self.assertEqual(evento.valor_nuevo, "Cambió: nombres, teléfono")
+        self.assertEqual(evento.valor_nuevo, "Cambió: correo, teléfono")
 
-    def test_editar_con_un_dni_ajeno_se_rechaza(self):
+    def test_solo_se_editan_correo_y_telefono(self):
+        socio = self.crear_socio()
+        for datos in ({"nombres": "Otro"}, {"apellidos": "Otro"}, {"dni": "11112222"},
+                      {"sede": self.sede["identificador"]}, {"telefono": "912345678", "nombres": "Otro"}):
+            respuesta = self.patch(url(socio), datos)
+            self.assertEqual(respuesta.status_code, 400, datos)
+        detalle = self.get(url(socio)).json()
+        self.assertEqual((detalle["nombres"], detalle["dni"], detalle["telefono"]),
+                         (socio["nombres"], socio["dni"], socio["telefono"]))
+
+    def test_editar_con_un_correo_ajeno_se_rechaza(self):
         self.crear_socio()
         otro = self.crear_socio(dni="11112222", correo="ana@gmail.com")
-        self.assertEqual(self.patch(url(otro), {"dni": "45678912"}).status_code, 409)
+        self.assertEqual(self.patch(url(otro), {"correo": "carlos.r@gmail.com"}).status_code, 409)
 
     def test_desactivar_la_cuenta(self):
         socio = self.crear_socio()
@@ -384,7 +395,8 @@ class CodigoActivacionTests(PruebaSociosApi):
         SolicitudCodigoSocio.objects.filter(socio_id=socio_id, atendida_en__isnull=True).update(
             atendida_en=timezone.now(), resultado="enviado")
         if estado_cuenta:
-            cuenta = {"socio_id": socio_id, "estado": estado_cuenta}
+            # Spring guarda el correo con el que se activó (el que tenía el socio al enviarle el código)
+            cuenta = {"socio_id": socio_id, "estado": estado_cuenta, "correo": Socio.objects.get(pk=socio_id).correo}
             if vence_en:
                 cuenta["codigo"] = {"proposito": "ACTIVACION", "hash": "x", "intentos": 0, "vence_en": vence_en}
             connection.database["cuentas_socio"].replace_one({"socio_id": socio_id}, cuenta, upsert=True)
@@ -458,6 +470,41 @@ class CodigoActivacionTests(PruebaSociosApi):
         self.assertFalse(respuesta.json()["cuenta_app"]["reenviable"])
         self.assertEqual(SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).count(), 1)
         self.assertFalse(RegistroBitacora.objects.filter(tipo=TipoEvento.ENVIO_CODIGO_SOCIO).exists())
+
+    def test_cambiar_el_correo_sin_activar_envia_un_codigo_al_nuevo(self):
+        socio = self.crear_socio()
+        self.atender(socio, "PENDIENTE", timezone.now() + timedelta(hours=20))
+        respuesta = self.patch(url(socio), {"correo": "carlos.bien@gmail.com"})
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "enviando")
+        solicitudes = SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).order_by("fecha_solicitud")
+        self.assertEqual([s.motivo for s in solicitudes], ["alta", "reenvio"])
+        evento = RegistroBitacora.objects.get(tipo=TipoEvento.ENVIO_CODIGO_SOCIO)
+        self.assertEqual(evento.valor_nuevo, "carlos.bien@gmail.com")
+
+    def test_cambiar_el_correo_con_la_cuenta_activa_obliga_a_activarla_de_nuevo(self):
+        socio = self.crear_socio()
+        self.atender(socio, "ACTIVA")
+        self.patch(url(socio), {"telefono": "987654321"})  # el teléfono no toca la cuenta
+        self.assertEqual(SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).count(), 1)
+        respuesta = self.patch(url(socio), {"correo": "carlos.bien@gmail.com", "telefono": "912345678"})
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "enviando")
+        solicitudes = SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).order_by("fecha_solicitud")
+        self.assertEqual([s.motivo for s in solicitudes], ["alta", "reenvio"])
+        # Spring la deja pendiente con el código para el correo nuevo
+        self.atender(socio, "PENDIENTE", timezone.now() + timedelta(hours=20))
+        self.assertEqual(self.get(url(socio)).json()["cuenta_app"]["estado"], "pendiente")
+
+    def test_cambiar_el_correo_de_un_socio_desactivado_envia_el_codigo_al_reactivarlo(self):
+        socio = self.crear_socio()
+        self.atender(socio, "ACTIVA")
+        self.patch(url(socio, "/estado"), {"activo": False})
+        respuesta = self.patch(url(socio), {"correo": "carlos.bien@gmail.com"})
+        cuenta = respuesta.json()["cuenta_app"]
+        self.assertEqual((cuenta["estado"], cuenta["reenviable"]), ("sin_codigo", False))
+        self.assertEqual(SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).count(), 1)
+        respuesta = self.patch(url(socio, "/estado"), {"activo": True})
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "enviando")
+        self.assertEqual(SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).count(), 2)
 
     def test_el_administrador_de_otra_sede_no_puede_reenviar(self):
         socio = self.crear_socio()

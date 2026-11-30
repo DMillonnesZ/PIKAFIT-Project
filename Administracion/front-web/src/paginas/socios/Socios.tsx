@@ -376,7 +376,9 @@ export function Socios() {
               creado ? "Socio registrado" : "Cambios guardados",
               creado
                 ? `Le enviamos a ${socio.correo} un código para que active su cuenta y cree su contraseña.`
-                : `Se actualizaron los datos de ${socio.nombre_completo}.`,
+                : socio.cuenta_app?.estado === "enviando"
+                  ? `Le enviamos a ${socio.correo} un código nuevo para que active su cuenta.`
+                  : `Se actualizaron los datos de ${socio.nombre_completo}.`,
             );
           }}
         />
