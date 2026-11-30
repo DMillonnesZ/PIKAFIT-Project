@@ -34,6 +34,8 @@ export function Recepcion() {
   const [elegida, setElegida] = useState<Atencion | null>(null);
   const [ultimas, setUltimas] = useState<PaginaAtenciones | null>(null);
   const [version, setVersion] = useState(0);
+  // Sube cuando se genera un QR: la lista se actualiza al instante ("En atención" / "Generar nuevo QR")
+  const [qrGenerados, setQrGenerados] = useState(0);
 
   useEffect(() => {
     const control = new AbortController();
@@ -66,7 +68,7 @@ export function Recepcion() {
       control.abort();
       window.clearInterval(reloj);
     };
-  }, [pestana, filtroDni, version]);
+  }, [pestana, filtroDni, version, qrGenerados]);
 
   // Últimos registros de hoy
   useEffect(() => {
@@ -81,6 +83,8 @@ export function Recepcion() {
       });
     return () => control.abort();
   }, [pestana, version]);
+
+  const alGenerarQr = useCallback(() => setQrGenerados((valor) => valor + 1), []);
 
   const alAtender = useCallback((atendida: Atencion) => {
     setElegida(atendida);
@@ -138,7 +142,12 @@ export function Recepcion() {
       ) : (
         <>
           <div className={estilos.columnas}>
-            <TarjetaAtencion atencion={elegida} onAtendida={alAtender} onCerrar={() => setElegida(null)} />
+            <TarjetaAtencion
+              atencion={elegida}
+              onQrGenerado={alGenerarQr}
+              onAtendida={alAtender}
+              onCerrar={() => setElegida(null)}
+            />
 
             <div className={estilos.lateral}>
               <form className={estilos.tarjeta} onSubmit={buscar} role="search">

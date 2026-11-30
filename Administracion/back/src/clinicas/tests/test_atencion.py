@@ -71,22 +71,27 @@ class RecepcionTests(PruebaClinicaPersonal):
         super().setUp()
         self.entrar(self.recepcion)
 
-    def test_de_la_membresia_solo_ve_si_puede_atenderlo(self):
+    def test_la_clinica_no_ve_la_membresia_del_socio(self):
         self.solicitud()
         fila = self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]
         self.assertEqual(set(fila["socio"]), {"identificador", "nombre_completo", "dni"})  # sin plan ni membresía
-        self.assertTrue(fila["habilitado"])
+        self.assertNotIn("habilitado", fila)
         self.assertFalse(fila["qr_generado"])
 
-    def test_no_genera_el_qr_si_la_membresia_no_esta_en_curso(self):
+    def test_la_membresia_la_valida_el_gimnasio_no_la_recepcion(self):
+        """Si la membresía vence después de pedir la atención, la clínica igual genera el QR: no es su regla."""
         self.solicitud()
         self.entrar(self.cuenta)
         self.vencer(self.socio)
         self.entrar(self.recepcion)
-        self.assertFalse(self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]["habilitado"])
         respuesta = self.post(f"{URL}/atenciones/atencion0000001/qr")
-        self.assertEqual(respuesta.status_code, 409)
-        self.assertIn("membresía vigente", respuesta.json()["message"])
+        self.assertEqual(respuesta.status_code, 201, respuesta.content)
+
+    def test_el_qr_se_adapta_y_se_centra_en_su_recuadro(self):
+        self.solicitud()
+        svg = self.post(f"{URL}/atenciones/atencion0000001/qr").json()["svg"]
+        self.assertIn("viewBox=", svg)
+        self.assertNotIn('width="', svg)
 
     def test_el_recepcionista_no_ve_estadisticas_ni_socios_atendidos(self):
         self.assertEqual(self.get(f"{URL}/panel").status_code, 403)

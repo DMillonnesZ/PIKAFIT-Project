@@ -102,6 +102,12 @@
   --ancho-barra-oculta: 76px;
   --alto-cabecera: 76px;
 
+  /* QR: el mismo tamaño en todos los paneles que lo muestran o lo leen */
+  --tamano-qr: 200px; /* QR que el socio escanea desde la pantalla (recuadro blanco) */
+  --tamano-qr-vista: 132px; /* vista previa del QR de una máquina */
+  --ancho-escaner: 300px; /* zona del lector USB y de la cámara */
+  --color-qr-fondo: #ffffff; /* el QR siempre va sobre blanco para que se lea */
+
   /* Capas (z-index): la intro va por encima de todo */
   --capa-velo: 40;
   --capa-barra: 50;

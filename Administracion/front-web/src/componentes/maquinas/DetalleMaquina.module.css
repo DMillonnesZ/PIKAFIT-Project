@@ -106,16 +106,18 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 132px;
-  height: 132px;
+  width: var(--tamano-qr-vista);
+  height: var(--tamano-qr-vista);
   overflow: hidden;
   border-radius: var(--radio-md);
-  background: #ffffff;
+  background: var(--color-qr-fondo);
 }
 
 .imagenQr img {
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain; /* cuadrado y centrado aunque la imagen no lo sea */
   image-rendering: pixelated;
 }
 

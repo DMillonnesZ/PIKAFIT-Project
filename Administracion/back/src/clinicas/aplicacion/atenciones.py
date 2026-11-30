@@ -9,8 +9,8 @@ El QR dura lo que diga el parámetro "Vigencia del pase médico" y sirve una sol
 otro (el socio no puede renovarlo: el QR prueba que estuvo en el mostrador).
 Alcance: el personal de una clínica solo ve las atenciones de su clínica. El recepcionista ve el historial de hoy;
 el jefe de la clínica, cualquier rango de fechas y las estadísticas.
-Privacidad: la clínica ve del socio solo su nombre y DNI, nunca su plan ni su membresía del gimnasio. Solo sabe si
-puede atenderlo (membresía en curso), y el back lo vuelve a validar al generar el QR.
+Privacidad: la clínica ve del socio solo su nombre y DNI. La membresía es asunto del gimnasio: la valida el back del
+socio cuando pide la atención, y la clínica nunca la ve ni la vuelve a revisar.
 """
 import math
 import secrets
@@ -26,8 +26,7 @@ from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from parametros.aplicacion import services as parametros
 from parametros.dominio.catalogo import CLAVE_PASE_MEDICO_MINUTOS
-from socios.aplicacion import services as socios
-from socios.dominio import estados, fechas
+from socios.dominio import fechas
 from socios.persistencia.models import Socio
 
 from clinicas.persistencia import atenciones
@@ -36,7 +35,6 @@ PREFIJO_QR = "pikafit:atencion:"  # lo que lleva el QR: la app lo envía al back
 POR_PAGINA = 20
 ULTIMAS = 5  # últimas atendidas en el Inicio del administrador
 MAX_RECEPCIONISTAS = 5  # porciones de la gráfica de atenciones por recepcionista
-SIN_MEMBRESIA = "El socio no tiene una membresía vigente. Indícale que se acerque a su sede de PikaFit."
 
 
 def _utc(valor):
@@ -71,21 +69,13 @@ def _socio(socio) -> dict | None:
     return {"identificador": socio.identificador, "nombre_completo": socio.nombre_completo, "dni": socio.dni}
 
 
-def _habilitado(socio, hoy) -> bool:
-    """Membresía en curso: lo mismo que pide el back del socio para solicitar la atención."""
-    return socio is not None and estados.de(socio, hoy, socios.dias_aviso()) in (
-        estados.Estado.VIGENTE, estados.Estado.POR_VENCER)
-
-
-def _fila(atencion: dict, socio, hoy) -> dict:
+def _fila(atencion: dict, socio) -> dict:
     qr = atencion.get("qr") or {}
     qr_expira = _utc(qr.get("expira"))
-    pendiente = atencion["estado"] == atenciones.PENDIENTE
     return {
         "codigo": atencion["codigo"],
         "estado": atencion["estado"],
         "socio": _socio(socio),
-        "habilitado": _habilitado(socio, hoy) if pendiente else None,
         "creada_en": _iso(atencion.get("creada_en")),
         "vence_en": _iso(atencion.get("vence_en")),
         "atendida_en": _iso(atencion.get("atendida_en")),
@@ -96,9 +86,8 @@ def _fila(atencion: dict, socio, hoy) -> dict:
 
 
 def _filas(lista) -> list[dict]:
-    hoy = fechas.hoy()
     socios_por_id = _socios_por_id(atencion["socio_id"] for atencion in lista)
-    return [_fila(atencion, socios_por_id.get(atencion["socio_id"]), hoy) for atencion in lista]
+    return [_fila(atencion, socios_por_id.get(atencion["socio_id"])) for atencion in lista]
 
 
 def _pagina(resultados: list, total: int, pagina: int, por_pagina: int) -> dict:
@@ -128,15 +117,15 @@ def generar_qr(cuenta, codigo) -> dict:
         raise OperacionNoPermitida("Esta atención ya está registrada.")
     if _utc(atencion["vence_en"]) <= timezone.now():
         raise OperacionNoPermitida("La solicitud venció. Pide al socio que vuelva a pedir su atención en PikaFit.")
-    if not _habilitado(Socio.objects.filter(pk=atencion["socio_id"]).first(), fechas.hoy()):
-        raise OperacionNoPermitida(SIN_MEMBRESIA)
     minutos = parametros.obtener_valor(CLAVE_PASE_MEDICO_MINUTOS)
     expira = timezone.now() + timedelta(minutes=minutos)
     token = secrets.token_urlsafe(32)
     if not atenciones.poner_qr(cuenta.clinica_id, atencion["codigo"], token, expira, cuenta):
         raise OperacionNoPermitida("Esta atención ya no está pendiente.")
+    # Con viewBox y sin ancho fijo: el QR llena y queda centrado en el recuadro blanco de la pantalla, del tamaño
+    # que este tenga. El margen blanco lo da ese recuadro
     svg = BytesIO()
-    segno.make(f"{PREFIJO_QR}{token}", error="m").save(svg, kind="svg", scale=8, border=2, xmldecl=False,
+    segno.make(f"{PREFIJO_QR}{token}", error="m").save(svg, kind="svg", border=0, omitsize=True, xmldecl=False,
                                                        svgns=True, dark="#111827")
     return {"codigo": atencion["codigo"], "svg": svg.getvalue().decode("utf-8"), "expira_en": _iso(expira),
             "segundos": minutos * 60}

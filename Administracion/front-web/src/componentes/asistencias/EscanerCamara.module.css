@@ -3,7 +3,7 @@
   justify-self: center;
   gap: var(--espacio-4);
   width: 100%;
-  max-width: 300px;
+  max-width: var(--ancho-escaner);
 }
 
 .acciones {
