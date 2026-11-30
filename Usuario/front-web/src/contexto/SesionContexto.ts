@@ -23,6 +23,8 @@ export interface ValorSesion {
   /** La activación ya abrió la sesión en el back: solo se registra al socio conectado. */
   sesionAbierta: (socio: Socio) => void;
   cerrarSesion: () => Promise<void>;
+  /** Vuelve a pedir los pendientes del socio (por ejemplo, cuando la clínica registra su atención). */
+  actualizarSocio: () => Promise<void>;
   reintentar: () => void;
 }
 

@@ -1,0 +1,28 @@
+import { createContext } from "react";
+
+/**
+ * - buscando: se pidió el permiso o se espera la primera lectura del GPS
+ * - activa: hay una posición y se sigue en tiempo real
+ * - denegada: el socio no dio permiso (se usa su sede para medir distancias)
+ * - no_disponible: el navegador no tiene ubicación o no logra obtenerla
+ */
+export type EstadoUbicacion = "buscando" | "activa" | "denegada" | "no_disponible";
+
+export interface Posicion {
+  latitud: number;
+  longitud: number;
+  /** Margen de error en metros. */
+  precision: number;
+}
+
+export interface ValorUbicacion {
+  estado: EstadoUbicacion;
+  /** Se actualiza cuando el socio se mueve unos metros: para el punto azul del mapa. */
+  posicion: Posicion | null;
+  /** Cambia solo al moverse más de 100 m: para volver a consultar distancias y rutas sin saturar al back. */
+  posicionParaConsultar: Posicion | null;
+  /** Vuelve a pedir la ubicación (por ejemplo, después de darle permiso en el navegador). */
+  reintentar: () => void;
+}
+
+export const UbicacionContexto = createContext<ValorUbicacion | null>(null);

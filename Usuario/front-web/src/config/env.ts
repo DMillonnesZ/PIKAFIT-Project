@@ -12,3 +12,10 @@ export const API_URL: string = apiUrl;
  */
 const idGoogle: unknown = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 export const GOOGLE_CLIENT_ID: string | null = typeof idGoogle === "string" && idGoogle.trim() ? idGoogle.trim() : null;
+
+/**
+ * Llave de CARTO para el mapa oscuro de "Cómo llegar" (gratis en carto.com/basemaps/apikey). Es pública: va en las
+ * URL del mapa. Sin ella se usa el mapa de OpenStreetMap, oscurecido para que combine.
+ */
+const llaveMapa: unknown = import.meta.env.VITE_MAPA_LLAVE;
+export const MAPA_LLAVE: string | null = typeof llaveMapa === "string" && llaveMapa.trim() ? llaveMapa.trim() : null;

@@ -17,4 +17,18 @@ export const ENDPOINTS = {
   sesion: {
     estado: "/sesion",
   },
+  clinicas: {
+    cercanas: "/clinicas/cercanas",
+    detalle: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}`,
+    ruta: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/ruta`,
+    pedirAtencion: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/atencion`,
+  },
+  atencion: {
+    actual: "/atencion",
+  },
+  resultados: {
+    lista: "/resultados",
+    archivo: (codigo: string) => `/resultados/${encodeURIComponent(codigo)}/archivo`,
+    eliminar: (codigo: string) => `/resultados/${encodeURIComponent(codigo)}`,
+  },
 } as const;

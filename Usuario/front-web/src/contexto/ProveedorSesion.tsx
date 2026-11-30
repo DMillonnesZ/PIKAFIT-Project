@@ -85,6 +85,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const actualizarSocio = useCallback(async () => {
+    try {
+      setSocio(await autenticacionServicio.obtenerSesion());
+    } catch {
+      // Si falla, se queda con lo que ya sabía; una sesión vencida la maneja alVencerSesion
+    }
+  }, []);
+
   const reintentar = useCallback(() => {
     setError(null);
     setEstado("verificando");
@@ -101,9 +109,21 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       iniciarConGoogle,
       sesionAbierta,
       cerrarSesion,
+      actualizarSocio,
       reintentar,
     }),
-    [socio, estado, error, sesionVencida, iniciarSesion, iniciarConGoogle, sesionAbierta, cerrarSesion, reintentar],
+    [
+      socio,
+      estado,
+      error,
+      sesionVencida,
+      iniciarSesion,
+      iniciarConGoogle,
+      sesionAbierta,
+      cerrarSesion,
+      actualizarSocio,
+      reintentar,
+    ],
   );
 
   return <SesionContexto value={valor}>{children}</SesionContexto>;

@@ -8,11 +8,17 @@ interface Props {
   animado?: boolean;
   /** oscuro: sobre el gimnasio (PIKA blanco) · claro: sobre fondo blanco (PIKA negro, FIT con contorno) */
   tema?: "oscuro" | "claro";
+  /** grande: pantallas de acceso · barra: barra superior del espacio del socio */
+  tamano?: "grande" | "barra";
 }
 
-export function LogoPikafit({ animado = true, tema = "oscuro" }: Props) {
+export function LogoPikafit({ animado = true, tema = "oscuro", tamano = "grande" }: Props) {
   return (
-    <p className={`${estilos.logo} ${tema === "claro" ? estilos.claro : ""}`} role="img" aria-label="PikaFit">
+    <p
+      className={`${estilos.logo} ${tema === "claro" ? estilos.claro : ""} ${tamano === "barra" ? estilos.barra : ""}`}
+      role="img"
+      aria-label="PikaFit"
+    >
       {LETRAS.map((letra, i) => (
         <span
           key={letra}

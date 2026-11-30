@@ -1,0 +1,229 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.arriba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.volver {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  color: var(--color-texto-suave);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.volver:hover {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.nombre {
+  margin: var(--espacio-2) 0 var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.dato svg {
+  flex-shrink: 0;
+  color: var(--color-texto-tenue);
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: var(--espacio-5);
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.tarjeta h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.tarjeta h2 svg {
+  color: var(--color-primario);
+}
+
+.sinRelleno {
+  overflow: hidden;
+  gap: 0;
+  padding: 0;
+}
+
+.relleno {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+}
+
+.relleno:empty {
+  display: none;
+}
+
+.foto {
+  aspect-ratio: 16 / 9;
+  background: var(--color-superficie-elevada);
+}
+
+.atencion {
+  border-color: var(--color-primario-borde);
+}
+
+.cancelar,
+.accion {
+  display: flex;
+}
+
+.accion > button {
+  flex: 1;
+}
+
+.texto {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  line-height: 1.55;
+}
+
+.nota {
+  color: var(--color-aviso-texto);
+  font-size: var(--texto-xs);
+}
+
+.pedida {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-exito);
+  font-weight: 800;
+}
+
+.telefono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.telefono:hover {
+  color: var(--color-primario);
+}
+
+.horario {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.horario div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+  font-size: var(--texto-sm);
+}
+
+.horario div:last-child {
+  border-bottom: 0;
+}
+
+.horario dt {
+  color: var(--color-texto-suave);
+}
+
+.horario dd {
+  margin: 0;
+  color: var(--color-texto-fuerte);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.horario .cerrado {
+  color: var(--color-texto-tenue);
+  font-weight: 500;
+}
+
+.guia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding-left: var(--espacio-5);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.guia li::marker {
+  color: var(--color-primario);
+  font-weight: 800;
+}
+
+.esqueleto {
+  height: 420px;
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+@media (max-width: 900px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,139 @@
+.mapa {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  border-radius: var(--radio-md);
+  background: var(--color-mapa-fondo);
+  font-family: var(--fuente-texto);
+}
+
+/* Mapa de OpenStreetMap (claro) pasado a tonos oscuros: solo las calles, no la ruta ni los marcadores */
+.oscurecido :global(.leaflet-tile-pane) {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.4);
+}
+
+/* Ruta: línea amarilla con un halo para que resalte sobre el mapa oscuro */
+.linea {
+  stroke: var(--color-primario);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.halo {
+  stroke: var(--color-primario-brillo);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* Sin ruta calculada: solo la dirección en línea recta */
+.lineaRecta {
+  stroke: var(--color-primario);
+  stroke-width: 3;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  fill: none;
+}
+
+/* Contenedor de los marcadores: Leaflet le pone fondo blanco por defecto */
+.marca {
+  background: none;
+  border: 0;
+}
+
+.yo {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.yoPunto,
+.sedePunto {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-texto-fuerte);
+  border-radius: 50%;
+}
+
+.yoPunto {
+  background: var(--color-ubicacion);
+  box-shadow: 0 0 0 8px var(--color-ubicacion-halo);
+}
+
+.sedePunto {
+  background: var(--color-texto-secundario);
+}
+
+.etiqueta {
+  position: absolute;
+  top: 22px;
+  padding: 2px 8px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-ubicacion);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Clínica: pin amarillo con el logo */
+.pin {
+  position: absolute;
+  bottom: 0;
+  transform: translate(-50%, -6px);
+  display: grid;
+  place-items: center;
+  padding: 5px 10px;
+  border: 2px solid var(--color-texto-sobre-primario);
+  border-radius: var(--radio-sm);
+  background: var(--color-primario);
+  box-shadow: 0 0 18px var(--color-primario-brillo);
+  color: var(--color-texto-sobre-primario);
+  font-family: var(--fuente-titulo);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pin b {
+  font-weight: 900;
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: var(--color-texto-sobre-primario);
+}
+
+/* Controles de Leaflet en tema oscuro */
+.mapa :global(.leaflet-bar a) {
+  border-color: var(--color-borde-suave);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.mapa :global(.leaflet-bar a:hover) {
+  background: var(--color-superficie-hover);
+  color: var(--color-primario);
+}
+
+.mapa :global(.leaflet-control-attribution) {
+  background: var(--color-velo-aviso);
+  color: var(--color-texto-secundario);
+  font-size: 10px;
+}
+
+.mapa :global(.leaflet-control-attribution a) {
+  color: var(--color-texto-suave);
+}

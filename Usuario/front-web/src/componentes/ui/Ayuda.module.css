@@ -1,0 +1,53 @@
+.caja {
+  position: relative;
+  display: inline-flex;
+}
+
+.boton {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-secundario);
+  transition:
+    color var(--duracion-rapida) ease,
+    border-color var(--duracion-rapida) ease;
+}
+
+.boton:hover,
+.activo {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+/* Debajo del ícono y hacia la derecha: no tapa lo que está arriba */
+.globo {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -12px;
+  z-index: var(--capa-globo);
+  width: min(280px, 80vw);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-elevada);
+  box-shadow: var(--sombra-flotante);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Piquito que apunta al ícono */
+.globo::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 21px;
+  border: 7px solid transparent;
+  border-bottom-color: var(--color-primario-borde);
+}

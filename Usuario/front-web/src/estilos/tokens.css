@@ -97,4 +97,30 @@
 
   /* Capas (z-index) */
   --capa-aviso: 100;
+  --capa-barra: 50;
+  --capa-globo: 60;
+
+  /* Espacio del socio (después de iniciar sesión) */
+  --ancho-contenido: 1200px;
+  --color-superficie-elevada: #1c1c1c;
+  --color-exito-suave: rgba(61, 220, 132, 0.14);
+  --color-exito-borde: rgba(61, 220, 132, 0.42);
+  --color-exito-texto: #b6f5d2;
+  --color-neutro-suave: rgba(255, 255, 255, 0.08);
+  --color-barra: rgba(10, 10, 10, 0.86); /* barra superior fija, sobre el contenido al desplazar */
+  --degradado-foto: linear-gradient(180deg, rgba(10, 10, 10, 0) 45%, rgba(10, 10, 10, 0.78) 100%);
+  --sombra-tarjeta: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  /* Confeti de las celebraciones (atención solicitada…) */
+  --color-confeti-1: #fcf400;
+  --color-confeti-2: #3ddc84;
+  --color-confeti-3: #3b82f6;
+  --color-confeti-4: #ff6a3d;
+  --color-confeti-5: #ffffff;
+  --capa-celebracion: 90;
+
+  /* Mapa de "Cómo llegar" */
+  --color-mapa-fondo: #1b1d20;
+  --color-ubicacion: #3b82f6; /* punto azul de "Mi ubicación", como en los mapas del celular */
+  --color-ubicacion-halo: rgba(59, 130, 246, 0.28);
 }

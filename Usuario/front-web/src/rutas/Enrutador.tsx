@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { LayoutAcceso } from "@/layouts/LayoutAcceso";
+import { LayoutSocio } from "@/layouts/LayoutSocio";
 import { ContrasenaActualizada } from "@/paginas/acceso/ContrasenaActualizada";
 import { IniciarSesion } from "@/paginas/acceso/IniciarSesion";
 import { ActivarCuenta } from "@/paginas/acceso/recuperacion/ActivarCuenta";
@@ -10,7 +11,9 @@ import { RecuperarAcceso } from "@/paginas/acceso/recuperacion/RecuperarAcceso";
 import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
 import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
+import { DetalleClinica } from "@/paginas/clinicas/DetalleClinica";
 import { Inicio } from "@/paginas/inicio/Inicio";
+import { Resultados } from "@/paginas/resultados/Resultados";
 import { IrAlInicio } from "./IrAlInicio";
 import { Raiz } from "./Raiz";
 import { RutaPrivada } from "./RutaPrivada";
@@ -59,7 +62,17 @@ const enrutador = createBrowserRouter([
       },
       {
         element: <RutaPrivada />,
-        children: [{ path: RUTAS.inicio, element: <Inicio /> }],
+        children: [
+          {
+            // Barra superior y ubicación en tiempo real, compartidas por todas las pantallas del socio
+            element: <LayoutSocio />,
+            children: [
+              { path: RUTAS.inicio, element: <Inicio /> },
+              { path: RUTAS.clinica, element: <DetalleClinica /> },
+              { path: RUTAS.resultados, element: <Resultados /> },
+            ],
+          },
+        ],
       },
       { path: "*", element: <NoEncontrada /> },
     ],

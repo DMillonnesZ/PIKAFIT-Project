@@ -58,3 +58,13 @@
   height: 9px;
   filter: drop-shadow(1px 1px 0 var(--color-claro-titulo));
 }
+
+/* Tamaño chico para la barra superior del espacio del socio */
+.barra {
+  padding-bottom: 6px;
+  font-size: 1.9rem;
+}
+
+.barra .trazo {
+  height: 7px;
+}

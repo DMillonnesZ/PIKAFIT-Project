@@ -14,4 +14,11 @@ export const RUTAS = {
   activacionVencida: "/acceso/activar/autorizacion-vencida",
   // Espacio del socio (con sesión)
   inicio: "/inicio",
+  clinica: "/clinicas/:identificador",
+  resultados: "/resultados",
 } as const;
+
+/** URL del detalle de una clínica ("Cómo llegar"). */
+export function rutaClinica(identificador: string): string {
+  return RUTAS.clinica.replace(":identificador", encodeURIComponent(identificador));
+}
