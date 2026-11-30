@@ -3,6 +3,7 @@ import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
 import { IconoAuto, IconoBus, IconoCaminar, IconoEnlaceExterno, IconoIndicacion } from "@/componentes/ui/Iconos";
 import { GOOGLE_MAPAS_LLAVE } from "@/config/env";
+import { googleRechazoLaLlave } from "@/utils/googleMapas";
 import type { Indicacion, ComoLlegar as Ruta, ModoViaje } from "@/tipos/clinicas";
 import { MapaGoogle } from "./MapaGoogle";
 import { MapaRuta } from "./MapaRuta";
@@ -26,7 +27,7 @@ interface Props {
 export function ComoLlegar({ ruta, problema, mapaUrl, enVivo, onReintentar }: Props) {
   const [elegido, setElegido] = useState<ModoViaje | null>(null);
   // Con llave, el mapa es de Google; si Google no carga o rechaza la llave, queda el otro mapa
-  const [conGoogle, setConGoogle] = useState(Boolean(GOOGLE_MAPAS_LLAVE));
+  const [conGoogle, setConGoogle] = useState(Boolean(GOOGLE_MAPAS_LLAVE) && !googleRechazoLaLlave());
   const sinGoogle = useCallback(() => setConGoogle(false), []);
   const [todas, setTodas] = useState(false);
 

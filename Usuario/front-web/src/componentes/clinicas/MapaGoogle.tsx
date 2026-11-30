@@ -79,17 +79,26 @@ export function MapaGoogle({ desde, hasta, origen, trazo, enVivo, onFalla }: Pro
     const color = (token: string) => colores.getPropertyValue(token).trim();
     const linea = (token: string, grosor: number) =>
       new google.maps.Polyline({ map: mapa, clickable: false, strokeColor: color(token), strokeOpacity: 1, strokeWeight: grosor });
-    const halo = linea("--color-primario-brillo", 12);
-    const ruta = linea("--color-primario", 5);
-    elementos.current = {
-      halo,
-      ruta,
-      clinica: new google.maps.marker.AdvancedMarkerElement({ zIndex: 400 }),
-      partida: new google.maps.marker.AdvancedMarkerElement({ zIndex: 500 }),
-    };
+    // Con la llave rechazada (por ejemplo, la URL de la web no está permitida) Google falla al crear sus piezas:
+    // en vez de romper la pantalla, se muestra el otro mapa
+    let halo: google.maps.Polyline | null = null;
+    let ruta: google.maps.Polyline | null = null;
+    try {
+      halo = linea("--color-primario-brillo", 12);
+      ruta = linea("--color-primario", 5);
+      elementos.current = {
+        halo,
+        ruta,
+        clinica: new google.maps.marker.AdvancedMarkerElement({ zIndex: 400 }),
+        partida: new google.maps.marker.AdvancedMarkerElement({ zIndex: 500 }),
+      };
+    } catch {
+      elementos.current = null;
+      falla.current();
+    }
     return () => {
-      halo.setMap(null);
-      ruta.setMap(null);
+      halo?.setMap(null);
+      ruta?.setMap(null);
       elementos.current = null;
     };
   }, [mapa]);
@@ -98,43 +107,54 @@ export function MapaGoogle({ desde, hasta, origen, trazo, enVivo, onFalla }: Pro
   useEffect(() => {
     const actuales = elementos.current;
     if (!mapa || !actuales) return;
-    const inicio = { lat: desde.latitud, lng: desde.longitud };
-    const fin = { lat: hasta.latitud, lng: hasta.longitud };
-    const camino = (JSON.parse(claveTrazo) as [number, number][]).map(([lat, lng]) => ({ lat, lng }));
-    // Sin ruta calculada solo van los dos marcadores: una línea recta cruzaría casas y confundiría
-    const trazado = camino.length > 1 ? camino : [];
-    actuales.halo.setPath(trazado);
-    actuales.ruta.setPath(trazado);
+    let alto: google.maps.MapsEventListener | null = null;
+    try {
+      const inicio = { lat: desde.latitud, lng: desde.longitud };
+      const fin = { lat: hasta.latitud, lng: hasta.longitud };
+      const camino = (JSON.parse(claveTrazo) as [number, number][]).map(([lat, lng]) => ({ lat, lng }));
+      // Sin ruta calculada solo van los dos marcadores: una línea recta cruzaría casas y confundiría
+      const trazado = camino.length > 1 ? camino : [];
+      actuales.halo.setPath(trazado);
+      actuales.ruta.setPath(trazado);
 
-    actuales.clinica.position = fin;
-    actuales.clinica.title = hasta.nombre;
-    actuales.clinica.content = marca(
-      `<span class="${estilos.pin}"><span class="${estilos.cruz}">${CRUZ}</span><span class="${estilos.pinNombre}">${escapar(hasta.nombre)}</span></span>`,
-    );
-    actuales.partida.position = inicio;
-    actuales.partida.title = desde.nombre;
-    actuales.partida.content = marca(
-      origen === "ubicacion"
-        ? `<span class="${estilos.yo}"><span class="${estilos.yoPunto}"></span><span class="${estilos.etiqueta}">Mi ubicación</span></span>`
-        : `<span class="${estilos.yo}"><span class="${estilos.sedePunto}"></span><span class="${estilos.etiqueta}">${escapar(desde.nombre)}</span></span>`,
-    );
+      actuales.clinica.position = fin;
+      actuales.clinica.title = hasta.nombre;
+      actuales.clinica.content = marca(
+        `<span class="${estilos.pin}"><span class="${estilos.cruz}">${CRUZ}</span><span class="${estilos.pinNombre}">${escapar(hasta.nombre)}</span></span>`,
+      );
+      actuales.partida.position = inicio;
+      actuales.partida.title = desde.nombre;
+      actuales.partida.content = marca(
+        origen === "ubicacion"
+          ? `<span class="${estilos.yo}"><span class="${estilos.yoPunto}"></span><span class="${estilos.etiqueta}">Mi ubicación</span></span>`
+          : `<span class="${estilos.yo}"><span class="${estilos.sedePunto}"></span><span class="${estilos.etiqueta}">${escapar(desde.nombre)}</span></span>`,
+      );
 
-    const limites = new google.maps.LatLngBounds();
-    [inicio, fin, ...camino].forEach((punto) => limites.extend(punto));
-    mapa.fitBounds(limites, 48);
-    poner(actuales.clinica, mapa);
-    poner(actuales.partida, mapa);
-    // Si los puntos están muy cerca, no acercar de más
-    const alto = google.maps.event.addListenerOnce(mapa, "idle", () => {
-      if ((mapa.getZoom() ?? 0) > 17) mapa.setZoom(17);
-    });
-    return () => google.maps.event.removeListener(alto);
+      const limites = new google.maps.LatLngBounds();
+      [inicio, fin, ...camino].forEach((punto) => limites.extend(punto));
+      mapa.fitBounds(limites, 48);
+      poner(actuales.clinica, mapa);
+      poner(actuales.partida, mapa);
+      // Si los puntos están muy cerca, no acercar de más
+      alto = google.maps.event.addListenerOnce(mapa, "idle", () => {
+        if ((mapa.getZoom() ?? 0) > 17) mapa.setZoom(17);
+      });
+    } catch {
+      falla.current();
+    }
+    return () => {
+      if (alto) google.maps.event.removeListener(alto);
+    };
   }, [mapa, desde.latitud, desde.longitud, desde.nombre, hasta.latitud, hasta.longitud, hasta.nombre, origen, claveTrazo]);
 
   // El punto azul sigue al socio en tiempo real
   useEffect(() => {
     if (origen === "ubicacion" && enVivo && elementos.current) {
-      elementos.current.partida.position = { lat: enVivo.latitud, lng: enVivo.longitud };
+      try {
+        elementos.current.partida.position = { lat: enVivo.latitud, lng: enVivo.longitud };
+      } catch {
+        // Google ya no responde: el otro mapa toma su lugar
+      }
     }
   }, [enVivo, origen]);
 

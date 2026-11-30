@@ -12,7 +12,13 @@ declare global {
 }
 
 let carga: Promise<void> | null = null;
+let rechazada = false;
 const alFallar = new Set<() => void>();
+
+/** Google ya rechazó la llave en esta visita: no se vuelve a intentar el mapa de Google. */
+export function googleRechazoLaLlave(): boolean {
+  return rechazada;
+}
 
 /** Descarga el script una sola vez. Si falla (sin internet o bloqueado), se puede volver a intentar. */
 export function cargarGoogleMapas(llave: string): Promise<void> {
@@ -21,7 +27,10 @@ export function cargarGoogleMapas(llave: string): Promise<void> {
   }
   carga ??= new Promise<void>((resolver, rechazar) => {
     window.__pikafitMapasListos = () => resolver();
-    window.gm_authFailure = () => alFallar.forEach((avisar) => avisar());
+    window.gm_authFailure = () => {
+      rechazada = true;
+      alFallar.forEach((avisar) => avisar());
+    };
     const parametros = new URLSearchParams({
       key: llave,
       v: "weekly",
