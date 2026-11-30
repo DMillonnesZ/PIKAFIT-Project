@@ -21,8 +21,8 @@ public class RutasDePrueba implements ProveedorRutas {
     @Override
     public Optional<Ruta> calcular(ModoViaje modo, Coordenadas origen, Coordenadas destino) {
         origenes.add(origen);
-        if (caido) {
-            return Optional.empty();
+        if (caido || modo == ModoViaje.TRANSPORTE) {
+            return Optional.empty();  // como OSRM: sin transporte público
         }
         boolean auto = modo == ModoViaje.AUTO;
         List<Maniobra> maniobras = List.of(

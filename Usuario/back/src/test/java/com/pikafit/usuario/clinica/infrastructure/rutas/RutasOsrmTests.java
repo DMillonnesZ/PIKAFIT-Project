@@ -60,7 +60,8 @@ class RutasOsrmTests {
 
     private RutasOsrm rutas(boolean habilitado) {
         String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
-        return new RutasOsrm(new PropiedadesRutas(habilitado, url, Duration.ofSeconds(3), Duration.ofMinutes(10)),
+        return new RutasOsrm(new PropiedadesRutas(habilitado, url, Duration.ofSeconds(3), Duration.ofMinutes(10),
+                null, null),
                 Clock.systemUTC());
     }
 

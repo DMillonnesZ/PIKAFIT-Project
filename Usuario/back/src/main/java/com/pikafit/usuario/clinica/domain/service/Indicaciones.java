@@ -12,6 +12,7 @@ import java.util.Map;
  * Convierte las maniobras de una ruta en indicaciones en español, como las de un GPS:
  * "Desde tu ubicación, toma Avenida Arequipa en dirección sur", "Gira a la derecha en Avenida José Pardo",
  * "En el óvalo, toma la segunda salida", "Llegas a Clínica Miraflores, a tu izquierda".
+ * Si el servicio ya trae la indicación redactada (Google), se usa tal cual y aquí solo se elige su icono.
  */
 public final class Indicaciones {
 
@@ -45,7 +46,8 @@ public final class Indicaciones {
         double acumulado = 0;  // tramos que solo siguen por la misma vía: se suman a la indicación anterior
         for (Maniobra maniobra : maniobras) {
             String via = limpiar(maniobra.via());
-            if (!indicaciones.isEmpty() && siguePorLaMismaVia(maniobra, via, viaAnterior)) {
+            if (!indicaciones.isEmpty() && maniobra.instruccion() == null
+                    && siguePorLaMismaVia(maniobra, via, viaAnterior)) {
                 acumulado += maniobra.distanciaMetros();
                 indicaciones.set(indicaciones.size() - 1, conDistancia(indicaciones.getLast(), acumulado));
                 continue;
@@ -85,6 +87,9 @@ public final class Indicaciones {
                                          String destino) {
         String tipo = maniobra.tipo() == null ? "" : maniobra.tipo();
         String modificador = maniobra.modificador();
+        if (maniobra.instruccion() != null && !"arrive".equals(tipo)) {
+            return new Indicacion(maniobra.instruccion(), null, iconoRedactada(tipo, modificador));
+        }
         return switch (tipo) {
             case "depart" -> new Indicacion(salida(via, modo, desde, maniobra.rumbo()), null, "salida");
             case "arrive" -> new Indicacion(llegada(destino, modificador), null, "llegada");
@@ -144,6 +149,17 @@ public final class Indicaciones {
 
     private static String lado(String modificador) {
         return modificador == null ? "recto" : LADOS.getOrDefault(modificador, "recto");
+    }
+
+    /** Icono de una indicación que ya viene redactada: la redacción es del servicio, el icono es de la app. */
+    private static String iconoRedactada(String tipo, String modificador) {
+        return switch (tipo) {
+            case "depart" -> "salida";
+            case "roundabout", "rotary" -> "ovalo";
+            case "transit" -> "bus";
+            case "walk" -> "caminar";
+            default -> "uturn".equals(modificador) ? "vuelta" : icono(modificador);
+        };
     }
 
     private static String icono(String modificador) {

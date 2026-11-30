@@ -83,6 +83,9 @@ app:
   rutas:
     habilitado: ${RUTAS_HABILITADO:true}
     url-base: ${RUTAS_URL:https://routing.openstreetmap.de}
+    # Con llave, las rutas las calcula la Routes API de Google (con tráfico y transporte público); vacía: OSRM
+    google-llave: ${GOOGLE_RUTAS_LLAVE:}
+    google-url: ${GOOGLE_RUTAS_URL:https://routes.googleapis.com}
     tiempo-espera: 10s
     cache: 10m
   correo:

@@ -122,8 +122,8 @@ public class ClinicaService {
     }
 
     /**
-     * Cómo llegar desde la ubicación del socio (o desde su sede si no la comparte): en auto y a pie con la ruta, el
-     * tiempo y las indicaciones; en transporte público, el enlace a Google Maps.
+     * Cómo llegar desde la ubicación del socio (o desde su sede si no la comparte): por cada modo, la ruta, el tiempo
+     * y las indicaciones; el modo que el servicio de rutas no calcula queda con el enlace a Google Maps.
      */
     public ComoLlegar comoLlegar(String socioId, String identificador, Double latitud, Double longitud) {
         Optional<Coordenadas> gps = coordenadas(latitud, longitud);
@@ -157,8 +157,7 @@ public class ClinicaService {
         for (ModoViaje modo : ModoViaje.values()) {
             String mapa = MapasGoogle.ruta(desde.latitud(), desde.longitud(), hasta.latitud(), hasta.longitud(),
                     modoGoogle(modo));
-            Optional<Ruta> ruta = modo == ModoViaje.TRANSPORTE ? Optional.empty()
-                    : rutas.calcular(modo, desde, hasta);  // el transporte público solo lo calcula Google Maps
+            Optional<Ruta> ruta = rutas.calcular(modo, desde, hasta);  // OSRM no calcula transporte público
             opciones.add(ruta
                     .map(calculada -> new ComoLlegar.Opcion(modo, true, calculada.distanciaMetros(),
                             calculada.duracionSegundos(), calculada.trazo(),

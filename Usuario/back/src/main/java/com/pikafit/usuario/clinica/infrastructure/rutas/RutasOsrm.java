@@ -19,11 +19,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 /**
  * Rutas con OSRM (https://project-osrm.org): en auto con el perfil routed-car y a pie con routed-foot. Cada ruta se
@@ -33,8 +30,6 @@ import org.springframework.web.client.RestClientException;
  * Reglas del servidor público (routing.openstreetmap.de/about.html): identificarse con un User-Agent válido y como
  * máximo una consulta por segundo; por eso las consultas salen de una en una y con un segundo entre ellas.
  */
-@Component
-@EnableConfigurationProperties(PropiedadesRutas.class)
 class RutasOsrm implements ProveedorRutas {
 
     private static final Logger REGISTRO = LoggerFactory.getLogger(RutasOsrm.class);
@@ -72,7 +67,10 @@ class RutasOsrm implements ProveedorRutas {
     @Override
     public Optional<Ruta> calcular(ModoViaje modo, Coordenadas origen, Coordenadas destino) {
         String perfil = PERFILES.get(modo);
-        if (!propiedades.habilitado() || perfil == null) {
+        if (perfil == null) {
+            return Optional.empty();  // el transporte público no lo calcula OSRM
+        }
+        if (!propiedades.habilitado()) {
             return Optional.empty();
         }
         Coordenadas desde = redondear(origen, 4);
@@ -81,6 +79,7 @@ class RutasOsrm implements ProveedorRutas {
         Instant ahora = Instant.now(reloj);
         Guardada guardada = cache.get(clave);
         if (guardada != null && guardada.vence().isAfter(ahora)) {
+            REGISTRO.info("Ruta ({}) tomada de la caché", perfil);
             return Optional.of(guardada.ruta());
         }
         Optional<Ruta> ruta = consultar(perfil, desde, hasta);
@@ -124,8 +123,11 @@ class RutasOsrm implements ProveedorRutas {
                         respuesta == null ? "respuesta vacía" : respuesta.code());
                 return Optional.empty();
             }
-            return Optional.of(ruta(respuesta.routes().getFirst()));
-        } catch (RestClientException | IllegalArgumentException | NullPointerException error) {
+            Ruta ruta = ruta(respuesta.routes().getFirst());
+            REGISTRO.info("Ruta calculada ({}): {} m con {} indicaciones", perfil, Math.round(ruta.distanciaMetros()),
+                    ruta.maniobras().size());
+            return Optional.of(ruta);
+        } catch (RuntimeException error) {
             // El tipo y el mensaje dicen si fue la red (sin internet, tiempo agotado) o el servidor (429, 503…)
             REGISTRO.warn("No se pudo calcular la ruta ({}) con {}: {} {}", perfil, propiedades.urlBase(),
                     error.getClass().getSimpleName(), error.getMessage());
