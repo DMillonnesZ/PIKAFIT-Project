@@ -14,8 +14,13 @@ const idGoogle: unknown = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 export const GOOGLE_CLIENT_ID: string | null = typeof idGoogle === "string" && idGoogle.trim() ? idGoogle.trim() : null;
 
 /**
- * Llave de CARTO para el mapa oscuro de "Cómo llegar" (gratis en carto.com/basemaps/apikey). Es pública: va en las
- * URL del mapa. Sin ella se usa el mapa de OpenStreetMap, oscurecido para que combine.
+ * Llave de Google Maps (Maps JavaScript API) para el mapa de "Cómo llegar": la misma del mapa de sedes del panel. Es
+ * pública: va en el navegador, por eso en Google Cloud se limita a las URL de las webs. Sin ella: OpenStreetMap.
  */
-const llaveMapa: unknown = import.meta.env.VITE_MAPA_LLAVE;
-export const MAPA_LLAVE: string | null = typeof llaveMapa === "string" && llaveMapa.trim() ? llaveMapa.trim() : null;
+const llaveGoogleMapas: unknown = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+export const GOOGLE_MAPAS_LLAVE: string | null =
+  typeof llaveGoogleMapas === "string" && llaveGoogleMapas.trim() ? llaveGoogleMapas.trim() : null;
+
+/** ID de mapa de Google (Map ID), el mismo del panel. Opcional: sin él se usa el de demostración de Google. */
+const idMapa: unknown = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID;
+export const GOOGLE_MAPA_ID: string = typeof idMapa === "string" && idMapa.trim() ? idMapa.trim() : "DEMO_MAP_ID";

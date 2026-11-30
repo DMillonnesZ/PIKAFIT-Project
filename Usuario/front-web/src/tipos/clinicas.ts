@@ -62,7 +62,16 @@ export interface DetalleClinica {
 export type ModoViaje = "auto" | "transporte" | "pie";
 
 /** Ícono de cada indicación: lo elige el back según la maniobra. */
-export type IconoIndicacion = "salida" | "recto" | "derecha" | "izquierda" | "vuelta" | "ovalo" | "llegada";
+export type IconoIndicacion =
+  | "salida"
+  | "recto"
+  | "derecha"
+  | "izquierda"
+  | "vuelta"
+  | "ovalo"
+  | "llegada"
+  | "bus"
+  | "caminar";
 
 export interface Indicacion {
   texto: string;
@@ -107,4 +116,6 @@ export interface Atencion {
   vence_en: string;
   atendida_en?: string;
   mensaje: string;
+  /** Solo si se envió la ubicación: el socio ya está en la clínica. */
+  en_la_clinica?: boolean;
 }
