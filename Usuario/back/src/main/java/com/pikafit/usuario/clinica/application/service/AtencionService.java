@@ -107,7 +107,7 @@ public class AtencionService implements AtencionConsulta {
         String nombre = clinica == null ? "Clínica" : clinica.getNombre();
         String identificador = clinica == null ? null : Identificadores.armar(clinica.getCodigo(), clinica.getNombre());
         String mensaje = atencion.getEstado() == AtencionClinica.Estado.ATENDIDA
-                ? "Atención registrada en " + nombre + ". Cuando tengas tus resultados, súbelos en la app."
+                ? "Atención registrada en " + nombre + ". Cuando tengas tus resultados, súbelos en PikaFit."
                 : "Acércate hoy a la recepción de " + nombre + " con tu DNI y escanea el QR que te muestren.";
         return new AtencionVista(atencion.getCodigo(), identificador, nombre,
                 atencion.getEstado().name().toLowerCase(java.util.Locale.ROOT), atencion.getCreadaEn(),

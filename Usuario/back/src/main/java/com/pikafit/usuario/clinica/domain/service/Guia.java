@@ -8,8 +8,8 @@ import java.util.List;
 public final class Guia {
 
     /** Primer paso de toda guía: lo agrega el sistema, no lo guarda ni lo edita el panel. */
-    public static final String PASO_QR = "Pide tu atención en la app, da tu DNI en recepción y escanea el QR que "
-            + "te muestren.";
+    public static final String PASO_QR = "Pide tu atención en PikaFit, da tu DNI en recepción y escanea con la app el "
+            + "QR que te muestren.";
 
     private Guia() {
     }

@@ -4,7 +4,10 @@ import com.pikafit.usuario.correo.api.CorreoCodigo;
 import com.pikafit.usuario.correo.api.EnvioCorreo;
 import com.pikafit.usuario.shared.exception.ServicioNoDisponibleException;
 import jakarta.mail.MessagingException;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -56,6 +59,9 @@ class EnvioCorreoService implements EnvioCorreo {
             var mensaje = smtp.createMimeMessage();
             MimeMessageHelper ayudante = new MimeMessageHelper(mensaje, true, StandardCharsets.UTF_8.name());
             ayudante.setFrom(propiedades.remitente());
+            // Message-ID con el dominio del remitente: el que inventa JavaMail lleva el nombre del contenedor y los
+            // filtros de correo lo toman como señal de spam. Spring respeta el que se fija aquí.
+            mensaje.setHeader("Message-ID", idMensaje(propiedades.remitente()));
             ayudante.setTo(correo.destino());
             ayudante.setSubject(plantilla.asunto(correo));
             ayudante.setText(plantilla.texto(correo), plantilla.html(correo));
@@ -66,5 +72,20 @@ class EnvioCorreoService implements EnvioCorreo {
             REGISTRO.error("No se pudo enviar el correo {} a {}", correo.tipo(), correo.destino(), error);
             throw new ServicioNoDisponibleException();
         }
+    }
+
+    /** "<uuid@dominio-del-remitente>"; si el remitente no se puede leer, usa pikafit.pe. */
+    static String idMensaje(String remitente) {
+        String dominio = "pikafit.pe";
+        try {
+            String direccion = new InternetAddress(remitente).getAddress();
+            int arroba = direccion.lastIndexOf('@');
+            if (arroba > 0 && arroba < direccion.length() - 1) {
+                dominio = direccion.substring(arroba + 1);
+            }
+        } catch (AddressException error) {
+            REGISTRO.warn("El remitente de los correos no es una dirección válida");
+        }
+        return "<" + UUID.randomUUID() + "@" + dominio + ">";
     }
 }

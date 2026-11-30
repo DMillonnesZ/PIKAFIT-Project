@@ -37,8 +37,8 @@ class PlantillaCodigo {
         String titulo = activacion ? "Bienvenido a PikaFit" : "Restablece tu contraseña";
         String saludo = activacion
                 ? "Hola <strong style=\"color:#0f1b3d;\">" + nombre + "</strong>,<br>ya eres socio de PikaFit. "
-                  + "Abre la app, elige <strong style=\"color:#0f1b3d;\">Activar cuenta</strong> e ingresa este "
-                  + "código para crear tu contraseña."
+                  + "Entra a PikaFit desde la web o la app, elige <strong style=\"color:#0f1b3d;\">Activar cuenta"
+                  + "</strong> e ingresa este código para crear tu contraseña."
                 : "Hola <strong style=\"color:#0f1b3d;\">" + nombre + "</strong>,<br>usa este código para "
                   + "restablecer tu contraseña.";
         String vigencia = activacion
@@ -63,7 +63,8 @@ class PlantillaCodigo {
         boolean activacion = correo.tipo() == CorreoCodigo.Tipo.ACTIVACION;
         return "Hola " + correo.nombre() + ",\n\n"
                 + (activacion
-                        ? "Ya eres socio de PikaFit. En la app elige \"Activar cuenta\" e ingresa este código:\n\n"
+                        ? "Ya eres socio de PikaFit. Entra a PikaFit desde la web o la app, elige \"Activar cuenta\" "
+                          + "e ingresa este código:\n\n"
                         : "Usa este código para restablecer tu contraseña de PikaFit:\n\n")
                 + correo.codigo() + "\n\n"
                 + (activacion
