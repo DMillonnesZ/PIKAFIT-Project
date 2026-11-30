@@ -18,13 +18,27 @@ export interface MembresiaActual {
   dias_restantes: number;
 }
 
+/** Cuenta del socio en PikaFit (web y app): la activa con el código que le llega al correo y ahí crea su contraseña. */
+export type EstadoCuentaApp = "activa" | "pendiente" | "codigo_vencido" | "enviando" | "sin_codigo";
+
+export interface CuentaApp {
+  estado: EstadoCuentaApp;
+  /** "Cuenta activada", "Pendiente de activar"…: lo arma el back. */
+  estado_texto: string;
+  /** Hasta cuándo sirve el código (solo si está pendiente). */
+  codigo_vence: string | null;
+  activada: string | null;
+  /** Se le puede enviar un código nuevo desde el panel. */
+  reenviable: boolean;
+}
+
 export interface Socio {
   identificador: string;
   nombres: string;
   apellidos: string;
   nombre_completo: string;
   dni: string;
-  /** Cuenta de Google con la que entra a la app. */
+  /** Correo con el que activa su cuenta y entra a PikaFit (con su contraseña). */
   correo: string;
   telefono: string;
   sede: { identificador: string; nombre: string } | null;
@@ -40,6 +54,8 @@ export interface Socio {
   asistencia_detalle: string;
   /** Lleva más días sin venir que el parámetro "Inactividad del socio" (aparte del estado). */
   sin_asistir: boolean;
+  /** null si no se pudo leer. */
+  cuenta_app: CuentaApp | null;
 }
 
 export interface Membresia {

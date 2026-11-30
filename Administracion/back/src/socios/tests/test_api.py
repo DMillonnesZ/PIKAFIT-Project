@@ -399,12 +399,13 @@ class CodigoActivacionTests(PruebaSociosApi):
         self.assertEqual((solicitud.motivo, solicitud.solicitada_por), (MotivoSolicitud.ALTA, self.cuenta.codigo))
         self.assertEqual(socio["cuenta_app"]["estado"], "enviando")
 
-    def test_estados_de_la_cuenta_en_la_app(self):
+    def test_estados_de_la_cuenta_del_socio(self):
         socio = self.crear_socio()
         self.atender(socio, "PENDIENTE", timezone.now() + timedelta(hours=20))
         cuenta = self.get(url(socio)).json()["cuenta_app"]
         self.assertEqual((cuenta["estado"], cuenta["estado_texto"]), ("pendiente", "Pendiente de activar"))
         self.assertIsNotNone(cuenta["codigo_vence"])
+        self.assertTrue(cuenta["reenviable"])
         self.atender(socio, "PENDIENTE", timezone.now() - timedelta(minutes=1))
         self.assertEqual(self.get(url(socio)).json()["cuenta_app"]["estado"], "codigo_vencido")
         self.atender(socio, "ACTIVA")
@@ -436,6 +437,27 @@ class CodigoActivacionTests(PruebaSociosApi):
         SolicitudCodigoSocio.objects.all().delete()
         self.assertEqual(self.get(url(socio)).json()["cuenta_app"]["estado"], "sin_codigo")
         self.assertEqual(self.post(url(socio, "/codigo-activacion"), {}).status_code, 202)
+
+    def test_reactivar_sin_activar_la_app_envia_un_codigo_nuevo(self):
+        socio = self.crear_socio()
+        self.atender(socio, "PENDIENTE", timezone.now() - timedelta(hours=1))
+        self.patch(url(socio, "/estado"), {"activo": False})
+        respuesta = self.patch(url(socio, "/estado"), {"activo": True})
+        self.assertEqual(respuesta.status_code, 200, respuesta.content)
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "enviando")
+        solicitudes = SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).order_by("fecha_solicitud")
+        self.assertEqual([s.motivo for s in solicitudes], ["alta", "reenvio"])
+        self.assertTrue(RegistroBitacora.objects.filter(tipo=TipoEvento.ENVIO_CODIGO_SOCIO).exists())
+
+    def test_reactivar_con_la_app_activada_no_envia_codigo(self):
+        socio = self.crear_socio()
+        self.atender(socio, "ACTIVA")
+        self.patch(url(socio, "/estado"), {"activo": False})
+        respuesta = self.patch(url(socio, "/estado"), {"activo": True})
+        self.assertEqual(respuesta.json()["cuenta_app"]["estado"], "activa")
+        self.assertFalse(respuesta.json()["cuenta_app"]["reenviable"])
+        self.assertEqual(SolicitudCodigoSocio.objects.filter(socio_id=self.socio_id(socio)).count(), 1)
+        self.assertFalse(RegistroBitacora.objects.filter(tipo=TipoEvento.ENVIO_CODIGO_SOCIO).exists())
 
     def test_el_administrador_de_otra_sede_no_puede_reenviar(self):
         socio = self.crear_socio()

@@ -1,8 +1,8 @@
 """
-Estado de la cuenta del socio en la app (back de Usuario, Spring Boot).
+Estado de la cuenta del socio en PikaFit, web y app (la maneja el back de Usuario, Spring Boot).
 
 El panel no maneja contraseñas ni códigos de socios: los guarda Spring en "cuentas_socio" y aquí solo se leen para
-mostrar si el socio ya activó la app. Para enviar un código, el panel deja una solicitud en
+mostrar si el socio ya activó su cuenta. Para enviar un código, el panel deja una solicitud en
 "solicitudes_codigo_socio" que Spring atiende en segundos.
 """
 from datetime import datetime, timezone as dt_timezone
@@ -22,7 +22,7 @@ class EstadoCuenta:
 
 
 TEXTOS = {
-    EstadoCuenta.ACTIVA: "App activada",
+    EstadoCuenta.ACTIVA: "Cuenta activada",
     EstadoCuenta.PENDIENTE: "Pendiente de activar",
     EstadoCuenta.CODIGO_VENCIDO: "Código vencido",
     EstadoCuenta.ENVIANDO: "Enviando código",

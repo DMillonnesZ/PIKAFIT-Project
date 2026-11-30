@@ -8,10 +8,11 @@ from sedes.api.serializers import TelefonoField
 
 from socios.dominio import estados
 from socios.dominio.estados import Estado
+from socios.persistencia.cuenta_app import EstadoCuenta
 
 CORREO = {
-    "required": "Ingresa el correo de Google del socio.",
-    "blank": "Ingresa el correo de Google del socio.",
+    "required": "Ingresa el correo del socio.",
+    "blank": "Ingresa el correo del socio.",
     "invalid": "Ingresa un correo electrónico válido.",
 }
 
@@ -170,7 +171,10 @@ class SocioSerializer(serializers.Serializer):
         return estados.sin_asistir(obj, self.context["hoy"], self.context["dias_inactividad"])
 
     def get_cuenta_app(self, obj):
-        """Si ya activó la app del socio: activa, pendiente, codigo_vencido, enviando o sin_codigo."""
+        """
+        Si ya activó su cuenta (web y app): activa, pendiente, codigo_vencido, enviando o sin_codigo. "reenviable": el panel
+        puede enviarle un código nuevo (cuenta del socio activa, cuenta sin activar y ningún envío en curso).
+        """
         cuenta = self.context.get("cuentas_app", {}).get(obj.pk)
         if cuenta is None:
             return None
@@ -179,6 +183,7 @@ class SocioSerializer(serializers.Serializer):
             "estado_texto": cuenta["estado_texto"],
             "codigo_vence": _iso(cuenta["codigo_vence"]),
             "activada": _iso(cuenta["activada"]),
+            "reenviable": obj.activo and cuenta["estado"] not in (EstadoCuenta.ACTIVA, EstadoCuenta.ENVIANDO),
         }
 
 

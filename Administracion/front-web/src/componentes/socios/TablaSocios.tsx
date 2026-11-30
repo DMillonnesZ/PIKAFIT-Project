@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { EstadoVacio } from "@/componentes/inicio/EstadoVacio";
 import { IconoUsuarios } from "@/componentes/ui/Iconos";
 import { MenuAcciones } from "@/componentes/ui/MenuAcciones";
+import { TONOS_CUENTA_APP } from "@/constantes/socios";
 import { RUTAS } from "@/rutas/rutas";
 import type { Socio } from "@/tipos/socios";
 import { formatearTelefono } from "@/utils/sedes";
@@ -21,10 +22,28 @@ interface Props {
   onEditar: (socio: Socio) => void;
   onRenovar: (socio: Socio) => void;
   onCambiarEstado: (socio: Socio) => void;
+  onEnviarCodigo: (socio: Socio) => void;
+}
+
+/** Por qué no se puede enviar un código ahora (el back decide si se puede). */
+function motivoSinCodigo(socio: Socio): string | undefined {
+  if (socio.cuenta_app?.reenviable) return undefined;
+  if (!socio.activo) return "Reactiva la cuenta para enviarle un código";
+  return "Ya le estamos enviando un código";
 }
 
 /** Tabla de socios de la página actual. En pantallas angostas se desplaza de lado. */
-export function TablaSocios({ socios, conSede, vacio, cargando, onVer, onEditar, onRenovar, onCambiarEstado }: Props) {
+export function TablaSocios({
+  socios,
+  conSede,
+  vacio,
+  cargando,
+  onVer,
+  onEditar,
+  onRenovar,
+  onCambiarEstado,
+  onEnviarCodigo,
+}: Props) {
   if (socios.length === 0) {
     return (
       <div className={estilos.vacio}>
@@ -65,7 +84,17 @@ export function TablaSocios({ socios, conSede, vacio, cargando, onVer, onEditar,
                   </span>
                 </button>
               </td>
-              <td className={estilos.secundario}>{socio.correo}</td>
+              <td>
+                <span className={estilos.textos}>
+                  <span className={estilos.secundario}>{socio.correo}</span>
+                  {/* Mientras no active su cuenta, se ve en qué va */}
+                  {socio.cuenta_app && socio.cuenta_app.estado !== "activa" && (
+                    <span className={`${estilos.app} ${estilos[TONOS_CUENTA_APP[socio.cuenta_app.estado]]}`}>
+                      {socio.cuenta_app.estado_texto}
+                    </span>
+                  )}
+                </span>
+              </td>
               <td className={estilos.numero}>{socio.telefono ? formatearTelefono(socio.telefono) : "—"}</td>
               <td>
                 {socio.membresia.plan.identificador ? (
@@ -103,6 +132,15 @@ export function TablaSocios({ socios, conSede, vacio, cargando, onVer, onEditar,
                       onElegir: () => onRenovar(socio),
                       motivo: socio.activo ? undefined : "Reactiva la cuenta para renovar",
                     },
+                    ...(socio.cuenta_app && socio.cuenta_app.estado !== "activa"
+                      ? [
+                          {
+                            etiqueta: "Enviar código de activación",
+                            onElegir: () => onEnviarCodigo(socio),
+                            motivo: motivoSinCodigo(socio),
+                          },
+                        ]
+                      : []),
                     {
                       etiqueta: socio.activo ? "Desactivar cuenta" : "Reactivar cuenta",
                       onElegir: () => onCambiarEstado(socio),

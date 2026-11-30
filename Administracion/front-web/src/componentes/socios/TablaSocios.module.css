@@ -107,6 +107,24 @@
   font-size: var(--texto-xs);
 }
 
+/* Estado de la cuenta del socio, debajo del correo (solo si aún no la activa) */
+.app {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.app.aviso {
+  color: var(--color-primario);
+}
+
+.app.peligro {
+  color: var(--color-peligro);
+}
+
+.app.neutro {
+  color: var(--color-texto-suave);
+}
+
 .numero {
   font-variant-numeric: tabular-nums;
 }

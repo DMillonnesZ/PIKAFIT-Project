@@ -14,7 +14,7 @@ class Estado(TextChoices):
     POR_VENCER = "por_vencer", "Por vencer"
     VENCIDA = "vencida", "Vencido"
     POR_INICIAR = "por_iniciar", "Por iniciar"
-    INACTIVO = "inactivo", "Inactivo"  # cuenta desactivada: no entra a la app
+    INACTIVO = "inactivo", "Inactivo"  # cuenta desactivada: no entra (web ni app)
 
 
 def de(socio, hoy: date, dias_aviso: int) -> Estado:
@@ -46,7 +46,7 @@ def detalle(socio, hoy: date, dias_aviso: int) -> str:
     """Línea corta bajo el estado: "Vence en 5 días", "Venció el 10/11/2026", "Inicia el 01/12/2026"."""
     estado = de(socio, hoy, dias_aviso)
     if estado == Estado.INACTIVO:
-        return "Cuenta desactivada: no puede entrar a la app."
+        return "Cuenta desactivada: no puede entrar a PikaFit."
     if estado == Estado.POR_INICIAR:
         return f"Inicia el {fechas.texto(socio.fecha_inicio)}"
     if estado == Estado.VENCIDA:

@@ -49,7 +49,7 @@ function textoPlan(plan: Plan): string {
 /**
  * Panel para registrar a un socio con su membresía (HU-057) o editar sus datos. La membresía empieza el día del
  * registro y dura lo que dice el plan: las fechas solo se muestran. El back valida los duplicados (DNI y correo) y el
- * plan, y al guardar la cuenta queda activa para entrar a la app.
+ * plan, y al guardar se le envía un código al correo para que active su cuenta en PikaFit.
  */
 export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, onRenovar, onCerrar }: Props) {
   const editando = socio !== undefined;
@@ -121,7 +121,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
   return (
     <PanelLateral
       titulo={editando ? "Editar socio" : "Nuevo socio"}
-      descripcion={editando ? socio.nombre_completo : "Al guardar, su cuenta queda activa para entrar a la app."}
+      descripcion={editando ? socio.nombre_completo : "Al guardar, le enviaremos un código a su correo para que active su cuenta."}
       bloqueado={guardando}
       onCerrar={onCerrar}
       pie={
@@ -186,9 +186,9 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
           </div>
         </Seccion>
 
-        <Seccion numero={2} titulo="Acceso a la app">
+        <Seccion numero={2} titulo="Acceso a PikaFit">
           <CampoTexto
-            etiqueta="Correo de Google"
+            etiqueta="Correo electrónico"
             tipo="email"
             valor={datos.correo}
             onCambiar={(correo) => cambiar({ correo })}
@@ -196,7 +196,11 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
             autoComplete="off"
             error={renovable ? undefined : errorDe("correo")}
           />
-          <p className={estilos.nota}>El socio entra a PikaFit con su DNI y esta cuenta de Google.</p>
+          <p className={estilos.nota}>
+            {editando
+              ? "El socio entra a PikaFit, en la web o en la app, con este correo y su contraseña."
+              : "Le enviaremos a este correo un código para que active su cuenta y cree su contraseña."}
+          </p>
         </Seccion>
 
         <Seccion numero={3} titulo={editando ? "Sede" : "Membresía"}>

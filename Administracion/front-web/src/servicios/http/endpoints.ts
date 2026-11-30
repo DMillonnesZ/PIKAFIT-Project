@@ -74,6 +74,7 @@ export const ENDPOINTS = {
     socio: (identificador: string) => `/socios/${encodeURIComponent(identificador)}`,
     estado: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/estado`,
     membresias: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/membresias`,
+    codigoActivacion: (identificador: string) => `/socios/${encodeURIComponent(identificador)}/codigo-activacion`,
   },
   comunicados: {
     lista: "/comunicados",

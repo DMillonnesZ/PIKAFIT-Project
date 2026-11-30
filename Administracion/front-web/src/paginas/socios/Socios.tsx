@@ -13,7 +13,8 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBillete, IconoCalendarioCheck, IconoMas, IconoUsuarioMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { FILTROS_VACIOS, OPCIONES_ESTADO, TAMANOS_PAGINA } from "@/constantes/socios";
+import { FILTROS_VACIOS, intervaloRefresco, OPCIONES_ESTADO, TAMANOS_PAGINA } from "@/constantes/socios";
+import { useRefresco } from "@/hooks/useRefresco";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -94,6 +95,7 @@ export function Socios() {
   const [tarjetas, setTarjetas] = useState<TarjetasSocios | null>(null);
   const [ventana, setVentana] = useState<Ventana | null>(() => ventanaDeUrl(parametros));
   const [procesando, setProcesando] = useState(false);
+  const [enviandoCodigo, setEnviandoCodigo] = useState(false);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   // Los parámetros de la URL solo sirven para entrar: se limpian para que recargar no vuelva a abrir nada
@@ -119,6 +121,10 @@ export function Socios() {
     return () => control.abort();
   }, [general, intentoCatalogos]);
 
+  // Tabla y tarjetas al día sin recargar: al volver a la pestaña y, mientras haya códigos por salir o cuentas sin
+  // activar, cada pocos segundos (sin mostrar «cargando»: la consulta no cambia)
+  const refresco = useRefresco(intervaloRefresco(lista?.resultados.map((socio) => socio.cuenta_app?.estado) ?? []));
+
   // Página de la tabla
   const consulta = JSON.stringify([filtros, pagina, porPagina, version]);
   const cargandoLista = consulta !== consultaRespondida;
@@ -138,7 +144,7 @@ export function Socios() {
         setConsultaRespondida(actual);
       });
     return () => control.abort();
-  }, [filtros, pagina, porPagina, version]);
+  }, [filtros, pagina, porPagina, version, refresco]);
 
   // Tarjetas (de la sede filtrada, si la administración general eligió una)
   useEffect(() => {
@@ -148,7 +154,7 @@ export function Socios() {
       .then(setTarjetas)
       .catch(() => setTarjetas(null)); // sin tarjetas la tabla sigue funcionando
     return () => control.abort();
-  }, [filtros.sede, version]);
+  }, [filtros.sede, version, refresco]);
 
   function avisar(tipo: Aviso["tipo"], titulo: string, mensaje: string) {
     setAviso((anterior) => ({ id: (anterior?.id ?? 0) + 1, tipo, titulo, mensaje }));
@@ -170,18 +176,39 @@ export function Socios() {
     try {
       const actualizado = await sociosServicio.cambiarEstado(socio.identificador, !socio.activo);
       despuesDeCambiar(actualizado, desdeDetalle);
+      // Si aún no activaba su cuenta, el back le envió un código nuevo al reactivarla
+      const conCodigo = actualizado.activo && actualizado.cuenta_app?.estado === "enviando";
       avisar(
         "exito",
         actualizado.activo ? "Cuenta reactivada" : "Cuenta desactivada",
-        actualizado.activo
-          ? `${socio.nombre_completo} puede volver a entrar a la app.`
-          : `${socio.nombre_completo} ya no puede entrar a la app. Su historial se conserva.`,
+        !actualizado.activo
+          ? `${socio.nombre_completo} ya no puede entrar a PikaFit. Su historial se conserva.`
+          : conCodigo
+            ? `Le enviamos a ${actualizado.correo} un código nuevo para que active su cuenta.`
+            : `${socio.nombre_completo} puede volver a entrar a PikaFit con su correo y su contraseña.`,
       );
     } catch (error) {
       cerrar(desdeDetalle, socio.identificador);
       avisar("error", "No se pudo cambiar el estado", mensajeParaMostrar(ErrorApi.desde(error)));
     } finally {
       setProcesando(false);
+    }
+  }
+
+  async function enviarCodigo(socio: Socio, desdeDetalle: boolean) {
+    setEnviandoCodigo(true);
+    try {
+      const actualizado = await sociosServicio.reenviarCodigo(socio.identificador);
+      despuesDeCambiar(actualizado, desdeDetalle);
+      avisar(
+        "exito",
+        "Código enviado",
+        `Le enviamos a ${actualizado.correo} un código para que active su cuenta.`,
+      );
+    } catch (error) {
+      avisar("error", "No se pudo enviar el código", mensajeParaMostrar(ErrorApi.desde(error)));
+    } finally {
+      setEnviandoCodigo(false);
     }
   }
 
@@ -293,6 +320,7 @@ export function Socios() {
               setVentana({ tipo: "renovar", identificador: socio.identificador, desdeDetalle: false })
             }
             onCambiarEstado={(socio) => setVentana({ tipo: "estado", socio, desdeDetalle: false })}
+            onEnviarCodigo={(socio) => void enviarCodigo(socio, false)}
           />
         )}
         {lista && !errorLista && (
@@ -323,6 +351,9 @@ export function Socios() {
           onEditar={(socio) => setVentana({ tipo: "edicion", socio, desdeDetalle: true })}
           onRenovar={(socio) => setVentana({ tipo: "renovar", identificador: socio.identificador, desdeDetalle: true })}
           onCambiarEstado={(socio) => setVentana({ tipo: "estado", socio, desdeDetalle: true })}
+          onEnviarCodigo={(socio) => void enviarCodigo(socio, true)}
+          enviandoCodigo={enviandoCodigo}
+          onCuentaCambiada={() => setVersion((valor) => valor + 1)}
         />
       )}
 
@@ -344,7 +375,7 @@ export function Socios() {
               "exito",
               creado ? "Socio registrado" : "Cambios guardados",
               creado
-                ? `${socio.nombre_completo} ya puede entrar a la app con su DNI y su cuenta de Google.`
+                ? `Le enviamos a ${socio.correo} un código para que active su cuenta y cree su contraseña.`
                 : `Se actualizaron los datos de ${socio.nombre_completo}.`,
             );
           }}
@@ -373,13 +404,15 @@ export function Socios() {
           <p className={estilos.texto}>
             {ventana.socio.activo ? (
               <>
-                <strong>{ventana.socio.nombre_completo}</strong> no podrá entrar a la app. Su membresía y su historial
+                <strong>{ventana.socio.nombre_completo}</strong> no podrá entrar a PikaFit. Su membresía y su historial
                 se conservan, y puedes reactivarla cuando quieras.
               </>
             ) : (
               <>
-                <strong>{ventana.socio.nombre_completo}</strong> podrá volver a entrar a la app con su DNI y su cuenta
-                de Google.
+                <strong>{ventana.socio.nombre_completo}</strong>{" "}
+                {!ventana.socio.cuenta_app || ventana.socio.cuenta_app.estado === "activa"
+                  ? "podrá volver a entrar a PikaFit con su correo y su contraseña."
+                  : "aún no activa su cuenta: le enviaremos a su correo un código nuevo para que la active."}
               </>
             )}
           </p>
