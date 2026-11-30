@@ -64,6 +64,19 @@ class AtencionTests extends PruebaIntegracion {
     }
 
     @Test
+    void conLaUbicacionDiceSiYaLlegoALaClinica() throws Exception {
+        solicitar();
+        MvcResult sinUbicacion = get("/api/v1/atencion", acceso);
+        assertThat(sinUbicacion.getResponse().getContentAsString()).doesNotContain("en_la_clinica");
+        MvcResult lejos = get("/api/v1/atencion?latitud=-12.12&longitud=-77.03", acceso);  // a unos 4 km
+        assertThat((Boolean) leer(lejos, "$.en_la_clinica")).isFalse();
+        assertThat((String) leer(lejos, "$.mensaje")).startsWith("Acércate hoy a la recepción");
+        MvcResult cerca = get("/api/v1/atencion?latitud=-12.1006&longitud=-77.0004", acceso);  // a unos 80 m
+        assertThat((Boolean) leer(cerca, "$.en_la_clinica")).isTrue();
+        assertThat((String) leer(cerca, "$.mensaje")).startsWith("Ya estás en Clínica San Borja");
+    }
+
+    @Test
     void soloUnaPendienteYSePuedeCancelar() throws Exception {
         solicitar();
         solicitar();

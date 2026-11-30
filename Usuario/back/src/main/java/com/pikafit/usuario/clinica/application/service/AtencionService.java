@@ -4,6 +4,7 @@ import com.pikafit.usuario.clinica.api.AtencionConsulta;
 import com.pikafit.usuario.clinica.application.dto.AtencionVista;
 import com.pikafit.usuario.clinica.domain.model.AtencionClinica;
 import com.pikafit.usuario.clinica.domain.model.Clinica;
+import com.pikafit.usuario.clinica.domain.model.Coordenadas;
 import com.pikafit.usuario.clinica.domain.repository.AtencionRepository;
 import com.pikafit.usuario.clinica.domain.repository.ClinicaRepository;
 import com.pikafit.usuario.membresia.api.MembresiaActual;
@@ -31,6 +32,8 @@ public class AtencionService implements AtencionConsulta {
 
     private static final String QR_NO_VALIDO = "Este QR no es el de tu atención o ya venció. Pide en recepción que "
             + "generen uno nuevo.";
+    /** A esta distancia (o menos) de la clínica se considera que el socio ya llegó: el margen del GPS del celular. */
+    static final double METROS_LLEGADA = 150;
 
     private final AtencionRepository atenciones;
     private final ClinicaRepository clinicas;
@@ -60,13 +63,30 @@ public class AtencionService implements AtencionConsulta {
         AtencionClinica atencion = AtencionClinica.nueva(Identificadores.nuevoCodigo(), socioId, clinica.getId(),
                 ahora, finDelDia);
         atenciones.reemplazarPendiente(atencion);
-        return vista(atencion, clinica);
+        return vista(atencion, clinica, null);
     }
 
-    /** La pendiente de hoy, si tiene una. */
-    public Optional<AtencionVista> actual(String socioId) {
+    /** La pendiente de hoy, si tiene una. Con la ubicación del socio, si ya llegó a la clínica. */
+    public Optional<AtencionVista> actual(String socioId, Double latitud, Double longitud) {
         Instant ahora = Instant.now(reloj);
-        return atenciones.pendiente(socioId, ahora).map(atencion -> vista(atencion, clinicaDe(atencion)));
+        Optional<Coordenadas> ubicacion = ubicacion(latitud, longitud);
+        return atenciones.pendiente(socioId, ahora).map(atencion -> {
+            Clinica clinica = clinicaDe(atencion);
+            Boolean enLaClinica = ubicacion
+                    .flatMap(punto -> Optional.ofNullable(clinica).flatMap(Clinica::coordenadas)
+                            .map(lugar -> punto.distanciaKm(lugar) * 1000 <= METROS_LLEGADA))
+                    .orElse(null);
+            return vista(atencion, clinica, enLaClinica);
+        });
+    }
+
+    /** Solo si llegan las dos coordenadas y dentro de rango; si no, se responde sin decir si llegó. */
+    private static Optional<Coordenadas> ubicacion(Double latitud, Double longitud) {
+        if (latitud == null || longitud == null || latitud.isNaN() || longitud.isNaN()
+                || latitud < -90 || latitud > 90 || longitud < -180 || longitud > 180) {
+            return Optional.empty();
+        }
+        return Optional.of(new Coordenadas(latitud, longitud));
     }
 
     public void cancelar(String socioId) {
@@ -91,7 +111,7 @@ public class AtencionService implements AtencionConsulta {
         if (!atenciones.marcarAtendida(atencion)) {
             throw new DatosInvalidosException("qr", QR_NO_VALIDO);
         }
-        return vista(atencion, clinicaDe(atencion));
+        return vista(atencion, clinicaDe(atencion), null);
     }
 
     @Override
@@ -103,14 +123,19 @@ public class AtencionService implements AtencionConsulta {
         return clinicas.porId(atencion.getClinicaId()).orElse(null);
     }
 
-    private static AtencionVista vista(AtencionClinica atencion, Clinica clinica) {
+    private static AtencionVista vista(AtencionClinica atencion, Clinica clinica, Boolean enLaClinica) {
         String nombre = clinica == null ? "Clínica" : clinica.getNombre();
         String identificador = clinica == null ? null : Identificadores.armar(clinica.getCodigo(), clinica.getNombre());
-        String mensaje = atencion.getEstado() == AtencionClinica.Estado.ATENDIDA
-                ? "Atención registrada en " + nombre + ". Cuando tengas tus resultados, súbelos en PikaFit."
-                : "Acércate hoy a la recepción de " + nombre + " con tu DNI y escanea el QR que te muestren.";
+        String mensaje;
+        if (atencion.getEstado() == AtencionClinica.Estado.ATENDIDA) {
+            mensaje = "Atención registrada en " + nombre + ". Cuando tengas tus resultados, súbelos en PikaFit.";
+        } else if (Boolean.TRUE.equals(enLaClinica)) {
+            mensaje = "Ya estás en " + nombre + ": muestra tu DNI en recepción y escanea el QR que te muestren.";
+        } else {
+            mensaje = "Acércate hoy a la recepción de " + nombre + " con tu DNI y escanea el QR que te muestren.";
+        }
         return new AtencionVista(atencion.getCodigo(), identificador, nombre,
                 atencion.getEstado().name().toLowerCase(java.util.Locale.ROOT), atencion.getCreadaEn(),
-                atencion.getVenceEn(), atencion.getAtendidaEn(), mensaje);
+                atencion.getVenceEn(), atencion.getAtendidaEn(), mensaje, enLaClinica);
     }
 }
