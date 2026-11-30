@@ -62,14 +62,6 @@
   list-style: none;
 }
 
-.lista > li {
-  display: flex;
-}
-
-.lista > li > * {
-  flex: 1;
-}
-
 .esqueleto {
   height: 360px;
   border-radius: var(--radio-lg);

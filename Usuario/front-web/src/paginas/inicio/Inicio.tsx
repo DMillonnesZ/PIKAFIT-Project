@@ -7,6 +7,7 @@ import { ProgresoChequeo } from "@/componentes/clinicas/ProgresoChequeo";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Ayuda } from "@/componentes/ui/Ayuda";
 import { Boton } from "@/componentes/ui/Boton";
+import { Carrusel } from "@/componentes/ui/Carrusel";
 import { Celebracion } from "@/componentes/ui/Celebracion";
 import { IconoDocumento } from "@/componentes/ui/Iconos";
 import { useRefresco } from "@/hooks/useRefresco";
@@ -198,9 +199,9 @@ export function Inicio() {
       )}
 
       {datos && datos.clinicas.length > 0 && (
-        <ul className={estilos.lista}>
+        <Carrusel etiqueta="Clínicas afiliadas">
           {datos.clinicas.map((clinica, indice) => (
-            <li
+            <div
               key={clinica.identificador}
               className="anim-entrar-arriba"
               style={{ "--retraso": `${indice * 60}ms` } as CSSProperties}
@@ -216,9 +217,9 @@ export function Inicio() {
                 onPedirAtencion={() => quererAtencion(clinica)}
                 onCancelarAtencion={() => void cancelarAtencion()}
               />
-            </li>
+            </div>
           ))}
-        </ul>
+        </Carrusel>
       )}
 
       <CargaResultados
