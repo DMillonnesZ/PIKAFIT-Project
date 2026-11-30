@@ -1,0 +1,65 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.error {
+  font-size: var(--texto-sm);
+  color: var(--color-error-texto);
+}
+
+.casillas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--espacio-2);
+}
+
+.casilla {
+  width: 100%;
+  min-width: 0;
+  height: calc(var(--alto-control) + 4px);
+  padding: 0;
+  border: 1.5px solid rgba(252, 244, 0, 0.45);
+  border-radius: var(--radio-md);
+  background: rgba(20, 20, 20, 0.7);
+  box-shadow: 0 0 10px rgba(252, 244, 0, 0.12);
+  text-align: center;
+  font-family: var(--fuente-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-texto-fuerte);
+  caret-color: var(--color-primario);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-rapida) ease,
+    background var(--duracion-rapida) ease;
+}
+
+.casilla:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 18px rgba(252, 244, 0, 0.38);
+}
+
+/* Casilla con dígito: borde más encendido y un toque de amarillo de fondo */
+.llena {
+  border-color: rgba(252, 244, 0, 0.8);
+  background: rgba(252, 244, 0, 0.08);
+}
+
+.conError .casilla {
+  border-color: var(--color-error-borde);
+  box-shadow: 0 0 10px rgba(255, 106, 61, 0.2);
+}
+
+.casilla:disabled {
+  opacity: 0.6;
+}
+
+@media (max-width: 380px) {
+  .casilla {
+    height: 52px;
+    font-size: 1.5rem;
+  }
+}

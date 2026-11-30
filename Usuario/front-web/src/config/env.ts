@@ -5,3 +5,10 @@ if (!apiUrl) {
 }
 
 export const API_URL: string = apiUrl;
+
+/**
+ * ID de cliente web de Google para "Continuar con Google". Es opcional: sin él el botón no aparece. Es público (va
+ * en el navegador); el back acepta solo los IDs de GOOGLE_CLIENT_IDS.
+ */
+const idGoogle: unknown = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+export const GOOGLE_CLIENT_ID: string | null = typeof idGoogle === "string" && idGoogle.trim() ? idGoogle.trim() : null;

@@ -147,6 +147,8 @@ services:
       context: ./Usuario/front-web
       args:
         VITE_API_URL: ${USUARIO_API_URL:?URL de la API de Usuario}
+        # Botón "Continuar con Google" (público). Vacío: el botón no aparece
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
     container_name: pikafit-usuario-front
     restart: unless-stopped
     ports:
