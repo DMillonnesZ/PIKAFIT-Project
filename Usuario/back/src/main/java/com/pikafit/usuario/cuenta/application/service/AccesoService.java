@@ -85,7 +85,9 @@ public class AccesoService {
         CuentaSocio cuenta = cuentas.porGoogle(identidad.sub())
                 .or(() -> porCorreo.buscar(identidad.correo()))
                 .orElseThrow(ErroresCuenta.NoRegistrado::new);
-        if (!cuenta.activa()) {
+        // Sin activar, o activada con un correo que el panel ya cambió: debe activarla (de nuevo)
+        String correoSocio = socios.porId(cuenta.getSocioId()).map(socio -> socio.correo()).orElse(null);
+        if (!cuenta.usable(correoSocio)) {
             throw new ErroresCuenta.CuentaNoActivada();
         }
         if (cuenta.getGoogleSub() == null) {

@@ -11,7 +11,8 @@ import java.time.Instant;
 public class CuentaSocio {
     private String id;
     private String socioId;
-    // Copia informativa del correo del socio (la fuente es "socios"); se actualiza si el panel lo cambia
+    // Correo con el que se activó la cuenta (la fuente es "socios"). Si el panel lo cambia, la cuenta activa deja de
+    // servir hasta que el socio la active de nuevo con el código que le llega al correo nuevo
     private String correo;
     private EstadoCuenta estado;
     private String contrasenaHash;
@@ -66,6 +67,34 @@ public class CuentaSocio {
 
     public boolean activa() {
         return estado == EstadoCuenta.ACTIVA;
+    }
+
+    /**
+     * El correo con el que se activó sigue siendo el del socio. Si el panel lo cambió, la cuenta no sirve para entrar
+     * (ni las sesiones abiertas) hasta activarla de nuevo. Las cuentas sin correo guardado se dan por vigentes.
+     */
+    public boolean correoVigente(String correoSocio) {
+        return correo == null || correo.equals(correoSocio);
+    }
+
+    /** Activa y con el mismo correo que tiene hoy el socio: puede entrar. */
+    public boolean usable(String correoSocio) {
+        return activa() && correoVigente(correoSocio);
+    }
+
+    /**
+     * El panel cambió el correo de una cuenta ya activada: vuelve a quedar pendiente con el correo nuevo. Se borran la
+     * contraseña y la cuenta de Google vinculada (eran del correo anterior) y se cierran todas las sesiones.
+     */
+    public void reiniciarPorCambioDeCorreo(String correoNuevo, Instant ahora) {
+        estado = EstadoCuenta.PENDIENTE;
+        correo = correoNuevo;
+        contrasenaHash = null;
+        googleSub = null;
+        codigo = null;
+        activadaEn = null;
+        versionSesion++;
+        fechaActualizacion = ahora;
     }
 
     /** Reemplaza cualquier código anterior: solo vale el último enviado. */

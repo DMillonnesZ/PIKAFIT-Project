@@ -82,6 +82,9 @@ public class SesionService {
         CuentaSocio cuenta = cuentas.porId(sesion.getCuentaId()).filter(CuentaSocio::activa)
                 .orElseThrow(SesionInvalidaException::new);
         SocioResumen socio = socios.porId(cuenta.getSocioId()).orElseThrow(SesionInvalidaException::new);
+        if (!cuenta.correoVigente(socio.correo())) {
+            throw new SesionInvalidaException();  // el panel le cambió el correo: debe activar su cuenta de nuevo
+        }
         if (!socio.activo()) {
             throw new CuentaInactivaException();
         }

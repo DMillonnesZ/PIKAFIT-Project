@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.pikafit.usuario.PruebaIntegracion;
+import com.pikafit.usuario.correo.api.CorreoCodigo;
 import java.util.Date;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -82,5 +83,40 @@ class ContratoConElPanelTests extends PruebaIntegracion {
                 "{\"correo\":\"" + CORREO + "\",\"contrasena\":\"Gimnasio-Seguro-2026\"}");
         assertThat(estado(respuesta)).as(respuesta.getResponse().getContentAsString()).isEqualTo(200);
         assertThat((String) leer(respuesta, "$.token_acceso")).isNotBlank();
+    }
+
+    @Test
+    void siElPanelCambiaElCorreoLaCuentaSeActivaDeNuevo() throws Exception {
+        ObjectId socio = socio("Lucía", "Flores", CORREO, sede("PikaFit Lince"));
+        String acceso = sesionActiva(socio, CORREO);
+        String nuevo = "lucia.nueva@gmail.com";
+        cambiar("socios", socio, new Document("correo", nuevo));  // el panel corrige el correo
+
+        // Al instante: ni la sesión abierta, ni el correo anterior, ni el nuevo con la contraseña de antes
+        assertThat(estado(get("/api/v1/sesion", acceso))).isEqualTo(401);
+        assertThat(estado(post("/api/v1/auth/sesion", credenciales(CORREO)))).isEqualTo(401);
+        assertThat(estado(post("/api/v1/auth/sesion", credenciales(nuevo)))).isEqualTo(401);
+
+        // El panel pide el código: la cuenta vuelve a quedar pendiente, con el correo nuevo y sin contraseña
+        solicitarCodigo(socio, "reenvio");
+        solicitudesPendientes();
+        Document cuenta = mongo.getCollection("cuentas_socio").find(new Document("socio_id", socio)).first();
+        assertThat(cuenta.getString("estado")).isEqualTo("PENDIENTE");
+        assertThat(cuenta.getString("correo")).isEqualTo(nuevo);
+        assertThat(cuenta).doesNotContainKey("contrasena_hash").doesNotContainKey("activada_en");
+        assertThat(cuenta.get("codigo", Document.class).getString("proposito")).isEqualTo("ACTIVACION");
+
+        // La activa con el código que le llegó al correo nuevo y entra con él
+        String codigo = correos.ultimo(nuevo).map(CorreoCodigo::codigo).orElseThrow();
+        String autorizacion = leer(post("/api/v1/auth/activacion/verificacion",
+                "{\"correo\":\"" + nuevo + "\",\"codigo\":\"" + codigo + "\"}"), "$.autorizacion");
+        assertThat(estado(post("/api/v1/auth/activacion", "{\"autorizacion\":\"" + autorizacion
+                + "\",\"contrasena\":\"Gimnasio-Seguro-2026\",\"acepta_terminos\":true}"))).isEqualTo(200);
+        assertThat(estado(post("/api/v1/auth/sesion", credenciales(nuevo)))).isEqualTo(200);
+        assertThat(estado(post("/api/v1/auth/sesion", credenciales(CORREO)))).isEqualTo(401);
+    }
+
+    private static String credenciales(String correo) {
+        return "{\"correo\":\"" + correo + "\",\"contrasena\":\"Gimnasio-Seguro-2026\"}";
     }
 }

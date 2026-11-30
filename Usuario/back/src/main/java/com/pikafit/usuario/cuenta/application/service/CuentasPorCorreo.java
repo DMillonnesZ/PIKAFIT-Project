@@ -8,8 +8,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Busca la cuenta por el correo del socio. El correo se toma siempre de "socios" (lo administra el panel): si el
- * panel lo corrige, el socio entra con el correo nuevo sin tocar su cuenta.
+ * Busca la cuenta por el correo del socio. El correo se toma siempre de "socios" (lo administra el panel). Si el
+ * panel lo cambió y la cuenta ya estaba activa con el anterior, no se encuentra: el socio debe activarla de nuevo con
+ * el código que le llega al correo nuevo.
  */
 @Component
 public class CuentasPorCorreo {
@@ -24,7 +25,8 @@ public class CuentasPorCorreo {
 
     Optional<CuentaSocio> buscar(String correo) {
         return socios.porCorreo(normalizar(correo))
-                .flatMap(socio -> cuentas.porSocio(socio.id()));
+                .flatMap(socio -> cuentas.porSocio(socio.id())
+                        .filter(cuenta -> !cuenta.activa() || cuenta.correoVigente(socio.correo())));
     }
 
     static String normalizar(String correo) {
