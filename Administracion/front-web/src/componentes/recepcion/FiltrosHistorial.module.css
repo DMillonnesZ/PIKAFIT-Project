@@ -1,7 +1,7 @@
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--espacio-3);
   padding: var(--espacio-4);
   border: 1px solid var(--color-borde-suave);
@@ -38,33 +38,6 @@
   outline: none;
 }
 
-.fecha {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-2);
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
-  font-weight: 600;
-}
-
-.fecha input {
-  height: 42px;
-  padding: 0 var(--espacio-3);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  background: var(--color-fondo);
-  color: var(--color-texto-fuerte);
-  font: inherit;
-  font-size: var(--texto-sm);
-  outline: none;
-  cursor: pointer;
-  color-scheme: dark;
-}
-
-.fecha input:focus {
-  border-color: var(--color-primario);
-}
-
 .limpiar {
   height: 42px;
   padding: 0 var(--espacio-5);
@@ -86,8 +59,6 @@
 }
 
 @media (max-width: 599px) {
-  .fecha,
-  .fecha input,
   .limpiar {
     width: 100%;
   }

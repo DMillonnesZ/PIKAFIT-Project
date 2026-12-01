@@ -11,9 +11,11 @@ No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada camb
 """
 import logging
 import math
+import operator
 import secrets
 import shutil
 from datetime import timedelta
+from functools import reduce
 from typing import Any
 
 from django.db.models import Q
@@ -172,15 +174,23 @@ def _filtrar_sede(comunicados, sede_id):
     return comunicados if sede_id is None else comunicados.filter(Q(sede_id=sede_id) | Q(sede_id__isnull=True))
 
 
+def _filtrar_sedes(cuenta, comunicados, identificadores):
+    """Los de las sedes elegidas más los de todas las sedes. De sede: no filtra (ya está acotado)."""
+    if _sede_de_alcance(cuenta) is not None or not identificadores:
+        return comunicados
+    return comunicados.filter(Q(sede_id__in=sedes.ids_de(identificadores)) | Q(sede_id__isnull=True))
+
+
 def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
-    """Página de comunicados con filtros, del más nuevo al más antiguo."""
+    """Página de comunicados con filtros (en cada uno vale cualquiera de los elegidos), los más nuevos primero."""
     ahora = timezone.now()
-    comunicados = _filtrar_sede(_de_alcance(cuenta), sede_de_consulta(cuenta, filtros.get("sede")))
+    comunicados = _filtrar_sedes(cuenta, _de_alcance(cuenta), filtros.get("sede", []))
     if filtros.get("busqueda"):
         texto = filtros["busqueda"]
         comunicados = comunicados.filter(Q(titulo__icontains=texto) | Q(mensaje__icontains=texto))
     if filtros.get("estado"):
-        comunicados = comunicados.filter(_q_estado(filtros["estado"], ahora))
+        condiciones = (_q_estado(estado, ahora) for estado in filtros["estado"])
+        comunicados = comunicados.filter(reduce(operator.or_, condiciones))
     if filtros.get("periodo"):
         comunicados = comunicados.filter(fecha_creacion__gte=ahora - timedelta(days=int(filtros["periodo"])))
 

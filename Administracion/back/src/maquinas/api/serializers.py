@@ -1,7 +1,7 @@
 """Entrada y salida JSON del módulo máquinas. Validan forma y tipo; las reglas de negocio van en services.py."""
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
 
 from maquinas.dominio.constantes import MAXIMO_GRUPOS, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion
 
@@ -93,15 +93,18 @@ class FotoMaquinaSerializer(serializers.Serializer):
 
 
 class FiltrosMaquinasSerializer(serializers.Serializer):
-    """?pagina, por_pagina, busqueda (nombre, código, serie o marca), sede, estado, categoria y grupo."""
+    """
+    ?pagina, por_pagina, busqueda (nombre, código, serie o marca), sede, estado, categoria y grupo. Sede, estado y
+    categoría aceptan varios separados por comas (cualquiera de ellos).
+    """
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=TAMANOS_PAGINA, required=False, default=TAMANOS_PAGINA[0],
                                          error_messages={"invalid_choice": "Muestra 6, 12 o 24 por página."})
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True)
-    categoria = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    sede = ListaField(mensaje="Elige sedes de la lista.")
+    estado = ListaField(opciones=Estado.values, mensaje="Elige estados de la lista.")
+    categoria = ListaField(mensaje="Elige categorías de la lista.")
     grupo = serializers.CharField(max_length=120, required=False, allow_blank=True)  # uno de sus grupos
 
 

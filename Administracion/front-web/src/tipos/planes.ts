@@ -113,7 +113,8 @@ export interface ResumenPlanes {
 /** Filtros de la lista; vacío = sin filtrar. */
 export interface FiltrosPlanes {
   busqueda: string;
-  estado: "" | "activo" | "inactivo";
+  /** "activo", "inactivo" o los dos separados por comas; tipo: varios separados por comas. "" = todos. */
+  estado: string;
   tipo: string;
 }
 

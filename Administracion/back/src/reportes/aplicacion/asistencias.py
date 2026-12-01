@@ -8,8 +8,10 @@ socio (el de hoy, como en Socios). Reglas de cálculo:
 - Tasa de cada socio (detalle): días que vino ÷ días del rango con su membresía vigente.
 - Franjas del mapa: antes de las 9, 9 a 12, 12 a 15, 15 a 18 y desde las 18 (hora de Lima).
 """
+import operator
 from collections import Counter, defaultdict
 from datetime import timedelta
+from functools import reduce
 from typing import Any
 
 from django.utils import timezone
@@ -37,31 +39,33 @@ def _franja(hora: int) -> int:
     return sum(1 for limite in LIMITES_FRANJAS if hora >= limite)
 
 
-def _plan_id(identificador):
-    """_id del plan elegido en el filtro (None: todos)."""
-    codigo = extraer_codigo(identificador) if identificador else None
-    if not codigo:
-        return None
-    plan = Plan.objects.filter(codigo=codigo).first()
-    return plan.pk if plan else "ninguno"
+def _planes(identificadores) -> list:
+    """Los planes elegidos en el filtro (sin elegir, ninguno: no se filtra)."""
+    codigos = [codigo for codigo in map(extraer_codigo, identificadores or []) if codigo]
+    return list(Plan.objects.filter(codigo__in=codigos)) if codigos else []
 
 
-def _socios_por_estado(estado: str):
-    """Ids de los socios con ese estado hoy (None: todos)."""
-    if not estado:
+def _planes_ids(identificadores):
+    """_id de los planes elegidos (None: todos; lista vacía si ninguno existe)."""
+    return [plan.pk for plan in _planes(identificadores)] if identificadores else None
+
+
+def _socios_por_estado(lista):
+    """Ids de los socios con alguno de esos estados hoy (None: todos)."""
+    if not lista:
         return None
-    return set(Socio.objects.filter(estados.filtro(estado, fechas.hoy(), dias_aviso())).values_list("id", flat=True))
+    hoy, aviso = fechas.hoy(), dias_aviso()
+    condiciones = reduce(operator.or_, (estados.filtro(estado, hoy, aviso) for estado in lista))
+    return set(Socio.objects.filter(condiciones).values_list("id", flat=True))
 
 
 def _asistencias(sede_id, rango: Rango, filtros: dict) -> list[Asistencia]:
     consulta = Asistencia.objects.filter(dia__gte=rango.desde, dia__lte=rango.hasta)
     if sede_id is not None:
         consulta = consulta.filter(sede_id=sede_id)
-    plan_id = _plan_id(filtros.get("plan"))
-    if plan_id == "ninguno":
-        return []
-    if plan_id is not None:
-        consulta = consulta.filter(plan_id=plan_id)
+    planes_ids = _planes_ids(filtros.get("plan"))
+    if planes_ids is not None:
+        consulta = consulta.filter(plan_id__in=planes_ids)
     socios_ids = filtros.get("_socios")
     if socios_ids is not None:
         consulta = consulta.filter(socio_id__in=list(socios_ids))
@@ -79,11 +83,9 @@ def _socios_con_membresia(sede_id, rango: Rango, filtros: dict) -> set:
     consulta = Membresia.objects.filter(fecha_inicio__lte=rango.hasta, fecha_fin__gte=rango.desde)
     if sede_id is not None:
         consulta = consulta.filter(sede_id=sede_id)
-    plan_id = _plan_id(filtros.get("plan"))
-    if plan_id == "ninguno":
-        return set()
-    if plan_id is not None:
-        consulta = consulta.filter(plan_id=plan_id)
+    planes_ids = _planes_ids(filtros.get("plan"))
+    if planes_ids is not None:
+        consulta = consulta.filter(plan_id__in=planes_ids)
     socios = set(consulta.values_list("socio_id", flat=True))
     activos = set(Socio.objects.filter(pk__in=list(socios), activo=True).values_list("id", flat=True)) if socios else set()
     filtrados = filtros.get("_socios")
@@ -110,7 +112,7 @@ def _tarjeta(valor, texto: str, anterior=None, detalle: str = "") -> dict[str, A
 
 
 def _numeros_pantalla(sede_id, rango: Rango, filtros: dict) -> tuple[dict[str, Any], list[Asistencia]]:
-    filtros = {**filtros, "_socios": _socios_por_estado(filtros.get("estado", ""))}
+    filtros = {**filtros, "_socios": _socios_por_estado(filtros.get("estado"))}
     actuales = _asistencias(sede_id, rango, filtros)
     anteriores = _asistencias(sede_id, rango.anterior, filtros)
     total, unicos, promedio = _numeros(actuales)
@@ -233,9 +235,10 @@ def documento_asistencias(sede_id, rango: Rango, cuenta, **filtros) -> Documento
         tablas.append(Tabla("Por sede", [Columna("Sede", ancho=24), Columna("Asistencias", NUMERO)],
                             [[s["nombre"], s["total"]] for s in datos["asistencias_por_sede"]]))
     documento = _documento("Reporte de asistencias", rango, sede_id, cuenta, datos["tarjetas"], tablas)
-    plan = Plan.objects.filter(codigo=extraer_codigo(filtros["plan"])).first() if filtros.get("plan") else None
-    if plan:
-        documento.encabezado.insert(2, ("Plan", plan.nombre))
+    planes = _planes(filtros.get("plan"))
+    if planes:
+        documento.encabezado.insert(2, ("Planes" if len(planes) > 1 else "Plan", ", ".join(p.nombre for p in planes)))
     if filtros.get("estado"):
-        documento.encabezado.insert(2, ("Estado del socio", estados.Estado(filtros["estado"]).label))
+        nombres = ", ".join(estados.Estado(estado).label for estado in filtros["estado"])
+        documento.encabezado.insert(2, ("Estado del socio", nombres))
     return documento

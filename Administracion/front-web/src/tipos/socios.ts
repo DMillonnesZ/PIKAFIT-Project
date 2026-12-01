@@ -1,4 +1,5 @@
 /** Contrato de la API de socios y membresías (back: socios/api/serializers.py). */
+import type { PersonaTarjeta } from "./personas";
 
 /** Lo calcula el back con la cuenta y las fechas de la membresía actual. */
 export type EstadoSocio = "vigente" | "por_vencer" | "vencida" | "por_iniciar" | "inactivo";
@@ -91,7 +92,8 @@ export interface PaginaSocios {
 /** Filtros de la lista; vacío = sin filtrar. Las fechas van como "AAAA-MM-DD". */
 export interface FiltrosSocios {
   busqueda: string;
-  estado: EstadoSocio | "";
+  /** Estado, plan y sede: varios separados por comas ("vigente,por_vencer"); "" = todos. */
+  estado: string;
   plan: string;
   sede: string;
   /** "sin_asistir": los que llevan más días sin venir que el parámetro de inactividad. */
@@ -132,7 +134,8 @@ export interface NumeroConVariacion {
 
 export interface TarjetasSocios {
   socios_totales: NumeroConVariacion;
-  nuevos_mes: NumeroConVariacion;
+  /** Con quiénes son (sus círculos van en lugar de la minigráfica). */
+  nuevos_mes: NumeroConVariacion & { personas: PersonaTarjeta[] };
   activos: { total: number; porcentaje: number; serie: number[] };
   ingresos_mes: { total: string; total_texto: string; variacion: number | null; serie: number[] };
 }

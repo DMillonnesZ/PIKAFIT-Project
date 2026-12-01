@@ -7,8 +7,18 @@ import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
 import { Dialogo } from "@/componentes/ui/Dialogo";
-import { IconoBuscar, IconoCheck, IconoComunicados, IconoEditar, IconoMas, IconoMensaje } from "@/componentes/ui/Iconos";
+import {
+  IconoBuscar,
+  IconoCheck,
+  IconoComunicados,
+  IconoEditar,
+  IconoMas,
+  IconoMensaje,
+  IconoReloj,
+  IconoSedes,
+} from "@/componentes/ui/Iconos";
 import type { AccionMenu } from "@/componentes/ui/MenuAcciones";
+import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
@@ -21,6 +31,7 @@ import { sedesServicio } from "@/servicios/sedesServicio";
 import type { Comunicado, FiltrosComunicados, PaginaComunicados, ResumenComunicados } from "@/tipos/comunicados";
 import type { Sede } from "@/tipos/sedes";
 import { esGeneral, sedeDe } from "@/utils/alcance";
+import { unaSola } from "@/utils/filtros";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { formatearHace } from "@/utils/tiempo";
 import estilos from "./Comunicados.module.css";
@@ -105,7 +116,7 @@ export function Comunicados() {
   useEffect(() => {
     const control = new AbortController();
     comunicadosServicio
-      .resumen(filtros.sede, { signal: control.signal })
+      .resumen(unaSola(filtros.sede), { signal: control.signal })
       .then(setResumen)
       .catch((error: unknown) => {
         if (!esCancelacion(error)) setResumen(null);
@@ -182,11 +193,6 @@ export function Comunicados() {
 
   if (!lista && !errorLista) return <PantallaCarga mensaje="Cargando los comunicados…" />;
 
-  const hayFiltros =
-    busqueda.trim() !== "" ||
-    filtros.estado !== "" ||
-    filtros.sede !== "" ||
-    filtros.periodo !== FILTROS_VACIOS.periodo;
   const sinComunicados = resumen?.total === 0 && !filtros.sede;
   const sedesActivas = sedes ? sedes.filter((sede) => sede.activa) : null;
   const sedePropia = sedeDe(administrador)?.nombre;
@@ -250,56 +256,43 @@ export function Comunicados() {
             placeholder="Buscar comunicados…"
           />
         </label>
-        {general && (
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Sede</span>
-            <select value={filtros.sede} onChange={(evento) => filtrar({ sede: evento.target.value })}>
-              <option value="">Todas las sedes</option>
-              {(sedes ?? []).map((sede) => (
-                <option key={sede.identificador} value={sede.identificador}>
-                  {sede.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={estilos.selector}>
-          <span className="solo-lectores">Estado</span>
-          <select
-            value={filtros.estado}
-            onChange={(evento) => filtrar({ estado: evento.target.value as FiltrosComunicados["estado"] })}
-          >
-            <option value="">Todos los estados</option>
-            {(resumen?.opciones.estados ?? []).map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={estilos.selector}>
-          <span className="solo-lectores">Periodo</span>
-          <select value={filtros.periodo} onChange={(evento) => filtrar({ periodo: evento.target.value })}>
-            {(resumen?.opciones.periodos ?? []).map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-            <option value="">Todo el tiempo</option>
-          </select>
-        </label>
-        {hayFiltros && (
-          <button
-            type="button"
-            className={estilos.limpiar}
-            onClick={() => {
-              setBusqueda("");
-              filtrar(FILTROS_VACIOS);
-            }}
-          >
-            Limpiar
-          </button>
-        )}
+        <MenuFiltros
+          etiqueta="Filtros de comunicados"
+          valores={filtros}
+          onCambiar={filtrar}
+          categorias={[
+            ...(general
+              ? [
+                  {
+                    clave: "sede",
+                    etiqueta: "Sede",
+                    Icono: IconoSedes,
+                    varias: true,
+                    opciones: (sedes ?? []).map((sede) => ({ valor: sede.identificador, texto: sede.nombre })),
+                  } satisfies CategoriaFiltro<FiltrosComunicados>,
+                ]
+              : []),
+            {
+              clave: "estado",
+              etiqueta: "Estado",
+              Icono: IconoCheck,
+              varias: true,
+              opciones: resumen?.opciones.estados ?? [],
+            },
+            {
+              clave: "periodo",
+              etiqueta: "Periodo",
+              Icono: IconoReloj,
+              porDefecto: FILTROS_VACIOS.periodo,
+              opciones: [...(resumen?.opciones.periodos ?? []), { valor: "", texto: "Todo el tiempo" }],
+            },
+          ]}
+          hayOtros={busqueda.trim() !== ""}
+          onLimpiar={() => {
+            setBusqueda("");
+            filtrar(FILTROS_VACIOS);
+          }}
+        />
       </div>
 
       <div className={estilos.contenido}>

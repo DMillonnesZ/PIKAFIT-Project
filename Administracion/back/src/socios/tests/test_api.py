@@ -252,6 +252,10 @@ class ListaTests(PruebaSociosApi):
 
         self.assertEqual(nombres("estado=vencida"), ["Carlos"])
         self.assertEqual(nombres("estado=vigente"), ["Ana"])
+        # Varios a la vez: cualquiera de los elegidos
+        self.assertEqual(nombres("estado=vigente,vencida"), ["Ana", "Carlos"])
+        self.assertEqual(nombres(f"plan={self.anual['identificador']},{self.mensual['identificador']}"), ["Ana", "Carlos"])
+        self.assertEqual(self.get(f"{URL_SOCIOS}?estado=vigente,otro").status_code, 400)
         self.assertEqual(nombres(f"plan={self.anual['identificador']}"), ["Ana"])
         self.assertEqual(nombres("busqueda=ana torres"), ["Ana"])
         self.assertEqual(nombres("busqueda=45678912"), ["Carlos"])
@@ -302,6 +306,11 @@ class ResumenYPanelTests(PruebaSociosApi):
         self.assertEqual(Decimal(tarjetas["ingresos_mes"]["total"]), Decimal("1120"))
         self.assertEqual(tarjetas["ingresos_mes"]["total_texto"], "S/ 1,120.00")
         self.assertEqual(len(tarjetas["socios_totales"]["serie"]), 6)
+        # Quiénes son los nuevos del mes, el más reciente primero (con su plan)
+        self.assertEqual([p["nombre"] for p in tarjetas["nuevos_mes"]["personas"]],
+                         [vencido["nombre_completo"], "Carlos Ramírez Soto"])
+        self.assertEqual(tarjetas["nuevos_mes"]["personas"][0]["detalle"], "Anual")
+        self.assertNotIn("personas", tarjetas["socios_totales"])
 
     def test_bloques_de_inicio(self):
         socio = self.crear_socio()

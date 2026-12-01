@@ -73,15 +73,15 @@ def _en_dias(plan: Plan) -> int:
 def listar(filtros: dict[str, Any] | None = None) -> list[Plan]:
     """
     Activos primero, luego por duración y nombre. Filtros: busqueda (nombre o descripción), estado (activo o
-    inactivo) y tipo (mensual, anual, diario…).
+    inactivo) y tipo (mensual, anual, diario…); en estado y tipo vale cualquiera de los elegidos.
     """
     filtros = filtros or {}
     planes = _vigentes()
     for palabra in filtros.get("busqueda", "").split():
         planes = planes.filter(Q(nombre__icontains=palabra) | Q(descripcion__icontains=palabra))
     if filtros.get("estado"):
-        planes = planes.filter(activo=filtros["estado"] == "activo")
-    lista = [plan for plan in planes if not filtros.get("tipo") or plan.tipo[0] == filtros["tipo"]]
+        planes = planes.filter(activo__in=[estado == "activo" for estado in filtros["estado"]])
+    lista = [plan for plan in planes if not filtros.get("tipo") or plan.tipo[0] in filtros["tipo"]]
     return sorted(lista, key=lambda plan: (not plan.activo, _en_dias(plan), plan.nombre.lower()))
 
 

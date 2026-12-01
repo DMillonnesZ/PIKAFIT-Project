@@ -17,9 +17,11 @@ import {
   IconoMas,
   IconoPesa,
   IconoProhibido,
+  IconoSedes,
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
 import type { AccionMenu } from "@/componentes/ui/MenuAcciones";
+import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
@@ -32,6 +34,7 @@ import { sedesServicio } from "@/servicios/sedesServicio";
 import type { EstadoMaquina, FiltrosMaquinas, Maquina, PaginaMaquinas, ResumenMaquinas } from "@/tipos/maquinas";
 import type { Sede } from "@/tipos/sedes";
 import { esGeneral, sedeDe } from "@/utils/alcance";
+import { unaSola } from "@/utils/filtros";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import estilos from "./Maquinas.module.css";
 
@@ -132,7 +135,7 @@ export function Maquinas() {
   useEffect(() => {
     const control = new AbortController();
     maquinasServicio
-      .resumen(filtros.sede, { signal: control.signal })
+      .resumen(unaSola(filtros.sede), { signal: control.signal })
       .then(setResumen)
       .catch((error: unknown) => {
         if (!esCancelacion(error)) setResumen(null); // sin tarjetas la grilla sigue funcionando
@@ -197,8 +200,6 @@ export function Maquinas() {
 
   if (!lista && !errorLista) return <PantallaCarga mensaje="Cargando las máquinas…" />;
 
-  const hayFiltros =
-    busqueda.trim() !== "" || filtros.sede !== "" || filtros.estado !== "" || filtros.categoria !== "";
   const inventarioVacio = resumen?.total === 0 && !filtros.sede;
   const sedesActivas = sedes ? sedes.filter((sede) => sede.activa) : null;
   const sedePropia = sedeDe(administrador)?.nombre;
@@ -266,58 +267,43 @@ export function Maquinas() {
               placeholder="Buscar por nombre, código o marca…"
             />
           </label>
-          {general && (
-            <label className={estilos.selector}>
-              <span className="solo-lectores">Sede</span>
-              <select value={filtros.sede} onChange={(evento) => filtrar({ sede: evento.target.value })}>
-                <option value="">Todas las sedes</option>
-                {(sedes ?? []).map((sede) => (
-                  <option key={sede.identificador} value={sede.identificador}>
-                    {sede.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Estado</span>
-            <select
-              value={filtros.estado}
-              onChange={(evento) => filtrar({ estado: evento.target.value as FiltrosMaquinas["estado"] })}
-            >
-              <option value="">Todos los estados</option>
-              {(resumen?.opciones.estados ?? []).map((opcion) => (
-                <option key={opcion.valor} value={opcion.valor}>
-                  {opcion.texto}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Categoría</span>
-            <select
-              value={filtros.categoria}
-              onChange={(evento) => filtrar({ categoria: evento.target.value as FiltrosMaquinas["categoria"] })}
-            >
-              <option value="">Todas las categorías</option>
-              {(resumen?.opciones.categorias ?? []).map((opcion) => (
-                <option key={opcion.valor} value={opcion.valor}>
-                  {opcion.texto}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className={estilos.limpiar}
-            disabled={!hayFiltros}
-            onClick={() => {
+          <MenuFiltros
+            etiqueta="Filtros de máquinas"
+            valores={filtros}
+            onCambiar={filtrar}
+            categorias={[
+              ...(general
+                ? [
+                    {
+                      clave: "sede",
+                      etiqueta: "Sede",
+                      Icono: IconoSedes,
+                      varias: true,
+                      opciones: (sedes ?? []).map((sede) => ({ valor: sede.identificador, texto: sede.nombre })),
+                    } satisfies CategoriaFiltro<FiltrosMaquinas>,
+                  ]
+                : []),
+              {
+                clave: "estado",
+                etiqueta: "Estado",
+                Icono: IconoCheck,
+                varias: true,
+                opciones: resumen?.opciones.estados ?? [],
+              },
+              {
+                clave: "categoria",
+                etiqueta: "Categoría",
+                Icono: IconoEtiqueta,
+                varias: true,
+                opciones: resumen?.opciones.categorias ?? [],
+              },
+            ]}
+            hayOtros={busqueda.trim() !== ""}
+            onLimpiar={() => {
               setBusqueda("");
               filtrar(FILTROS_VACIOS);
             }}
-          >
-            Limpiar filtros
-          </button>
+          />
         </div>
       )}
 

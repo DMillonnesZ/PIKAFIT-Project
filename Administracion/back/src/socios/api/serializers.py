@@ -2,7 +2,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField
+from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField, ListaField
 from personal.api.serializers import DNI, _texto
 from sedes.api.serializers import TelefonoField
 
@@ -92,18 +92,20 @@ class CambiarEstadoSocioSerializer(serializers.Serializer):
 
 
 class FiltrosSociosSerializer(serializers.Serializer):
-    """Parámetros: ?pagina, por_pagina, busqueda, estado, asistencia, plan, sede, alta_desde y alta_hasta."""
+    """
+    Parámetros: ?pagina, por_pagina, busqueda, estado, asistencia, plan, sede, alta_desde y alta_hasta. Estado, plan
+    y sede aceptan varios separados por comas (cualquiera de ellos).
+    """
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=[10, 20, 50], required=False, default=10,
                                          error_messages={"invalid_choice": "Muestra 10, 20 o 50 por página."})
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
-                                     error_messages={"invalid_choice": "Elige un estado de la lista."})
+    estado = ListaField(opciones=Estado.values, mensaje="Elige estados de la lista.")
     asistencia = serializers.ChoiceField(choices=[("sin_asistir", "Sin asistir")], required=False, allow_blank=True,
                                          error_messages={"invalid_choice": "Elige una opción de la lista."})
-    plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    plan = ListaField(mensaje="Elige planes de la lista.")
+    sede = ListaField(mensaje="Elige sedes de la lista.")
     alta_desde = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
     alta_hasta = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
 

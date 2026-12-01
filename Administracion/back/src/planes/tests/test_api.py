@@ -102,6 +102,8 @@ class AltaPlanTests(PruebaPlanesApi):
         self.assertEqual(nombres(), ["Day Pass", "Plan Mensual", "Anual"])
         self.assertEqual(nombres("estado=inactivo"), ["Anual"])
         self.assertEqual(nombres("tipo=diario"), ["Day Pass"])
+        self.assertEqual(nombres("tipo=diario,anual"), ["Day Pass", "Anual"])
+        self.assertEqual(nombres("estado=activo,inactivo"), ["Day Pass", "Plan Mensual", "Anual"])
         self.assertEqual(nombres("busqueda=ahorro"), ["Anual"])
         resumen = self.get(f"{URL_PLANES}/resumen").json()
         self.assertEqual((resumen["total_planes"], resumen["planes_activos"]), (3, 2))

@@ -388,6 +388,16 @@ export function IconoBuscar({ tamano = 18 }: PropsIcono) {
   );
 }
 
+export function IconoFiltro({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" {...TRAZO} />
+      <circle cx="15" cy="7" r="2" {...TRAZO} />
+      <circle cx="9" cy="17" r="2" {...TRAZO} />
+    </svg>
+  );
+}
+
 export function IconoTacho({ tamano = 18 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
@@ -399,9 +409,9 @@ export function IconoTacho({ tamano = 18 }: PropsIcono) {
 export function IconoPuntos({ tamano = 18 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="5.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="5.5" r="1.6" fill="currentColor" />
       <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-      <circle cx="18.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="18.5" r="1.6" fill="currentColor" />
     </svg>
   );
 }

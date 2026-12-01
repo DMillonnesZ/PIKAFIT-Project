@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from "react";
-import { CampoFecha, CampoSeleccion } from "@/componentes/sedes/CamposSede";
-import { Boton } from "@/componentes/ui/Boton";
-import { IconoBuscar } from "@/componentes/ui/Iconos";
+import { IconoBuscar, IconoCalendarioCheck, IconoPlanes, IconoSedes, IconoTendenciaSube, IconoUsuarioMas } from "@/componentes/ui/Iconos";
+import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { FILTROS_VACIOS, OPCIONES_ASISTENCIA, OPCIONES_ESTADO } from "@/constantes/socios";
 import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
-import type { EstadoSocio, FiltrosSocios as Filtros } from "@/tipos/socios";
+import type { FiltrosSocios as Filtros } from "@/tipos/socios";
 import { hoyEnLima } from "@/utils/tiempo";
 import estilos from "./FiltrosSocios.module.css";
 
@@ -17,100 +16,76 @@ interface Props {
   onAplicar: (filtros: Filtros) => void;
 }
 
-/** Barra de filtros: se aplican con el botón (o Enter); el back filtra, busca y pagina. */
+/** Búsqueda (con Enter) y el menú de filtros (varias opciones por categoría, al marcar); el back filtra y pagina. */
 export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
-  const [borrador, setBorrador] = useState<Filtros>(aplicados);
-  const cambiar = (cambios: Partial<Filtros>) => setBorrador((actual) => ({ ...actual, ...cambios }));
-  const hayFiltros = Object.values(aplicados).some(Boolean) || Object.values(borrador).some(Boolean);
+  const [busqueda, setBusqueda] = useState(aplicados.busqueda);
+  const categorias: CategoriaFiltro<Filtros>[] = [
+    {
+      clave: "estado",
+      etiqueta: "Estado",
+      Icono: IconoCalendarioCheck,
+      varias: true,
+      opciones: OPCIONES_ESTADO,
+    },
+    {
+      clave: "plan",
+      etiqueta: "Tipo de plan",
+      Icono: IconoPlanes,
+      varias: true,
+      opciones: planes.map((plan) => ({ valor: plan.identificador, texto: plan.nombre })),
+    },
+    {
+      clave: "asistencia",
+      etiqueta: "Asistencia",
+      Icono: IconoTendenciaSube,
+      varias: true,
+      opciones: OPCIONES_ASISTENCIA,
+    },
+    ...(sedes
+      ? [
+          {
+            clave: "sede",
+            etiqueta: "Sede",
+            Icono: IconoSedes,
+            varias: true,
+            opciones: sedes.map((sede) => ({ valor: sede.identificador, texto: sede.nombre })),
+          } satisfies CategoriaFiltro<Filtros>,
+        ]
+      : []),
+    { clave: "alta_desde", hasta: "alta_hasta", tipo: "fechas", etiqueta: "Fecha de alta", Icono: IconoUsuarioMas, maximo: hoyEnLima() },
+  ];
 
-  function aplicar(evento: FormEvent<HTMLFormElement>) {
+  function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    onAplicar({ ...borrador, busqueda: borrador.busqueda.trim() });
+    onAplicar({ ...aplicados, busqueda: busqueda.trim() });
   }
 
   return (
-    <form
-      className={`${estilos.barra} anim-entrar-arriba`}
-      onSubmit={aplicar}
-      role="search"
-      aria-label="Filtrar socios"
-    >
-      <div className={estilos.campos}>
-        <CampoSeleccion
-          etiqueta="Estado"
-          valor={borrador.estado}
-          onCambiar={(estado) => cambiar({ estado: estado as EstadoSocio | "" })}
-          opciones={OPCIONES_ESTADO}
-          vacio="Todos"
+    <form className={`${estilos.barra} anim-entrar-arriba`} onSubmit={buscar} role="search" aria-label="Filtrar socios">
+      <label className={estilos.buscador}>
+        <IconoBuscar />
+        <span className="solo-lectores">Buscar socio</span>
+        <input
+          type="search"
+          value={busqueda}
+          onChange={(evento) => {
+            setBusqueda(evento.target.value);
+            if (!evento.target.value && aplicados.busqueda) onAplicar({ ...aplicados, busqueda: "" }); // al borrar con la "x"
+          }}
+          placeholder="Buscar por nombre, DNI o correo… (Enter)"
         />
-        <CampoSeleccion
-          etiqueta="Tipo de plan"
-          valor={borrador.plan}
-          onCambiar={(plan) => cambiar({ plan })}
-          opciones={planes.map((plan) => ({ valor: plan.identificador, texto: plan.nombre }))}
-          vacio="Todos"
-        />
-        <CampoSeleccion
-          etiqueta="Asistencia"
-          valor={borrador.asistencia}
-          onCambiar={(asistencia) => cambiar({ asistencia: asistencia === "sin_asistir" ? "sin_asistir" : "" })}
-          opciones={OPCIONES_ASISTENCIA}
-          vacio="Todos"
-        />
-        {sedes && (
-          <CampoSeleccion
-            etiqueta="Sede"
-            valor={borrador.sede}
-            onCambiar={(sede) => cambiar({ sede })}
-            opciones={sedes.map((sede) => ({ valor: sede.identificador, texto: sede.nombre }))}
-            vacio="Todas"
-          />
-        )}
-        <fieldset className={estilos.rango}>
-          <legend className="solo-lectores">Fecha de alta</legend>
-          <CampoFecha
-            etiqueta="Alta desde"
-            valor={borrador.alta_desde}
-            maximo={borrador.alta_hasta || hoyEnLima()}
-            onCambiar={(alta_desde) => cambiar({ alta_desde })}
-          />
-          <CampoFecha
-            etiqueta="Alta hasta"
-            valor={borrador.alta_hasta}
-            minimo={borrador.alta_desde || undefined}
-            maximo={hoyEnLima()}
-            onCambiar={(alta_hasta) => cambiar({ alta_hasta })}
-          />
-        </fieldset>
-      </div>
-      <div className={estilos.inferior}>
-        <label className={estilos.buscador}>
-          <IconoBuscar />
-          <span className="solo-lectores">Buscar socio</span>
-          <input
-            type="search"
-            value={borrador.busqueda}
-            onChange={(evento) => cambiar({ busqueda: evento.target.value })}
-            placeholder="Buscar por nombre, DNI o correo…"
-          />
-        </label>
-        <div className={estilos.botones}>
-          <Boton tipo="submit" tamano="compacto">
-            Aplicar filtros
-          </Boton>
-          <button
-            type="button"
-            className={estilos.limpiar}
-            disabled={!hayFiltros}
-            onClick={() => {
-              setBorrador(FILTROS_VACIOS);
-              onAplicar(FILTROS_VACIOS);
-            }}
-          >
-            Limpiar
-          </button>
-        </div>
-      </div>
+      </label>
+      <MenuFiltros
+        etiqueta="Filtros de socios"
+        categorias={categorias}
+        valores={aplicados}
+        onCambiar={(cambios) => onAplicar({ ...aplicados, ...cambios, busqueda: busqueda.trim() })}
+        hayOtros={Boolean(busqueda || aplicados.busqueda)}
+        onLimpiar={() => {
+          setBusqueda("");
+          onAplicar(FILTROS_VACIOS);
+        }}
+      />
     </form>
   );
 }

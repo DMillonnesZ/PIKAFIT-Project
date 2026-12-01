@@ -61,6 +61,9 @@ class AsistenciasReporteTests(PruebaReportesApi):
         vencidos = self.get(f"{URL}?rango=7_dias&estado=vencida").json()
         self.assertEqual([f["socio"] for f in vencidos["detalle_asistencias"]["filas"]], ["Carlos Ramírez Soto"])
         self.assertEqual(self.get(f"{URL}?estado=otro").status_code, 400)
+        # Varios estados a la vez
+        varios = self.get(f"{URL}?rango=7_dias&estado=vencida,vigente").json()
+        self.assertEqual(len(varios["detalle_asistencias"]["filas"]), 2)
 
     def test_el_admin_de_sede_ve_solo_su_sede(self):
         surco = self.crear(nombre="PikaFit Surco")

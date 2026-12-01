@@ -59,6 +59,7 @@ export interface FiltroRango {
 
 /** Filtros propios de la pestaña Asistencias: plan (identificador) y estado de la membresía hoy. */
 export interface FiltrosAsistencias {
+  /** Varios separados por comas ("" = todos). */
   plan: string;
   estado: string;
 }

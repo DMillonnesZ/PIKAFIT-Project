@@ -157,6 +157,7 @@ class ConsultaTests(PruebaComunicadosApi):
         pagina = self.get(URL_COMUNICADOS).json()
         self.assertEqual((pagina["total"], pagina["paginas"], len(pagina["resultados"])), (13, 2, 10))
         self.assertEqual(self.get(f"{URL_COMUNICADOS}?estado=borrador").json()["total"], 4)
+        self.assertEqual(self.get(f"{URL_COMUNICADOS}?estado=borrador,programado").json()["total"], 5)
         self.assertEqual(self.get(f"{URL_COMUNICADOS}?busqueda=spinning").json()["total"], 1)
         self.assertEqual(self.get(f"{URL_COMUNICADOS}?periodo=7").json()["total"], 13)
         resumen = self.get(f"{URL_COMUNICADOS}/resumen").json()

@@ -13,7 +13,9 @@ No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada camb
 """
 import logging
 import math
+import operator
 from datetime import date, timedelta
+from functools import reduce
 from typing import Any
 
 from django.db.models import Q
@@ -185,19 +187,28 @@ def sede_de_consulta(cuenta, identificador_sede):
     return sede.pk
 
 
+def sedes_de_consulta(cuenta, identificadores) -> list | None:
+    """Sedes de una lista filtrada. De sede: siempre la suya. General: las elegidas o, sin elegir, None (todas)."""
+    sede_id = _sede_de_alcance(cuenta)
+    if sede_id is not None:
+        return [sede_id]
+    return sedes.ids_de(identificadores) if identificadores else None
+
+
 def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
-    """Página de socios con filtros, del alta más reciente a la más antigua."""
+    """Página de socios con filtros (en cada uno vale cualquiera de los elegidos), los más recientes primero."""
     hoy = fechas.hoy()
     socios = _de_alcance(cuenta)
-    sede_id = sede_de_consulta(cuenta, filtros.get("sede"))
-    if sede_id is not None:
-        socios = socios.filter(sede_id=sede_id)
+    sedes_ids = sedes_de_consulta(cuenta, filtros.get("sede", []))
+    if sedes_ids is not None:
+        socios = socios.filter(sede_id__in=sedes_ids)
     if filtros.get("plan"):
-        codigo = extraer_codigo(filtros["plan"])
-        plan = Plan.objects.filter(codigo=codigo).first() if codigo else None
-        socios = socios.filter(plan_id=plan.pk) if plan else socios.none()
+        codigos = [codigo for codigo in map(extraer_codigo, filtros["plan"]) if codigo]
+        socios = socios.filter(plan_id__in=list(Plan.objects.filter(codigo__in=codigos).values_list("id", flat=True)))
     if filtros.get("estado"):
-        socios = socios.filter(estados.filtro(filtros["estado"], hoy, dias_aviso()))
+        aviso = dias_aviso()
+        condiciones = (estados.filtro(estado, hoy, aviso) for estado in filtros["estado"])
+        socios = socios.filter(reduce(operator.or_, condiciones))
     if filtros.get("asistencia") == "sin_asistir":
         socios = socios.filter(estados.filtro_sin_asistir(hoy, dias_inactividad()))
     if filtros.get("alta_desde"):

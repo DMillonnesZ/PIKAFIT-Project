@@ -2,7 +2,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
 from reportes.dominio.constantes import Rango
 
 from asistencias.dominio.constantes import AYER, HOY, TAMANOS_PAGINA, Tipo
@@ -42,7 +42,10 @@ class FiltrosAsistenciasSerializer(serializers.Serializer):
 
 
 class FiltrosMovimientosSerializer(serializers.Serializer):
-    """?rango (hoy, ayer, los de los reportes o personalizado con desde y hasta), sede, tipo, busqueda y página."""
+    """
+    ?rango (hoy, ayer, los de los reportes o personalizado con desde y hasta), sede (varias separadas por comas),
+    tipo, busqueda y página.
+    """
 
     rango = serializers.ChoiceField(choices=[(HOY, "Hoy"), (AYER, "Ayer"), *Rango.choices], required=False,
                                     default=HOY, error_messages={"invalid_choice": "Elige un rango de la lista."})
@@ -50,7 +53,7 @@ class FiltrosMovimientosSerializer(serializers.Serializer):
                                   error_messages={"invalid": "Ingresa una fecha válida."})
     hasta = serializers.DateField(required=False, allow_null=True,
                                   error_messages={"invalid": "Ingresa una fecha válida."})
-    sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    sede = ListaField(mensaje="Elige sedes de la lista.")
     tipo = serializers.ChoiceField(choices=Tipo.choices, required=False, allow_blank=True,
                                    error_messages={"invalid_choice": "Elige ingreso o salida."})
     busqueda = serializers.CharField(max_length=80, required=False, allow_blank=True, trim_whitespace=True)

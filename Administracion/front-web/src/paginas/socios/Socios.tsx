@@ -26,13 +26,13 @@ import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type {
   DetalleSocio as Detalle,
-  EstadoSocio,
   FiltrosSocios as Filtros,
   PaginaSocios,
   Socio,
   TarjetasSocios,
 } from "@/tipos/socios";
 import { esGeneral, sedeDe } from "@/utils/alcance";
+import { unaSola } from "@/utils/filtros";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import estilos from "./Socios.module.css";
 
@@ -57,7 +57,7 @@ function filtrosDeUrl(parametros: URLSearchParams): Filtros {
   const valido = OPCIONES_ESTADO.some((opcion) => opcion.valor === estado);
   return {
     ...FILTROS_VACIOS,
-    estado: valido ? (estado as EstadoSocio) : "",
+    estado: valido ? estado : "",
     plan: parametros.get("plan") ?? "",
     asistencia: parametros.get("asistencia") === "sin_asistir" ? "sin_asistir" : "",
   };
@@ -150,7 +150,7 @@ export function Socios() {
   useEffect(() => {
     const control = new AbortController();
     sociosServicio
-      .resumen(filtros.sede, { signal: control.signal })
+      .resumen(unaSola(filtros.sede), { signal: control.signal })
       .then(setTarjetas)
       .catch(() => setTarjetas(null)); // sin tarjetas la tabla sigue funcionando
     return () => control.abort();
@@ -261,7 +261,11 @@ export function Socios() {
           Icono={IconoUsuarioMas}
           valor={tarjetas?.nuevos_mes.total ?? null}
           variacion={tarjetas?.nuevos_mes.variacion}
-          serie={tarjetas?.nuevos_mes.serie}
+          personas={tarjetas && {
+            total: tarjetas.nuevos_mes.total,
+            lista: tarjetas.nuevos_mes.personas,
+            etiqueta: "Nuevos este mes",
+          }}
           vacio="No se pudo cargar."
           retraso={120}
         />

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Alerta } from "@/componentes/ui/Alerta";
-import { IconoBuscar } from "@/componentes/ui/Iconos";
+import { IconoBuscar, IconoRenovar, IconoSedes } from "@/componentes/ui/Iconos";
+import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { FILTROS_HISTORIAL_VACIOS, OPCIONES_TIPO, TAMANOS_HISTORIAL } from "@/constantes/asistencias";
 import { asistenciasServicio } from "@/servicios/asistenciasServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
-import type { FiltrosMovimientos, PaginaMovimientos, TipoMovimiento } from "@/tipos/asistencias";
+import type { FiltrosMovimientos, PaginaMovimientos } from "@/tipos/asistencias";
 import type { Sede } from "@/tipos/sedes";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { TablaMovimientos } from "./TablaMovimientos";
@@ -81,41 +82,35 @@ export function PanelHistorial({ filtros, sedes, onCambiar }: Props) {
             placeholder="Buscar por nombre o DNI… (Enter)"
           />
         </label>
-        <label className={estilos.selector}>
-          <span className="solo-lectores">Tipo</span>
-          <select value={filtros.tipo} onChange={(evento) => cambiar({ tipo: evento.target.value as TipoMovimiento | "" })}>
-            <option value="">Ingresos y salidas</option>
-            {OPCIONES_TIPO.map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        {sedes && (
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Sede</span>
-            <select value={filtros.sede} onChange={(evento) => cambiar({ sede: evento.target.value })}>
-              <option value="">Todas las sedes</option>
-              {sedes.map((sede) => (
-                <option key={sede.identificador} value={sede.identificador}>
-                  {sede.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <button
-          type="button"
-          className={estilos.limpiar}
-          disabled={!hayFiltros}
-          onClick={() => {
+        <MenuFiltros
+          etiqueta="Filtros del historial"
+          valores={filtros}
+          onCambiar={cambiar}
+          categorias={[
+            {
+              clave: "tipo",
+              etiqueta: "Tipo",
+              Icono: IconoRenovar,
+              opciones: [{ valor: "", texto: "Ingresos y salidas" }, ...OPCIONES_TIPO],
+            },
+            ...(sedes
+              ? [
+                  {
+                    clave: "sede",
+                    etiqueta: "Sede",
+                    Icono: IconoSedes,
+                    varias: true,
+                    opciones: sedes.map((sede) => ({ valor: sede.identificador, texto: sede.nombre })),
+                  } satisfies CategoriaFiltro<FiltrosMovimientos>,
+                ]
+              : []),
+          ]}
+          hayOtros={Boolean(filtros.busqueda || busqueda)}
+          onLimpiar={() => {
             setBusqueda("");
             cambiar({ ...FILTROS_HISTORIAL_VACIOS, rango: filtros.rango });
           }}
-        >
-          Limpiar
-        </button>
+        />
       </form>
 
       <section className={estilos.tarjeta}>

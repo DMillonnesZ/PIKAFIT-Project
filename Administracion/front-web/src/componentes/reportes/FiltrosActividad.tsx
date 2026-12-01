@@ -1,4 +1,5 @@
-import { IconoReloj } from "@/componentes/ui/Iconos";
+import { IconoLista, IconoPersonal, IconoRayo, IconoReloj } from "@/componentes/ui/Iconos";
+import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { FILTROS_ACTIVIDAD_VACIOS } from "@/constantes/reportes";
 import type { FiltrosActividad as Filtros, ModuloBitacora, Opcion } from "@/tipos/reportes";
 import estilos from "./FiltrosActividad.module.css";
@@ -15,19 +16,25 @@ interface Props {
 }
 
 /**
- * Filtros de la bitácora (pestaña Actividad): módulo, acción y responsable. Se aplican al elegir. Si se llegó desde el
+ * Filtros de la bitácora (pestaña Actividad): módulo, acción y responsable, en el menú de filtros. Se aplican al
+ * elegir; la acción va agrupada por módulo y elegirla fija su módulo. Si se llegó desde el
  * detalle de un registro, arriba se indica de cuál es el historial y se puede volver a toda la actividad.
  */
 export function FiltrosActividad({ modulos, responsables, aplicados, nombreRegistro, onCambiar }: Props) {
   const modulo = modulos.find((opcion) => opcion.valor === aplicados.modulo);
   // Con un módulo elegido, solo sus acciones; si no, todas agrupadas por módulo
   const grupos = modulo ? [modulo] : modulos;
-  const hayFiltros = Boolean(aplicados.modulo || aplicados.accion || aplicados.responsable || aplicados.registro);
   // Si el responsable elegido ya no aparece en el rango, igual se muestra para poder quitarlo
   const listaResponsables =
     aplicados.responsable && !responsables.some((opcion) => opcion.valor === aplicados.responsable)
       ? [...responsables, { valor: aplicados.responsable, texto: "Persona elegida" }]
       : responsables;
+
+  function cambiar(cambios: Partial<Filtros>) {
+    if (cambios.modulo !== undefined) cambiarModulo(cambios.modulo);
+    else if (cambios.accion !== undefined) cambiarAccion(cambios.accion);
+    else onCambiar({ ...aplicados, ...cambios });
+  }
 
   function cambiarModulo(valor: string) {
     const elegido = modulos.find((opcion) => opcion.valor === valor);
@@ -60,54 +67,36 @@ export function FiltrosActividad({ modulos, responsables, aplicados, nombreRegis
       )}
 
       <div className={estilos.barra}>
-        <label className={estilos.campo}>
-          <span className={estilos.etiqueta}>Módulo</span>
-          <select value={aplicados.modulo} onChange={(evento) => cambiarModulo(evento.target.value)}>
-            <option value="">Todos los módulos</option>
-            {modulos.map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={estilos.campo}>
-          <span className={estilos.etiqueta}>Acción</span>
-          <select value={aplicados.accion} onChange={(evento) => cambiarAccion(evento.target.value)}>
-            <option value="">Todas las acciones</option>
-            {grupos.map((grupo) => (
-              <optgroup key={grupo.valor} label={grupo.texto}>
-                {grupo.acciones.map((opcion) => (
-                  <option key={opcion.valor} value={opcion.valor}>
-                    {opcion.texto}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <label className={estilos.campo}>
-          <span className={estilos.etiqueta}>Responsable</span>
-          <select
-            value={aplicados.responsable}
-            onChange={(evento) => onCambiar({ ...aplicados, responsable: evento.target.value })}
-          >
-            <option value="">Todas las personas</option>
-            {listaResponsables.map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className={estilos.limpiar}
-          disabled={!hayFiltros}
-          onClick={() => onCambiar(FILTROS_ACTIVIDAD_VACIOS)}
-        >
-          Limpiar filtros
-        </button>
+        <MenuFiltros
+          etiqueta="Filtros de la actividad"
+          valores={aplicados}
+          onCambiar={cambiar}
+          categorias={[
+            {
+              clave: "modulo",
+              etiqueta: "Módulo",
+              Icono: IconoLista,
+              opciones: [{ valor: "", texto: "Todos los módulos" }, ...modulos],
+            },
+            {
+              clave: "accion",
+              etiqueta: "Acción",
+              Icono: IconoRayo,
+              opciones: [
+                { valor: "", texto: "Todas las acciones" },
+                ...grupos.flatMap((grupo) => grupo.acciones.map((opcion) => ({ ...opcion, grupo: grupo.texto }))),
+              ],
+            },
+            {
+              clave: "responsable",
+              etiqueta: "Responsable",
+              Icono: IconoPersonal,
+              opciones: [{ valor: "", texto: "Todas las personas" }, ...listaResponsables],
+            },
+          ]}
+          hayOtros={Boolean(aplicados.registro)}
+          onLimpiar={() => onCambiar(FILTROS_ACTIVIDAD_VACIOS)}
+        />
       </div>
     </div>
   );

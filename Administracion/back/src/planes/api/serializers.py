@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
 
 from planes.dominio import textos
 from planes.persistencia.models import Tema, UnidadDuracion
@@ -137,11 +137,14 @@ class IconoPlanSerializer(serializers.Serializer):
 
 
 class FiltrosPlanesSerializer(serializers.Serializer):
-    """?busqueda (nombre o descripción), ?estado (activo o inactivo) y ?tipo (mensual, anual, diario…)."""
+    """
+    ?busqueda (nombre o descripción), ?estado (activo o inactivo) y ?tipo (mensual, anual, diario…). Estado y tipo
+    aceptan varios separados por comas (cualquiera de ellos).
+    """
 
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    estado = serializers.ChoiceField(choices=ESTADOS, required=False, allow_blank=True)
-    tipo = serializers.ChoiceField(choices=textos.TIPOS, required=False, allow_blank=True)
+    estado = ListaField(opciones=[valor for valor, _ in ESTADOS], mensaje="Elige estados de la lista.")
+    tipo = ListaField(opciones=[valor for valor, _ in textos.TIPOS], mensaje="Elige tipos de la lista.")
 
 
 class PaginaSerializer(serializers.Serializer):
