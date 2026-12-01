@@ -11,7 +11,7 @@ from django.db import connection
 from django.utils import timezone
 
 from clinicas.persistencia.models import Clinica
-from clinicas.tests.test_api import CLINICA, URL_CLINICAS
+from clinicas.tests.test_api import CLINICA, URL_CLINICAS, semana
 from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from cuenta.tests import datos
@@ -27,7 +27,9 @@ class PruebaClinicaPersonal(PruebaSociosApi):
     def setUp(self):
         super().setUp()  # como administración general
         connection.database["atenciones_clinica"].delete_many({})  # colección del back del socio
-        respuesta = self.post(URL_CLINICAS, CLINICA)
+        # Atiende a cualquier hora en que corra la prueba (fuera de horario no se genera el QR)
+        todo_el_dia = ("00:00", "23:59")
+        respuesta = self.post(URL_CLINICAS, {**CLINICA, "horario": semana(todo_el_dia, todo_el_dia, todo_el_dia)})
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
         self.clinica = Clinica.objects.get()
         self.socio = self.crear_socio()
@@ -152,6 +154,14 @@ class RecepcionTests(PruebaClinicaPersonal):
         self.solicitud()
         self.assertEqual(self.post(f"{URL}/atenciones/atencion0000001/qr").json()["segundos"], 300)
 
+    def test_fuera_de_horario_no_genera_el_qr(self):
+        self.solicitud()
+        Clinica.objects.filter(pk=self.clinica.pk).update(horario=semana(None, None, None))
+        respuesta = self.post(f"{URL}/atenciones/atencion0000001/qr")
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("fuera de su horario", respuesta.json()["message"])
+        self.assertNotIn("qr", connection.database["atenciones_clinica"].find_one())
+
     def test_solicitud_vencida_o_de_otra_clinica(self):
         self.solicitud(vence_en=timezone.now() - timedelta(minutes=1))
         self.assertEqual(self.post(f"{URL}/atenciones/atencion0000001/qr").status_code, 409)
@@ -207,7 +217,12 @@ class AdministradorClinicaTests(PruebaClinicaPersonal):
         self.solicitud(estado="atendida")
         self.solicitud(socio=None, codigo="atencion0000003")  # misma persona, otra pendiente (en la base de prueba)
         resumen = self.get(f"{URL}/resumen").json()
+        personas = resumen.pop("personas")
         self.assertEqual(resumen, {"pendientes": 1, "atendidas_hoy": 1, "atendidas_semana": 1})
+        # Los socios de cada tarjeta, con lo único que la clínica ve: nombre y DNI
+        self.assertEqual(personas["pendientes"]["total"], 1)
+        self.assertEqual(personas["atendidas_hoy"]["lista"][0]["detalle"], f"DNI {self.socio['dni']}")
+        self.assertEqual(set(personas["atendidas_hoy"]["lista"][0]), {"identificador", "nombre", "detalle"})
         ayer = (self.hoy - timedelta(days=1)).isoformat()
         self.assertEqual(self.get(f"{URL}/atenciones?desde={ayer}&hasta={ayer}").json()["total"], 0)
         manana = (self.hoy + timedelta(days=1)).isoformat()
@@ -236,6 +251,12 @@ class EstadisticasClinicaTests(PruebaClinicaPersonal):
         self.assertEqual((panel["dias"], panel["pendientes"], panel["atendidas_hoy"]), (7, 1, 2))
         self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 200})
         self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 100})
+        # Socios de las tarjetas: el último atendido primero y cada uno una vez
+        self.assertEqual(panel["personas"]["periodo"]["total"], 2)
+        self.assertEqual([p["nombre"] for p in panel["personas"]["periodo"]["lista"]],
+                         [self.otro["nombre_completo"], self.socio["nombre_completo"]])
+        self.assertEqual(panel["personas"]["atendidas_hoy"]["total"], 2)
+        self.assertEqual(panel["personas"]["pendientes"]["total"], 1)
 
     def test_atenciones_por_dia_hora_y_recepcionista(self):
         panel = self.get(f"{URL}/panel").json()

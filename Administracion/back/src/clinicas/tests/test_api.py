@@ -5,7 +5,9 @@ Recorren la petición completa contra la base de pruebas. Usan la base común de
 (administrador general con sesión, fotos en una carpeta temporal y logs silenciados).
 """
 import logging
+from datetime import datetime, timedelta
 from unittest import mock
+from zoneinfo import ZoneInfo
 
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
 from clinicas.dominio import horarios, ruc
@@ -18,7 +20,7 @@ from sedes.tests.test_api import PruebaSedesApi, imagen
 URL_CLINICAS = "/api/v1/clinicas"
 CLAVES_CLINICA = {
     "identificador", "nombre", "ruc", "descripcion", "direccion", "departamento", "provincia", "distrito", "latitud",
-    "longitud", "telefono", "correo", "horario", "horario_resumen", "requisitos", "guia", "activa", "foto_url",
+    "longitud", "telefono", "correo", "horario", "horario_resumen", "requisitos", "guia", "activa", "abierta_ahora", "foto_url",
     "jefes", "recepcionistas", "fecha_creacion",
 }
 
@@ -81,6 +83,27 @@ class HorarioTests(PruebaClinicasApi):
         self.assertEqual(horarios.resumen(semana(sabado=None)), "Lun – Vie 08:00–18:00")
         self.assertEqual(horarios.resumen(semana(sabado=("08:00", "18:00"), domingo=("08:00", "18:00"))),
                          "Lun – Dom 08:00–18:00")
+
+    def test_abierta_desde_la_apertura_hasta_antes_del_cierre(self):
+        lima = ZoneInfo("America/Lima")
+        lunes = datetime(2026, 11, 30, tzinfo=lima)  # lunes
+        horario = semana(lunes_a_viernes=("07:00", "19:00"))
+        self.assertFalse(horarios.abierta(horario, lunes.replace(hour=6, minute=59)))
+        self.assertTrue(horarios.abierta(horario, lunes.replace(hour=7)))
+        self.assertTrue(horarios.abierta(horario, lunes.replace(hour=18, minute=59)))
+        self.assertFalse(horarios.abierta(horario, lunes.replace(hour=19)))  # ya cerró
+        self.assertFalse(horarios.abierta(horario, (lunes + timedelta(days=6)).replace(hour=10)))  # domingo cerrado
+        self.assertTrue(horarios.abierta(horario, (lunes + timedelta(days=5)).replace(hour=12)))  # sábado 08:00–13:00
+        mal = [{**dia, "cierre": "x"} for dia in horario]
+        self.assertFalse(horarios.abierta(mal, lunes.replace(hour=10)))
+
+    def test_la_api_dice_si_atiende_ahora(self):
+        clinica = self.crear_clinica(horario=semana(lunes_a_viernes=("07:00", "19:00")))
+        for hora, esperado in ((10, True), (19, False)):
+            momento = datetime(2026, 11, 30, hora, tzinfo=ZoneInfo("America/Lima"))
+            with mock.patch("clinicas.api.serializers.timezone.localtime", return_value=momento):
+                respuesta = self.get(url(clinica))
+            self.assertIs(respuesta.json()["abierta_ahora"], esperado, hora)
 
 
 class AltaClinicaApiTests(PruebaClinicasApi):

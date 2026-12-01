@@ -70,6 +70,12 @@
   color: var(--color-exito);
 }
 
+/* Activa pero fuera de su horario: el socio la ve "sin servicio" */
+.sinServicio {
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
 .punto {
   width: 7px;
   height: 7px;

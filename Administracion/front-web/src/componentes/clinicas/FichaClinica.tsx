@@ -7,6 +7,7 @@ import { DIAS_SEMANA } from "@/constantes/clinicas";
 import { TEXTO_ESTADO } from "@/constantes/personal";
 import type { Clinica } from "@/tipos/clinicas";
 import { rutaHistorial } from "@/utils/bitacora";
+import { estadoClinica } from "@/utils/clinicas";
 import { enlaceGoogleMaps } from "@/utils/googleMaps";
 import { iniciales } from "@/utils/nombres";
 import { formatearTelefono, zonaDe } from "@/utils/sedes";
@@ -34,6 +35,7 @@ function bloqueoEliminar(clinica: Clinica): string | undefined {
 export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstado, onEliminar }: Props) {
   const navegar = useNavigate();
   const [pestana, setPestana] = useState<Pestana>("resumen");
+  const estado = estadoClinica(clinica);
   const pestanas: { id: Pestana; texto: string }[] = [
     { id: "resumen", texto: "Resumen" },
     { id: "guia", texto: "Guía" },
@@ -58,9 +60,9 @@ export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstad
         <div className={estilos.datos}>
           <div className={estilos.titulo}>
             <h2>{clinica.nombre}</h2>
-            <span className={`${estilos.estado} ${clinica.activa ? estilos.activa : ""}`}>
+            <span className={`${estilos.estado} ${estado.tono === "inactiva" ? "" : estilos[estado.tono]}`}>
               <span className={estilos.punto} aria-hidden="true" />
-              {clinica.activa ? "Activa" : "Inactiva"}
+              {estado.texto}
             </span>
           </div>
           <p className={estilos.linea}>

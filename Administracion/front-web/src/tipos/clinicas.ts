@@ -39,6 +39,8 @@ export interface Clinica {
   /** Lo que ve el socio: el paso del QR primero y luego los requisitos. */
   guia: string[];
   activa: boolean;
+  /** Si atiende en este momento según su horario (hora de Lima). */
+  abierta_ahora: boolean;
   foto_url: string | null;
   /** Sus jefes de clínica (solo para el personal del gimnasio; null para la clínica). */
   jefes: JefeDeClinica[] | null;

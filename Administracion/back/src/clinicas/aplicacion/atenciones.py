@@ -29,12 +29,15 @@ from parametros.dominio.catalogo import CLAVE_PASE_MEDICO_MINUTOS
 from socios.dominio import fechas
 from socios.persistencia.models import Socio
 
+from clinicas.dominio import horarios
 from clinicas.persistencia import atenciones
+from clinicas.persistencia.models import Clinica
 
 PREFIJO_QR = "pikafit:atencion:"  # lo que lleva el QR: la app lo envía al back del socio
 POR_PAGINA = 20
 ULTIMAS = 5  # últimas atendidas en el Inicio del administrador
 MAX_RECEPCIONISTAS = 5  # porciones de la gráfica de atenciones por recepcionista
+MUESTRA_PERSONAS = 8  # socios con nombre en cada tarjeta (círculos y lista del "+N")
 
 
 def _utc(valor):
@@ -85,6 +88,15 @@ def _fila(atencion: dict, socio) -> dict:
     }
 
 
+def _personas(clinica_id, estado, desde=None) -> dict:
+    """Socios de una tarjeta para los círculos: nombre y DNI (lo único que la clínica ve de ellos)."""
+    ids, total = atenciones.socios_recientes(clinica_id, estado, desde, MUESTRA_PERSONAS)
+    socios_por_id = _socios_por_id(ids)
+    lista = [{"identificador": socio.identificador, "nombre": socio.nombre_completo, "detalle": f"DNI {socio.dni}"}
+             for socio in (socios_por_id.get(socio_id) for socio_id in ids) if socio is not None]
+    return {"total": total, "lista": lista}
+
+
 def _filas(lista) -> list[dict]:
     socios_por_id = _socios_por_id(atencion["socio_id"] for atencion in lista)
     return [_fila(atencion, socios_por_id.get(atencion["socio_id"])) for atencion in lista]
@@ -117,6 +129,10 @@ def generar_qr(cuenta, codigo) -> dict:
         raise OperacionNoPermitida("Esta atención ya está registrada.")
     if _utc(atencion["vence_en"]) <= timezone.now():
         raise OperacionNoPermitida("La solicitud venció. Pide al socio que vuelva a pedir su atención en PikaFit.")
+    # Solo en el horario de atención de la clínica (el socio tampoco puede pedirla fuera de él)
+    clinica = Clinica.objects.filter(pk=cuenta.clinica_id).only("horario").first()
+    if clinica is None or not horarios.abierta(clinica.horario, timezone.localtime()):
+        raise OperacionNoPermitida("La clínica está fuera de su horario de atención: el QR se genera cuando atiende.")
     minutos = parametros.obtener_valor(CLAVE_PASE_MEDICO_MINUTOS)
     expira = timezone.now() + timedelta(minutes=minutos)
     token = secrets.token_urlsafe(32)
@@ -163,14 +179,22 @@ def historial(cuenta, filtros: dict) -> dict:
 
 
 def resumen(cuenta) -> dict:
-    """Tarjetas del Inicio de la recepción: pendientes ahora, atendidas hoy y en los últimos 7 días."""
+    """
+    Tarjetas del Inicio de la recepción: pendientes ahora, atendidas hoy y en los últimos 7 días, con los socios de
+    cada una.
+    """
     hoy = fechas.hoy()
     clinica_id = cuenta.clinica_id
+    desde_hoy, desde_semana = fechas.inicio_del_dia(hoy), fechas.inicio_del_dia(hoy - timedelta(days=6))
     return {
         "pendientes": atenciones.contar(clinica_id, atenciones.PENDIENTE),
-        "atendidas_hoy": atenciones.contar(clinica_id, atenciones.ATENDIDA, fechas.inicio_del_dia(hoy)),
-        "atendidas_semana": atenciones.contar(clinica_id, atenciones.ATENDIDA,
-                                              fechas.inicio_del_dia(hoy - timedelta(days=6))),
+        "atendidas_hoy": atenciones.contar(clinica_id, atenciones.ATENDIDA, desde_hoy),
+        "atendidas_semana": atenciones.contar(clinica_id, atenciones.ATENDIDA, desde_semana),
+        "personas": {
+            "pendientes": _personas(clinica_id, atenciones.PENDIENTE),
+            "atendidas_hoy": _personas(clinica_id, atenciones.ATENDIDA, desde_hoy),
+            "atendidas_semana": _personas(clinica_id, atenciones.ATENDIDA, desde_semana),
+        },
     }
 
 
@@ -225,6 +249,12 @@ def panel(cuenta, dias: int) -> dict:
                      for hora in range(min(por_hora), max(por_hora) + 1)] if por_hora else [],
         "por_recepcionista": _recepcionistas(atenciones.por_recepcionista(clinica_id, inicio, fin)),
         "ultimas": _filas(atenciones.atendidas(clinica_id, None, None, limite=ULTIMAS)[0]),
+        # Socios de cada tarjeta: los que esperan su QR, los atendidos hoy y los atendidos en el periodo
+        "personas": {
+            "pendientes": _personas(clinica_id, atenciones.PENDIENTE),
+            "atendidas_hoy": _personas(clinica_id, atenciones.ATENDIDA, fechas.inicio_del_dia(hoy)),
+            "periodo": _personas(clinica_id, atenciones.ATENDIDA, inicio),
+        },
     }
 
 
