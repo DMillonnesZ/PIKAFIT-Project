@@ -1,4 +1,5 @@
 .tarjeta {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-1);
@@ -9,6 +10,20 @@
   background: var(--color-superficie);
   /* El número se mide contra el ancho de la tarjeta (cqi) */
   container-type: inline-size;
+}
+
+/* Línea amarilla con brillo sobre el borde izquierdo */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: var(--espacio-4);
+  bottom: var(--espacio-4);
+  left: -1px;
+  width: 3px;
+  border-radius: 0 var(--radio-pildora) var(--radio-pildora) 0;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  pointer-events: none;
 }
 
 /* Ícono a la izquierda y minigráfica o círculos a la derecha, a la misma altura en todas las tarjetas */
