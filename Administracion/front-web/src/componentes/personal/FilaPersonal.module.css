@@ -152,12 +152,14 @@
 
 .acciones {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--espacio-2);
 }
 
 .accion {
-  padding: var(--espacio-1) var(--espacio-3);
+  height: 34px;
+  padding: 0 var(--espacio-3);
   border: 1px solid var(--color-primario-borde);
   border-radius: var(--radio-sm);
   background: transparent;
@@ -185,21 +187,6 @@
 .accion:disabled {
   cursor: default;
   opacity: 0.6;
-}
-
-/* Tacho: botón cuadrado en rojo */
-.eliminar {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  padding: var(--espacio-1) 0;
-  border-color: rgba(255, 77, 79, 0.45);
-  color: var(--color-peligro);
-}
-
-.eliminar:hover:not(:disabled) {
-  border-color: var(--color-peligro);
-  background: rgba(255, 77, 79, 0.1);
 }
 
 /*

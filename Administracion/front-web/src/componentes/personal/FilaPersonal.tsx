@@ -1,4 +1,5 @@
-import { IconoClinicas, IconoSedes, IconoTacho } from "@/componentes/ui/Iconos";
+import { IconoClinicas, IconoSedes } from "@/componentes/ui/Iconos";
+import { MenuAcciones } from "@/componentes/ui/MenuAcciones";
 import { TEXTO_ESTADO } from "@/constantes/personal";
 import type { MiembroPersonal } from "@/tipos/personal";
 import { iniciales } from "@/utils/nombres";
@@ -92,20 +93,13 @@ export function FilaPersonal({
               {reenviando ? "Enviando…" : esperaSegundos > 0 ? `Reenviar en ${esperaSegundos} s` : "Reenviar código"}
             </button>
           )}
-          <button type="button" className={estilos.accion} onClick={onEditar} aria-label={`Editar a ${nombre}`}>
-            Editar
-          </button>
-          {!esUsted && (
-            <button
-              type="button"
-              className={`${estilos.accion} ${estilos.eliminar}`}
-              onClick={onEliminar}
-              aria-label={`Eliminar a ${nombre}`}
-              title="Eliminar"
-            >
-              <IconoTacho tamano={16} />
-            </button>
-          )}
+          <MenuAcciones
+            etiqueta={`Acciones de ${nombre}`}
+            acciones={[
+              { etiqueta: "Editar", onElegir: onEditar },
+              ...(esUsted ? [] : [{ etiqueta: "Eliminar", onElegir: onEliminar, peligro: true }]),
+            ]}
+          />
         </div>
       )}
     </li>
