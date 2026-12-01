@@ -42,11 +42,8 @@
   overflow: hidden;
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
-  /* Mientras la cámara no da imagen: la misma pantalla de escáner que el lector */
-  background:
-    radial-gradient(circle at 50% 50%, var(--color-primario-suave), transparent 62%),
-    radial-gradient(var(--color-borde-suave) 1px, transparent 1.2px) center / 14px 14px,
-    var(--color-fondo);
+  /* Mientras la cámara no da imagen: fondo negro liso, igual que el lector */
+  background: var(--color-fondo);
 }
 
 .video {

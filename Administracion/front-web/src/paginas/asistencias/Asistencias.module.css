@@ -253,10 +253,7 @@
   overflow: hidden;
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
-  background:
-    radial-gradient(circle at 50% 50%, var(--color-primario-suave), transparent 62%),
-    radial-gradient(var(--color-borde-suave) 1px, transparent 1.2px) center / 14px 14px,
-    var(--color-fondo);
+  background: var(--color-fondo);
   cursor: pointer;
   transition:
     border-color var(--duracion-rapida),

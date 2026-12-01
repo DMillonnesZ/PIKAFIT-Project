@@ -1,0 +1,146 @@
+.camara {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+}
+
+.visor {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  /* Mientras la cámara no da imagen: fondo negro liso */
+  background: var(--color-fondo);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Recuadro donde va el QR, con esquinas amarillas y la línea que lo recorre */
+.marco {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 28px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 3px 28px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 28px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 3px 28px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 28px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 3px 28px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 28px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 3px 28px no-repeat;
+  filter: drop-shadow(0 0 6px var(--color-primario-brillo));
+}
+
+.linea {
+  position: absolute;
+  inset: 6% 4% auto;
+  height: 2px;
+  border-radius: var(--radio-pildora);
+  background: linear-gradient(90deg, transparent, var(--color-primario), transparent);
+  box-shadow: 0 0 10px var(--color-primario-brillo);
+  animation: recorrer 2.2s ease-in-out infinite alternate;
+}
+
+.marcoPausado .linea {
+  animation-play-state: paused;
+  opacity: 0.4;
+}
+
+@keyframes recorrer {
+  to {
+    top: 92%;
+  }
+}
+
+.aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: var(--espacio-5);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.aviso strong {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.aviso p {
+  color: var(--color-texto-suave);
+}
+
+.iconoAviso {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.reintentar {
+  height: 36px;
+  padding: 0 var(--espacio-5);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.reintentar:hover {
+  background: var(--color-primario-claro);
+}
+
+.linterna {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.linterna:hover,
+.linterna[aria-pressed="true"] {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea {
+    animation: none;
+    top: 50%;
+  }
+}
