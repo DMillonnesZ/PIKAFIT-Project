@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { IconoCheck, IconoChevron, IconoQr, IconoReloj, IconoRuta, IconoUbicacion } from "@/componentes/ui/Iconos";
+import {
+  IconoCalendario,
+  IconoChevron,
+  IconoQr,
+  IconoReloj,
+  IconoRuta,
+  IconoUbicacion,
+} from "@/componentes/ui/Iconos";
 import { rutaClinica } from "@/rutas/rutas";
 import type { ClinicaResumen, OrigenClinicas } from "@/tipos/clinicas";
 import { FotoClinica } from "./FotoClinica";
@@ -43,7 +50,8 @@ export function TarjetaClinica({
   const distancia = clinica.distancia_texto
     ? `a ${clinica.distancia_texto} de ${origen === "sede" ? "tu sede" : "tu ubicación"}`
     : null;
-  const clases = [estilos.tarjeta, abierta ? "" : estilos.cerrada];
+  // Con la atención pedida aquí, la tarjeta (borde e insignia "Más cercana") pasa al ámbar del botón
+  const clases = [estilos.tarjeta, abierta ? "" : estilos.cerrada, atencionAqui ? estilos.conAtencion : ""];
 
   return (
     <article className={clases.filter(Boolean).join(" ")}>
@@ -90,7 +98,7 @@ export function TarjetaClinica({
             </button>
           </div>
         ) : atencionAqui ? (
-          // Atención pedida: el botón pasa a verde; tocarlo ofrece cancelarla
+          // Atención pedida: el botón pasa a verde (calendario, texto y flecha); tocarlo ofrece cancelarla
           <button
             type="button"
             className={estilos.pedida}
@@ -98,10 +106,11 @@ export function TarjetaClinica({
             disabled={cancelando}
             title="Toca para cancelar tu atención"
           >
-            <span className={estilos.pedidaIcono} aria-hidden="true">
-              <IconoCheck tamano={16} />
-            </span>
+            <IconoCalendario tamano={18} />
             {cancelando ? "Cancelando…" : "Atención pedida para hoy"}
+            <span className={estilos.pedidaFlecha} aria-hidden="true">
+              <IconoChevron tamano={16} />
+            </span>
           </button>
         ) : (
           // Fuera de su horario no se pide: la recepción no atiende ni genera el QR (el back también lo rechaza)

@@ -102,9 +102,11 @@
   --color-superficie-elevada: #1c1c1c;
   --color-exito-suave: rgba(61, 220, 132, 0.14);
   --color-exito-borde: rgba(61, 220, 132, 0.42);
-  --color-exito-fuerte: #16a34a;
-  /* Botón "Atención pedida para hoy" */
-  --degradado-exito: linear-gradient(180deg, #1e8a47 0%, #126333 100%);
+  /* Botón "Atención pedida para hoy": ámbar, el amarillo de la marca tirando a naranja */
+  --color-ambar: #f2a300;
+  --color-ambar-claro: #ffc21a;
+  --color-ambar-brillo: rgba(242, 163, 0, 0.4);
+  --degradado-ambar: linear-gradient(180deg, #ffc21a 0%, #f2a300 100%);
   --color-neutro-suave: rgba(255, 255, 255, 0.08);
   --color-velo-insignia: rgba(10, 10, 10, 0.78); /* fondo de las insignias sobre fotos */
   --color-barra: rgba(10, 10, 10, 0.86); /* barra superior fija, sobre el contenido al desplazar */

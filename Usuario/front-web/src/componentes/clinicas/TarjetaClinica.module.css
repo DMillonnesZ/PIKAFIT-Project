@@ -22,9 +22,9 @@
 
 /* La del centro del carrusel (abierta): un borde amarillo fino y un brillo suave; las de los lados, sin borde de color */
 li[aria-current="true"] .tarjeta:not(.cerrada) {
-  border-color: var(--color-primario-borde);
+  border-color: var(--color-primario);
   box-shadow:
-    0 0 0 1px var(--color-primario-borde),
+    0 0 0 1px var(--color-primario),
     0 16px 40px -12px var(--color-primario-brillo);
 }
 
@@ -103,6 +103,24 @@ li[aria-current="true"] .tarjeta:not(.cerrada) {
   color: var(--color-texto-sobre-primario);
   font-size: var(--texto-xs);
   font-weight: 800;
+}
+
+/* La clínica donde pidió su atención: borde ámbar (con brillo si está al centro) e insignia ámbar */
+.conAtencion,
+.conAtencion:hover {
+  border-color: var(--color-ambar);
+}
+
+li[aria-current="true"] .tarjeta.conAtencion {
+  border-color: var(--color-ambar);
+  box-shadow:
+    0 0 0 1px var(--color-ambar),
+    0 16px 40px -12px var(--color-ambar-brillo);
+}
+
+.conAtencion .cercana {
+  background: var(--degradado-ambar);
+  color: var(--color-texto-fuerte);
 }
 
 .cuerpo {
@@ -206,40 +224,57 @@ li[aria-current="true"] .tarjeta:not(.cerrada) {
   border-radius: 50%;
 }
 
-/* Atención pedida: botón verde con el check en un círculo blanco */
+/* Atención pedida: misma forma que "Pedir atención", en ámbar (amarillo hacia naranja) con letras blancas, calendario y flecha;
+   tocarlo la cancela */
 .pedida {
   position: relative;
   z-index: 2; /* encima del enlace estirado */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--espacio-3);
+  gap: var(--espacio-2);
   min-height: 44px;
   margin-top: var(--espacio-3);
-  padding: 0 var(--espacio-5) 0 var(--espacio-2);
-  border: 1.5px solid var(--color-exito);
+  padding: 0 var(--espacio-8);
+  border: 1px solid var(--color-ambar);
   border-radius: var(--radio-pildora);
-  background: var(--degradado-exito);
-  box-shadow: 0 0 18px var(--color-exito-suave);
+  background: var(--degradado-ambar);
   color: var(--color-texto-fuerte);
   font-size: var(--texto-md);
   font-weight: 800;
-  transition: box-shadow var(--duracion-media) ease;
+  white-space: nowrap;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-media) ease;
 }
 
 .pedida:hover:not(:disabled) {
-  box-shadow: 0 0 24px var(--color-exito-borde);
+  border-color: var(--color-ambar-claro);
+  box-shadow: 0 0 20px var(--color-ambar-brillo);
 }
 
-.pedidaIcono {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--color-texto-fuerte);
-  color: var(--color-exito-fuerte);
+.pedidaFlecha {
+  position: absolute;
+  right: var(--espacio-4);
+  display: inline-flex;
+  opacity: 0.8;
+  transition: transform var(--duracion-rapida) ease;
+}
+
+.pedida:hover:not(:disabled) .pedidaFlecha {
+  transform: translateX(2px);
+}
+
+/* Celular: más chico y con la flecha junto al texto, para que quepa en una línea */
+@media (max-width: 480px) {
+  .pedida {
+    padding: 0 var(--espacio-4);
+    font-size: var(--texto-sm);
+  }
+
+  .pedidaFlecha {
+    position: static;
+  }
 }
 
 .no {
