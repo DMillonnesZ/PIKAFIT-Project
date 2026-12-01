@@ -75,6 +75,26 @@ def contar(clinica_id, estado, desde: datetime | None = None) -> int:
     return _coleccion().count_documents(filtro)
 
 
+def socios_recientes(clinica_id, estado, desde: datetime | None = None, limite: int = 8) -> tuple[list, int]:
+    """
+    (ids, total) de los socios distintos con atenciones en ese estado (pendientes vigentes o atendidas desde esa
+    fecha), el de la más reciente primero.
+    """
+    filtro: dict = {"clinica_id": clinica_id, "estado": estado}
+    if estado == PENDIENTE:
+        filtro["vence_en"] = {"$gt": timezone.now()}
+    if desde is not None:
+        filtro["atendida_en"] = {"$gte": desde}
+    momento = "$creada_en" if estado == PENDIENTE else "$atendida_en"
+    resultado = next(_coleccion().aggregate([
+        {"$match": filtro},
+        {"$group": {"_id": "$socio_id", "ultima": {"$max": momento}}},
+        {"$sort": {"ultima": -1, "_id": 1}},
+        {"$facet": {"ids": [{"$limit": limite}], "total": [{"$count": "total"}]}},
+    ]))
+    return [fila["_id"] for fila in resultado["ids"]], resultado["total"][0]["total"] if resultado["total"] else 0
+
+
 # Estadísticas del jefe de la clínica (atendidas en [desde, hasta), con la hora de Lima)
 def totales(clinica_id, desde: datetime, hasta: datetime) -> dict[str, int]:
     """Atenciones y socios distintos atendidos en el rango."""

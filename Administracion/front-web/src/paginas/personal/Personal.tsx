@@ -8,7 +8,7 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { GRUPOS_JEFES, GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
+import { GRUPOS_JEFES, GRUPOS_PERSONAL, TEXTO_ESTADO, type GrupoPersonal as Grupo } from "@/constantes/personal";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -43,6 +43,19 @@ type Ventana =
 
 function nombreDe(miembro: MiembroPersonal): string {
   return `${miembro.nombres} ${miembro.apellidos}`;
+}
+
+/** Las cuentas de una tarjeta en círculos (en la lista del "+N", con su estado). */
+function enCirculos(miembros: MiembroPersonal[], etiqueta: string) {
+  return {
+    total: miembros.length,
+    etiqueta,
+    lista: miembros.map((miembro) => ({
+      identificador: miembro.identificador,
+      nombre: nombreDe(miembro),
+      detalle: TEXTO_ESTADO[miembro.estado],
+    })),
+  };
 }
 
 /** Reemplaza (o agrega) la cuenta en la lista sin volver a pedirla al back. */
@@ -259,6 +272,8 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
           Icono={IconoUsuarios}
           valor={personal.length}
           detalle={`${activos} ${activos === 1 ? "activo" : "activos"} · ${pendientes} por activar`}
+          // Con varios cargos, los círculos van en la tarjeta de cada uno; con uno solo, aquí
+          personas={grupos.length > 1 ? null : enCirculos(personal, grupos[0].corto)}
           vacio=""
           retraso={60}
         />
@@ -269,6 +284,10 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
               titulo={grupo.corto}
               Icono={grupo.Icono}
               valor={personal.filter((miembro) => miembro.cargo === grupo.cargo).length}
+              personas={enCirculos(
+                personal.filter((miembro) => miembro.cargo === grupo.cargo),
+                grupo.corto,
+              )}
               vacio=""
               retraso={120 + i * 60}
             />

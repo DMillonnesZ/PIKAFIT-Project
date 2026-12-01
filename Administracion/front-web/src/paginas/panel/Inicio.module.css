@@ -56,6 +56,11 @@
   grid-column: span 4;
 }
 
+/* Envoltorio de una tarjeta de indicador: la estira al alto de su fila */
+.relleno {
+  display: grid;
+}
+
 /* Inicio del administrador de la clínica: el periodo arriba a la derecha; mientras carga otro, se atenúa */
 .barraPeriodo {
   display: flex;

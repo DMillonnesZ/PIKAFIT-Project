@@ -102,12 +102,20 @@ export function InicioClinica() {
           Icono={IconoPase}
           valor={panel.pendientes}
           detalle="Socios esperando su QR"
+          personas={{ ...panel.personas.pendientes, etiqueta: "Esperando su QR" }}
           vacio=""
           retraso={60}
         />
       </div>
       <div className={estilos.indicador}>
-        <TarjetaIndicador titulo="Atendidas hoy" Icono={IconoCheck} valor={panel.atendidas_hoy} vacio="" retraso={120} />
+        <TarjetaIndicador
+          titulo="Atendidas hoy"
+          Icono={IconoCheck}
+          valor={panel.atendidas_hoy}
+          personas={{ ...panel.personas.atendidas_hoy, etiqueta: "Atendidos hoy" }}
+          vacio=""
+          retraso={120}
+        />
       </div>
       <div className={estilos.indicador}>
         <TarjetaIndicador
@@ -127,6 +135,7 @@ export function InicioClinica() {
           Icono={IconoUsuarios}
           valor={panel.socios.total}
           variacion={panel.socios.variacion}
+          personas={{ ...panel.personas.periodo, etiqueta: `Atendidos ${periodo}` }}
           comparacion="vs. periodo anterior"
           vacio=""
           retraso={240}

@@ -1,4 +1,5 @@
 /** Contrato de la recepción de la clínica (back: clinicas/aplicacion/atenciones.py). */
+import type { PersonasTarjeta } from "./personas";
 
 export type EstadoAtencion = "pendiente" | "atendida";
 
@@ -53,6 +54,8 @@ export interface ResumenRecepcion {
   pendientes: number;
   atendidas_hoy: number;
   atendidas_semana: number;
+  /** Los socios de cada tarjeta (nombre y DNI). */
+  personas: { pendientes: PersonasTarjeta; atendidas_hoy: PersonasTarjeta; atendidas_semana: PersonasTarjeta };
 }
 
 /** Historial: el recepcionista ve hoy; el administrador de la clínica elige desde y hasta ("AAAA-MM-DD"). */
