@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconoUbicacion } from "@/componentes/ui/Iconos";
+import { IconoMapa } from "@/componentes/ui/Iconos";
 import estilos from "./FotoClinica.module.css";
 
 interface Props {
@@ -8,14 +8,14 @@ interface Props {
   nombre: string;
 }
 
-/** Foto de la clínica que sube el panel. Si no tiene o no carga, un fondo con el ícono de ubicación. */
+/** Foto de la clínica que sube el panel. Si no tiene o no carga, un fondo gris con el ícono del mapa. */
 export function FotoClinica({ url, nombre }: Props) {
   const [fallo, setFallo] = useState(false);
 
   if (!url || fallo) {
     return (
       <div className={`${estilos.foto} ${estilos.vacia}`} role="img" aria-label={nombre}>
-        <IconoUbicacion tamano={36} />
+        <IconoMapa tamano={40} />
       </div>
     );
   }

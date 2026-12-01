@@ -4,11 +4,13 @@
   object-fit: cover;
 }
 
+/* Sin foto: gris con una cuadrícula tenue, como un plano, y el ícono del mapa al centro */
 .vacia {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 30% 20%, var(--color-primario-suave), transparent 60%),
-    var(--color-superficie-elevada);
-  color: var(--color-primario-borde);
+    repeating-linear-gradient(0deg, var(--color-foto-vacia-linea) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, var(--color-foto-vacia-linea) 0 1px, transparent 1px 28px),
+    radial-gradient(circle at 50% 40%, var(--color-foto-vacia-claro), var(--color-foto-vacia-oscuro) 75%);
+  color: var(--color-foto-vacia-icono);
 }

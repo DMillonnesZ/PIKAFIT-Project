@@ -13,6 +13,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
   const [error, setError] = useState<ErrorApi | null>(null);
   const [sesionVencida, setSesionVencida] = useState(false);
+  const [sesionCerrada, setSesionCerrada] = useState(false);
   const [intento, setIntento] = useState(0);
 
   // GET inicial: al abrir o recargar la página, recupera la sesión si hay un token guardado
@@ -62,6 +63,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setEstado("conectado");
     setError(null);
     setSesionVencida(false);
+    setSesionCerrada(false);
   }, []);
 
   const iniciarSesion = useCallback(
@@ -81,6 +83,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       // Aunque el back no responda, la sesión local ya se borró
     } finally {
       setSocio(null);
+      setSesionCerrada(true);
       setEstado("desconectado");
     }
   }, []);
@@ -105,6 +108,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       estado,
       error,
       sesionVencida,
+      sesionCerrada,
       iniciarSesion,
       iniciarConGoogle,
       sesionAbierta,
@@ -117,6 +121,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       estado,
       error,
       sesionVencida,
+      sesionCerrada,
       iniciarSesion,
       iniciarConGoogle,
       sesionAbierta,

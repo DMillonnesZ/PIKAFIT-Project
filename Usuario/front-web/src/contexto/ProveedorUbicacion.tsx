@@ -10,7 +10,9 @@ const METROS_CONSULTA = 100;
 const OPCIONES_GPS: PositionOptions = { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 };
 
 function estadoInicial(): EstadoUbicacion {
-  return typeof navigator !== "undefined" && "geolocation" in navigator ? "sin_pedir" : "no_disponible";
+  if (typeof navigator === "undefined" || !("geolocation" in navigator)) return "no_disponible";
+  // Con la API de permisos se sabe en un instante si ya lo había dado; sin ella, se trata como no pedido
+  return "permissions" in navigator ? "verificando" : "sin_pedir";
 }
 
 /**
@@ -56,7 +58,10 @@ export function ProveedorUbicacion({ children }: { children: ReactNode }) {
     const usarSiYaEstaPermitida = (estadoPermiso: PermissionStatus) => {
       if (estadoPermiso.state === "granted") {
         setActiva(true);
-        setEstado((actual) => (actual === "sin_pedir" ? "buscando" : actual));
+        setEstado((actual) => (actual === "sin_pedir" || actual === "verificando" ? "buscando" : actual));
+      } else {
+        const sinPermiso = estadoPermiso.state === "denied" ? "denegada" : "sin_pedir";
+        setEstado((actual) => (actual === "verificando" ? sinPermiso : actual));
       }
     };
     const alCambiar = () => {
@@ -70,14 +75,14 @@ export function ProveedorUbicacion({ children }: { children: ReactNode }) {
         usarSiYaEstaPermitida(estadoPermiso);
         permiso.addEventListener("change", alCambiar);
       })
-      .catch(() => undefined);
+      .catch(() => setEstado((actual) => (actual === "verificando" ? "sin_pedir" : actual)));
     return () => permiso?.removeEventListener("change", alCambiar);
   }, []);
 
   const solicitar = useCallback(() => {
     if (!("geolocation" in navigator)) return;
     setActiva(true);
-    setEstado((actual) => (actual === "sin_pedir" ? "buscando" : actual));
+    setEstado((actual) => (actual === "sin_pedir" || actual === "verificando" ? "buscando" : actual));
   }, []);
 
   const valor = useMemo<ValorUbicacion>(

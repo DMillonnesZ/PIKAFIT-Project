@@ -23,7 +23,6 @@ export interface ClinicaResumen {
 
 export interface ClinicasCercanas {
   origen: OrigenClinicas;
-  radio_km: number;
   mensaje: string;
   clinicas: ClinicaResumen[];
 }

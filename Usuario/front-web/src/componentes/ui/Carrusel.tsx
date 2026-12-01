@@ -15,35 +15,88 @@ import estilos from "./Carrusel.module.css";
 interface Props {
   /** Nombre del carrusel para los lectores de pantalla ("Clínicas afiliadas"). */
   etiqueta: string;
+  /**
+   * La primera diapositiva empieza en el centro y las siguientes se reparten a ambos lados (la 2.ª a la derecha, la
+   * 3.ª a la izquierda, y así): las más cercanas a la primera quedan junto a ella. Sin esto, van en orden.
+   */
+  desdeElCentro?: boolean;
   /** Una diapositiva por hijo (cada uno con su key). */
   children: ReactNode;
 }
 
+/** Con dos o más diapositivas la lista se repite a cada lado: siempre hay diapositivas a ambos lados y se da la vuelta. */
+const COPIAS = 3;
+/** Tras soltar, cuánto se espera a que termine el desplazamiento para acomodar la del centro. */
+const ESPERA_AJUSTE_MS = 140;
+
+/** [1.ª, 2.ª, 3.ª, 4.ª, 5.ª] → [5.ª, 3.ª, 1.ª, 2.ª, 4.ª], y la posición de la 1.ª. */
+function repartirDesdeElCentro<T>(lista: T[]): { orden: T[]; inicial: number } {
+  const izquierda = lista.filter((_, indice) => indice > 0 && indice % 2 === 0).reverse();
+  const derecha = lista.filter((_, indice) => indice % 2 === 1);
+  return { orden: lista.length === 0 ? lista : [...izquierda, lista[0], ...derecha], inicial: izquierda.length };
+}
+
+/** Cuánto hay que desplazar la pista para que esa diapositiva quede al centro. */
+function izquierdaPara(lista: HTMLElement, indice: number): number | null {
+  const destino = lista.children[indice] as HTMLElement | undefined;
+  return destino ? destino.offsetLeft - (lista.clientWidth - destino.offsetWidth) / 2 : null;
+}
+
 /**
- * Carrusel horizontal: la diapositiva del centro se resalta y las de los lados se ven más chicas y apagadas. Se
- * desliza con el dedo o el mouse, con las flechas, con los puntos o con el teclado. Tocar una de los lados la trae
- * al centro (no abre lo que tiene adentro).
+ * Carrusel horizontal sin fin: la diapositiva del centro se resalta y las de los lados se ven más chicas y apagadas.
+ * Se desliza con el dedo o el mouse, con las flechas, con los puntos o con el teclado, y al llegar a un extremo sigue
+ * con las del otro. Tocar una de los lados la trae al centro (no abre lo que tiene adentro).
  */
-export function Carrusel({ etiqueta, children }: Props) {
-  const diapositivas = Children.toArray(children);
+export function Carrusel({ etiqueta, desdeElCentro = false, children }: Props) {
+  const hijos = Children.toArray(children);
+  const { orden: diapositivas, inicial } = desdeElCentro ? repartirDesdeElCentro(hijos) : { orden: hijos, inicial: 0 };
   const total = diapositivas.length;
+  const enBucle = total > 1;
+  // La copia del medio es la "real"; las de los costados solo acompañan y se salta a la del medio sin que se note
+  const medio = enBucle ? total : 0;
+  const llaves = diapositivas.map((diapositiva, indice) =>
+    isValidElement(diapositiva) && diapositiva.key !== null ? String(diapositiva.key) : String(indice),
+  );
+  const orden = llaves.join("|");
+  const copias = Array.from({ length: enBucle ? COPIAS : 1 }, (_, copia) => copia);
+
   const pista = useRef<HTMLUListElement>(null);
   const cuadro = useRef(0);
   const ajuste = useRef<number | undefined>(undefined);
-  const [elegida, setElegida] = useState(0);
-  const activa = Math.min(elegida, Math.max(0, total - 1));
+  const [posicion, setPosicion] = useState(medio + inicial);
+  const posicionActual = useRef(posicion);
+  useEffect(() => {
+    posicionActual.current = posicion;
+  }, [posicion]);
+  // Si cambia el orden (por ejemplo, las clínicas se reordenan al moverse), se vuelve a la inicial
+  const [ordenMostrado, setOrdenMostrado] = useState(orden);
+  if (ordenMostrado !== orden) {
+    setOrdenMostrado(orden);
+    setPosicion(medio + inicial);
+  }
+  const activa = total > 0 ? posicion % total : 0;
 
   const irA = useCallback((indice: number) => {
     const lista = pista.current;
-    const destino = lista?.children[indice] as HTMLElement | undefined;
-    if (!lista || !destino) return;
-    const izquierda = destino.offsetLeft - (lista.clientWidth - destino.offsetWidth) / 2;
-    if (Math.abs(lista.scrollLeft - izquierda) < 2) return;
+    const izquierda = lista && izquierdaPara(lista, indice);
+    if (!lista || izquierda === null || Math.abs(lista.scrollLeft - izquierda) < 2) return;
     const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     lista.scrollTo({ left: izquierda, behavior: sinMovimiento ? "auto" : "smooth" });
   }, []);
 
-  // La activa es la que queda más cerca del centro mientras se desliza; al soltar, se acomoda al centro
+  /** Pone esa diapositiva al centro de golpe, sin animar su tamaño ni su brillo (para que el salto no se note). */
+  const saltar = useCallback((indice: number) => {
+    const lista = pista.current;
+    const izquierda = lista && izquierdaPara(lista, indice);
+    if (!lista || izquierda === null) return;
+    lista.dataset.saltando = "";
+    lista.scrollLeft = izquierda;
+    setPosicion(indice);
+    requestAnimationFrame(() => requestAnimationFrame(() => delete lista.dataset.saltando));
+  }, []);
+
+  // La activa es la que queda más cerca del centro mientras se desliza; al soltar, se acomoda al centro y, si quedó
+  // en una de las copias, salta a la misma de la copia del medio
   const alDesplazar = () => {
     cancelAnimationFrame(cuadro.current);
     window.clearTimeout(ajuste.current);
@@ -61,8 +114,12 @@ export function Carrusel({ etiqueta, children }: Props) {
           cercana = indice;
         }
       });
-      setElegida(cercana);
-      ajuste.current = window.setTimeout(() => irA(cercana), 140);
+      setPosicion(cercana);
+      ajuste.current = window.setTimeout(() => {
+        const izquierda = izquierdaPara(lista, cercana);
+        if (izquierda !== null && Math.abs(lista.scrollLeft - izquierda) >= 2) irA(cercana);
+        else if (enBucle && (cercana < medio || cercana >= medio + total)) saltar(medio + (cercana % total));
+      }, ESPERA_AJUSTE_MS);
     });
   };
 
@@ -74,30 +131,33 @@ export function Carrusel({ etiqueta, children }: Props) {
     [],
   );
 
-  // Si cambia el orden (por ejemplo, las clínicas se reordenan al moverse), se vuelve a la primera
-  const orden = diapositivas.map((diapositiva, indice) => (isValidElement(diapositiva) ? diapositiva.key : indice)).join("|");
+  // Al aparecer o al cambiar el orden: la inicial al centro, sin animación
   useLayoutEffect(() => {
-    pista.current?.scrollTo({ left: 0, behavior: "auto" });
-  }, [orden]);
+    saltar(medio + inicial);
+  }, [orden, medio, inicial, saltar]);
+
+  // Si cambia el ancho (girar el celular, redimensionar la ventana), la del centro sigue al centro
+  useEffect(() => {
+    const lista = pista.current;
+    if (!lista || typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(() => saltar(posicionActual.current));
+    observador.observe(lista);
+    return () => observador.disconnect();
+  }, [saltar]);
 
   function alPresionar(evento: KeyboardEvent<HTMLDivElement>) {
-    if (evento.key === "ArrowRight" && activa < total - 1) {
-      evento.preventDefault();
-      irA(activa + 1);
-    } else if (evento.key === "ArrowLeft" && activa > 0) {
-      evento.preventDefault();
-      irA(activa - 1);
-    }
+    if (!enBucle || (evento.key !== "ArrowRight" && evento.key !== "ArrowLeft")) return;
+    evento.preventDefault();
+    irA(posicion + (evento.key === "ArrowRight" ? 1 : -1));
   }
 
   return (
     <div className={estilos.carrusel} role="region" aria-roledescription="carrusel" aria-label={etiqueta} onKeyDown={alPresionar}>
-      {total > 1 && (
+      {enBucle && (
         <button
           type="button"
           className={`${estilos.flecha} ${estilos.anterior}`}
-          onClick={() => irA(activa - 1)}
-          disabled={activa === 0}
+          onClick={() => irA(posicion - 1)}
           aria-label="Anterior"
         >
           <IconoChevron tamano={22} />
@@ -105,48 +165,55 @@ export function Carrusel({ etiqueta, children }: Props) {
       )}
 
       <ul ref={pista} className={estilos.pista} onScroll={alDesplazar}>
-        {diapositivas.map((diapositiva, indice) => (
-          <li
-            key={isValidElement(diapositiva) && diapositiva.key !== null ? diapositiva.key : indice}
-            className={`${estilos.diapositiva} ${indice === activa ? estilos.activa : ""}`}
-            aria-current={indice === activa ? "true" : undefined}
-            aria-label={`${indice + 1} de ${total}`}
-            // Una de los lados: el primer toque la trae al centro
-            onClickCapture={(evento) => {
-              if (indice === activa) return;
-              evento.preventDefault();
-              evento.stopPropagation();
-              irA(indice);
-            }}
-            onFocusCapture={() => {
-              if (indice !== activa) irA(indice);
-            }}
-          >
-            {diapositiva}
-          </li>
-        ))}
+        {copias.map((copia) =>
+          diapositivas.map((diapositiva, indice) => {
+            const lugar = copia * total + indice;
+            const esActiva = lugar === posicion;
+            return (
+              <li
+                key={`${llaves[indice]}~${copia}`}
+                className={`${estilos.diapositiva} ${esActiva ? estilos.activa : ""}`}
+                aria-current={esActiva ? "true" : undefined}
+                aria-label={`${indice + 1} de ${total}`}
+                // Las copias repiten lo mismo: los lectores de pantalla solo leen la del medio
+                aria-hidden={copia * total !== medio ? true : undefined}
+                // Una de los lados: el primer toque la trae al centro
+                onClickCapture={(evento) => {
+                  if (esActiva) return;
+                  evento.preventDefault();
+                  evento.stopPropagation();
+                  irA(lugar);
+                }}
+                onFocusCapture={() => {
+                  if (!esActiva) irA(lugar);
+                }}
+              >
+                {diapositiva}
+              </li>
+            );
+          }),
+        )}
       </ul>
 
-      {total > 1 && (
+      {enBucle && (
         <button
           type="button"
           className={`${estilos.flecha} ${estilos.siguiente}`}
-          onClick={() => irA(activa + 1)}
-          disabled={activa === total - 1}
+          onClick={() => irA(posicion + 1)}
           aria-label="Siguiente"
         >
           <IconoChevron tamano={22} />
         </button>
       )}
 
-      {total > 1 && (
+      {enBucle && (
         <div className={estilos.puntos}>
           {diapositivas.map((_, indice) => (
             <button
-              key={indice}
+              key={llaves[indice]}
               type="button"
               className={`${estilos.punto} ${indice === activa ? estilos.puntoActivo : ""}`}
-              onClick={() => irA(indice)}
+              onClick={() => irA(posicion - activa + indice)}
               aria-label={`Ir a la ${indice + 1} de ${total}`}
               aria-current={indice === activa ? "true" : undefined}
             />

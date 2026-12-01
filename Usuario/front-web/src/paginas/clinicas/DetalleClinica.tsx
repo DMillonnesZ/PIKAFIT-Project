@@ -10,6 +10,7 @@ import {
   IconoTelefono,
   IconoUbicacion,
 } from "@/componentes/ui/Iconos";
+import { useEsperaUbicacion } from "@/hooks/useEsperaUbicacion";
 import { useRefresco } from "@/hooks/useRefresco";
 import { useUbicacion } from "@/hooks/useUbicacion";
 import { RUTAS } from "@/rutas/rutas";
@@ -19,35 +20,28 @@ import { ErrorApi } from "@/servicios/http/ErrorApi";
 import type { ComoLlegar as Ruta, DetalleClinica as Detalle } from "@/tipos/clinicas";
 import estilos from "./DetalleClinica.module.css";
 
-/** Si el navegador aún no responde con la ubicación, la ruta se calcula desde la sede pasado este tiempo. */
-const ESPERA_UBICACION_MS = 4_000;
 const REVISAR_DETALLE_MS = 60_000;
 
 /** Detalle de la clínica: cómo llegar (mapa, modos e indicaciones), horario y guía del chequeo. */
 export function DetalleClinica() {
   const { identificador = "" } = useParams();
-  const { estado: estadoUbicacion, posicion, posicionParaConsultar, solicitar } = useUbicacion();
+  const { posicion, posicionParaConsultar, solicitar } = useUbicacion();
+  // La ruta espera la ubicación un momento; si no llega, se calcula desde la sede
+  const esperandoUbicacion = useEsperaUbicacion(true);
   const [detalle, setDetalle] = useState<Detalle | null>(null);
   const [errorDetalle, setErrorDetalle] = useState<ErrorApi | null>(null);
   const [ruta, setRuta] = useState<Ruta | null>(null);
   const [problemaRuta, setProblemaRuta] = useState<string | null>(null);
   const [intentoRuta, setIntentoRuta] = useState(0);
-  const [esperaVencida, setEsperaVencida] = useState(false);
 
   const refrescoDetalle = useRefresco(REVISAR_DETALLE_MS);
   const latitud = posicionParaConsultar?.latitud;
   const longitud = posicionParaConsultar?.longitud;
-  const esperandoUbicacion = (estadoUbicacion === "sin_pedir" || estadoUbicacion === "buscando") && !esperaVencida;
 
   // Aquí se necesita la ubicación (el mapa de Cómo llegar): si aún no dio permiso, el navegador lo pide
   useEffect(() => {
     solicitar();
   }, [solicitar]);
-
-  useEffect(() => {
-    const reloj = window.setTimeout(() => setEsperaVencida(true), ESPERA_UBICACION_MS);
-    return () => window.clearTimeout(reloj);
-  }, []);
 
   useEffect(() => {
     const controlador = new AbortController();

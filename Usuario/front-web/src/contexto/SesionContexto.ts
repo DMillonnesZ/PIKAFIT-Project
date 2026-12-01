@@ -17,6 +17,8 @@ export interface ValorSesion {
   error: ErrorApi | null;
   /** true cuando la sesión venció mientras se usaba; el login muestra "Tu sesión venció". */
   sesionVencida: boolean;
+  /** true tras cerrar sesión con el botón: el siguiente ingreso va al inicio, no a la última pantalla vista. */
+  sesionCerrada: boolean;
   /** Lanzan ErrorApi si fallan: la página de login decide cómo mostrarlo. */
   iniciarSesion: (datos: PeticionInicioSesion) => Promise<void>;
   iniciarConGoogle: (idToken: string) => Promise<void>;
