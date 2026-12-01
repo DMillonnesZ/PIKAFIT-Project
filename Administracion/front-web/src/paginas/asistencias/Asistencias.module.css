@@ -244,7 +244,7 @@
   max-width: var(--ancho-escaner);
 }
 
-/* Zona de lectura: pantalla de escáner oscura con una cuadrícula de puntos y un brillo amarillo al centro */
+/* Zona de lectura: pantalla de escáner en negro liso; al pasar el mouse solo se marca el borde */
 .zonaLector {
   position: relative;
   display: block;
@@ -255,15 +255,12 @@
   border-radius: var(--radio-lg);
   background: var(--color-fondo);
   cursor: pointer;
-  transition:
-    border-color var(--duracion-rapida),
-    box-shadow var(--duracion-rapida);
+  transition: border-color var(--duracion-rapida);
 }
 
 .zonaLector:hover,
 .zonaLector:focus-visible {
   border-color: var(--color-primario-borde);
-  box-shadow: inset 0 0 32px var(--color-primario-suave);
 }
 
 /* Mismo recuadro que la cámara: esquinas amarillas con brillo, un QR de guía y la línea que recorre */
