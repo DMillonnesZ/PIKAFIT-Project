@@ -8,10 +8,6 @@ public enum Parametro {
 
     /** Días antes del vencimiento en que la membresía pasa a "por vencer". */
     DIAS_AVISO_VENCIMIENTO("dias_aviso_vencimiento_membresia", 7),
-    /** Distancia máxima desde el socio para mostrarle clínicas cercanas. */
-    CLINICAS_RADIO_KM("clinicas_radio_busqueda_km", 10),
-    /** Cantidad máxima de clínicas en la lista de cercanas. */
-    CLINICAS_MAXIMO("clinicas_maximo_resultados", 5),
     /** Tamaño máximo de cada archivo que se sube (MB). */
     ARCHIVO_TAMANO_MAXIMO_MB("archivo_tamano_maximo_mb", 10),
     /** Días que los resultados médicos del socio se consideran vigentes. */

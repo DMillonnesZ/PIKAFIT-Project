@@ -19,9 +19,7 @@ from parametros.dominio.catalogo import (
     CATALOGO_POR_CLAVE,
     CLAVE_ARCHIVO_TAMANO_MAXIMO_MB,
     CLAVE_DIAS_AVISO_VENCIMIENTO,
-    CLAVE_MAXIMO_CLINICAS,
     CLAVE_PASE_MEDICO_MINUTOS,
-    CLAVE_RADIO_CLINICAS_KM,
     CLAVE_RESULTADOS_MEDICOS_DIAS,
     CLAVE_RPE_DESCARGA,
     CLAVE_RPE_SESIONES_MINIMAS,
@@ -34,14 +32,13 @@ from parametros.dominio.catalogo import (
 from parametros.dominio.excepciones import ParametroNoEncontrado
 from parametros.persistencia.models import Parametro
 
-# Los intentos y el bloqueo de inicio de sesión dejaron de ser parámetros: son reglas fijas de seguridad (.env)
+# Los intentos y el bloqueo de inicio de sesión dejaron de ser parámetros: son reglas fijas de seguridad (.env). El
+# radio y la cantidad de clínicas también: el socio las ve todas, de la más cercana a la más lejana
 CLAVES_HU_060 = {
     CLAVE_DIAS_AVISO_VENCIMIENTO,
     CLAVE_PASE_MEDICO_MINUTOS,
     CLAVE_RESULTADOS_MEDICOS_DIAS,
     CLAVE_SOCIO_INACTIVO_DIAS,
-    CLAVE_RADIO_CLINICAS_KM,
-    CLAVE_MAXIMO_CLINICAS,
     # CA-060.1: tamaño máximo de archivos y umbrales de fatiga, sueño y RPE
     CLAVE_ARCHIVO_TAMANO_MAXIMO_MB,
     CLAVE_UMBRAL_FATIGA,

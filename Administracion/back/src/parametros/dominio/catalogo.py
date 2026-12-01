@@ -12,7 +12,6 @@ from dataclasses import dataclass
 GRUPOS: dict[str, str] = {
     "membresias": "Membresías",
     "evaluacion_medica": "Evaluación médica",
-    "clinicas": "Clínicas cercanas",
     "entrenamiento": "Entrenamiento",
 }
 
@@ -40,8 +39,6 @@ CLAVE_DIAS_AVISO_VENCIMIENTO = "dias_aviso_vencimiento_membresia"
 CLAVE_PASE_MEDICO_MINUTOS = "pase_medico_vigencia_minutos"
 CLAVE_RESULTADOS_MEDICOS_DIAS = "resultados_medicos_vigencia_dias"
 CLAVE_SOCIO_INACTIVO_DIAS = "socio_inactivo_dias"
-CLAVE_RADIO_CLINICAS_KM = "clinicas_radio_busqueda_km"
-CLAVE_MAXIMO_CLINICAS = "clinicas_maximo_resultados"
 CLAVE_ARCHIVO_TAMANO_MAXIMO_MB = "archivo_tamano_maximo_mb"
 CLAVE_UMBRAL_FATIGA = "umbral_fatiga"
 CLAVE_UMBRAL_SUENO_HORAS = "umbral_sueno_horas"
@@ -76,16 +73,6 @@ CATALOGO: tuple[DefinicionParametro, ...] = (
         "MB", 1, 50, 10, "evaluacion_medica",
     ),
     DefinicionParametro(
-        CLAVE_RADIO_CLINICAS_KM, "Radio de búsqueda de clínicas",
-        "Distancia máxima desde la ubicación del socio para mostrarle clínicas cercanas.",
-        "km", 1, 50, 10, "clinicas",
-    ),
-    DefinicionParametro(
-        CLAVE_MAXIMO_CLINICAS, "Clínicas a mostrar",
-        "Cantidad máxima de clínicas que se muestran al socio en la lista de cercanas.",
-        "clínicas", 1, 20, 5, "clinicas",
-    ),
-    DefinicionParametro(
         CLAVE_UMBRAL_FATIGA, "Umbral de fatiga",
         "Nivel de fatiga reportado por el socio (escala de 1 a 10) desde el cual se reduce la carga de la rutina.",
         "puntos", 1, 10, 7, "entrenamiento",
@@ -114,10 +101,13 @@ CATALOGO: tuple[DefinicionParametro, ...] = (
 
 # Parámetros que ya no se configuran desde el panel. Solo sirven para describir sus cambios antiguos en la
 # actividad reciente: clave -> (nombre visible, unidad). Los intentos y el bloqueo de inicio de sesión pasaron a
-# ser reglas fijas de seguridad (BLOQUEO_INTENTOS y BLOQUEO_MINUTOS del .env), iguales en el panel y en la app.
+# ser reglas fijas de seguridad (BLOQUEO_INTENTOS y BLOQUEO_MINUTOS del .env), iguales en el panel y en la app. El
+# socio ve todas las clínicas de la más cercana a la más lejana: ya no hay radio ni cantidad máxima.
 RETIRADOS: dict[str, tuple[str, str]] = {
     "intentos_inicio_sesion": ("Intentos de inicio de sesión", "intentos"),
     "bloqueo_inicio_sesion_minutos": ("Duración del bloqueo de acceso", "minutos"),
+    "clinicas_radio_busqueda_km": ("Radio de búsqueda de clínicas", "km"),
+    "clinicas_maximo_resultados": ("Clínicas a mostrar", "clínicas"),
 }
 
 # Pares que deben mantener su orden: el primero siempre menor que el segundo (zona de mantenimiento entre ambos)

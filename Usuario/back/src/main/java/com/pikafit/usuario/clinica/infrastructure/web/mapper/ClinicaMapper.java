@@ -29,7 +29,6 @@ public class ClinicaMapper {
     public ClinicasCercanasResponse respuesta(ClinicasCercanas resultado) {
         return new ClinicasCercanasResponse(
                 resultado.origen().name().toLowerCase(Locale.ROOT),
-                resultado.radioKm(),
                 resultado.mensaje(),
                 resultado.clinicas().stream().map(this::resumen).toList());
     }
