@@ -25,6 +25,7 @@ export const ENDPOINTS = {
   },
   atencion: {
     actual: "/atencion",
+    escaneo: "/atencion/escaneo",
   },
   resultados: {
     lista: "/resultados",

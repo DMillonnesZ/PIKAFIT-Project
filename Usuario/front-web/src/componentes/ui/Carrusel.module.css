@@ -11,8 +11,9 @@
   display: flex;
   gap: var(--espacio-5);
   margin: 0;
-  /* El relleno a los lados deja centrar también la primera y la última */
-  padding: var(--espacio-4) calc((100cqi - var(--ancho-diapositiva)) / 2) var(--espacio-5);
+  /* El relleno a los lados deja centrar también la primera y la última; arriba y abajo, cabe la sombra de la del
+     centro (la pista recorta lo que sale de ella) */
+  padding: var(--espacio-8) calc((100cqi - var(--ancho-diapositiva)) / 2);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   list-style: none;
@@ -25,10 +26,11 @@
 
 /* Las de los lados: más chicas y apagadas; la del centro, a tamaño completo */
 .diapositiva {
+  position: relative;
   display: flex;
   flex: 0 0 var(--ancho-diapositiva);
-  scale: 0.88;
-  filter: brightness(0.45) saturate(0.7);
+  scale: 0.9;
+  filter: brightness(0.62) saturate(0.85);
   cursor: pointer;
   transition:
     scale 400ms var(--curva-salida),
@@ -46,33 +48,16 @@
   flex: 1;
 }
 
+/* Salto a la copia del medio: sin animación, para que no se note */
+.pista[data-saltando] .diapositiva {
+  transition: none;
+}
+
 .activa {
   z-index: 1;
   scale: 1;
   filter: none;
   cursor: auto;
-}
-
-/* Los costados se desvanecen hacia el fondo */
-.carrusel::before,
-.carrusel::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 28px;
-  z-index: 2;
-  width: 8%;
-  pointer-events: none;
-}
-
-.carrusel::before {
-  left: 0;
-  background: linear-gradient(90deg, var(--color-fondo), transparent);
-}
-
-.carrusel::after {
-  right: 0;
-  background: linear-gradient(270deg, var(--color-fondo), transparent);
 }
 
 .flecha {
@@ -92,19 +77,13 @@
   transition:
     background var(--duracion-rapida) ease,
     color var(--duracion-rapida) ease,
-    box-shadow var(--duracion-media) ease,
-    opacity var(--duracion-media) ease;
+    box-shadow var(--duracion-media) ease;
 }
 
-.flecha:hover:not(:disabled) {
+.flecha:hover {
   background: var(--color-primario);
   box-shadow: 0 0 20px var(--color-primario-brillo);
   color: var(--color-texto-sobre-primario);
-}
-
-.flecha:disabled {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .anterior {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { IconoCheck, IconoChevron, IconoQr, IconoRuta, IconoUbicacion } from "@/componentes/ui/Iconos";
+import { IconoCheck, IconoChevron, IconoQr, IconoReloj, IconoRuta, IconoUbicacion } from "@/componentes/ui/Iconos";
 import { rutaClinica } from "@/rutas/rutas";
 import type { ClinicaResumen, OrigenClinicas } from "@/tipos/clinicas";
 import { FotoClinica } from "./FotoClinica";
@@ -22,8 +22,8 @@ interface Props {
 }
 
 /**
- * Tarjeta de una clínica afiliada: foto, dirección, distancia y el botón para pedir la atención. Abierta: borde
- * amarillo. Cerrada: en gris con la franja "Sin servicio" de esquina a esquina (no hace falta marcar las abiertas).
+ * Tarjeta de una clínica afiliada: foto, dirección, distancia y el botón para pedir la atención. La del centro del
+ * carrusel lleva un borde amarillo fino. Cerrada: en gris con "Sin servicio" en diagonal sobre la foto.
  */
 export function TarjetaClinica({
   clinica,
@@ -43,7 +43,7 @@ export function TarjetaClinica({
   const distancia = clinica.distancia_texto
     ? `a ${clinica.distancia_texto} de ${origen === "sede" ? "tu sede" : "tu ubicación"}`
     : null;
-  const clases = [estilos.tarjeta, abierta ? "" : estilos.cerrada, masCercana && abierta ? estilos.destacada : ""];
+  const clases = [estilos.tarjeta, abierta ? "" : estilos.cerrada];
 
   return (
     <article className={clases.filter(Boolean).join(" ")}>
@@ -104,15 +104,23 @@ export function TarjetaClinica({
             {cancelando ? "Cancelando…" : "Atención pedida para hoy"}
           </button>
         ) : (
+          // Fuera de su horario no se pide: la recepción no atiende ni genera el QR (el back también lo rechaza)
           <button
             type="button"
             className={estilos.accion}
             onClick={onPedirAtencion}
-            disabled={pidiendo || ocupado}
+            disabled={pidiendo || ocupado || !abierta}
             aria-busy={pidiendo || undefined}
+            title={abierta ? undefined : `Atiende: ${clinica.horario_resumen}`}
           >
-            {pidiendo ? <span className={`${estilos.spinner} anim-girar`} aria-hidden="true" /> : <IconoQr />}
-            Pedir atención
+            {pidiendo ? (
+              <span className={`${estilos.spinner} anim-girar`} aria-hidden="true" />
+            ) : abierta ? (
+              <IconoQr />
+            ) : (
+              <IconoReloj />
+            )}
+            {abierta ? "Pedir atención" : "Fuera de horario"}
           </button>
         )}
       </div>

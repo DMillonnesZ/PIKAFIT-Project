@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { AvisoCambio } from "@/componentes/clinicas/AvisoCambio";
+import { BarraClinicas, type Origen } from "@/componentes/clinicas/BarraClinicas";
+import { EscanerQr } from "@/componentes/clinicas/EscanerQr";
+import { ProgresoChequeo } from "@/componentes/clinicas/ProgresoChequeo";
 import { TarjetaClinica } from "@/componentes/clinicas/TarjetaClinica";
 import { CargaResultados } from "@/componentes/resultados/CargaResultados";
-import { AvisoCambio } from "@/componentes/clinicas/AvisoCambio";
-import { ProgresoChequeo } from "@/componentes/clinicas/ProgresoChequeo";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Ayuda } from "@/componentes/ui/Ayuda";
 import { Boton } from "@/componentes/ui/Boton";
 import { Carrusel } from "@/componentes/ui/Carrusel";
 import { Celebracion } from "@/componentes/ui/Celebracion";
 import { IconoDocumento } from "@/componentes/ui/Iconos";
+import { useEsperaUbicacion } from "@/hooks/useEsperaUbicacion";
 import { useRefresco } from "@/hooks/useRefresco";
 import { useSesion } from "@/hooks/useSesion";
 import { useUbicacion } from "@/hooks/useUbicacion";
@@ -24,7 +27,8 @@ import estilos from "./Inicio.module.css";
 const REVISAR_ATENCION_MS = 5_000;
 /** Cada cuánto se actualiza la lista (abierto/cerrado cambia con la hora). */
 const REVISAR_LISTA_MS = 60_000;
-
+/** Pausa al escribir en el buscador antes de consultar (no se consulta por cada letra). */
+const PAUSA_BUSQUEDA_MS = 350;
 
 /**
  * Pantalla después de iniciar sesión: las clínicas afiliadas de la más cercana a la más lejana (con la ubicación en
@@ -33,6 +37,7 @@ const REVISAR_LISTA_MS = 60_000;
 export function Inicio() {
   const { socio, actualizarSocio } = useSesion();
   const { posicion, posicionParaConsultar } = useUbicacion();
+  const esperandoUbicacion = useEsperaUbicacion();
   // La última posición (cada 10 m) para saber si ya llegó a la clínica, sin volver a consultar por cada paso
   const posicionActual = useRef(posicion);
   useEffect(() => {
@@ -44,24 +49,40 @@ export function Inicio() {
   const [pidiendo, setPidiendo] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState(false);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
-  const [celebrar, setCelebrar] = useState<string | null>(null);
+  const [celebrar, setCelebrar] = useState<{ titulo: string; detalle: string } | null>(null);
   const terminarCelebracion = useCallback(() => setCelebrar(null), []);
   // Ya tiene atención en otra clínica: antes de pedirla aquí se confirma el cambio
   const [cambio, setCambio] = useState<{ desde: string; hacia: ClinicaResumen } | null>(null);
   const cerrarCambio = useCallback(() => setCambio(null), []);
   const [intento, setIntento] = useState(0);
+  // Barra: lo escrito (se consulta tras una pausa), desde dónde ordenar y solo las que atienden ahora
+  const [busqueda, setBusqueda] = useState("");
+  const [buscar, setBuscar] = useState("");
+  const [origen, setOrigen] = useState<Origen>("ubicacion");
+  const [conServicio, setConServicio] = useState(false);
+  const [escaneando, setEscaneando] = useState(false);
+  const cerrarEscaner = useCallback(() => setEscaneando(false), []);
+
+  useEffect(() => {
+    const reloj = window.setTimeout(() => setBuscar(busqueda.trim()), PAUSA_BUSQUEDA_MS);
+    return () => window.clearTimeout(reloj);
+  }, [busqueda]);
 
   const refrescoLista = useRefresco(REVISAR_LISTA_MS);
   const refrescoAtencion = useRefresco(atencion?.estado === "pendiente" ? REVISAR_ATENCION_MS : null);
   const latitud = posicionParaConsultar?.latitud;
   const longitud = posicionParaConsultar?.longitud;
+  const desdeUbicacion = origen === "ubicacion";
 
-  // Clínicas: al entrar, al moverse más de 100 m, al volver a la pestaña y cada minuto
+  // Clínicas: al entrar (con la ubicación, si la comparte), al moverse más de 100 m, al volver a la pestaña, cada
+  // minuto y al cambiar la búsqueda o los filtros (los aplica el back)
   useEffect(() => {
+    if (esperandoUbicacion && desdeUbicacion) return;
     const controlador = new AbortController();
-    const punto = latitud !== undefined && longitud !== undefined ? { latitud, longitud } : null;
+    const punto =
+      desdeUbicacion && latitud !== undefined && longitud !== undefined ? { latitud, longitud } : null;
     clinicasServicio
-      .cercanas(punto, { signal: controlador.signal })
+      .cercanas(punto, { buscar, conServicio }, { signal: controlador.signal })
       .then((respuesta) => {
         setDatos(respuesta);
         setError(null);
@@ -70,7 +91,7 @@ export function Inicio() {
         if (!esCancelacion(e)) setError(ErrorApi.desde(e));
       });
     return () => controlador.abort();
-  }, [latitud, longitud, refrescoLista, intento]);
+  }, [latitud, longitud, desdeUbicacion, esperandoUbicacion, refrescoLista, intento, buscar, conServicio]);
 
   // Atención pedida y pendientes del socio: así "Subir resultados" se habilita solo, sin recargar
   useEffect(() => {
@@ -107,12 +128,21 @@ export function Inicio() {
     try {
       const nueva = await clinicasServicio.pedirAtencion(clinica.identificador);
       setAtencion(nueva);
-      setCelebrar(nueva.clinica.nombre);
+      setCelebrar({ titulo: "¡Atención solicitada!", detalle: nueva.clinica.nombre });
     } catch (e) {
       setErrorAccion(ErrorApi.desde(e).message);
     } finally {
       setPidiendo(null);
     }
+  }
+
+  // El QR de la recepción registra la atención: se celebra y "Subir resultados" se habilita sin recargar
+  async function registrarQr(texto: string) {
+    const registrada = await clinicasServicio.escanearQr(texto);
+    setEscaneando(false);
+    setAtencion(registrada);
+    setCelebrar({ titulo: "¡Atención registrada!", detalle: registrada.clinica.nombre });
+    void actualizarSocio();
   }
 
   async function cancelarAtencion() {
@@ -150,14 +180,32 @@ export function Inicio() {
           <p className={estilos.antetitulo}>Chequeo general</p>
           <h1 className={estilos.titulo}>Clínicas afiliadas</h1>
           <p className={estilos.descripcion}>
-            {datos?.mensaje ?? "Elige una clínica, pide tu atención y acércate con tu DNI."}
+            {datos && datos.clinicas.length > 0
+              ? datos.mensaje
+              : "Elige una clínica, pide tu atención y acércate con tu DNI."}
           </p>
         </div>
         <ProgresoChequeo actual={pasoChequeo} />
       </header>
 
+      <BarraClinicas
+        busqueda={busqueda}
+        onBuscar={setBusqueda}
+        origen={origen}
+        onOrigen={setOrigen}
+        conServicio={conServicio}
+        onConServicio={setConServicio}
+        puedeEscanear={atencionPendiente !== null}
+        destacarQr={pasoChequeo === 2}
+        onEscanear={() => setEscaneando(true)}
+      />
+
+      {escaneando && (
+        <EscanerQr clinica={atencionPendiente?.clinica.nombre} onLeido={registrarQr} onCerrar={cerrarEscaner} />
+      )}
+
       {celebrar && (
-        <Celebracion titulo="¡Atención solicitada!" detalle={celebrar} onTerminar={terminarCelebracion} />
+        <Celebracion titulo={celebrar.titulo} detalle={celebrar.detalle} onTerminar={terminarCelebracion} />
       )}
 
       {cambio && (
@@ -198,8 +246,28 @@ export function Inicio() {
         </div>
       )}
 
+      {/* Ninguna coincide con la búsqueda o los filtros (o aún no hay clínicas): el motivo lo da el back */}
+      {datos && datos.clinicas.length === 0 && (
+        <div className={estilos.vacio}>
+          <p>{datos.mensaje}</p>
+          {(buscar || conServicio) && (
+            <Boton
+              tamano="compacto"
+              onClick={() => {
+                setBusqueda("");
+                setBuscar("");
+                setConServicio(false);
+              }}
+            >
+              Ver todas las clínicas
+            </Boton>
+          )}
+        </div>
+      )}
+
+      {/* La más cercana al centro y las demás a ambos lados; sin distancias (por nombre), de izquierda a derecha */}
       {datos && datos.clinicas.length > 0 && (
-        <Carrusel etiqueta="Clínicas afiliadas">
+        <Carrusel etiqueta="Clínicas afiliadas" desdeElCentro={datos.origen !== "sin_ubicacion"}>
           {datos.clinicas.map((clinica, indice) => (
             <div
               key={clinica.identificador}

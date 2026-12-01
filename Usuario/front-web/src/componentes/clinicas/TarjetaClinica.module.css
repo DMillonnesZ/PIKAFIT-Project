@@ -3,10 +3,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 2px solid var(--color-primario);
+  border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
   background: var(--color-superficie);
-  box-shadow: 0 0 14px var(--color-primario-suave);
   transition:
     translate var(--duracion-media) var(--curva-salida),
     border-color var(--duracion-media) ease,
@@ -17,19 +16,20 @@
 @media (hover: hover) {
   .tarjeta:hover {
     translate: var(--elevar-tarjeta);
-    box-shadow:
-      var(--sombra-tarjeta),
-      0 0 18px var(--color-primario-suave);
+    box-shadow: var(--sombra-tarjeta);
   }
 }
 
-/* La más cercana: borde amarillo como en el diseño */
-.destacada {
-  border-color: var(--color-primario);
-  box-shadow: 0 0 0 1px var(--color-primario-borde), 0 0 26px var(--color-primario-suave);
+/* La del centro del carrusel (abierta): un borde amarillo fino y un brillo suave; las de los lados, sin borde de color */
+li[aria-current="true"] .tarjeta:not(.cerrada) {
+  border-color: var(--color-primario-borde);
+  box-shadow:
+    0 0 0 1px var(--color-primario-borde),
+    0 16px 40px -12px var(--color-primario-brillo);
 }
 
 .foto {
+  container-type: inline-size;
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -44,11 +44,9 @@
   pointer-events: none;
 }
 
-/* Cerrada: en gris, sin brillo, con la franja "Sin servicio" cruzando la foto de esquina a esquina */
-.cerrada,
-.cerrada:hover {
+/* Cerrada: en gris, sin brillo, con "Sin servicio" cruzando la foto en diagonal */
+.cerrada {
   border-color: var(--color-borde);
-  box-shadow: none;
 }
 
 /* La foto, o el fondo con el ícono si la clínica no tiene foto */
@@ -65,19 +63,19 @@
   top: 50%;
   left: 50%;
   z-index: 1;
-  /* La foto es 16:9: su diagonal sube 29.36° y mide 1.147 veces su ancho */
-  width: 120%;
-  padding: 6px 0;
-  border-block: 1px solid var(--color-borde);
-  background: var(--color-velo-insignia);
-  color: var(--color-texto-suave);
+  color: var(--color-neutro-suave);
   font-family: var(--fuente-titulo);
-  font-size: var(--texto-lg);
+  /* Según el ancho de la foto, para que quepa en la diagonal también en el celular */
+  font-size: clamp(1rem, 8cqi, 2rem);
   font-style: italic;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
   text-transform: uppercase;
+  /* Solo el contorno de las letras, sin franja: fino y claro, con una sombra suave para leerse sobre la foto */
+  -webkit-text-stroke: 1.5px var(--color-texto-fuerte);
+  text-shadow: var(--sombra-texto-foto);
+  /* La foto es 16:9: su diagonal sube 29.36° */
   transform: translate(-50%, -50%) rotate(-29.36deg);
   pointer-events: none;
 }

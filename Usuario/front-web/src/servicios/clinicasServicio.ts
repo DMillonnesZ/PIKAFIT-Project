@@ -12,6 +12,12 @@ export interface Punto {
   longitud: number;
 }
 
+/** Lo que el socio escribió en el buscador y si quiere solo las que atienden ahora (el back filtra). */
+export interface FiltrosClinicas {
+  buscar: string;
+  conServicio: boolean;
+}
+
 const rutas = ENDPOINTS.clinicas;
 
 function ubicacion(punto: Punto | null) {
@@ -20,9 +26,18 @@ function ubicacion(punto: Punto | null) {
 
 /** Clínicas afiliadas y la atención en ellas. Devuelve los datos listos o lanza un ErrorApi. */
 export const clinicasServicio = {
-  /** GET clinicas/cercanas: de la más cercana a la más lejana. */
-  async cercanas(punto: Punto | null, { signal }: Opciones = {}): Promise<ClinicasCercanas> {
-    const { data } = await clienteHttp.get<ClinicasCercanas>(rutas.cercanas, { params: ubicacion(punto), signal });
+  /** GET clinicas/cercanas: de la más cercana a la más lejana, solo las que coinciden con los filtros. */
+  async cercanas(
+    punto: Punto | null,
+    { buscar, conServicio }: FiltrosClinicas,
+    { signal }: Opciones = {},
+  ): Promise<ClinicasCercanas> {
+    const params = {
+      ...ubicacion(punto),
+      buscar: buscar.trim() || undefined,
+      con_servicio: conServicio || undefined,
+    };
+    const { data } = await clienteHttp.get<ClinicasCercanas>(rutas.cercanas, { params, signal });
     return data;
   },
 
@@ -60,6 +75,12 @@ export const clinicasServicio = {
       signal,
     });
     return respuesta.status === 204 || !respuesta.data ? null : respuesta.data;
+  },
+
+  /** POST atencion/escaneo: el texto del QR que muestra la recepción; registra la atención. */
+  async escanearQr(qr: string): Promise<Atencion> {
+    const { data } = await clienteHttp.post<Atencion>(ENDPOINTS.atencion.escaneo, { qr });
+    return data;
   },
 
   /** DELETE atencion. */

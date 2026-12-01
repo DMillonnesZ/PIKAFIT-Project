@@ -93,6 +93,15 @@ export function IconoUbicacion({ tamano = 18 }: PropsIcono) {
   );
 }
 
+export function IconoMapa({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M9 4 3.5 6.2v13.3L9 17.3l6 2.4 5.5-2.2V4.2L15 6.4 9 4z" />
+      <path d="M9 4v13.3M15 6.4v13.3" />
+    </Trazo>
+  );
+}
+
 export function IconoAuto({ tamano = 20 }: PropsIcono) {
   return (
     <Trazo tamano={tamano}>
@@ -290,6 +299,51 @@ export function IconoApagar({ tamano = 18 }: PropsIcono) {
     <Trazo tamano={tamano}>
       <path d="M12 3v8" />
       <path d="M7.05 6.05a7.5 7.5 0 1 0 9.9 0" />
+    </Trazo>
+  );
+}
+
+export function IconoBuscar({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </Trazo>
+  );
+}
+
+/** Dos líneas con sus perillas: filtros. */
+export function IconoFiltro({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </Trazo>
+  );
+}
+
+export function IconoCerrar({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Trazo>
+  );
+}
+
+export function IconoLinterna({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M7.5 3.5h9v3l-2.5 4v10h-4v-10l-2.5-4zM7.5 6.5h9M12 13.5v2" />
+    </Trazo>
+  );
+}
+
+export function IconoCelular({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
     </Trazo>
   );
 }
