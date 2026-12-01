@@ -29,7 +29,7 @@ class ClinicasTests extends PruebaIntegracion {
         miraflores = clinica("Clínica Miraflores", -12.1230, -77.0310);
         clinica("Clínica San Isidro", -12.0970, -77.0360);  // 2.8 km del parque · 7.0 km de la sede
         clinica("Clínica Surco", -12.1450, -76.9900);       // 5.1 km del parque · 0.5 km de la sede
-        clinica("Clínica Callao", -12.0560, -77.1180);      // 12 km del parque: fuera del radio de 10 km
+        clinica("Clínica Callao", -12.0560, -77.1180);      // 12 km del parque · 16 km de la sede
         cambiarClinica(clinica("Clínica Inactiva", -12.1212, -77.0298), "activa", false);
         cambiarClinica(clinica("Clínica Eliminada", -12.1212, -77.0298), "eliminada", true);
         clinica("Clínica Sin Punto", null, null);
@@ -39,30 +39,30 @@ class ClinicasTests extends PruebaIntegracion {
     class Cercanas {
 
         @Test
-        void conUbicacionOrdenaPorDistanciaDentroDelRadio() throws Exception {
+        void conUbicacionMuestraTodasDeLaMasCercanaALaMasLejana() throws Exception {
             MvcResult respuesta = get("/api/v1/clinicas/cercanas" + KENNEDY, acceso);
             assertThat(estado(respuesta)).as(respuesta.getResponse().getContentAsString()).isEqualTo(200);
             assertThat((String) leer(respuesta, "$.origen")).isEqualTo("ubicacion");
-            assertThat((Integer) leer(respuesta, "$.radio_km")).isEqualTo(10);
-            assertThat((List<String>) leer(respuesta, "$.clinicas[*].nombre"))
-                    .containsExactly("Clínica Miraflores", "Clínica San Isidro", "Clínica Surco");
+            assertThat(respuesta.getResponse().getContentAsString()).doesNotContain("radio");
+            // La que no tiene punto en el mapa va al final, sin distancia
+            assertThat((List<String>) leer(respuesta, "$.clinicas[*].nombre")).containsExactly(
+                    "Clínica Miraflores", "Clínica San Isidro", "Clínica Surco", "Clínica Callao", "Clínica Sin Punto");
+            assertThat((Map<String, ?>) leer(respuesta, "$.clinicas[4]")).doesNotContainKey("distancia_km");
             assertThat((Double) leer(respuesta, "$.clinicas[0].distancia_km")).isEqualTo(0.3);
             assertThat((String) leer(respuesta, "$.clinicas[0].distancia_texto")).isEqualTo("250 m");
             assertThat((String) leer(respuesta, "$.clinicas[1].distancia_texto")).isEqualTo("2.8 km");
             assertThat((String) leer(respuesta, "$.clinicas[0].identificador")).startsWith("clinica-miraflores-");
             assertThat((String) leer(respuesta, "$.clinicas[0].horario_resumen"))
                     .isEqualTo("Lun – Vie 08:00–18:00 · Sáb 08:00–13:00");
-            assertThat((String) leer(respuesta, "$.mensaje")).contains("10 km de tu ubicación");
+            assertThat((String) leer(respuesta, "$.mensaje"))
+                    .isEqualTo("Clínicas afiliadas, de la más cercana a la más lejana de tu ubicación.");
         }
 
         @Test
-        void elRadioYLaCantidadSonLosDelPanel() throws Exception {
-            parametro("clinicas_radio_busqueda_km", 15);
-            parametro("clinicas_maximo_resultados", 2);
-            MvcResult respuesta = get("/api/v1/clinicas/cercanas" + KENNEDY, acceso);
-            assertThat((Integer) leer(respuesta, "$.radio_km")).isEqualTo(15);
-            assertThat((List<String>) leer(respuesta, "$.clinicas[*].nombre"))
-                    .containsExactly("Clínica Miraflores", "Clínica San Isidro");
+        void lejosDeTodasIgualLasMuestra() throws Exception {
+            MvcResult respuesta = get("/api/v1/clinicas/cercanas?latitud=-13.5&longitud=-71.9", acceso);  // Cusco
+            assertThat((List<String>) leer(respuesta, "$.clinicas[*].nombre")).hasSize(5);
+            assertThat((String) leer(respuesta, "$.clinicas[0].nombre")).isEqualTo("Clínica Surco");
         }
 
         @Test
@@ -70,7 +70,8 @@ class ClinicasTests extends PruebaIntegracion {
             MvcResult respuesta = get("/api/v1/clinicas/cercanas", acceso);
             assertThat((String) leer(respuesta, "$.origen")).isEqualTo("sede");
             assertThat((List<String>) leer(respuesta, "$.clinicas[*].nombre"))
-                    .containsExactly("Clínica Surco", "Clínica Miraflores", "Clínica San Isidro");
+                    .containsExactly("Clínica Surco", "Clínica Miraflores", "Clínica San Isidro", "Clínica Callao",
+                            "Clínica Sin Punto");
             assertThat((String) leer(respuesta, "$.mensaje")).contains("PikaFit Surco");
         }
 
@@ -86,11 +87,13 @@ class ClinicasTests extends PruebaIntegracion {
         }
 
         @Test
-        void sinClinicasEnElRadioLoDice() throws Exception {
-            MvcResult respuesta = get("/api/v1/clinicas/cercanas?latitud=-13.5&longitud=-71.9", acceso);  // Cusco
+        void sinClinicasDisponiblesLoDice() throws Exception {
+            mongo.getCollection("clinicas").updateMany(new Document(),
+                    new Document("$set", new Document("activa", false)));
+            MvcResult respuesta = get("/api/v1/clinicas/cercanas" + KENNEDY, acceso);
             assertThat((List<?>) leer(respuesta, "$.clinicas")).isEmpty();
             assertThat((String) leer(respuesta, "$.mensaje"))
-                    .isEqualTo("No hay clínicas afiliadas a menos de 10 km de tu ubicación. Consulta en tu sede.");
+                    .isEqualTo("Aún no hay clínicas afiliadas disponibles. Consulta en tu sede.");
         }
 
         @Test
@@ -105,6 +108,47 @@ class ClinicasTests extends PruebaIntegracion {
         @Test
         void exigeSesion() throws Exception {
             assertThat(estado(get("/api/v1/clinicas/cercanas", "token-falso"))).isEqualTo(401);
+        }
+
+        @Test
+        void buscaPorNombreDistritoODireccionSinImportarTildes() throws Exception {
+            cambiarClinica(miraflores, "distrito", "Jesús María");
+            MvcResult porNombre =
+                    get("/api/v1/clinicas/cercanas" + KENNEDY + "&buscar=  SAN   isidro ", acceso);
+            assertThat((List<String>) leer(porNombre, "$.clinicas[*].nombre")).containsExactly("Clínica San Isidro");
+            assertThat((String) leer(porNombre, "$.origen")).isEqualTo("ubicacion");
+            MvcResult porDistrito =
+                    get("/api/v1/clinicas/cercanas" + KENNEDY + "&buscar=jesús MARIA", acceso);
+            assertThat((List<String>) leer(porDistrito, "$.clinicas[*].nombre")).containsExactly("Clínica Miraflores");
+            MvcResult porDireccion = get("/api/v1/clinicas/cercanas?buscar=larco", acceso);
+            assertThat((List<String>) leer(porDireccion, "$.clinicas[*].nombre")).hasSize(5);
+            MvcResult nada = get("/api/v1/clinicas/cercanas" + KENNEDY + "&buscar=cusco", acceso);
+            assertThat((List<?>) leer(nada, "$.clinicas")).isEmpty();
+            assertThat((String) leer(nada, "$.mensaje")).startsWith("Ninguna clínica coincide con tu búsqueda");
+        }
+
+        @Test
+        void conServicioSoloLasQueAtiendenAhora() throws Exception {
+            mongo.getCollection("clinicas").updateMany(new Document(),
+                    new Document("$set", new Document("horario", semanaCompleta(false))));
+            cambiarClinica(miraflores, "horario", semanaCompleta(true));
+            MvcResult soloAbiertas = get("/api/v1/clinicas/cercanas" + KENNEDY + "&con_servicio=true", acceso);
+            assertThat((List<String>) leer(soloAbiertas, "$.clinicas[*].nombre")).containsExactly("Clínica Miraflores");
+            assertThat((Boolean) leer(soloAbiertas, "$.clinicas[0].abierta_ahora")).isTrue();
+            MvcResult todas = get("/api/v1/clinicas/cercanas" + KENNEDY, acceso);
+            assertThat((List<String>) leer(todas, "$.clinicas[*].nombre")).hasSize(5);
+
+            cambiarClinica(miraflores, "horario", semanaCompleta(false));
+            MvcResult ninguna = get("/api/v1/clinicas/cercanas" + KENNEDY + "&con_servicio=true", acceso);
+            assertThat((List<?>) leer(ninguna, "$.clinicas")).isEmpty();
+            assertThat((String) leer(ninguna, "$.mensaje")).startsWith("Ninguna clínica atiende en este momento");
+        }
+
+        @Test
+        void laBusquedaTieneUnLargoMaximo() throws Exception {
+            MvcResult larga = get("/api/v1/clinicas/cercanas?buscar=" + "a".repeat(81), acceso);
+            assertThat(estado(larga)).isEqualTo(400);
+            assertThat((Map<String, ?>) leer(larga, "$.errors")).containsKey("buscar");
         }
     }
 

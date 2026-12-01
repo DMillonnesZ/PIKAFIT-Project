@@ -7,6 +7,7 @@ import com.pikafit.usuario.clinica.domain.model.Clinica;
 import com.pikafit.usuario.clinica.domain.model.Coordenadas;
 import com.pikafit.usuario.clinica.domain.repository.AtencionRepository;
 import com.pikafit.usuario.clinica.domain.repository.ClinicaRepository;
+import com.pikafit.usuario.clinica.domain.service.Horario;
 import com.pikafit.usuario.membresia.api.MembresiaActual;
 import com.pikafit.usuario.membresia.api.MembresiaConsulta;
 import com.pikafit.usuario.shared.exception.DatosInvalidosException;
@@ -17,6 +18,7 @@ import com.pikafit.usuario.shared.util.Tokens;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -57,6 +59,12 @@ public class AtencionService implements AtencionConsulta {
             throw new OperacionNoPermitidaException(membresia.map(MembresiaActual::mensaje)
                     .filter(mensaje -> mensaje != null && !mensaje.isBlank())
                     .orElse("Necesitas una membresía vigente para pedir tu atención. Acércate a tu sede."));
+        }
+        // Solo en horario de atención: fuera de él la recepción no lo atiende ni genera su QR
+        if (!Horario.abierta(clinica.getHorario(), LocalDateTime.now(reloj))) {
+            throw new OperacionNoPermitidaException(clinica.getNombre() + " no atiende en este momento ("
+                    + Horario.resumen(clinica.getHorario())
+                    + "). Pide tu atención en su horario o elige otra clínica.");
         }
         Instant ahora = Instant.now(reloj);
         Instant finDelDia = LocalDate.now(reloj).plusDays(1).atStartOfDay(reloj.getZone()).toInstant();

@@ -23,12 +23,14 @@ class AtencionTests extends PruebaIntegracion {
     private ObjectId socioId;
     private String acceso;
     private String clinica;
+    private Document documento;
 
     @BeforeEach
     void socioConSesion() throws Exception {
         socioId = socio("Rosa", "Díaz", CORREO, sede("PikaFit Lince"));
         acceso = sesionActiva(socioId, CORREO);
-        Document documento = clinica("Clínica San Borja", -12.1, -77.0);
+        documento = clinica("Clínica San Borja", -12.1, -77.0);
+        cambiarClinica(documento, "horario", semanaCompleta(true));  // atiende a cualquier hora en que corra la prueba
         clinica = "clinica-san-borja-" + documento.getString("codigo");
     }
 
@@ -74,6 +76,15 @@ class AtencionTests extends PruebaIntegracion {
         MvcResult cerca = get("/api/v1/atencion?latitud=-12.1006&longitud=-77.0004", acceso);  // a unos 80 m
         assertThat((Boolean) leer(cerca, "$.en_la_clinica")).isTrue();
         assertThat((String) leer(cerca, "$.mensaje")).startsWith("Ya estás en Clínica San Borja");
+    }
+
+    @Test
+    void fueraDeSuHorarioNoSePide() throws Exception {
+        cambiarClinica(documento, "horario", semanaCompleta(false));
+        MvcResult respuesta = solicitar();
+        assertThat(estado(respuesta)).isEqualTo(409);
+        assertThat((String) leer(respuesta, "$.message")).startsWith("Clínica San Borja no atiende en este momento");
+        assertThat(estado(get("/api/v1/atencion", acceso))).isEqualTo(204);
     }
 
     @Test

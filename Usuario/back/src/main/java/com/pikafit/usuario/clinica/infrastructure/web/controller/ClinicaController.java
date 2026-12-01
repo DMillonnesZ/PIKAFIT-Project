@@ -30,16 +30,20 @@ public class ClinicaController {
     }
 
     @Operation(summary = "Clínicas cercanas",
-            description = "Con latitud y longitud del celular, las más cercanas a esa ubicación. Sin ellas, las "
-                    + "cercanas a la sede del socio. El radio y la cantidad los configura el panel.")
+            description = "Todas las clínicas disponibles, de la más cercana a la más lejana: con latitud y longitud "
+                    + "del celular, desde esa ubicación; sin ellas, desde la sede del socio.")
     @GetMapping("/cercanas")
     ClinicasCercanasResponse cercanas(
             @AuthenticationPrincipal SocioAutenticado socio,
             @Parameter(description = "Latitud del celular, por ejemplo -12.1211") @RequestParam(required = false)
             Double latitud,
             @Parameter(description = "Longitud del celular, por ejemplo -77.0297") @RequestParam(required = false)
-            Double longitud) {
-        return mapper.respuesta(clinicas.cercanas(socio.socioId(), latitud, longitud));
+            Double longitud,
+            @Parameter(description = "Nombre, distrito o dirección de la clínica (sin importar tildes)")
+            @RequestParam(required = false) String buscar,
+            @Parameter(description = "true: solo las que atienden en este momento según su horario")
+            @RequestParam(name = "con_servicio", defaultValue = "false") boolean conServicio) {
+        return mapper.respuesta(clinicas.cercanas(socio.socioId(), latitud, longitud, buscar, conServicio));
     }
 
     @Operation(summary = "Detalle de una clínica",

@@ -133,6 +133,14 @@ public abstract class PruebaIntegracion {
         return clinica;
     }
 
+    /** Toda la semana abierta (00:00 a 23:59) o toda cerrada: para no depender de la hora en que corre la prueba. */
+    protected List<Document> semanaCompleta(boolean abierta) {
+        return List.of("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo").stream()
+                .map(dia -> new Document("dia", dia).append("abierto", abierta)
+                        .append("apertura", abierta ? "00:00" : "").append("cierre", abierta ? "23:59" : ""))
+                .toList();
+    }
+
     protected void cambiarClinica(Document clinica, String campo, Object valor) {
         mongo.getCollection("clinicas").updateOne(new Document("_id", clinica.getObjectId("_id")),
                 new Document("$set", new Document(campo, valor)));

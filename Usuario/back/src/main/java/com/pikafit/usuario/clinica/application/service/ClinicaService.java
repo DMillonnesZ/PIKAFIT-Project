@@ -14,8 +14,6 @@ import com.pikafit.usuario.clinica.domain.repository.ClinicaRepository;
 import com.pikafit.usuario.clinica.domain.service.Guia;
 import com.pikafit.usuario.clinica.domain.service.Horario;
 import com.pikafit.usuario.clinica.domain.service.Indicaciones;
-import com.pikafit.usuario.parametro.api.Parametro;
-import com.pikafit.usuario.parametro.api.ParametroConsulta;
 import com.pikafit.usuario.sede.api.SedeConsulta;
 import com.pikafit.usuario.sede.api.UbicacionSede;
 import com.pikafit.usuario.shared.exception.DatosInvalidosException;
@@ -26,6 +24,7 @@ import com.pikafit.usuario.shared.util.MapasGoogle;
 import com.pikafit.usuario.socio.api.SocioConsulta;
 import com.pikafit.usuario.socio.api.SocioResumen;
 import java.text.Collator;
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -37,7 +36,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Clínicas afiliadas para el socio. Las distancias se calculan aquí (son pocas clínicas) desde su GPS o, si no lo
- * comparte, desde su sede. El radio y la cantidad máxima son parámetros del panel.
+ * comparte, desde su sede. Se muestran todas, de la más cercana a la más lejana.
  */
 @Service
 public class ClinicaService {
@@ -48,61 +47,84 @@ public class ClinicaService {
             "Esta clínica aún no tiene su ubicación en el mapa. Usa su dirección para llegar.";
     static final String RUTA_NO_DISPONIBLE = "No pudimos calcular esta ruta ahora. Ábrela en Google Maps.";
     static final String TRANSPORTE_EN_GOOGLE = "Consulta los buses y el metro que te llevan en Google Maps.";
+    static final String SIN_CLINICAS = "Aún no hay clínicas afiliadas disponibles. Consulta en tu sede.";
+    static final String SIN_COINCIDENCIAS =
+            "Ninguna clínica coincide con tu búsqueda. Prueba con otro nombre o distrito.";
+    static final String SIN_SERVICIO_AHORA = "Ninguna clínica atiende en este momento. Revisa sus horarios.";
+    static final int MAXIMO_BUSQUEDA = 80;
     private static final Collator ORDEN_ALFABETICO = Collator.getInstance(Locale.forLanguageTag("es-PE"));
 
     private final ClinicaRepository clinicas;
     private final SocioConsulta socios;
     private final SedeConsulta sedes;
-    private final ParametroConsulta parametros;
     private final ProveedorRutas rutas;
     private final Clock reloj;
 
-    ClinicaService(ClinicaRepository clinicas, SocioConsulta socios, SedeConsulta sedes, ParametroConsulta parametros,
-                   ProveedorRutas rutas, Clock reloj) {
+    ClinicaService(ClinicaRepository clinicas, SocioConsulta socios, SedeConsulta sedes, ProveedorRutas rutas,
+                   Clock reloj) {
         this.clinicas = clinicas;
         this.socios = socios;
         this.sedes = sedes;
-        this.parametros = parametros;
         this.rutas = rutas;
         this.reloj = reloj;
     }
 
-    /** Las clínicas más cercanas dentro del radio, de la más cercana a la más lejana. */
-    public ClinicasCercanas cercanas(String socioId, Double latitud, Double longitud) {
+    /**
+     * Todas las clínicas disponibles, de la más cercana a la más lejana desde el GPS del socio (o desde su sede si no
+     * lo comparte). Las que aún no tienen su punto en el mapa van al final, por nombre. Con "buscar", solo las que
+     * coinciden por nombre, distrito o dirección (sin importar tildes ni mayúsculas); con "conServicio", solo las que
+     * atienden en este momento según su horario.
+     */
+    public ClinicasCercanas cercanas(String socioId, Double latitud, Double longitud, String buscar,
+                                     boolean conServicio) {
+        String consulta = normalizar(buscar);
+        if (consulta.length() > MAXIMO_BUSQUEDA) {
+            throw new DatosInvalidosException("buscar", "Escribe una búsqueda más corta.");
+        }
+        ClinicasCercanas todas = ordenadas(socioId, latitud, longitud);
+        if (consulta.isEmpty() && !conServicio) {
+            return todas;
+        }
+        List<ClinicaCercana> lista = todas.clinicas().stream()
+                .filter(cercana -> !conServicio || cercana.abiertaAhora())
+                .filter(cercana -> consulta.isEmpty() || coincide(cercana.clinica(), consulta))
+                .toList();
+        String mensaje = todas.clinicas().isEmpty() ? SIN_CLINICAS
+                : !lista.isEmpty() ? todas.mensaje()
+                : consulta.isEmpty() ? SIN_SERVICIO_AHORA
+                : SIN_COINCIDENCIAS;
+        return new ClinicasCercanas(todas.origen(), mensaje, lista);
+    }
+
+    private ClinicasCercanas ordenadas(String socioId, Double latitud, Double longitud) {
         Optional<Coordenadas> gps = coordenadas(latitud, longitud);
-        int radio = parametros.valor(Parametro.CLINICAS_RADIO_KM);
-        int maximo = parametros.valor(Parametro.CLINICAS_MAXIMO);
         LocalDateTime ahora = LocalDateTime.now(reloj);
         List<Clinica> disponibles = clinicas.disponibles();
 
         if (gps.isPresent()) {
-            List<ClinicaCercana> lista = dentroDelRadio(disponibles, gps.get(), radio, maximo, ahora);
-            String mensaje = lista.isEmpty()
-                    ? "No hay clínicas afiliadas a menos de " + radio + " km de tu ubicación. Consulta en tu sede."
-                    : "Clínicas afiliadas a menos de " + radio + " km de tu ubicación.";
-            return new ClinicasCercanas(OrigenBusqueda.UBICACION, radio, mensaje, lista);
+            List<ClinicaCercana> lista = porDistancia(disponibles, gps.get(), ahora);
+            String mensaje = lista.isEmpty() ? SIN_CLINICAS
+                    : "Clínicas afiliadas, de la más cercana a la más lejana de tu ubicación.";
+            return new ClinicasCercanas(OrigenBusqueda.UBICACION, mensaje, lista);
         }
 
         Optional<UbicacionSede> sede = sedeConPunto(socioId);
         if (sede.isPresent()) {
             Coordenadas origen = new Coordenadas(sede.get().latitud(), sede.get().longitud());
-            List<ClinicaCercana> lista = dentroDelRadio(disponibles, origen, radio, maximo, ahora);
-            String mensaje = lista.isEmpty()
-                    ? "No hay clínicas afiliadas a menos de " + radio + " km de tu sede " + sede.get().nombre()
-                    + ". Consulta en tu sede."
-                    : "Clínicas afiliadas cerca de tu sede " + sede.get().nombre()
+            List<ClinicaCercana> lista = porDistancia(disponibles, origen, ahora);
+            String mensaje = lista.isEmpty() ? SIN_CLINICAS
+                    : "Clínicas afiliadas, de la más cercana a la más lejana de tu sede " + sede.get().nombre()
                     + ". Activa tu ubicación para ver las más cercanas a ti.";
-            return new ClinicasCercanas(OrigenBusqueda.SEDE, radio, mensaje, lista);
+            return new ClinicasCercanas(OrigenBusqueda.SEDE, mensaje, lista);
         }
 
         List<ClinicaCercana> lista = disponibles.stream()
                 .sorted(Comparator.comparing(Clinica::getNombre, ORDEN_ALFABETICO))
-                .limit(maximo)
                 .map(clinica -> new ClinicaCercana(clinica, null, Horario.abierta(clinica.getHorario(), ahora)))
                 .toList();
-        String mensaje = lista.isEmpty() ? "Aún no hay clínicas afiliadas disponibles. Consulta en tu sede."
+        String mensaje = lista.isEmpty() ? SIN_CLINICAS
                 : "Clínicas afiliadas al gimnasio. Activa tu ubicación para ver las más cercanas a ti.";
-        return new ClinicasCercanas(OrigenBusqueda.SIN_UBICACION, radio, mensaje, lista);
+        return new ClinicasCercanas(OrigenBusqueda.SIN_UBICACION, mensaje, lista);
     }
 
     /** El detalle de una clínica disponible; con la ubicación del socio incluye la distancia. */
@@ -182,15 +204,34 @@ public class ClinicaService {
                 .filter(UbicacionSede::tieneCoordenadas);
     }
 
-    private static List<ClinicaCercana> dentroDelRadio(List<Clinica> disponibles, Coordenadas origen, int radio,
-                                                       int maximo, LocalDateTime ahora) {
+    /** De la más cercana a la más lejana; las que no tienen punto en el mapa (sin distancia), al final por nombre. */
+    private static boolean coincide(Clinica clinica, String consulta) {
+        return normalizar(String.join(" ", texto(clinica.getNombre()), texto(clinica.getDistrito()),
+                texto(clinica.getDireccion()))).contains(consulta);
+    }
+
+    private static String texto(String valor) {
+        return valor == null ? "" : valor;
+    }
+
+    /** Sin tildes, en minúsculas y con un solo espacio entre palabras: "Jesús  María" y "jesus maria" coinciden. */
+    static String normalizar(String valor) {
+        if (valor == null) {
+            return "";
+        }
+        String sinTildes = Normalizer.normalize(valor, Normalizer.Form.NFKD).replaceAll("\\p{M}", "");
+        return sinTildes.toLowerCase(Locale.ROOT).strip().replaceAll("\\s+", " ");
+    }
+
+    private static List<ClinicaCercana> porDistancia(List<Clinica> disponibles, Coordenadas origen,
+                                                     LocalDateTime ahora) {
         return disponibles.stream()
-                .flatMap(clinica -> clinica.coordenadas().stream()
-                        .map(punto -> new ClinicaCercana(clinica, origen.distanciaKm(punto),
-                                Horario.abierta(clinica.getHorario(), ahora))))
-                .filter(cercana -> cercana.distanciaKm() <= radio)
-                .sorted(Comparator.comparingDouble(ClinicaCercana::distanciaKm))
-                .limit(maximo)
+                .map(clinica -> new ClinicaCercana(clinica,
+                        clinica.coordenadas().map(origen::distanciaKm).orElse(null),
+                        Horario.abierta(clinica.getHorario(), ahora)))
+                .sorted(Comparator.comparing(ClinicaCercana::distanciaKm,
+                                Comparator.nullsLast(Comparator.<Double>naturalOrder()))
+                        .thenComparing(cercana -> cercana.clinica().getNombre(), ORDEN_ALFABETICO))
                 .toList();
     }
 
