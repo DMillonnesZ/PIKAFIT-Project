@@ -124,6 +124,10 @@
   --color-confeti-5: #ffffff;
   --capa-celebracion: 90;
 
+  /* Transición en pixeles (al pulsar "Continuar"): cuadros amarillos de la marca que tapan la pantalla */
+  --color-pixeles: var(--color-primario);
+  --capa-transicion: 110;
+
   /* Mapa de "Cómo llegar" */
   --color-mapa-fondo: #1b1d20;
   --color-ubicacion: #3b82f6; /* punto azul de "Mi ubicación", como en los mapas del celular */

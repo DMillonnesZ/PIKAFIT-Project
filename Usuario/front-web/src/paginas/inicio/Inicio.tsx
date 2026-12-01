@@ -11,7 +11,9 @@ import { Ayuda } from "@/componentes/ui/Ayuda";
 import { Boton } from "@/componentes/ui/Boton";
 import { Carrusel } from "@/componentes/ui/Carrusel";
 import { Celebracion } from "@/componentes/ui/Celebracion";
-import { IconoDocumento } from "@/componentes/ui/Iconos";
+import { IconoChevron, IconoDocumento } from "@/componentes/ui/Iconos";
+import { RayoPartido } from "@/componentes/ui/RayoPartido";
+import { TransicionPixeles } from "@/componentes/ui/TransicionPixeles";
 import { useEsperaUbicacion } from "@/hooks/useEsperaUbicacion";
 import { useRefresco } from "@/hooks/useRefresco";
 import { useSesion } from "@/hooks/useSesion";
@@ -62,6 +64,11 @@ export function Inicio() {
   const [conServicio, setConServicio] = useState(false);
   const [escaneando, setEscaneando] = useState(false);
   const cerrarEscaner = useCallback(() => setEscaneando(false), []);
+  // "Continuar": con el chequeo completo, la pantalla se tapa y destapa en pixeles; si no, el aviso del rayo
+  const [saliendo, setSaliendo] = useState(false);
+  const terminarSalida = useCallback(() => setSaliendo(false), []);
+  const [sinPoderSeguir, setSinPoderSeguir] = useState(false);
+  const cerrarAvisoSeguir = useCallback(() => setSinPoderSeguir(false), []);
 
   useEffect(() => {
     const reloj = window.setTimeout(() => setBuscar(busqueda.trim()), PAUSA_BUSQUEDA_MS);
@@ -314,6 +321,32 @@ export function Inicio() {
           </Link>
         )}
       </CargaResultados>
+
+      {/* Sin el chequeo completo, avisa qué le falta; a dónde lleva se conecta en la Fase 2 */}
+      <div className={estilos.continuar}>
+        <Boton
+          tamano="compacto"
+          deshabilitado={saliendo}
+          onClick={() => (pasoChequeo < 4 ? setSinPoderSeguir(true) : setSaliendo(true))}
+        >
+          Continuar
+          <IconoChevron tamano={18} />
+        </Boton>
+      </div>
+
+      {saliendo && <TransicionPixeles onTerminar={terminarSalida} />}
+
+      {sinPoderSeguir && (
+        <RayoPartido
+          titulo="¡Aún no puedes continuar!"
+          mensaje={
+            pendientes.includes("atencion")
+              ? "Primero pide tu atención en una clínica afiliada y escanea el QR de su recepción."
+              : "Sube en PDF los resultados que te entregó la clínica."
+          }
+          onCerrar={cerrarAvisoSeguir}
+        />
+      )}
     </div>
   );
 }

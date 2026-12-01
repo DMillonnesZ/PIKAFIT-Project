@@ -114,6 +114,16 @@
   color: var(--color-primario);
 }
 
+/* "Continuar": píldora ancha centrada al final del chequeo, con la flecha después del texto */
+.continuar {
+  display: flex;
+  justify-content: center;
+}
+
+.continuar > button {
+  min-width: min(100%, 280px);
+}
+
 @keyframes brillar {
   from {
     background-position: 100% 0;
