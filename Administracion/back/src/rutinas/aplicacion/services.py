@@ -1,11 +1,10 @@
 """
-Catálogo de rutinas de todas las sedes: alta con sus ejercicios, edición, destacadas, baja y el GIF o video de cada
+Catálogo de rutinas de todas las sedes: alta con sus ejercicios, edición, baja y el GIF o video de cada
 ejercicio (subido o generado con IA).
 
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
 - Todo el personal del gimnasio explora las rutinas de todas las sedes.
 - Un jefe de sede sube rutinas en su sede y solo cambia las de su sede; la gerencia general, todas.
-- Solo la gerencia general marca una rutina como destacada (verificada para toda la red).
 - Cada ejercicio va ligado a una máquina vigente de la sede de la rutina.
 - El video con IA se pide a la cola del servicio externo y se recoge al consultar la rutina (el panel la consulta
   cada pocos segundos mientras se genera).
@@ -165,11 +164,9 @@ def _registrar(tipo, cuenta, rutina: Rutina, anterior, nuevo) -> None:
 
 
 # Consulta
-def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
-    """Página de rutinas: primero las destacadas y luego las más nuevas."""
+def consultar(filtros: dict[str, Any]) -> dict[str, Any]:
+    """Página de rutinas: primero las más nuevas."""
     rutinas = _vigentes()
-    if filtros.get("mias"):
-        rutinas = rutinas.filter(creada_por=cuenta.pk)
     if filtros.get("objetivo"):
         rutinas = rutinas.filter(objetivo__in=filtros["objetivo"])
     if filtros.get("nivel"):
@@ -187,18 +184,16 @@ def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
     paginas = max(1, math.ceil(total / por_pagina))
     pagina = min(filtros.get("pagina", 1), paginas)
     inicio = (pagina - 1) * por_pagina
-    resultados = list(rutinas.order_by("-destacada", "-fecha_creacion", "-codigo")[inicio: inicio + por_pagina])
+    resultados = list(rutinas.order_by("-fecha_creacion", "-codigo")[inicio: inicio + por_pagina])
     return {"resultados": resultados, "total": total, "pagina": pagina, "paginas": paginas, "por_pagina": por_pagina,
             "desde": inicio + 1 if total else 0, "hasta": inicio + len(resultados)}
 
 
-def resumen(cuenta) -> dict[str, Any]:
+def resumen() -> dict[str, Any]:
     """Cuántas hay, los atajos de la barra de filtros y las opciones del formulario."""
     objetivos = [{"valor": v, "texto": t} for v, t in Objetivo.choices]
     return {
         "total": _vigentes().count(),
-        "mias": _vigentes().filter(creada_por=cuenta.pk).count(),
-        "puede_destacar": es_general(cuenta),
         "generacion_ia": generacion.disponible(),
         "opciones": {
             "objetivos": objetivos,
@@ -240,7 +235,7 @@ def obtener(identificador) -> Rutina:
     return rutina
 
 
-# Alta, edición, destacada y baja
+# Alta, edición y baja
 def crear(datos: dict[str, Any], cuenta) -> Rutina:
     sede = _resolver_sede(cuenta, datos.get("sede"))
     rutina = Rutina(**{campo: datos[campo] for campo in CAMPOS_DATOS}, sede_id=sede.pk, creada_por=cuenta.pk)
@@ -281,18 +276,6 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Rutina:
         if ejercicio.clave not in claves:
             medios.borrar(ejercicio.medio)
     _registrar(TipoEvento.CAMBIO_RUTINA, cuenta, rutina, "", f"{rutina.nombre} · {len(ejercicios)} ejercicios")
-    return rutina
-
-
-def destacar(identificador, destacada: bool, cuenta) -> Rutina:
-    if not es_general(cuenta):
-        raise SinPermiso("Solo la gerencia general destaca rutinas.")
-    rutina = _obtener(identificador)
-    if rutina.destacada == destacada:
-        return rutina
-    rutina.destacada = destacada
-    rutina.save(update_fields=["destacada"])
-    _registrar(TipoEvento.DESTACADO_RUTINA, cuenta, rutina, rutina.nombre, "destacada" if destacada else "sin destacar")
     return rutina
 
 
@@ -468,7 +451,7 @@ def clasificar(perfil: clasificacion.Perfil, cantidad: int = RECOMENDADAS) -> di
     puntuadas = sorted(
         ((clasificacion.puntaje(perfil, r.objetivo, r.nivel, _impacto_maximo(r, datos["maquinas"])), r)
          for r in rutinas),
-        key=lambda par: (-par[0], -int(par[1].destacada), -par[1].fecha_creacion.timestamp()),
+        key=lambda par: (-par[0], -par[1].fecha_creacion.timestamp()),
     )
     elegidas = puntuadas[: min(cantidad, MAXIMO_CLASIFICACION)]
     return {

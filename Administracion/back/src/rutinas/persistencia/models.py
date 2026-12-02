@@ -46,8 +46,7 @@ class Rutina(ConIdentificadorPublico):
     portada_generacion_id = models.CharField(max_length=80, blank=True, default="")
     portada_generacion_desde = models.DateTimeField(null=True, blank=True)
     portada_generacion_error = models.CharField(max_length=120, blank=True, default="")
-    destacada = models.BooleanField(default=False)  # verificada por la gerencia general
-    creada_por = ObjectIdField()  # cuenta que la subió ("Mis rutinas")
+    creada_por = ObjectIdField()  # cuenta que la subió ("Subida por ti")
     eliminada = models.BooleanField(default=False)
     fecha_creacion = models.DateTimeField(default=timezone.now)
     fecha_actualizacion = models.DateTimeField(default=timezone.now)
@@ -57,7 +56,7 @@ class Rutina(ConIdentificadorPublico):
     class Meta:
         db_table = "rutinas"
         indexes = [
-            models.Index(fields=["eliminada", "destacada", "fecha_creacion"], name="rutina_catalogo"),
+            models.Index(fields=["eliminada", "fecha_creacion"], name="rutina_catalogo"),
             models.Index(fields=["sede_id", "eliminada"], name="rutina_sede"),
         ]
         verbose_name = "rutina"

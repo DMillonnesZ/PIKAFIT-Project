@@ -24,16 +24,16 @@ const TIEMPO_SUBIDA_MS = 90_000;
  * quién cambia cada una. Devuelven los datos o lanzan un ErrorApi.
  */
 export const rutinasServicio = {
-  /** GET rutinas: una página con los filtros (destacadas primero); mias: solo las que subió la cuenta. */
+  /** GET rutinas: una página con los filtros (las más nuevas primero). */
   async listar(
-    filtros: FiltrosRutinas & { mias?: boolean },
+    filtros: FiltrosRutinas,
     pagina: number,
     porPagina: number,
     { signal }: Opciones = {},
   ): Promise<PaginaRutinas> {
     const params = Object.fromEntries(
       Object.entries({ ...filtros, pagina, por_pagina: porPagina }).filter(
-        ([, valor]) => valor !== "" && valor !== false && valor !== undefined,
+        ([, valor]) => valor !== "" && valor !== undefined,
       ),
     );
     const { data } = await clienteHttp.get<PaginaRutinas>(rutas.lista, { params, signal });
@@ -73,12 +73,6 @@ export const rutinasServicio = {
 
   async eliminar(identificador: string): Promise<void> {
     await clienteHttp.delete(rutas.rutina(identificador));
-  },
-
-  /** PATCH rutinas/<id>/destacada: solo la gerencia general. */
-  async destacar(identificador: string, destacada: boolean): Promise<Rutina> {
-    const { data } = await clienteHttp.patch<Rutina>(rutas.destacada(identificador), { destacada });
-    return data;
   },
 
   async subirMedio(identificador: string, clave: string, archivo: File): Promise<Rutina> {

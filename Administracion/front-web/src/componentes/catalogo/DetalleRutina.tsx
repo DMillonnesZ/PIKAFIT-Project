@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
-import { IconoEstrella } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -14,7 +12,6 @@ import { MedioEjercicio } from "./MedioEjercicio";
 
 interface Props {
   rutina: Rutina;
-  puedeDestacar: boolean;
   /** El back tiene configurado el generador de videos. */
   generacionIa: boolean;
   maximoMb: number;
@@ -35,7 +32,6 @@ const PORTADA = "portada"; // clave de las acciones de la portada (las de los ej
  */
 export function DetalleRutina({
   rutina: inicial,
-  puedeDestacar,
   generacionIa,
   maximoMb,
   onEditar,
@@ -130,11 +126,6 @@ export function DetalleRutina({
     };
   }
 
-  const destacar = () =>
-    void ejecutar("destacada", () =>
-      rutinasServicio.destacar(rutina.identificador, !rutina.destacada),
-    );
-
   return (
     <PanelLateral
       titulo={rutina.nombre}
@@ -153,17 +144,6 @@ export function DetalleRutina({
             >
               Eliminar
             </Boton>
-          )}
-          {puedeDestacar && (
-            <button
-              type="button"
-              className={estilos.destacar}
-              onClick={destacar}
-              disabled={ocupado !== null}
-            >
-              <IconoEstrella tamano={14} />
-              {rutina.destacada ? "Quitar de destacadas" : "Destacar"}
-            </button>
           )}
           {rutina.editable && (
             <Boton
@@ -212,15 +192,9 @@ export function DetalleRutina({
         )}
         <div className={estilos.etiquetas}>
           <span className={estilos.objetivo}>{rutina.objetivo_texto}</span>
-          {rutina.destacada && (
-            <span className={estilos.etiqueta}>
-              <IconoEstrella tamano={12} /> Destacada
-            </span>
-          )}
           {rutina.mia && <span className={estilos.etiqueta}>Subida por ti</span>}
         </div>
         {rutina.descripcion && <p className={estilos.descripcion}>{rutina.descripcion}</p>}
-        {error?.clave === "destacada" && <Alerta>{error.mensaje}</Alerta>}
 
         <h3 className={estilos.subtitulo}>Ejercicios ({rutina.ejercicios.length})</h3>
         <ol className={estilos.ejercicios}>

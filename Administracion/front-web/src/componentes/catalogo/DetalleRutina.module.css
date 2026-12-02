@@ -164,6 +164,21 @@
   color: var(--color-texto-fuerte);
 }
 
+/* "Generar" del pedido a la IA: del mismo tamaño que las demás acciones, en amarillo */
+.accionPrincipal {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-weight: 700;
+}
+
+.accionPrincipal:hover,
+.accionPrincipal:focus-within {
+  border-color: var(--color-primario-claro);
+  background: var(--color-primario-claro);
+  color: var(--color-texto-sobre-primario);
+}
+
 .accionActiva {
   border-color: var(--color-primario);
   color: var(--color-primario);
@@ -244,31 +259,6 @@
 
 .indicaciones:focus {
   border-color: var(--color-primario);
-}
-
-.destacar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 var(--espacio-4);
-  border: 1px solid var(--color-primario-borde);
-  border-radius: var(--radio-pildora);
-  background: transparent;
-  color: var(--color-primario);
-  font: inherit;
-  font-size: var(--texto-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.destacar:hover {
-  background: var(--color-primario-suave);
-}
-
-.destacar:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
 }
 
 @media (max-width: 479px) {

@@ -105,7 +105,6 @@ export const ENDPOINTS = {
     maquinas: "/rutinas/maquinas",
     clasificacion: "/rutinas/clasificacion",
     rutina: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}`,
-    destacada: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/destacada`,
     portada: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/portada`,
     portadaIa: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/portada/ia`,
     medio: (identificador: string, clave: string) =>

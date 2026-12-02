@@ -22,7 +22,7 @@ ESQUEMAS = {
             "duracion_minutos": {**v.ENTERO, "minimum": 1}, "sede_id": v.ID,
             "ejercicios": {"bsonType": "array", "items": EJERCICIO},
             "portada": v.TEXTO, "portada_tipo": v.opciones("", "gif", "video", "foto"),
-            "destacada": v.BOOLEANO, "eliminada": v.BOOLEANO,
+            "eliminada": v.BOOLEANO,
         },
         "Rutina del catálogo con sus ejercicios",
     ),

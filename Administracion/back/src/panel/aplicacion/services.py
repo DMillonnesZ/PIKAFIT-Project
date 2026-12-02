@@ -101,9 +101,6 @@ TEXTOS_RUTINA = {
     TipoEvento.ALTA_RUTINA: lambda nombre, r: f"Subió la rutina {nombre}",
     TipoEvento.CAMBIO_RUTINA: lambda nombre, r: f"Actualizó la rutina {nombre}",
     TipoEvento.CAMBIO_MEDIO_RUTINA: lambda nombre, r: f"Cambió el GIF o video de la rutina {nombre}: {r.valor_nuevo}",
-    TipoEvento.DESTACADO_RUTINA: lambda nombre, r: (
-        f"Destacó la rutina {nombre}" if r.valor_nuevo == "destacada" else f"Quitó de destacadas la rutina {nombre}"
-    ),
     TipoEvento.ELIMINACION_RUTINA: lambda nombre, r: f"Eliminó la rutina {nombre}",
 }
 

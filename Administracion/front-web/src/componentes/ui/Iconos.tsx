@@ -615,25 +615,3 @@ export function IconoIa({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
-
-/** Mis rutinas: marcador. */
-export function IconoMarcador({ tamano = 18 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" {...TRAZO} />
-    </svg>
-  );
-}
-
-/** Rutina destacada por la gerencia general. */
-export function IconoEstrella({ tamano = 16 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
-        {...TRAZO}
-        fill="currentColor"
-      />
-    </svg>
-  );
-}

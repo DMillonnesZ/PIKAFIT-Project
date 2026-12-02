@@ -66,7 +66,6 @@ class TipoEvento(models.TextChoices):
     ALTA_RUTINA = "alta_rutina", "Alta de rutina"
     CAMBIO_RUTINA = "cambio_rutina", "Cambio de rutina"
     CAMBIO_MEDIO_RUTINA = "cambio_medio_rutina", "Cambio de GIF o video de rutina"
-    DESTACADO_RUTINA = "destacado_rutina", "Cambio de rutina destacada"
     ELIMINACION_RUTINA = "eliminacion_rutina", "Eliminación de rutina"
     # Comunicados: "afectado" es el código del comunicado y "valor_anterior" su título
     ALTA_COMUNICADO = "alta_comunicado", "Alta de comunicado"

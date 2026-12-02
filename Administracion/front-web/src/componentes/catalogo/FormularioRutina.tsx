@@ -482,7 +482,15 @@ export function FormularioRutina({
                   valor={ejercicio.maquina}
                   onCambiar={(maquina) => cambiarEjercicio(ejercicio.id, { maquina })}
                   opciones={opcionesMaquina}
-                  vacio={maquinas === null ? "Cargando máquinas…" : "Elige la máquina"}
+                  vacio={
+                    !sedeElegida
+                      ? "Elige primero la sede"
+                      : maquinas === null
+                        ? "Cargando máquinas…"
+                        : sinMaquinas
+                          ? "Esta sede no tiene máquinas"
+                          : "Elige la máquina"
+                  }
                   deshabilitado={maquinas === null || sinMaquinas}
                   error={errorDe(`ejercicios.${i}.maquina`)}
                 />

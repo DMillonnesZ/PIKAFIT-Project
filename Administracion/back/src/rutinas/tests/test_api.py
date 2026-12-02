@@ -1,6 +1,6 @@
 """
 Pruebas de integración del catálogo de rutinas: alta con ejercicios ligados a máquinas, filtros, alcance por sede,
-destacadas, GIF o video de cada ejercicio, video con IA (servicio externo simulado) y la clasificación.
+GIF o video de cada ejercicio, video con IA (servicio externo simulado) y la clasificación.
 """
 import logging
 import urllib.error
@@ -22,7 +22,7 @@ from sedes.tests.test_api import imagen
 URL_RUTINAS = "/api/v1/rutinas"
 CLAVES = {
     "identificador", "nombre", "descripcion", "objetivo", "objetivo_texto", "nivel", "nivel_texto",
-    "duracion_minutos", "sede", "destacada", "editable", "mia", "portada", "portada_rutina", "generando", "ejercicios",
+    "duracion_minutos", "sede", "editable", "mia", "portada", "portada_rutina", "generando", "ejercicios",
     "fecha_creacion",
 }
 MP4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\x00" * 64
@@ -125,22 +125,20 @@ class AltaYEdicionTests(PruebaRutinasApi):
 
 
 class ConsultaTests(PruebaRutinasApi):
-    def test_filtros_busqueda_y_destacadas_primero(self):
+    def test_filtros_busqueda_y_mas_nuevas_primero(self):
         self.crear_rutina(nombre="Fuerza base", objetivo="fuerza", nivel="avanzado")
-        movilidad = self.crear_rutina(nombre="Movilidad y espalda", objetivo="movilidad", nivel="principiante",
-                                      ejercicios=[self.ejercicio(nombre="Remo suave")])
-        self.patch(url(movilidad, "/destacada"), {"destacada": True})
+        self.crear_rutina(nombre="Movilidad y espalda", objetivo="movilidad", nivel="principiante",
+                          ejercicios=[self.ejercicio(nombre="Remo suave")])
         nombres = [r["nombre"] for r in self.listar()["resultados"]]
         self.assertEqual(nombres[0], "Movilidad y espalda")
         self.assertEqual(self.listar("objetivo=fuerza")["total"], 1)
         self.assertEqual(self.listar("nivel=principiante,avanzado")["total"], 2)
         self.assertEqual(self.listar("busqueda=remo")["total"], 1)  # por ejercicio
         self.assertEqual(self.listar("busqueda=miraflores")["total"], 2)  # por sede
-        self.assertEqual(self.listar("mias=true")["total"], 2)
 
+    @override_settings(FAL_KEY="")  # sin clave no se ofrece la IA (en Docker la clave está en el .env)
     def test_resumen_y_maquinas_de_la_sede(self):
         resumen = self.get(f"{URL_RUTINAS}/resumen").json()
-        self.assertTrue(resumen["puede_destacar"])
         self.assertFalse(resumen["generacion_ia"])
         self.assertEqual([a["texto"] for a in resumen["opciones"]["atajos"]][-2:], ["Principiantes", "Avanzados"])
         maquinas = self.get(f"{URL_RUTINAS}/maquinas?sede={self.sede['identificador']}").json()
@@ -156,8 +154,6 @@ class AlcanceTests(PruebaRutinasApi):
         self.assertFalse(vista["editable"])
         self.assertEqual(self.put(url(rutina), self.datos_rutina()).status_code, 403)
         self.assertEqual(self.delete(url(rutina)).status_code, 403)
-        self.assertEqual(self.patch(url(rutina, "/destacada"), {"destacada": True}).status_code, 403)
-        self.assertFalse(self.get(f"{URL_RUTINAS}/resumen").json()["puede_destacar"])
 
 
 class MedioTests(PruebaRutinasApi):

@@ -30,19 +30,6 @@
   border-radius: var(--radio-md);
 }
 
-.destacada {
-  position: absolute;
-  top: var(--espacio-2);
-  right: var(--espacio-2);
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--color-primario);
-  color: var(--color-texto-sobre-primario);
-}
-
 .cuerpo {
   display: grid;
   align-content: start;

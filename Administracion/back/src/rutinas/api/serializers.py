@@ -101,10 +101,6 @@ def validar_rutina(datos) -> dict:
     raise serializers.ValidationError(errores)
 
 
-class DestacadaSerializer(serializers.Serializer):
-    destacada = serializers.BooleanField(error_messages={"required": "Indica si es destacada."})
-
-
 class MedioSerializer(serializers.Serializer):
     medio = serializers.FileField(error_messages={
         "required": "Elige una foto, un GIF o un video.", "empty": "El archivo está vacío.",
@@ -123,7 +119,7 @@ class GenerarSerializer(serializers.Serializer):
 
 
 class FiltrosRutinasSerializer(serializers.Serializer):
-    """?pagina, por_pagina, busqueda, objetivo, nivel y sede (varios separados por comas) y mias."""
+    """?pagina, por_pagina, busqueda, objetivo, nivel y sede (varios separados por comas)."""
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=TAMANOS_PAGINA, required=False, default=TAMANOS_PAGINA[0],
@@ -132,7 +128,6 @@ class FiltrosRutinasSerializer(serializers.Serializer):
     objetivo = ListaField(opciones=Objetivo.values, mensaje="Elige objetivos de la lista.")
     nivel = ListaField(opciones=Nivel.values, mensaje="Elige niveles de la lista.")
     sede = ListaField(mensaje="Elige sedes de la lista.")
-    mias = serializers.BooleanField(required=False, default=False)
 
 
 class MaquinasSedeSerializer(serializers.Serializer):
@@ -174,7 +169,6 @@ class RutinaSerializer(serializers.Serializer):
     nivel_texto = serializers.CharField(source="get_nivel_display", read_only=True)
     duracion_minutos = serializers.IntegerField(read_only=True)
     sede = serializers.SerializerMethodField()
-    destacada = serializers.BooleanField(read_only=True)
     editable = serializers.SerializerMethodField()
     mia = serializers.SerializerMethodField()
     portada = serializers.SerializerMethodField()

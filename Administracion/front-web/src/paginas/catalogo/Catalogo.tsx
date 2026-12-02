@@ -11,7 +11,6 @@ import {
   IconoBuscar,
   IconoCatalogo,
   IconoFlechaDerecha,
-  IconoMarcador,
   IconoMas,
   IconoSedes,
   IconoUsuarios,
@@ -59,8 +58,8 @@ const TAMANOS_PAGINA = [6, 12, 24] as const;
 const RECOMENDADAS = 3;
 
 /**
- * Catálogo de rutinas de todas las sedes: búsqueda, atajos por objetivo y nivel, las destacadas (o todas, o las
- * propias) y, al lado, la clasificación de un perfil de ejemplo. Subir y editar rutinas, sus GIF o videos y la
+ * Catálogo de rutinas de todas las sedes: búsqueda, atajos por objetivo y nivel, las más recientes (o todas) y, al
+ * lado, la clasificación de un perfil de ejemplo. Subir y editar rutinas, sus GIF o videos y la
  * clasificación los resuelve el back; aquí solo se muestran.
  */
 export function Catalogo() {
@@ -72,7 +71,6 @@ export function Catalogo() {
   const [sedes, setSedes] = useState<Sede[] | null>(null);
   const [filtros, setFiltros] = useState<FiltrosRutinas>(FILTROS_VACIOS);
   const [busqueda, setBusqueda] = useState("");
-  const [mias, setMias] = useState(false);
   const [verTodas, setVerTodas] = useState(false);
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState<number>(TAMANOS_PAGINA[0]);
@@ -85,8 +83,8 @@ export function Catalogo() {
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
   const filtrando = Boolean(filtros.busqueda || filtros.objetivo || filtros.nivel || filtros.sede);
-  // Sin filtros: una vista corta con las destacadas primero y luego las más nuevas (el back las ordena así)
-  const vistaCorta = !filtrando && !mias && !verTodas;
+  // Sin filtros: una vista corta con las más nuevas (el back las ordena así)
+  const vistaCorta = !filtrando && !verTodas;
 
   // La búsqueda se manda al back cuando se deja de escribir
   useAlDejarDeEscribir(busqueda, (texto) => {
@@ -120,7 +118,7 @@ export function Catalogo() {
     const control = new AbortController();
     rutinasServicio
       .listar(
-        { ...filtros, mias },
+        filtros,
         vistaCorta ? 1 : pagina,
         vistaCorta ? TAMANOS_PAGINA[0] : porPagina,
         {
@@ -135,7 +133,7 @@ export function Catalogo() {
         if (!esCancelacion(error)) setErrorLista(ErrorApi.desde(error));
       });
     return () => control.abort();
-  }, [filtros, mias, vistaCorta, pagina, porPagina, version]);
+  }, [filtros, vistaCorta, pagina, porPagina, version]);
 
   useEffect(() => {
     const control = new AbortController();
@@ -191,18 +189,8 @@ export function Catalogo() {
   const sedePropia = sedeDe(administrador)?.nombre;
   const catalogoVacio = resumen?.total === 0;
   const atajos = resumen?.opciones.atajos ?? [];
-  const titulo = mias
-    ? "Mis rutinas"
-    : filtrando
-      ? "Resultados"
-      : vistaCorta
-        ? "Rutinas destacadas"
-        : "Todas las rutinas";
-  const subtitulo = mias
-    ? "Las rutinas que subiste."
-    : vistaCorta
-      ? "Primero las verificadas por la gerencia y luego las más nuevas de la red."
-      : "Rutinas subidas por todas las sedes de la red.";
+  const titulo = filtrando ? "Resultados" : vistaCorta ? "Rutinas recientes" : "Todas las rutinas";
+  const subtitulo = vistaCorta ? "Las más nuevas de la red." : "Rutinas subidas por todas las sedes de la red.";
 
   return (
     <section className={estilos.pagina}>
@@ -262,19 +250,6 @@ export function Catalogo() {
             filtrar(FILTROS_VACIOS);
           }}
         />
-        <button
-          type="button"
-          className={`${estilos.mias} ${mias ? estilos.activo : ""}`}
-          aria-pressed={mias}
-          onClick={() => {
-            setMias(!mias);
-            setPagina(1);
-          }}
-        >
-          <IconoMarcador />
-          Mis rutinas
-          {resumen && resumen.mias > 0 && <span className={estilos.cuenta}>{resumen.mias}</span>}
-        </button>
       </div>
 
       <div
@@ -345,7 +320,7 @@ export function Catalogo() {
               <>
                 {lista.resultados.length === 0 ? (
                   <p className={estilos.sinResultados}>
-                    {mias ? "Aún no subiste rutinas." : "Ninguna rutina coincide con la búsqueda."}
+                    Ninguna rutina coincide con la búsqueda.
                   </p>
                 ) : (
                   <div className={estilos.grilla}>
@@ -383,7 +358,7 @@ export function Catalogo() {
                         setPagina(1);
                       }}
                     />
-                    {verTodas && !filtrando && !mias && (
+                    {verTodas && !filtrando && (
                       <button
                         type="button"
                         className={estilos.verTodas}
@@ -392,7 +367,7 @@ export function Catalogo() {
                           setPagina(1);
                         }}
                       >
-                        Ver solo las destacadas
+                        Ver solo las recientes
                       </button>
                     )}
                   </>
@@ -437,7 +412,6 @@ export function Catalogo() {
         <DetalleRutina
           key={ventana.rutina.identificador}
           rutina={ventana.rutina}
-          puedeDestacar={resumen.puede_destacar}
           generacionIa={resumen.generacion_ia}
           maximoMb={resumen.opciones.maximo_medio_mb}
           onEditar={(rutina) => setVentana({ tipo: "edicion", rutina })}

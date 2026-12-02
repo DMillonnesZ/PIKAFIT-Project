@@ -86,7 +86,6 @@ ACCIONES = {
     TipoEvento.ALTA_RUTINA: "Subió una rutina",
     TipoEvento.CAMBIO_RUTINA: "Actualizó una rutina",
     TipoEvento.CAMBIO_MEDIO_RUTINA: "Cambió el GIF o video de una rutina",
-    TipoEvento.DESTACADO_RUTINA: "Destacó o quitó de destacadas una rutina",
     TipoEvento.ELIMINACION_RUTINA: "Eliminó una rutina",
     # Comunicados
     TipoEvento.ALTA_COMUNICADO: "Creó un comunicado",

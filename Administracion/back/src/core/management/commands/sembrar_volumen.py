@@ -262,11 +262,16 @@ class Command(base.Command):
         for numero_sede, sede in enumerate(self.propias):
             if self.jefes.get(sede.pk) is None:
                 continue
-            etiqueta = slugificar(sede.codigo or str(sede.pk))[:12]
+            # El correo lleva el nombre de la sede (ej. gabriela.diaz.smarfit1@correo.test)
+            etiqueta = slugificar(sede.nombre).replace("-", "")[:12] or "sede"
+            anterior = slugificar(sede.codigo or str(sede.pk))[:12]  # versiones previas usaban el código interno
             for i in range(POR_SEDE_PROPIA):
                 indice = 500 + numero_sede * POR_SEDE_PROPIA + i
                 nombres, apellidos = _persona(indice)
                 direccion = base.correo(nombres.split()[0], apellidos.split()[0], f"{etiqueta}{i + 1}")
+                viejo = base.correo(nombres.split()[0], apellidos.split()[0], f"{anterior}{i + 1}")
+                if Socio.objects.filter(correo=viejo).exists() and not Socio.objects.filter(correo=direccion).exists():
+                    Socio.objects.filter(correo=viejo).update(correo=direccion)
                 if Socio.objects.filter(correo=direccion).exists():
                     continue
                 self._crear_socio(i, nombres, apellidos, direccion, f"{72000000 + indice:08d}", sede)
@@ -429,7 +434,7 @@ class Command(base.Command):
                 nombre=f"{nombres[numero % len(nombres)]} {numero // len(objetivos) + 1}",
                 descripcion=f"Rutina de {objetivo.label.lower()} para nivel {nivel.label.lower()}.",
                 objetivo=objetivo, nivel=nivel, duracion_minutos=self.azar.choice([20, 30, 40, 45, 60]),
-                sede_id=sede.pk, ejercicios=ejercicios, destacada=numero % 7 == 0, creada_por=jefe.pk,
+                sede_id=sede.pk, ejercicios=ejercicios, creada_por=jefe.pk,
                 fecha_creacion=timezone.now() - timedelta(days=self.azar.randint(0, 200)),
             )
             self.cuenta["rutinas"] += 1

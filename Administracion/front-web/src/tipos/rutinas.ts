@@ -51,7 +51,6 @@ export interface Rutina {
   nivel_texto: string;
   duracion_minutos: number;
   sede: { identificador: string; nombre: string } | null;
-  destacada: boolean;
   /** La cuenta puede cambiarla (su sede o gerencia general). */
   editable: boolean;
   mia: boolean;
@@ -90,8 +89,6 @@ export interface Atajo {
 
 export interface ResumenRutinas {
   total: number;
-  mias: number;
-  puede_destacar: boolean;
   /** El back tiene la clave del generador de videos: se ofrece "Generar con IA". */
   generacion_ia: boolean;
   opciones: {

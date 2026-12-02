@@ -13,7 +13,6 @@ from rest_framework.views import APIView
 
 from cuenta.api.permisos import EsPersonalGimnasio
 from rutinas.api.serializers import (
-    DestacadaSerializer,
     FiltrosRutinasSerializer,
     GenerarSerializer,
     MaquinasSedeSerializer,
@@ -60,14 +59,14 @@ class _Gimnasio(APIView):
 
 class RutinasView(_Gimnasio):
     """
-    GET  /api/v1/rutinas   Página de rutinas (?pagina, por_pagina, busqueda, objetivo, nivel, sede, mias).
+    GET  /api/v1/rutinas   Página de rutinas (?pagina, por_pagina, busqueda, objetivo, nivel, sede).
     POST /api/v1/rutinas   Sube una rutina con sus ejercicios.
     """
 
     @extend_schema(summary="Página de rutinas.", parameters=[FiltrosRutinasSerializer],
                    responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
-        pagina = services.consultar(request.user, _validar(FiltrosRutinasSerializer, request.query_params))
+        pagina = services.consultar(_validar(FiltrosRutinasSerializer, request.query_params))
         rutinas = pagina.pop("resultados")
         datos = RutinaSerializer(rutinas, many=True, context=_contexto(request, rutinas)).data
         return Response({**pagina, "resultados": datos})
@@ -85,7 +84,7 @@ class ResumenRutinasView(_Gimnasio):
     @extend_schema(summary="Totales, atajos de filtros y opciones del formulario.",
                    responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
-        return Response(services.resumen(request.user))
+        return Response(services.resumen())
 
 
 class MaquinasRutinaView(_Gimnasio):
@@ -137,16 +136,6 @@ class RutinaView(_Gimnasio):
     def delete(self, request, identificador):
         services.eliminar(identificador, request.user)
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class DestacadaRutinaView(_Gimnasio):
-    """PATCH /api/v1/rutinas/<identificador>/destacada   La marca o desmarca (solo la gerencia general)."""
-
-    @extend_schema(summary="La marca o desmarca como destacada.", request=DestacadaSerializer,
-                   responses={200: RutinaSerializer})
-    def patch(self, request, identificador):
-        datos = _validar(DestacadaSerializer, request.data)
-        return _respuesta(request, services.destacar(identificador, datos["destacada"], request.user))
 
 
 class MedioEjercicioView(_Gimnasio):

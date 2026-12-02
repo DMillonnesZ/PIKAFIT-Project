@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Boton } from "@/componentes/ui/Boton";
 import { IconoIa, IconoSubir, IconoTacho } from "@/componentes/ui/Iconos";
 import { FORMATOS_MEDIO } from "@/constantes/rutinas";
 import type { Medio, PedidoVideo, PersonaVideo } from "@/tipos/rutinas";
@@ -141,9 +140,15 @@ export function ControlMedio({
             aria-label="Indicaciones para el video"
             onChange={(evento) => setIndicaciones(evento.target.value)}
           />
-          <Boton tamano="compacto" cargando={cargando} onClick={() => void generar()}>
-            Generar
-          </Boton>
+          <button
+            type="button"
+            className={`${estilos.accion} ${estilos.accionPrincipal}`}
+            disabled={cargando}
+            onClick={() => void generar()}
+          >
+            <IconoIa tamano={14} />
+            {cargando ? "Pidiendo…" : "Generar"}
+          </button>
         </div>
       )}
     </>

@@ -28,7 +28,7 @@
   color: var(--color-texto-secundario);
 }
 
-/* Búsqueda, filtros y "Mis rutinas" en una franja */
+/* Búsqueda y filtros en una franja */
 .barra {
   display: flex;
   flex-wrap: wrap;
@@ -72,46 +72,6 @@
   color: var(--color-texto-secundario);
 }
 
-.mias {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espacio-2);
-  height: 42px;
-  padding: 0 var(--espacio-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  background: var(--color-fondo);
-  color: var(--color-texto-suave);
-  font: inherit;
-  font-size: var(--texto-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color var(--duracion-rapida),
-    color var(--duracion-rapida);
-}
-
-.mias:hover {
-  border-color: var(--color-borde);
-  color: var(--color-texto-fuerte);
-}
-
-.mias.activo {
-  border-color: var(--color-primario);
-  color: var(--color-primario);
-}
-
-.cuenta {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: var(--radio-pildora);
-  background: var(--color-primario-suave);
-  color: var(--color-primario);
-  font-size: var(--texto-xs);
-  font-weight: 700;
-  text-align: center;
-}
-
 /* Atajos: objetivos y niveles */
 .atajos {
   display: flex;
@@ -121,7 +81,6 @@
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
   background: var(--color-superficie);
-  scrollbar-width: thin;
 }
 
 .atajo {

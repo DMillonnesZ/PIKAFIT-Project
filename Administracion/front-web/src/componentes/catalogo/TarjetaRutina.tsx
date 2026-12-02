@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { IconoEstrella } from "@/componentes/ui/Iconos";
 import type { Rutina } from "@/tipos/rutinas";
 import { MedioEjercicio } from "./MedioEjercicio";
 import estilos from "./TarjetaRutina.module.css";
@@ -22,12 +21,6 @@ export function TarjetaRutina({ rutina, onAbrir, retraso = 0 }: Props) {
     >
       <span className={estilos.marco}>
         <MedioEjercicio medio={rutina.portada} nombre={rutina.nombre} conEtiqueta />
-        {rutina.destacada && (
-          <span className={estilos.destacada} title="Rutina destacada">
-            <IconoEstrella tamano={14} />
-            <span className="solo-lectores">Destacada</span>
-          </span>
-        )}
       </span>
       <span className={estilos.cuerpo}>
         <span className={estilos.sede}>{rutina.sede?.nombre ?? "Sin sede"}</span>
