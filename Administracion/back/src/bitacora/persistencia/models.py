@@ -62,6 +62,12 @@ class TipoEvento(models.TextChoices):
     ALTA_OPCION_MAQUINA = "alta_opcion_maquina", "Alta de opción de máquina"
     CAMBIO_OPCION_MAQUINA = "cambio_opcion_maquina", "Cambio de opción de máquina"
     ELIMINACION_OPCION_MAQUINA = "eliminacion_opcion_maquina", "Eliminación de opción de máquina"
+    # Catálogo de rutinas: "afectado" es el código de la rutina
+    ALTA_RUTINA = "alta_rutina", "Alta de rutina"
+    CAMBIO_RUTINA = "cambio_rutina", "Cambio de rutina"
+    CAMBIO_MEDIO_RUTINA = "cambio_medio_rutina", "Cambio de GIF o video de rutina"
+    DESTACADO_RUTINA = "destacado_rutina", "Cambio de rutina destacada"
+    ELIMINACION_RUTINA = "eliminacion_rutina", "Eliminación de rutina"
     # Comunicados: "afectado" es el código del comunicado y "valor_anterior" su título
     ALTA_COMUNICADO = "alta_comunicado", "Alta de comunicado"
     CAMBIO_COMUNICADO = "cambio_comunicado", "Cambio de comunicado"

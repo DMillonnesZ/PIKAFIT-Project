@@ -65,6 +65,8 @@ services:
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?Remitente de los correos}
+      # --- Videos de ejercicios con IA (fal.ai, se paga por video). Vacía: el panel no ofrece el botón
+      FAL_KEY: ${FAL_KEY:-}
     ports:
       - "8000:8000"
     volumes:

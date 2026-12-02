@@ -17,6 +17,7 @@ class Modulo(models.TextChoices):
     SEDES = "sedes", "Sedes"
     CLINICAS = "clinicas", "Clínicas"
     MAQUINAS = "maquinas", "Máquinas"
+    CATALOGO = "catalogo", "Catálogo"
     COMUNICADOS = "comunicados", "Comunicados"
     REPORTES = "reportes", "Reportes"
     CONFIGURACION = "configuracion", "Configuración"
@@ -24,7 +25,7 @@ class Modulo(models.TextChoices):
 
 # Fragmento del tipo de evento -> módulo (el primero que aparezca). Lo que no coincide es del Personal (altas, cargos,
 # activación de cuentas…); asignacion_sede y asignacion_clinica también lo son: cambian la sede o clínica de una cuenta.
-_FRAGMENTOS = (("comunicado", Modulo.COMUNICADOS), ("maquina", Modulo.MAQUINAS), ("socio", Modulo.SOCIOS),
+_FRAGMENTOS = (("rutina", Modulo.CATALOGO), ("comunicado", Modulo.COMUNICADOS), ("maquina", Modulo.MAQUINAS), ("socio", Modulo.SOCIOS),
                ("membresia", Modulo.SOCIOS), ("plan", Modulo.PLANES), ("clinica", Modulo.CLINICAS),
                ("sede", Modulo.SEDES), ("parametro", Modulo.CONFIGURACION), ("reporte", Modulo.REPORTES))
 
@@ -81,6 +82,12 @@ ACCIONES = {
     TipoEvento.ALTA_OPCION_MAQUINA: "Agregó una categoría o grupo muscular",
     TipoEvento.CAMBIO_OPCION_MAQUINA: "Actualizó, activó o desactivó una categoría o grupo muscular",
     TipoEvento.ELIMINACION_OPCION_MAQUINA: "Eliminó una categoría o grupo muscular",
+    # Catálogo de rutinas
+    TipoEvento.ALTA_RUTINA: "Subió una rutina",
+    TipoEvento.CAMBIO_RUTINA: "Actualizó una rutina",
+    TipoEvento.CAMBIO_MEDIO_RUTINA: "Cambió el GIF o video de una rutina",
+    TipoEvento.DESTACADO_RUTINA: "Destacó o quitó de destacadas una rutina",
+    TipoEvento.ELIMINACION_RUTINA: "Eliminó una rutina",
     # Comunicados
     TipoEvento.ALTA_COMUNICADO: "Creó un comunicado",
     TipoEvento.CAMBIO_COMUNICADO: "Editó un comunicado",

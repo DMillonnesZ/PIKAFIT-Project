@@ -34,7 +34,7 @@ const DEL_PANEL = [
     'administradores', 'codigos_recuperacion', 'intentos_inicio_sesion',
     // Gimnasio
     'sedes', 'clinicas', 'planes', 'socios', 'membresias', 'solicitudes_codigo_socio', 'asistencias',
-    'maquinas', 'opciones_maquina', 'comunicados',
+    'maquinas', 'opciones_maquina', 'rutinas', 'comunicados',
     // Configuración, auditoría (también eventos_seguridad: bloqueos y límites por IP de los dos backs) y reportes
     'parametros', 'bitacora', 'eventos_seguridad', 'reportes_generados',
 ];
@@ -51,7 +51,7 @@ const LA_APP_AGREGA = ['eventos_seguridad'];
 
 /** Del panel que la app solo lee. */
 const LA_APP_LEE = ['sedes', 'clinicas', 'parametros', 'planes', 'membresias', 'maquinas', 'opciones_maquina',
-    'comunicados'];
+    'rutinas', 'comunicados'];
 
 /** De la app que el panel solo lee (estado de la cuenta del socio). */
 const EL_PANEL_LEE = ['cuentas_socio'];
