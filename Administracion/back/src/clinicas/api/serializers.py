@@ -170,6 +170,8 @@ class ClinicaSerializer(serializers.Serializer):
     activa = serializers.BooleanField(read_only=True)
     # Si atiende en este momento según su horario (hora de Lima); el socio la ve "sin servicio" si no
     abierta_ahora = serializers.SerializerMethodField()
+    # Si está cerrada: "Abre hoy a las 08:00" (vacío si atiende ahora)
+    proxima_apertura = serializers.SerializerMethodField()
     foto_url = serializers.SerializerMethodField()
     # Solo para el personal del gimnasio: sus jefes y cuántos recepcionistas tiene (null para otros)
     jefes = serializers.SerializerMethodField()
@@ -181,6 +183,9 @@ class ClinicaSerializer(serializers.Serializer):
 
     def get_abierta_ahora(self, obj):
         return horarios.abierta(obj.horario, timezone.localtime())
+
+    def get_proxima_apertura(self, obj):
+        return horarios.proxima_apertura(obj.horario, timezone.localtime())
 
     def get_guia(self, obj):
         """Lo que ve el socio: el paso del QR siempre primero y luego los requisitos de la clínica."""

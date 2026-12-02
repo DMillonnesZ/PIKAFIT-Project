@@ -20,7 +20,8 @@ from sedes.tests.test_api import PruebaSedesApi, imagen
 URL_CLINICAS = "/api/v1/clinicas"
 CLAVES_CLINICA = {
     "identificador", "nombre", "ruc", "descripcion", "direccion", "departamento", "provincia", "distrito", "latitud",
-    "longitud", "telefono", "correo", "horario", "horario_resumen", "requisitos", "guia", "activa", "abierta_ahora", "foto_url",
+    "longitud", "telefono", "correo", "horario", "horario_resumen", "requisitos", "guia", "activa", "abierta_ahora",
+    "proxima_apertura", "foto_url",
     "jefes", "recepcionistas", "fecha_creacion",
 }
 
@@ -96,6 +97,16 @@ class HorarioTests(PruebaClinicasApi):
         self.assertTrue(horarios.abierta(horario, (lunes + timedelta(days=5)).replace(hour=12)))  # sábado 08:00–13:00
         mal = [{**dia, "cierre": "x"} for dia in horario]
         self.assertFalse(horarios.abierta(mal, lunes.replace(hour=10)))
+
+    def test_dice_cuando_vuelve_a_abrir(self):
+        lunes = datetime(2026, 11, 30, tzinfo=ZoneInfo("America/Lima"))
+        horario = semana(lunes_a_viernes=("07:00", "19:00"))
+        self.assertEqual(horarios.proxima_apertura(horario, lunes.replace(hour=10)), "")  # atiende ahora
+        self.assertEqual(horarios.proxima_apertura(horario, lunes.replace(hour=3)), "Abre hoy a las 07:00")
+        self.assertEqual(horarios.proxima_apertura(horario, lunes.replace(hour=20)), "Abre mañana a las 07:00")
+        sabado = (lunes + timedelta(days=5)).replace(hour=14)  # ya cerró; el domingo no atiende
+        self.assertEqual(horarios.proxima_apertura(horario, sabado), "Abre el lunes a las 07:00")
+        self.assertEqual(horarios.proxima_apertura(semana(lunes_a_viernes=None, sabado=None), lunes), "")
 
     def test_la_api_dice_si_atiende_ahora(self):
         clinica = self.crear_clinica(horario=semana(lunes_a_viernes=("07:00", "19:00")))
