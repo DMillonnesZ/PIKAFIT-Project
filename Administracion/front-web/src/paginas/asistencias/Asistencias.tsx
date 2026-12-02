@@ -13,6 +13,7 @@ import {
   IconoTendenciaSube,
 } from "@/componentes/ui/Iconos";
 import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
+import { Selector } from "@/componentes/ui/Selector";
 import { FILAS_ULTIMAS, FILTROS_HISTORIAL_VACIOS, RANGOS_HISTORIAL, RANGOS_ULTIMAS } from "@/constantes/asistencias";
 import { useSesion } from "@/hooks/useSesion";
 import { asistenciasServicio } from "@/servicios/asistenciasServicio";
@@ -203,22 +204,18 @@ export function Asistencias() {
         {pestana === "escanear" && general && (
           <label className={estilos.selectorSede}>
             <span className="solo-lectores">Sede del escáner</span>
-            <select
-              value={sedeEscaner}
-              onChange={(evento) => {
-                setSedeEscaner(evento.target.value);
-                guardar(CLAVE_SEDE, evento.target.value);
+            <Selector
+              etiqueta="Sede del escáner"
+              valor={sedeEscaner}
+              opciones={sedes.map((sede) => ({ valor: sede.identificador, texto: sede.nombre }))}
+              vacio={sedes.length === 0 ? "Sin sedes activas" : undefined}
+              onCambiar={(sede) => {
+                setSedeEscaner(sede);
+                guardar(CLAVE_SEDE, sede);
                 setLectura(null);
                 enfocarLector();
               }}
-            >
-              {sedes.length === 0 && <option value="">Sin sedes activas</option>}
-              {sedes.map((sede) => (
-                <option key={sede.identificador} value={sede.identificador}>
-                  {sede.nombre}
-                </option>
-              ))}
-            </select>
+            />
           </label>
         )}
         {pestana === "historial" && (
@@ -364,13 +361,12 @@ export function Asistencias() {
               </h2>
               <label className={estilos.selectorPequeno}>
                 <span className="solo-lectores">Periodo</span>
-                <select value={rangoUltimas} onChange={(evento) => setRangoUltimas(evento.target.value as ClaveRango)}>
-                  {RANGOS_ULTIMAS.map((opcion) => (
-                    <option key={opcion.valor} value={opcion.valor}>
-                      {opcion.texto}
-                    </option>
-                  ))}
-                </select>
+                <Selector
+                  etiqueta="Periodo"
+                  valor={rangoUltimas}
+                  opciones={RANGOS_ULTIMAS}
+                  onCambiar={(rango) => setRangoUltimas(rango as ClaveRango)}
+                />
               </label>
             </div>
             <TablaMovimientos

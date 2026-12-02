@@ -38,6 +38,7 @@ import {
 } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { Selector } from "@/componentes/ui/Selector";
 import { FILTROS_ACTIVIDAD_VACIOS, FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -223,6 +224,11 @@ export function Reportes() {
   if (!opciones) return <PantallaCarga mensaje="Cargando los reportes…" />;
 
   const iconos = ICONOS_TARJETAS[pestana];
+  // "Ver historial" desde un plan, clínica o comunicado: la pestaña Actividad muestra solo los cambios de ese registro
+  const historialDe =
+    pestana === "actividad" && filtrosActividad.registro
+      ? (datos?.registro ?? { identificador: filtrosActividad.registro, nombre: "", cambios: 0 })
+      : null;
 
   return (
     <section className={estilos.pagina}>
@@ -235,20 +241,16 @@ export function Reportes() {
           {general && !SOLO_EMPRESA.includes(pestana) && (
             <label className={estilos.selectorSede}>
               <span className="solo-lectores">Sede</span>
-              <select
-                value={sede}
-                onChange={(evento) => {
-                  setSede(evento.target.value);
+              <Selector
+                etiqueta="Sede"
+                valor={sede}
+                vacio="Todas las sedes"
+                opciones={sedes.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }))}
+                onCambiar={(nueva) => {
+                  setSede(nueva);
                   setPagina(1);
                 }}
-              >
-                <option value="">Todas las sedes</option>
-                {sedes.map((opcion) => (
-                  <option key={opcion.identificador} value={opcion.identificador}>
-                    {opcion.nombre}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
           )}
           <SelectorRango
@@ -338,6 +340,25 @@ export function Reportes() {
         </Alerta>
       ) : !datos ? (
         <p className={estilos.cargando}>Cargando el reporte…</p>
+      ) : historialDe ? (
+        // Historial de un registro (desde "Ver historial"): solo la lista de sus cambios, sin totales de la empresa
+        <div className={`${estilos.contenido} ${cargando ? estilos.actualizando : ""}`}>
+          {datos.tabla && (
+            <Bloque titulo={`Cambios de ${historialDe.nombre || "este registro"}`} retraso={120}>
+              <TablaReporte
+                tabla={datos.tabla}
+                porPagina={porPagina}
+                tamanos={TAMANOS}
+                vacio={`Aún no hay cambios hechos desde el panel en ${historialDe.nombre || "este registro"}. Se cargó con los datos iniciales; cada cambio que se haga desde ahora aparecerá aquí.`}
+                onCambiarPagina={setPagina}
+                onCambiarPorPagina={(tamano) => {
+                  setPorPagina(tamano);
+                  setPagina(1);
+                }}
+              />
+            </Bloque>
+          )}
+        </div>
       ) : (
         <div className={`${estilos.contenido} ${cargando ? estilos.actualizando : ""}`}>
           <div className={estilos.tarjetas}>

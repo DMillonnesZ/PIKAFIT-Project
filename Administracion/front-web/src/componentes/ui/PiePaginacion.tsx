@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Paginacion } from "./Paginacion";
+import { Selector } from "./Selector";
 import estilos from "./PiePaginacion.module.css";
 
 interface Props {
@@ -30,17 +31,12 @@ export function PiePaginacion({
       </div>
       <label className={estilos.tamano} htmlFor={id}>
         Mostrar por:
-        <select
+        <Selector
           id={id}
-          value={porPagina}
-          onChange={(evento) => onCambiarPorPagina(Number(evento.target.value))}
-        >
-          {tamanos.map((tamano) => (
-            <option key={tamano} value={tamano}>
-              {tamano} por página
-            </option>
-          ))}
-        </select>
+          valor={String(porPagina)}
+          opciones={tamanos.map((tamano) => ({ valor: String(tamano), texto: `${tamano} por página` }))}
+          onCambiar={(valor) => onCambiarPorPagina(Number(valor))}
+        />
       </label>
     </footer>
   );

@@ -47,8 +47,8 @@
   align-items: center;
 }
 
-.selectorSede select,
-.selectorPequeno select,
+.selectorSede button,
+.selectorPequeno button,
 .campoDni input {
   height: 42px;
   padding: 0 var(--espacio-4);
@@ -64,37 +64,28 @@
 }
 
 /* Listas: flecha propia con aire a la derecha, la misma en todo el panel */
-.selectorSede select,
-.selectorPequeno select {
-  padding-right: 40px;
-  appearance: none;
-  background-image: var(--flecha-lista);
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 14px;
-  text-overflow: ellipsis;
+.selectorSede button,
+.selectorPequeno button {
+  padding-right: var(--espacio-3);
 }
 
-.selectorSede select {
+.selectorSede button {
   min-width: 220px;
   border-color: var(--color-primario-borde);
   cursor: pointer;
 }
 
-.selectorPequeno select {
+.selectorPequeno button {
   height: 36px;
   cursor: pointer;
 }
 
-.selectorSede select:focus,
-.selectorPequeno select:focus,
+.selectorSede button:focus-visible,
+.selectorPequeno button:focus-visible,
+.selectorSede button[aria-expanded="true"],
+.selectorPequeno button[aria-expanded="true"],
 .campoDni input:focus {
   border-color: var(--color-primario);
-}
-
-.selectorSede option,
-.selectorPequeno option {
-  background: var(--color-superficie);
 }
 
 /* Pestañas: franja con la activa en amarillo */

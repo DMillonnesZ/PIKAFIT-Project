@@ -20,6 +20,69 @@
   padding: var(--espacio-12) var(--espacio-8);
 }
 
+/* Al cambiar de módulo, la pantalla nueva entra suave */
+.contenido > * {
+  animation: pagina-panel 380ms var(--curva-salida) backwards;
+}
+
+@keyframes pagina-panel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/*
+ * En todos los módulos, las filas de las tablas, los elementos de las listas y las tarjetas entran uno tras otro
+ * (los que ya tienen su propia animación anim-* la conservan; las opciones de listas y menús, con role, no se animan). "backwards": al terminar, el hover y los estados
+ * de cada tarjeta vuelven a mandar.
+ */
+.contenido :where(tbody > tr, ul > li, ol > li, article):not([class*="anim-"], [role]) {
+  animation: entrar-lista var(--duracion-media) var(--curva-salida) backwards;
+  animation-delay: calc(var(--orden, 12) * var(--paso-escalonado));
+}
+
+@keyframes entrar-lista {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(1) {
+  --orden: 0;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(2) {
+  --orden: 1;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(3) {
+  --orden: 2;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(4) {
+  --orden: 3;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(5) {
+  --orden: 4;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(6) {
+  --orden: 5;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(7) {
+  --orden: 6;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(8) {
+  --orden: 7;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(9) {
+  --orden: 8;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(10) {
+  --orden: 9;
+}
+.contenido :where(tbody > tr, ul > li, ol > li, article):nth-child(11) {
+  --orden: 10;
+}
+
 @media (max-width: 899px) {
   .contenido {
     padding: var(--espacio-8) var(--espacio-4);

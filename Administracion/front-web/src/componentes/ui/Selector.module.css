@@ -1,0 +1,81 @@
+/* El botón toma el aspecto del campo donde va (su clase); aquí solo el texto y la flecha */
+.disparador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disparador:disabled {
+  cursor: not-allowed;
+}
+
+.texto {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.textoVacio {
+  color: var(--color-texto-secundario);
+}
+
+.flecha {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-texto-secundario);
+  rotate: 90deg;
+  transition: rotate var(--duracion-media) var(--curva-salida);
+}
+
+.flechaAbierta {
+  rotate: -90deg;
+}
+
+/* Lista: fija sobre todo, con el mismo diseño en todos los navegadores */
+.lista {
+  position: fixed;
+  z-index: var(--capa-aviso);
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: 280px;
+  margin: 0;
+  padding: var(--espacio-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-globo);
+  box-shadow: var(--sombra-tarjeta);
+  list-style: none;
+  outline: none;
+  animation: abrir var(--duracion-rapida) var(--curva-salida);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.opcion {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-sm);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.activa {
+  background: var(--color-superficie-hover);
+  color: var(--color-texto-fuerte);
+}
+
+.elegida {
+  color: var(--color-primario);
+  font-weight: 700;
+}
