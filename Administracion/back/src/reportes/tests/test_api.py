@@ -12,6 +12,7 @@ from django.test import SimpleTestCase
 from openpyxl import load_workbook
 
 from bitacora.persistencia.models import RegistroBitacora, TipoEvento
+from core.identificadores import extraer_codigo
 from cuenta.dominio.roles import Rol
 from panel.aplicacion import services as panel
 from reportes.dominio import rango as rangos
@@ -221,6 +222,13 @@ class FiltrosActividadTests(PruebaReportesApi):
     def test_el_registro_inexistente_no_trae_nada(self):
         datos = self.filas("?registro=no-existe")
         self.assertEqual((datos["tabla"]["total"], datos["registro"]["nombre"]), (0, ""))
+
+    def test_un_registro_sin_cambios_igual_trae_su_nombre(self):
+        plan = self.anual["identificador"]
+        RegistroBitacora.objects.filter(afectado=extraer_codigo(plan)).delete()  # como los cargados con la semilla
+        datos = self.filas(f"?registro={plan}")
+        self.assertEqual(datos["registro"], {"identificador": plan, "nombre": self.anual["nombre"], "cambios": 0})
+        self.assertEqual(datos["tabla"]["total"], 0)
 
     def test_el_archivo_lleva_los_filtros(self):
         reporte = self.descargar(tipo="actividad", formato="xlsx", modulo="planes", accion="alta_plan")

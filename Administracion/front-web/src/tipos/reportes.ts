@@ -152,8 +152,8 @@ export interface DatosReporte {
   por_persona?: { nombre: string; total: number }[];
   /** Actividad: quienes hicieron algo en el rango (o en el registro), para el filtro. */
   responsables?: Opcion[];
-  /** Actividad: el registro cuyo historial se ve, con su nombre. */
-  registro?: { identificador: string; nombre: string } | null;
+  /** Actividad: el registro cuyo historial se ve, con su nombre y cuántos cambios tiene en la bitácora. */
+  registro?: { identificador: string; nombre: string; cambios: number } | null;
   por_rol?: { nombre: string; total: number }[];
   por_estado?: { nombre: string; total: number }[];
   // Instalaciones

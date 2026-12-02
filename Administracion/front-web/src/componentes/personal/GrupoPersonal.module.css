@@ -37,6 +37,14 @@
   font-weight: 800;
 }
 
+/* Números de página bajo la lista, centrados */
+.pie {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
 /* Contenedor de consulta: las filas se acomodan al ancho de la tarjeta */
 .lista {
   container-type: inline-size;

@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from bitacora.persistencia.models import RegistroBitacora
 from clinicas.persistencia.models import Clinica
+from comunicados.persistencia.models import Comunicado
 from core.identificadores import extraer_codigo
 from cuenta.aplicacion.alcance import cargo_de, es_general
 from cuenta.persistencia.models import Administrador
@@ -21,6 +22,8 @@ from maquinas.dominio.constantes import Estado as EstadoMaquina
 from maquinas.persistencia.models import Maquina, OpcionMaquina
 from panel.aplicacion import services as panel
 from planes.dominio import textos
+from planes.persistencia.models import Plan
+from rutinas.persistencia.models import Rutina
 from sedes.persistencia.models import Sede
 from socios.dominio import estados, fechas, renovaciones
 from socios.aplicacion.estadisticas import variacion
@@ -376,16 +379,29 @@ def _responsables(base) -> list[dict[str, str]]:
 NOMBRE_EN_VALOR_ANTERIOR = {Modulo.COMUNICADOS, Modulo.PLANES}
 
 
+def _nombre_actual(codigo: str) -> str:
+    """Nombre del registro buscado directamente (los cargados con datos de prueba no tienen eventos en la bitácora)."""
+    for modelo, campo in ((Clinica, "nombre"), (Plan, "nombre"), (Comunicado, "titulo"), (Sede, "nombre"),
+                          (Maquina, "nombre"), (Rutina, "nombre"), (Socio, "nombre_completo")):
+        objeto = modelo.objects.filter(codigo=codigo).first() if codigo else None
+        if objeto is not None:
+            return getattr(objeto, campo, "") or ""
+    return ""
+
+
 def _registro(registro: str, base) -> dict[str, str] | None:
-    """Nombre del registro cuyo historial se ve (el actual, o el que quedó en la bitácora si ya no está)."""
+    """
+    Nombre del registro cuyo historial se ve (el actual, o el que quedó en la bitácora si ya no está) y cuántos cambios
+    tiene: sin cambios, el panel muestra un aviso en lugar de números vacíos.
+    """
     if not registro:
         return None
     eventos = list(base.order_by("-fecha")[:50])
     codigo = extraer_codigo(registro) or ""
     nombre = panel.nombres_de(eventos).get(codigo) or next(
         (evento.valor_anterior for evento in eventos if modulo_de(evento.tipo) in NOMBRE_EN_VALOR_ANTERIOR
-         and evento.valor_anterior), "")
-    return {"identificador": registro, "nombre": nombre}
+         and evento.valor_anterior), "") or _nombre_actual(codigo)
+    return {"identificador": registro, "nombre": nombre, "cambios": base.count()}
 
 
 def _acciones(total: int) -> str:

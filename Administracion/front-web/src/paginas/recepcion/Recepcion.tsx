@@ -29,9 +29,8 @@ const ACTUALIZAR_MS = 8000; // las solicitudes nuevas aparecen solas
 const HORARIO_MS = 60_000; // si la clínica abre o cierra, la recepción cambia sola
 const FILAS_ULTIMAS = 5;
 const PEDIR_ULTIMAS = 10; // el back pagina de 10, 20 o 50: se muestran las 5 primeras
-// Solicitudes: plegada se ven las 3 primeras; desplegada, 8 por página (las mismas opciones que acepta el back)
-const PENDIENTES_PLEGADA = 3;
-const PENDIENTES_POR_PAGINA = 8;
+// Solicitudes: 3 por página con los números de página debajo (el back acepta 3 u 8 por página)
+const PENDIENTES_POR_PAGINA = 3;
 
 /**
  * Recepción de la clínica. El socio pide su atención en PikaFit (web o app) y aparece en "Solicitudes pendientes"; al elegirlo se
@@ -43,7 +42,6 @@ export function Recepcion() {
   const [pestana, setPestana] = useState<Pestana>("qr");
   const [clinica, setClinica] = useState<Clinica | null>(null);
   const [pendientes, setPendientes] = useState<PaginaAtenciones | null>(null);
-  const [desplegada, setDesplegada] = useState(false);
   const [paginaPendientes, setPaginaPendientes] = useState(1);
   const [dni, setDni] = useState("");
   const [filtroDni, setFiltroDni] = useState("");
@@ -92,14 +90,14 @@ export function Recepcion() {
       recepcionServicio
         .pendientes(
           filtroDni,
-          desplegada ? paginaPendientes : 1,
-          desplegada ? PENDIENTES_POR_PAGINA : PENDIENTES_PLEGADA,
+          paginaPendientes,
+          PENDIENTES_POR_PAGINA,
           { signal: control.signal },
         )
         .then((pagina) => {
           setPendientes(pagina);
           // Si se atendieron las de la última página, el back manda la anterior
-          if (desplegada) setPaginaPendientes(pagina.pagina);
+          setPaginaPendientes(pagina.pagina);
         })
         .catch((error: unknown) => {
           if (!esCancelacion(error)) setPendientes((actual) => actual ?? SIN_PENDIENTES);
@@ -113,7 +111,7 @@ export function Recepcion() {
       control.abort();
       window.clearInterval(reloj);
     };
-  }, [pestana, filtroDni, version, qrGenerados, desplegada, paginaPendientes]);
+  }, [pestana, filtroDni, version, qrGenerados, paginaPendientes]);
 
   // Últimos registros de hoy
   useEffect(() => {
@@ -139,11 +137,6 @@ export function Recepcion() {
   function buscar(evento: FormEvent) {
     evento.preventDefault();
     setFiltroDni(dni);
-    setPaginaPendientes(1);
-  }
-
-  function desplegar(valor: boolean) {
-    setDesplegada(valor);
     setPaginaPendientes(1);
   }
 
@@ -236,9 +229,6 @@ export function Recepcion() {
 
               <ListaPendientes
                 pendientes={pendientes}
-                desplegada={desplegada}
-                plegadas={PENDIENTES_PLEGADA}
-                onDesplegar={desplegar}
                 onCambiarPagina={setPaginaPendientes}
                 elegida={enAtencion?.codigo ?? null}
                 filtrada={Boolean(filtroDni)}

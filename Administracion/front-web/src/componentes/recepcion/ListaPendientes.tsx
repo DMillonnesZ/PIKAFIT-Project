@@ -1,4 +1,4 @@
-import { IconoChevronDerecha, IconoEscanear, IconoUsuarios } from "@/componentes/ui/Iconos";
+import { IconoEscanear, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Paginacion } from "@/componentes/ui/Paginacion";
 import type { Atencion, PaginaAtenciones } from "@/tipos/recepcion";
 import { iniciales } from "@/utils/nombres";
@@ -6,12 +6,8 @@ import { horaDe } from "@/utils/tiempo";
 import estilos from "./ListaPendientes.module.css";
 
 interface Props {
-  /** La página que mandó el back: plegada trae las primeras; desplegada, una página completa. */
+  /** La página que mandó el back. */
   pendientes: PaginaAtenciones | null;
-  desplegada: boolean;
-  /** Cuántas se ven plegada: con más, aparece la flecha para ver las demás. */
-  plegadas: number;
-  onDesplegar: (desplegada: boolean) => void;
   onCambiarPagina: (pagina: number) => void;
   /** La que está en la tarjeta del QR. */
   elegida: string | null;
@@ -23,13 +19,10 @@ interface Props {
 
 /**
  * Socios que pidieron su atención en PikaFit (web o app) para esta clínica, por orden de llegada; cada uno con "Generar
- * QR". Se ven las primeras y la flecha despliega las demás, por páginas.
+ * QR". Van de 3 en 3 con los números de página debajo (1 2 3 4…).
  */
 export function ListaPendientes({
   pendientes,
-  desplegada,
-  plegadas,
-  onDesplegar,
   onCambiarPagina,
   elegida,
   filtrada,
@@ -92,20 +85,9 @@ export function ListaPendientes({
           })}
         </ul>
       )}
-      {total > plegadas && (
+      {pendientes && pendientes.paginas > 1 && (
         <footer className={estilos.pie}>
-          {desplegada && pendientes && (
-            <Paginacion pagina={pendientes.pagina} paginas={pendientes.paginas} onCambiar={onCambiarPagina} />
-          )}
-          <button
-            type="button"
-            className={`${estilos.desplegar} ${desplegada ? estilos.desplegado : ""}`}
-            aria-expanded={desplegada}
-            onClick={() => onDesplegar(!desplegada)}
-          >
-            {desplegada ? "Ver menos" : `Ver ${total - plegadas} más`}
-            <IconoChevronDerecha tamano={18} />
-          </button>
+          <Paginacion pagina={pendientes.pagina} paginas={pendientes.paginas} onCambiar={onCambiarPagina} />
         </footer>
       )}
     </section>
