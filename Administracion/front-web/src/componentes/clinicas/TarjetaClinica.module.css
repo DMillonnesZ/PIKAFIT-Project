@@ -49,6 +49,8 @@
 
 .textos {
   display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr); /* el nombre y la dirección largos se cortan con "…" */
   gap: 4px;
   min-width: 0;
 }

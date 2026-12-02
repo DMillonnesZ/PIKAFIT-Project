@@ -2,6 +2,7 @@ import { useState } from "react";
 import { IconoBuscar, IconoCalendarioCheck } from "@/componentes/ui/Iconos";
 import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { SIN_FILTROS } from "@/constantes/recepcion";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import type { FiltrosAtenciones } from "@/tipos/recepcion";
 import { hoyEnLima } from "@/utils/tiempo";
 import estilos from "./FiltrosHistorial.module.css";
@@ -14,9 +15,12 @@ interface Props {
   onCambiar: (cambios: Partial<FiltrosAtenciones>) => void;
 }
 
-/** Búsqueda por DNI (con Enter) y, para el administrador, el rango de fechas en el menú de filtros; "Limpiar" quita todo. */
+/** Búsqueda por DNI mientras se escribe y, para el administrador, el rango de fechas en el menú de filtros; "Limpiar" quita todo. */
 export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Props) {
   const [dni, setDni] = useState(filtros.dni);
+  useAlDejarDeEscribir(dni, (texto) => {
+    if (texto !== filtros.dni) onCambiar({ dni: texto });
+  });
   const hoy = hoyEnLima();
 
   function limpiar() {
@@ -31,7 +35,7 @@ export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Pr
       aria-label={etiqueta}
       onSubmit={(evento) => {
         evento.preventDefault();
-        onCambiar({ dni });
+        if (dni !== filtros.dni) onCambiar({ dni });
       }}
     >
       <label className={estilos.buscador}>
@@ -42,11 +46,9 @@ export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Pr
           value={dni}
           inputMode="numeric"
           onChange={(evento) => {
-            const valor = evento.target.value.replace(/\D/g, "").slice(0, 8);
-            setDni(valor);
-            if (!valor) onCambiar({ dni: "" });
+            setDni(evento.target.value.replace(/\D/g, "").slice(0, 8));
           }}
-          placeholder="Buscar por DNI… (Enter)"
+          placeholder="Buscar por DNI…"
         />
       </label>
       {conFechas ? (

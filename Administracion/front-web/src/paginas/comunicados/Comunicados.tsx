@@ -23,6 +23,7 @@ import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { CONSEJOS, FILTROS_VACIOS, TAMANOS_PAGINA } from "@/constantes/comunicados";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -50,7 +51,6 @@ type Ventana =
   | { tipo: "archivar"; comunicado: Comunicado }
   | { tipo: "eliminar"; comunicado: Comunicado };
 
-const ESPERA_BUSQUEDA_MS = 300;
 const MOTIVO_GENERAL = "Es de la gerencia general";
 
 /**
@@ -80,14 +80,12 @@ export function Comunicados() {
     if (parametros.size) setParametros({}, { replace: true });
   }, [parametros, setParametros]);
 
-  useEffect(() => {
-    const texto = busqueda.trim();
-    const espera = window.setTimeout(() => {
-      setFiltros((actuales) => (actuales.busqueda === texto ? actuales : { ...actuales, busqueda: texto }));
-      setPagina(1);
-    }, ESPERA_BUSQUEDA_MS);
-    return () => window.clearTimeout(espera);
-  }, [busqueda]);
+  // La búsqueda se manda al back cuando se deja de escribir
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto === filtros.busqueda) return;
+    setFiltros({ ...filtros, busqueda: texto });
+    setPagina(1);
+  });
 
   useEffect(() => {
     if (!general) return;
@@ -336,13 +334,8 @@ export function Comunicados() {
                 <PiePaginacion
                   pagina={lista.pagina}
                   paginas={lista.paginas}
-                  total={lista.total}
-                  desde={lista.desde}
-                  hasta={lista.hasta}
                   porPagina={porPagina}
                   tamanos={TAMANOS_PAGINA}
-                  singular="comunicado"
-                  plural="comunicados"
                   onCambiarPagina={setPagina}
                   onCambiarPorPagina={(tamano) => {
                     setPorPagina(tamano);

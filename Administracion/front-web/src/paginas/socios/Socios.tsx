@@ -331,13 +331,8 @@ export function Socios() {
           <PiePaginacion
             pagina={lista.pagina}
             paginas={lista.paginas}
-            total={lista.total}
-            desde={lista.desde}
-            hasta={lista.hasta}
             porPagina={porPagina}
             tamanos={TAMANOS_PAGINA}
-            singular="socio"
-            plural="socios"
             onCambiarPagina={setPagina}
             onCambiarPorPagina={(tamano) => {
               setPorPagina(tamano);

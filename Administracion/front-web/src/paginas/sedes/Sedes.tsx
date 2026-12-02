@@ -282,11 +282,6 @@ export function Sedes() {
           {filtradas.length === 0 && (
             <p className={estilos.sinResultados}>Ninguna sede coincide con los filtros.</p>
           )}
-          <p className={estilos.pie}>
-            {filtradas.length === sedes.length
-              ? `${sedes.length} ${sedes.length === 1 ? "sede" : "sedes"}`
-              : `Mostrando ${filtradas.length} de ${sedes.length} sedes`}
-          </p>
         </div>
       )}
 

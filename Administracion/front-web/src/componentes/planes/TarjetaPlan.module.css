@@ -130,6 +130,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   color: var(--color-texto-fuerte);
   font-size: var(--texto-xs);
   font-weight: 700;
@@ -137,7 +138,14 @@
 }
 
 .precio > svg {
+  flex-shrink: 0;
   color: var(--color-texto-secundario);
+}
+
+.periodo {
+  color: var(--color-texto-secundario);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .flecha {

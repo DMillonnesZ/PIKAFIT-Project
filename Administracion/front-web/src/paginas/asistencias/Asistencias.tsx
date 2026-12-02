@@ -78,6 +78,7 @@ export function Asistencias() {
   const [ultimas, setUltimas] = useState<PaginaMovimientos | null>(null);
   const [version, setVersion] = useState(0);
   const [historial, setHistorial] = useState<FiltrosMovimientos>(FILTROS_HISTORIAL_VACIOS);
+  const [historialPedido, setHistorialPedido] = useState(0); // "Ver historial" de un socio: reinicia el buscador
 
   // La general elige la sede del escáner entre las activas; la de sede usa siempre la suya
   useEffect(() => {
@@ -179,6 +180,7 @@ export function Asistencias() {
 
   function verHistorial(dniSocio: string) {
     setHistorial({ ...FILTROS_HISTORIAL_VACIOS, rango: { rango: "30_dias", desde: "", hasta: "" }, busqueda: dniSocio });
+    setHistorialPedido((veces) => veces + 1);
     setPestana("historial");
   }
 
@@ -251,7 +253,7 @@ export function Asistencias() {
 
       {pestana === "historial" ? (
         <PanelHistorial
-          key={historial.busqueda}
+          key={historialPedido}
           filtros={historial}
           sedes={general ? sedes : null}
           onCambiar={setHistorial}

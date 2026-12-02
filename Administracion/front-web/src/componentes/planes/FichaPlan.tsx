@@ -386,10 +386,6 @@ function Suscripciones({ plan }: { plan: DetallePlan }) {
     <div className={estilos.suscripciones}>
       <TablaSuscripciones suscripciones={datos.resultados} />
       <footer className={estilos.pie}>
-        <p>
-          Mostrando {datos.desde}–{datos.hasta} de {datos.total}{" "}
-          {datos.total === 1 ? "suscripción" : "suscripciones"}
-        </p>
         <Paginacion pagina={datos.pagina} paginas={datos.paginas} onCambiar={setPagina} />
       </footer>
     </div>

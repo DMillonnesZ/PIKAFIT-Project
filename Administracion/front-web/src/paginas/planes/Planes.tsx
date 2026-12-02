@@ -20,6 +20,7 @@ import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { useMedia } from "@/hooks/useMedia";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
@@ -46,7 +47,6 @@ type Ventana =
   | { tipo: "eliminar"; plan: Plan };
 
 const SIN_FILTROS: FiltrosPlanes = { busqueda: "", estado: "", tipo: "" };
-const ESPERA_BUSQUEDA_MS = 300;
 
 /**
  * Catálogo de planes (HU-057): tarjetas con los números de las suscripciones, filtros, la lista a la izquierda y el
@@ -78,14 +78,9 @@ export function Planes() {
   }, [parametros, setParametros]);
 
   // La búsqueda se manda al back cuando se deja de escribir
-  useEffect(() => {
-    const texto = busqueda.trim();
-    const espera = window.setTimeout(
-      () => setFiltros((actuales) => (actuales.busqueda === texto ? actuales : { ...actuales, busqueda: texto })),
-      ESPERA_BUSQUEDA_MS,
-    );
-    return () => window.clearTimeout(espera);
-  }, [busqueda]);
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto !== filtros.busqueda) setFiltros({ ...filtros, busqueda: texto });
+  });
 
   useEffect(() => {
     const control = new AbortController();

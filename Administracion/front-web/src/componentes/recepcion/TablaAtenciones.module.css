@@ -48,6 +48,7 @@
 .socio,
 .secundario {
   display: block;
+  white-space: normal; /* el nombre baja a otra línea en vez de empujar las columnas fuera del recuadro */
 }
 
 .socio {
@@ -96,4 +97,5 @@
 
 .tenue {
   color: var(--color-texto-secundario) !important;
+  white-space: normal !important; /* quién atendió también baja de línea si no entra */
 }

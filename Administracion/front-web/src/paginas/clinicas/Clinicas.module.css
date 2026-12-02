@@ -87,6 +87,8 @@
 
 .lista {
   display: grid;
+  /* un nombre largo se corta con "…" en vez de ensanchar la tarjeta */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-3);
 }
 

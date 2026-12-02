@@ -89,12 +89,16 @@ export function GrupoAvatares({ personas, total = personas.length, maximo = 4, e
     document.addEventListener("pointerdown", alPulsar);
     document.addEventListener("keydown", alTeclear);
     window.addEventListener("resize", cerrar);
-    window.addEventListener("scroll", cerrar, true);
+    // Desplazar la página lo cierra (quedaría flotando fuera de lugar); desplazar dentro de la lista, no
+    const alDesplazar = (evento: Event) => {
+      if (!lista.current?.contains(evento.target as Node)) cerrar();
+    };
+    window.addEventListener("scroll", alDesplazar, true);
     return () => {
       document.removeEventListener("pointerdown", alPulsar);
       document.removeEventListener("keydown", alTeclear);
       window.removeEventListener("resize", cerrar);
-      window.removeEventListener("scroll", cerrar, true);
+      window.removeEventListener("scroll", alDesplazar, true);
     };
   }, [abierta]);
 

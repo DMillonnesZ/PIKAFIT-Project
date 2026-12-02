@@ -4,6 +4,7 @@ import { IconoBuscar, IconoRenovar, IconoSedes } from "@/componentes/ui/Iconos";
 import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { FILTROS_HISTORIAL_VACIOS, OPCIONES_TIPO, TAMANOS_HISTORIAL } from "@/constantes/asistencias";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { asistenciasServicio } from "@/servicios/asistenciasServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -56,6 +57,11 @@ export function PanelHistorial({ filtros, sedes, onCambiar }: Props) {
     onCambiar({ ...filtros, ...cambios });
   }
 
+  // Busca mientras se escribe (Enter lo aplica al instante)
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto !== filtros.busqueda) cambiar({ busqueda: texto });
+  });
+
   const hayFiltros = Boolean(filtros.busqueda || filtros.tipo || filtros.sede || busqueda);
 
   return (
@@ -66,7 +72,7 @@ export function PanelHistorial({ filtros, sedes, onCambiar }: Props) {
         aria-label="Filtrar el historial"
         onSubmit={(evento) => {
           evento.preventDefault();
-          cambiar({ busqueda: busqueda.trim() });
+          if (busqueda.trim() !== filtros.busqueda) cambiar({ busqueda: busqueda.trim() });
         }}
       >
         <label className={estilos.buscador}>
@@ -75,11 +81,8 @@ export function PanelHistorial({ filtros, sedes, onCambiar }: Props) {
           <input
             type="search"
             value={busqueda}
-            onChange={(evento) => {
-              setBusqueda(evento.target.value);
-              if (!evento.target.value) cambiar({ busqueda: "" }); // al borrar con la "x"
-            }}
-            placeholder="Buscar por nombre o DNI… (Enter)"
+            onChange={(evento) => setBusqueda(evento.target.value)}
+            placeholder="Buscar por nombre o DNI…"
           />
         </label>
         <MenuFiltros
@@ -151,13 +154,8 @@ export function PanelHistorial({ filtros, sedes, onCambiar }: Props) {
           <PiePaginacion
             pagina={datos.pagina}
             paginas={datos.paginas}
-            total={datos.total}
-            desde={datos.desde}
-            hasta={datos.hasta}
             porPagina={porPagina}
             tamanos={TAMANOS_HISTORIAL}
-            singular="registro"
-            plural="registros"
             onCambiarPagina={setPagina}
             onCambiarPorPagina={(tamano) => {
               setPorPagina(tamano);

@@ -1,4 +1,5 @@
 .desplazable {
+  position: relative; /* lo posicionado dentro de la tabla también se desplaza con ella */
   overflow-x: auto;
   transition: opacity var(--duracion-rapida);
 }

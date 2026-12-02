@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { IconoBuscar, IconoCalendarioCheck, IconoPlanes, IconoSedes, IconoTendenciaSube, IconoUsuarioMas } from "@/componentes/ui/Iconos";
 import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { FILTROS_VACIOS, OPCIONES_ASISTENCIA, OPCIONES_ESTADO } from "@/constantes/socios";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import type { Plan } from "@/tipos/planes";
 import type { Sede } from "@/tipos/sedes";
 import type { FiltrosSocios as Filtros } from "@/tipos/socios";
@@ -16,9 +17,12 @@ interface Props {
   onAplicar: (filtros: Filtros) => void;
 }
 
-/** Búsqueda (con Enter) y el menú de filtros (varias opciones por categoría, al marcar); el back filtra y pagina. */
+/** Búsqueda mientras se escribe (o con Enter) y el menú de filtros (varias opciones por categoría); el back filtra y pagina. */
 export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
   const [busqueda, setBusqueda] = useState(aplicados.busqueda);
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto !== aplicados.busqueda) onAplicar({ ...aplicados, busqueda: texto });
+  });
   const categorias: CategoriaFiltro<Filtros>[] = [
     {
       clave: "estado",
@@ -57,7 +61,7 @@ export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
 
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    onAplicar({ ...aplicados, busqueda: busqueda.trim() });
+    if (busqueda.trim() !== aplicados.busqueda) onAplicar({ ...aplicados, busqueda: busqueda.trim() });
   }
 
   return (
@@ -68,11 +72,8 @@ export function FiltrosSocios({ aplicados, planes, sedes, onAplicar }: Props) {
         <input
           type="search"
           value={busqueda}
-          onChange={(evento) => {
-            setBusqueda(evento.target.value);
-            if (!evento.target.value && aplicados.busqueda) onAplicar({ ...aplicados, busqueda: "" }); // al borrar con la "x"
-          }}
-          placeholder="Buscar por nombre, DNI o correo… (Enter)"
+          onChange={(evento) => setBusqueda(evento.target.value)}
+          placeholder="Buscar por nombre, DNI o correo…"
         />
       </label>
       <MenuFiltros

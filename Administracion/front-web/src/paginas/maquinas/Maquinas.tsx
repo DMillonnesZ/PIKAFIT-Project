@@ -26,6 +26,7 @@ import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { FILTROS_VACIOS, TAMANOS_PAGINA } from "@/constantes/maquinas";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -52,7 +53,6 @@ type Ventana =
   | { tipo: "eliminar"; maquina: Maquina }
   | { tipo: "catalogo" };
 
-const ESPERA_BUSQUEDA_MS = 300;
 
 /** Tarjetas de estado: su icono y la acción del menú ⋯ que lleva a ese estado. */
 const ESTADOS: Record<EstadoMaquina, { Icono: ComponentType<PropsIcono>; accion: string; aviso: string }> = {
@@ -97,14 +97,11 @@ export function Maquinas() {
   }, [parametros, setParametros]);
 
   // La búsqueda se manda al back cuando se deja de escribir
-  useEffect(() => {
-    const texto = busqueda.trim();
-    const espera = window.setTimeout(() => {
-      setFiltros((actuales) => (actuales.busqueda === texto ? actuales : { ...actuales, busqueda: texto }));
-      setPagina(1);
-    }, ESPERA_BUSQUEDA_MS);
-    return () => window.clearTimeout(espera);
-  }, [busqueda]);
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto === filtros.busqueda) return;
+    setFiltros({ ...filtros, busqueda: texto });
+    setPagina(1);
+  });
 
   // Sedes: la administración general filtra y elige la sede al registrar
   useEffect(() => {
@@ -350,13 +347,8 @@ export function Maquinas() {
             <PiePaginacion
               pagina={lista.pagina}
               paginas={lista.paginas}
-              total={lista.total}
-              desde={lista.desde}
-              hasta={lista.hasta}
               porPagina={porPagina}
               tamanos={TAMANOS_PAGINA}
-              singular="máquina"
-              plural="máquinas"
               onCambiarPagina={setPagina}
               onCambiarPorPagina={(tamano) => {
                 setPorPagina(tamano);

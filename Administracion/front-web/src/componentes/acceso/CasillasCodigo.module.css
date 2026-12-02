@@ -50,7 +50,7 @@
 
 .conError .casilla {
   border-color: var(--color-error-borde);
-  box-shadow: 0 0 10px rgba(255, 106, 61, 0.2);
+  box-shadow: 0 0 10px var(--color-error-fondo);
 }
 
 .casilla:disabled {

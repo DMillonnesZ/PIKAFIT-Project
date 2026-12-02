@@ -70,7 +70,9 @@ export function GraficaDona({ segmentos, etiquetaCentro, vacio }: Props) {
           {segmentos.map((segmento) => (
             <li key={segmento.etiqueta}>
               <span className={estilos.punto} style={{ background: segmento.color }} />
-              <span className={estilos.nombre}>{segmento.etiqueta}</span>
+              <span className={estilos.nombre} title={segmento.etiqueta}>
+                {segmento.etiqueta}
+              </span>
               <strong>{sinDatos ? "—" : segmento.valor}</strong>
             </li>
           ))}

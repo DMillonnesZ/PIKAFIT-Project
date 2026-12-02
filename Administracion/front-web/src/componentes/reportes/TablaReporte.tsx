@@ -57,13 +57,8 @@ export function TablaReporte({
         <PiePaginacion
           pagina={tabla.pagina}
           paginas={tabla.paginas ?? 1}
-          total={tabla.total}
-          desde={tabla.desde ?? 0}
-          hasta={tabla.hasta ?? 0}
           porPagina={porPagina}
           tamanos={tamanos}
-          singular="registro"
-          plural="registros"
           onCambiarPagina={onCambiarPagina}
           onCambiarPorPagina={onCambiarPorPagina}
         />

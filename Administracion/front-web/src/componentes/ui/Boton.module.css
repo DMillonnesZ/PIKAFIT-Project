@@ -10,6 +10,7 @@
   transition:
     transform var(--duracion-rapida) ease,
     box-shadow var(--duracion-media) ease,
+    background var(--duracion-rapida) ease,
     color var(--duracion-rapida) ease;
 }
 
@@ -17,42 +18,23 @@
   cursor: not-allowed;
 }
 
-/* Botón principal: amarillo limón con brillo */
+/* Botón principal: amarillo sólido, sin brillo */
 .primario {
   width: 100%;
   height: 54px;
   padding: 0 var(--espacio-6);
-  border: 1.5px solid #fffbb0;
   border-radius: var(--radio-pildora);
-  background: linear-gradient(180deg, var(--color-primario-claro) 0%, var(--color-primario) 100%);
+  background: var(--color-primario);
   color: var(--color-texto-sobre-primario);
   font-size: var(--texto-lg);
   font-weight: 800;
-  box-shadow:
-    0 0 24px rgba(252, 244, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Franja de luz que cruza el botón al pasar el mouse */
-.primario::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-  transform: translateX(-120%) skewX(-20deg);
-  pointer-events: none;
+  box-shadow: var(--sombra-boton);
 }
 
 .primario:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow:
-    0 0 34px rgba(252, 244, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.primario:hover:not(:disabled)::after {
-  animation: brillo 700ms var(--curva-salida);
+  background: var(--color-primario-claro);
+  box-shadow: var(--sombra-boton-hover);
 }
 
 .primario:active:not(:disabled) {
@@ -76,18 +58,17 @@
   width: 100%;
   height: 54px;
   padding: 0 var(--espacio-6);
-  border: 1.5px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radio-pildora);
   background: var(--color-peligro);
   color: var(--color-texto-fuerte);
   font-size: var(--texto-lg);
   font-weight: 800;
-  box-shadow: 0 0 22px rgba(255, 77, 79, 0.4);
+  box-shadow: var(--sombra-boton);
 }
 
 .peligro:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 0 30px rgba(255, 77, 79, 0.55);
+  box-shadow: var(--sombra-boton-hover);
 }
 
 .peligro:active:not(:disabled) {
@@ -149,13 +130,4 @@
   border-radius: 50%;
   border: 2.6px solid currentColor;
   border-right-color: transparent;
-}
-
-@keyframes brillo {
-  from {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  to {
-    transform: translateX(320%) skewX(-20deg);
-  }
 }
