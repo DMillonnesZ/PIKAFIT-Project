@@ -41,6 +41,8 @@ export interface Clinica {
   activa: boolean;
   /** Si atiende en este momento según su horario (hora de Lima). */
   abierta_ahora: boolean;
+  /** Si está cerrada: "Abre hoy a las 08:00" (vacío si atiende ahora o no tiene horario). */
+  proxima_apertura: string;
   foto_url: string | null;
   /** Sus jefes de clínica (solo para el personal del gimnasio; null para la clínica). */
   jefes: JefeDeClinica[] | null;

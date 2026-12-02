@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconoCheck, IconoEscanear, IconoRenovar } from "@/componentes/ui/Iconos";
+import { IconoCheck, IconoEscanear, IconoRenovar, IconoReloj } from "@/componentes/ui/Iconos";
 import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
 import { recepcionServicio } from "@/servicios/recepcionServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -18,6 +18,8 @@ interface Props {
   onAtendida: (atencion: Atencion) => void;
   /** "Atender al siguiente": deja la tarjeta lista para elegir otro socio. */
   onCerrar: () => void;
+  /** La clínica está fuera de su horario: cuándo abre y su horario (null: atiende ahora). */
+  cerrada?: { proximaApertura: string; horario: string } | null;
 }
 
 const CONSULTA_MS = 2000; // cada cuánto se pregunta si el socio ya escaneó
@@ -32,7 +34,27 @@ function restante(segundos: number): string {
  * escanea con la app y la tarjeta lo muestra atendido (consulta el estado cada 2 segundos). Si el QR vence, se
  * genera otro. Para atender a otro socio basta con elegirlo en la lista.
  */
-export function TarjetaAtencion({ atencion, onQrGenerado, onAtendida, onCerrar }: Props) {
+export function TarjetaAtencion({ atencion, onQrGenerado, onAtendida, onCerrar, cerrada = null }: Props) {
+  if (cerrada && atencion?.estado !== "atendida") {
+    return (
+      <section className={`${estilos.tarjeta} ${estilos.vacia}`}>
+        <Cabecera />
+        <div className={`${estilos.marcoVacio} ${estilos.marcoCerrado}`}>
+          <MarcoQrFoto apagado />
+        </div>
+        <div className={estilos.estadoCerrada} role="status">
+          <p className={estilos.tituloCerrada}>
+            <IconoReloj tamano={20} />
+            Fuera del horario de atención
+          </p>
+          <p className={estilos.ayuda}>
+            {cerrada.proximaApertura || "La clínica no atiende en este momento"}. Los QR se generan cuando atiende.
+          </p>
+          {cerrada.horario && <p className={estilos.horario}>Horario: {cerrada.horario}</p>}
+        </div>
+      </section>
+    );
+  }
   if (!atencion) {
     return (
       <section className={`${estilos.tarjeta} ${estilos.vacia}`}>

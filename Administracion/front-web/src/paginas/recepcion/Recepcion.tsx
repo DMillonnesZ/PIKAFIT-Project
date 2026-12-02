@@ -26,6 +26,7 @@ const SIN_PENDIENTES: PaginaAtenciones = {
 };
 
 const ACTUALIZAR_MS = 8000; // las solicitudes nuevas aparecen solas
+const HORARIO_MS = 60_000; // si la clínica abre o cierra, la recepción cambia sola
 const FILAS_ULTIMAS = 5;
 const PEDIR_ULTIMAS = 10; // el back pagina de 10, 20 o 50: se muestran las 5 primeras
 // Solicitudes: plegada se ven las 3 primeras; desplegada, 8 por página (las mismas opciones que acepta el back)
@@ -53,13 +54,33 @@ export function Recepcion() {
   const [qrGenerados, setQrGenerados] = useState(0);
 
   useEffect(() => {
-    const control = new AbortController();
-    recepcionServicio
-      .miClinica({ signal: control.signal })
-      .then(setClinica)
-      .catch(() => setClinica(null));
-    return () => control.abort();
+    let control = new AbortController();
+    const pedir = () => {
+      control.abort();
+      control = new AbortController();
+      recepcionServicio
+        .miClinica({ signal: control.signal })
+        .then(setClinica)
+        .catch((error: unknown) => {
+          if (!esCancelacion(error)) setClinica((actual) => actual);
+        });
+    };
+    pedir();
+    const reloj = window.setInterval(() => {
+      if (document.visibilityState === "visible") pedir();
+    }, HORARIO_MS);
+    return () => {
+      control.abort();
+      window.clearInterval(reloj);
+    };
   }, []);
+
+  // Fuera de horario no se generan QR: la tarjeta muestra cuándo abre y la lista no deja elegir
+  const cerrada =
+    clinica && !clinica.abierta_ahora
+      ? { proximaApertura: clinica.proxima_apertura, horario: clinica.horario_resumen }
+      : null;
+  const enAtencion = cerrada && elegida?.estado !== "atendida" ? null : elegida;
 
   // Solicitudes pendientes: se piden al entrar, al buscar y cada pocos segundos (si la pestaña está a la vista)
   useEffect(() => {
@@ -173,7 +194,8 @@ export function Recepcion() {
         <>
           <div className={estilos.columnas}>
             <TarjetaAtencion
-              atencion={elegida}
+              atencion={enAtencion}
+              cerrada={cerrada}
               onQrGenerado={alGenerarQr}
               onAtendida={alAtender}
               onCerrar={() => setElegida(null)}
@@ -218,8 +240,9 @@ export function Recepcion() {
                 plegadas={PENDIENTES_PLEGADA}
                 onDesplegar={desplegar}
                 onCambiarPagina={setPaginaPendientes}
-                elegida={elegida?.codigo ?? null}
+                elegida={enAtencion?.codigo ?? null}
                 filtrada={Boolean(filtroDni)}
+                cerrada={cerrada !== null}
                 onElegir={setElegida}
               />
             </div>

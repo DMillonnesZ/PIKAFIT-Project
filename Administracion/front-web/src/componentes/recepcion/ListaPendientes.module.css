@@ -171,6 +171,13 @@
   cursor: default;
 }
 
+/* Fuera del horario de la clínica: gris, no se puede generar */
+.generar.bloqueado {
+  border-color: var(--color-borde-suave);
+  color: var(--color-texto-tenue);
+  cursor: not-allowed;
+}
+
 .aviso {
   justify-self: start;
   margin-top: 2px;

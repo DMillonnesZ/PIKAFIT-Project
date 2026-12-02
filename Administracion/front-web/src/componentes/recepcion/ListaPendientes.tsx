@@ -16,6 +16,8 @@ interface Props {
   /** La que está en la tarjeta del QR. */
   elegida: string | null;
   filtrada: boolean;
+  /** La clínica está fuera de su horario: no se generan QR. */
+  cerrada: boolean;
   onElegir: (atencion: Atencion) => void;
 }
 
@@ -31,6 +33,7 @@ export function ListaPendientes({
   onCambiarPagina,
   elegida,
   filtrada,
+  cerrada,
   onElegir,
 }: Props) {
   const filas = pendientes?.resultados ?? [];
@@ -74,9 +77,10 @@ export function ListaPendientes({
                 </span>
                 <button
                   type="button"
-                  className={estilos.generar}
+                  className={`${estilos.generar} ${cerrada ? estilos.bloqueado : ""}`}
                   onClick={() => onElegir(atencion)}
-                  disabled={activa}
+                  disabled={activa || cerrada}
+                  title={cerrada ? "Se genera cuando la clínica atiende" : undefined}
                   aria-label={`Generar QR para ${atencion.socio?.nombre_completo ?? "el socio"}`}
                 >
                   <IconoEscanear tamano={16} />

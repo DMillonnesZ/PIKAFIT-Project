@@ -66,6 +66,37 @@
     var(--color-fondo);
 }
 
+/* Clínica cerrada: la foto apagada y el horario debajo */
+.marcoCerrado {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.estadoCerrada {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-1);
+  text-align: center;
+}
+
+.tituloCerrada {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+}
+
+.tituloCerrada svg {
+  color: var(--color-primario);
+}
+
+.horario {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
 /* El aviso, debajo del recuadro */
 .avisoVacio {
   margin: 0;
