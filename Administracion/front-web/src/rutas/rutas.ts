@@ -23,6 +23,7 @@ export const RUTAS = {
   asistencias: "/panel/asistencias",
   planes: "/panel/planes",
   maquinas: "/panel/maquinas",
+  catalogo: "/panel/catalogo",
   comunicados: "/panel/comunicados",
   reportes: "/panel/reportes",
   // Zona de la clínica (su jefe y su recepción)

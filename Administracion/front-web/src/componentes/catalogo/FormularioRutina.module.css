@@ -1,0 +1,122 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+.fila3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  align-items: start;
+}
+
+.sedeFija,
+.aviso {
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.sedeFija strong {
+  color: var(--color-texto-fuerte);
+}
+
+.aviso {
+  border-style: dashed;
+}
+
+.ejercicios {
+  display: grid;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ejercicio {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.cabeceraEjercicio {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.numero {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}
+
+.tituloEjercicio {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quitar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.quitar:hover {
+  border-color: var(--color-error-borde);
+  color: var(--color-error);
+}
+
+.agregar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: 42px;
+  border: 1px dashed var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-primario);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agregar:hover {
+  background: var(--color-primario-suave);
+}
+
+@media (max-width: 479px) {
+  .fila3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

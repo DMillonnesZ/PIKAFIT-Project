@@ -593,3 +593,47 @@ export function IconoArchivoPdf({ tamano = 22 }: PropsIcono) {
     </svg>
   );
 }
+
+/** Catálogo de rutinas: tarjetas en cuadrícula, una con su marcador. */
+export function IconoCatalogo({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <path d="M14.5 13.5h5v7l-2.5-1.8-2.5 1.8z" {...TRAZO} />
+    </svg>
+  );
+}
+
+/** Inteligencia artificial: destello de cuatro puntas con uno chico. */
+export function IconoIa({ tamano = 22 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 3.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z" {...TRAZO} />
+      <path d="M18 14.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z" {...TRAZO} />
+    </svg>
+  );
+}
+
+/** Mis rutinas: marcador. */
+export function IconoMarcador({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z" {...TRAZO} />
+    </svg>
+  );
+}
+
+/** Rutina destacada por la gerencia general. */
+export function IconoEstrella({ tamano = 16 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+        {...TRAZO}
+        fill="currentColor"
+      />
+    </svg>
+  );
+}

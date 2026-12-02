@@ -99,4 +99,18 @@ export const ENDPOINTS = {
     foto: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/foto`,
     qr: (identificador: string) => `/maquinas/${encodeURIComponent(identificador)}/qr`,
   },
+  rutinas: {
+    lista: "/rutinas",
+    resumen: "/rutinas/resumen",
+    maquinas: "/rutinas/maquinas",
+    clasificacion: "/rutinas/clasificacion",
+    rutina: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}`,
+    destacada: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/destacada`,
+    portada: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/portada`,
+    portadaIa: (identificador: string) => `/rutinas/${encodeURIComponent(identificador)}/portada/ia`,
+    medio: (identificador: string, clave: string) =>
+      `/rutinas/${encodeURIComponent(identificador)}/ejercicios/${encodeURIComponent(clave)}/medio`,
+    medioIa: (identificador: string, clave: string) =>
+      `/rutinas/${encodeURIComponent(identificador)}/ejercicios/${encodeURIComponent(clave)}/medio/ia`,
+  },
 } as const;

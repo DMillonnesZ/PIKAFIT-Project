@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import {
+  IconoCatalogo,
   IconoClinicas,
   IconoComunicados,
   IconoConfiguracion,
@@ -101,6 +102,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
       // Escáner QR de la sede e historial: cada sede registra y ve las suyas; la general elige la sede
       { etiqueta: "Asistencias", ruta: RUTAS.asistencias, Icono: IconoQr, roles: GIMNASIO },
       { etiqueta: "Reportes", ruta: RUTAS.reportes, Icono: IconoReportes, roles: GIMNASIO },
+      // Rutinas de todas las sedes: cada sede sube y cambia las suyas; la IA las recomienda al socio
+      { etiqueta: "Catálogo", ruta: RUTAS.catalogo, Icono: IconoCatalogo, roles: GIMNASIO },
     ],
   },
   {
