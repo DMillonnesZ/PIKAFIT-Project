@@ -9,7 +9,12 @@ from clinicas.api.serializers import HorarioField, RequisitosField
 
 
 class FiltroPendientesSerializer(serializers.Serializer):
+    """?dni, pagina, por_pagina: la lista muestra las primeras 3 y, desplegada, 8 por página."""
+
     dni = serializers.CharField(max_length=8, required=False, allow_blank=True, default="")
+    pagina = serializers.IntegerField(min_value=1, required=False, default=1)
+    por_pagina = serializers.ChoiceField(choices=[3, 8], required=False, default=8,
+                                         error_messages={"invalid_choice": "Muestra 3 u 8 por página."})
 
 
 class FiltrosHistorialSerializer(serializers.Serializer):

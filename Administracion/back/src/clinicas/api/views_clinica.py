@@ -47,13 +47,13 @@ class _Administrador(APIView):
 
 # Recepción
 class PendientesView(_Personal):
-    """GET /api/v1/clinica/atenciones/pendientes   Socios que pidieron su atención hoy (?dni), por orden de llegada."""
+    """GET /api/v1/clinica/atenciones/pendientes   Socios que pidieron su atención hoy (?dni, pagina), en orden."""
 
-    @extend_schema(summary="Socios que pidieron su atención hoy (?dni), por orden de llegada.",
+    @extend_schema(summary="Socios que pidieron su atención hoy (?dni, pagina), por orden de llegada.",
                    parameters=[FiltroPendientesSerializer], responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         filtro = _validar(FiltroPendientesSerializer, request.query_params)
-        return Response({"resultados": atenciones.pendientes(request.user, filtro["dni"])})
+        return Response(atenciones.pendientes(request.user, filtro))
 
 
 class QrAtencionView(_Personal):

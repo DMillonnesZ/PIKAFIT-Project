@@ -49,11 +49,48 @@
 .lista {
   display: grid;
   gap: var(--espacio-2);
-  max-height: 360px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
+}
+
+/* Bajo la lista: las páginas (desplegada) y la flecha para ver las demás */
+.pie {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+}
+
+.desplegar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 34px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.desplegar:hover {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+/* La flecha apunta hacia abajo y, desplegada, hacia arriba */
+.desplegar svg {
+  rotate: 90deg;
+  transition: rotate var(--duracion-media) var(--curva-salida);
+}
+
+.desplegado svg {
+  rotate: -90deg;
 }
 
 .fila {
@@ -154,6 +191,12 @@
     border-color var(--duracion-rapida) ease,
     background-color var(--duracion-rapida) ease,
     color var(--duracion-rapida) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desplegar svg {
+    transition: none;
+  }
 }
 
 @media (hover: hover) {

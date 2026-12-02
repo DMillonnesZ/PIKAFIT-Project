@@ -35,6 +35,7 @@ from clinicas.persistencia.models import Clinica
 
 PREFIJO_QR = "pikafit:atencion:"  # lo que lleva el QR: la app lo envía al back del socio
 POR_PAGINA = 20
+POR_PAGINA_PENDIENTES = 8
 ULTIMAS = 5  # últimas atendidas en el Inicio del administrador
 MAX_RECEPCIONISTAS = 5  # porciones de la gráfica de atenciones por recepcionista
 MUESTRA_PERSONAS = 8  # socios con nombre en cada tarjeta (círculos y lista del "+N")
@@ -117,9 +118,23 @@ def _obtener(cuenta, codigo) -> dict:
 
 
 # Recepción
-def pendientes(cuenta, dni: str = "") -> list[dict]:
-    """Socios que pidieron su atención hoy en esta clínica (filtro por DNI), en orden de llegada."""
-    return _filas(atenciones.pendientes(cuenta.clinica_id, _socios_por_dni(dni)))
+def pendientes(cuenta, filtros: dict) -> dict:
+    """
+    Socios que pidieron su atención hoy en esta clínica (filtro por DNI), en orden de llegada y por páginas. Si la
+    página pedida quedó vacía (se atendieron o vencieron las de la última), se devuelve la última que tiene.
+    """
+    socios = _socios_por_dni(filtros.get("dni", ""))
+    por_pagina = filtros.get("por_pagina") or POR_PAGINA_PENDIENTES
+    pagina = filtros.get("pagina", 1)
+
+    def de_la_pagina(numero):
+        return atenciones.pendientes(cuenta.clinica_id, socios, saltar=(numero - 1) * por_pagina, limite=por_pagina)
+
+    filas, total = de_la_pagina(pagina)
+    if not filas and pagina > 1 and total:
+        pagina = math.ceil(total / por_pagina)
+        filas, total = de_la_pagina(pagina)
+    return _pagina(_filas(filas), total, pagina, por_pagina)
 
 
 def generar_qr(cuenta, codigo) -> dict:

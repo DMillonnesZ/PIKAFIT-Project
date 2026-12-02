@@ -15,9 +15,22 @@ import estilos from "./Recepcion.module.css";
 
 type Pestana = "qr" | "historial";
 
+const SIN_PENDIENTES: PaginaAtenciones = {
+  resultados: [],
+  total: 0,
+  pagina: 1,
+  paginas: 1,
+  por_pagina: 3,
+  desde: 0,
+  hasta: 0,
+};
+
 const ACTUALIZAR_MS = 8000; // las solicitudes nuevas aparecen solas
 const FILAS_ULTIMAS = 5;
 const PEDIR_ULTIMAS = 10; // el back pagina de 10, 20 o 50: se muestran las 5 primeras
+// Solicitudes: plegada se ven las 3 primeras; desplegada, 8 por página (las mismas opciones que acepta el back)
+const PENDIENTES_PLEGADA = 3;
+const PENDIENTES_POR_PAGINA = 8;
 
 /**
  * Recepción de la clínica. El socio pide su atención en PikaFit (web o app) y aparece en "Solicitudes pendientes"; al elegirlo se
@@ -28,7 +41,9 @@ export function Recepcion() {
   const esAdministrador = administrador?.rol === "administrador_clinica";
   const [pestana, setPestana] = useState<Pestana>("qr");
   const [clinica, setClinica] = useState<Clinica | null>(null);
-  const [pendientes, setPendientes] = useState<Atencion[] | null>(null);
+  const [pendientes, setPendientes] = useState<PaginaAtenciones | null>(null);
+  const [desplegada, setDesplegada] = useState(false);
+  const [paginaPendientes, setPaginaPendientes] = useState(1);
   const [dni, setDni] = useState("");
   const [filtroDni, setFiltroDni] = useState("");
   const [elegida, setElegida] = useState<Atencion | null>(null);
@@ -54,10 +69,19 @@ export function Recepcion() {
       control.abort();
       control = new AbortController();
       recepcionServicio
-        .pendientes(filtroDni, { signal: control.signal })
-        .then(setPendientes)
+        .pendientes(
+          filtroDni,
+          desplegada ? paginaPendientes : 1,
+          desplegada ? PENDIENTES_POR_PAGINA : PENDIENTES_PLEGADA,
+          { signal: control.signal },
+        )
+        .then((pagina) => {
+          setPendientes(pagina);
+          // Si se atendieron las de la última página, el back manda la anterior
+          if (desplegada) setPaginaPendientes(pagina.pagina);
+        })
         .catch((error: unknown) => {
-          if (!esCancelacion(error)) setPendientes((actual) => actual ?? []);
+          if (!esCancelacion(error)) setPendientes((actual) => actual ?? SIN_PENDIENTES);
         });
     };
     pedir();
@@ -68,7 +92,7 @@ export function Recepcion() {
       control.abort();
       window.clearInterval(reloj);
     };
-  }, [pestana, filtroDni, version, qrGenerados]);
+  }, [pestana, filtroDni, version, qrGenerados, desplegada, paginaPendientes]);
 
   // Últimos registros de hoy
   useEffect(() => {
@@ -94,6 +118,12 @@ export function Recepcion() {
   function buscar(evento: FormEvent) {
     evento.preventDefault();
     setFiltroDni(dni);
+    setPaginaPendientes(1);
+  }
+
+  function desplegar(valor: boolean) {
+    setDesplegada(valor);
+    setPaginaPendientes(1);
   }
 
   return (
@@ -165,7 +195,10 @@ export function Recepcion() {
                       onChange={(evento) => {
                         const valor = evento.target.value.replace(/\D/g, "").slice(0, 8);
                         setDni(valor);
-                        if (!valor) setFiltroDni("");
+                        if (!valor) {
+                          setFiltroDni("");
+                          setPaginaPendientes(1);
+                        }
                       }}
                       placeholder="Ej. 45678912"
                       inputMode="numeric"
@@ -181,6 +214,10 @@ export function Recepcion() {
 
               <ListaPendientes
                 pendientes={pendientes}
+                desplegada={desplegada}
+                plegadas={PENDIENTES_PLEGADA}
+                onDesplegar={desplegar}
+                onCambiarPagina={setPaginaPendientes}
                 elegida={elegida?.codigo ?? null}
                 filtrada={Boolean(filtroDni)}
                 onElegir={setElegida}

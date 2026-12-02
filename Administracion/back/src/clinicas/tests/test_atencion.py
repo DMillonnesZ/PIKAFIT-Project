@@ -111,6 +111,17 @@ class RecepcionTests(PruebaClinicaPersonal):
                          "atencion0000001")
         self.assertEqual(self.get(f"{URL}/atenciones/pendientes?dni=9999").json()["resultados"], [])
 
+    def test_pendientes_por_paginas(self):
+        for numero in range(1, 5):
+            self.solicitud(codigo=f"atencion000000{numero}")
+        cuerpo = self.get(f"{URL}/atenciones/pendientes?por_pagina=3").json()
+        self.assertEqual((cuerpo["total"], cuerpo["paginas"], len(cuerpo["resultados"])), (4, 2, 3))
+        segunda = self.get(f"{URL}/atenciones/pendientes?por_pagina=3&pagina=2").json()
+        self.assertEqual([fila["codigo"] for fila in segunda["resultados"]], ["atencion0000004"])
+        # La página pedida ya no existe (se atendieron las de la última): llega la última que hay
+        self.assertEqual(self.get(f"{URL}/atenciones/pendientes?por_pagina=3&pagina=9").json()["pagina"], 2)
+        self.assertEqual(self.get(f"{URL}/atenciones/pendientes?por_pagina=5").status_code, 400)
+
     def crear_socio_en_bd(self):
         self.entrar(self.cuenta)
         otro = self.crear_socio(dni="11223344", correo="lucia@gmail.com", nombres="Lucía")

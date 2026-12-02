@@ -1,19 +1,40 @@
-import { IconoEscanear, IconoUsuarios } from "@/componentes/ui/Iconos";
-import type { Atencion } from "@/tipos/recepcion";
+import { IconoChevronDerecha, IconoEscanear, IconoUsuarios } from "@/componentes/ui/Iconos";
+import { Paginacion } from "@/componentes/ui/Paginacion";
+import type { Atencion, PaginaAtenciones } from "@/tipos/recepcion";
 import { iniciales } from "@/utils/nombres";
 import { horaDe } from "@/utils/tiempo";
 import estilos from "./ListaPendientes.module.css";
 
 interface Props {
-  pendientes: readonly Atencion[] | null;
+  /** La página que mandó el back: plegada trae las primeras; desplegada, una página completa. */
+  pendientes: PaginaAtenciones | null;
+  desplegada: boolean;
+  /** Cuántas se ven plegada: con más, aparece la flecha para ver las demás. */
+  plegadas: number;
+  onDesplegar: (desplegada: boolean) => void;
+  onCambiarPagina: (pagina: number) => void;
   /** La que está en la tarjeta del QR. */
   elegida: string | null;
   filtrada: boolean;
   onElegir: (atencion: Atencion) => void;
 }
 
-/** Socios que pidieron su atención en PikaFit (web o app) para esta clínica, por orden de llegada; cada uno con "Generar QR". */
-export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Props) {
+/**
+ * Socios que pidieron su atención en PikaFit (web o app) para esta clínica, por orden de llegada; cada uno con "Generar
+ * QR". Se ven las primeras y la flecha despliega las demás, por páginas.
+ */
+export function ListaPendientes({
+  pendientes,
+  desplegada,
+  plegadas,
+  onDesplegar,
+  onCambiarPagina,
+  elegida,
+  filtrada,
+  onElegir,
+}: Props) {
+  const filas = pendientes?.resultados ?? [];
+  const total = pendientes?.total ?? 0;
   return (
     <section className={estilos.tarjeta}>
       <header className={estilos.cabecera}>
@@ -21,11 +42,11 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
           <IconoUsuarios tamano={22} />
           Solicitudes pendientes
         </h2>
-        {pendientes && <span className={estilos.contador}>{pendientes.length}</span>}
+        {pendientes && <span className={estilos.contador}>{total}</span>}
       </header>
       {pendientes === null ? (
         <p className={estilos.vacio}>Cargando las solicitudes…</p>
-      ) : pendientes.length === 0 ? (
+      ) : filas.length === 0 ? (
         <p className={estilos.vacio}>
           {filtrada
             ? "Ninguna solicitud con ese DNI."
@@ -33,7 +54,7 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
         </p>
       ) : (
         <ul className={estilos.lista}>
-          {pendientes.map((atencion) => {
+          {filas.map((atencion) => {
             const activa = atencion.codigo === elegida;
             return (
               <li key={atencion.codigo} className={`${estilos.fila} ${activa ? estilos.activa : ""}`}>
@@ -66,6 +87,22 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
             );
           })}
         </ul>
+      )}
+      {total > plegadas && (
+        <footer className={estilos.pie}>
+          {desplegada && pendientes && (
+            <Paginacion pagina={pendientes.pagina} paginas={pendientes.paginas} onCambiar={onCambiarPagina} />
+          )}
+          <button
+            type="button"
+            className={`${estilos.desplegar} ${desplegada ? estilos.desplegado : ""}`}
+            aria-expanded={desplegada}
+            onClick={() => onDesplegar(!desplegada)}
+          >
+            {desplegada ? "Ver menos" : `Ver ${total - plegadas} más`}
+            <IconoChevronDerecha tamano={18} />
+          </button>
+        </footer>
       )}
     </section>
   );

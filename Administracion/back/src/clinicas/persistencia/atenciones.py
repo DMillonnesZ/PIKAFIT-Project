@@ -22,12 +22,14 @@ def _coleccion():
     return connection.database[COLECCION]
 
 
-def pendientes(clinica_id, socios_ids=None) -> list[dict]:
-    """Pendientes vigentes de la clínica (de unos socios, si se indican), en orden de llegada."""
+def pendientes(clinica_id, socios_ids=None, saltar=0, limite=8):
+    """(filas, total) de las pendientes vigentes de la clínica (de unos socios, si se indican), en orden de llegada."""
     filtro = {"clinica_id": clinica_id, "estado": PENDIENTE, "vence_en": {"$gt": timezone.now()}}
     if socios_ids is not None:
         filtro["socio_id"] = {"$in": list(socios_ids)}
-    return list(_coleccion().find(filtro).sort("creada_en", 1))
+    total = _coleccion().count_documents(filtro)
+    filas = list(_coleccion().find(filtro).sort([("creada_en", 1), ("_id", 1)]).skip(saltar).limit(limite))
+    return filas, total
 
 
 def de_la_clinica(clinica_id, codigo) -> dict | None:
