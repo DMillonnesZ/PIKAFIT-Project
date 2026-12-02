@@ -62,23 +62,30 @@
   font-size: var(--texto-xs);
 }
 
-
 /* Ingreso en verde, salida en amarillo */
 .estado {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 24px;
   padding: 0 var(--espacio-3);
-  border: 1px solid;
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
   font-size: var(--texto-xs);
   font-weight: 700;
 }
 
-
-
-
-
+/* Atendida: el punto verde */
+.estado::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-exito);
+}
 
 .vacio {
   padding: var(--espacio-6) var(--espacio-4);
@@ -87,12 +94,6 @@
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
   text-align: center;
-}
-
-.estado {
-  border-color: rgba(61, 220, 132, 0.5);
-  background: rgba(61, 220, 132, 0.12);
-  color: var(--color-exito);
 }
 
 .tenue {

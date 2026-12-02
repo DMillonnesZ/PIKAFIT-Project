@@ -25,8 +25,17 @@ export function Minigrafica({ valores }: { valores: readonly number[] }) {
           <stop offset="100%" stopColor="var(--color-primario)" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={`${linea} L${ANCHO},${ALTO} L0,${ALTO} Z`} fill={`url(#${id})`} />
-      <path d={linea} fill="none" stroke="var(--color-primario)" strokeWidth="2" strokeLinecap="round" />
+      {/* Al cargar, la línea se dibuja de izquierda a derecha con su relleno */}
+      <path className="anim-revelar" d={`${linea} L${ANCHO},${ALTO} L0,${ALTO} Z`} fill={`url(#${id})`} />
+      <path
+        className="anim-trazar"
+        pathLength={1}
+        d={linea}
+        fill="none"
+        stroke="var(--color-primario)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

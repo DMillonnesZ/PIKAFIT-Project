@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { NumeroAnimado } from "@/componentes/ui/NumeroAnimado";
 import estilos from "./GraficaDona.module.css";
 
 export interface Segmento {
@@ -19,7 +21,10 @@ const GROSOR = 18;
 const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
 const SEPARACION = 3; // hueco entre segmentos, en unidades del trazo
 
-/** Dona (SVG propio) con el porcentaje del primer segmento al centro y la leyenda con los totales. */
+/**
+ * Dona (SVG propio) con el porcentaje del primer segmento al centro y la leyenda con los totales. Al cargar, cada
+ * segmento se dibuja uno tras otro y el porcentaje sube hasta su valor.
+ */
 export function GraficaDona({ segmentos, etiquetaCentro, vacio }: Props) {
   const total = segmentos.reduce((suma, segmento) => suma + segmento.valor, 0);
   const sinDatos = vacio !== undefined;
@@ -38,15 +43,19 @@ export function GraficaDona({ segmentos, etiquetaCentro, vacio }: Props) {
         })
     : [];
   const conHuecos = arcos.length > 1;
+  // Si cambian los datos, los arcos se vuelven a dibujar
+  const firma = arcos.map((arco) => arco.valor).join(",");
 
   return (
     <div className={estilos.dona}>
       <figure className={estilos.figura}>
         <svg viewBox="0 0 160 160" className={estilos.svg} aria-hidden="true">
           <circle cx="80" cy="80" r={RADIO} fill="none" stroke="var(--color-borde-suave)" strokeWidth={GROSOR} />
-          {arcos.map((arco) => (
+          {arcos.map((arco, i) => (
             <circle
-              key={arco.etiqueta}
+              key={`${arco.etiqueta}-${firma}`}
+              className="anim-trazar-arco"
+              style={{ "--retraso": `${i * 180}ms` } as CSSProperties}
               cx="80"
               cy="80"
               r={RADIO}
@@ -60,7 +69,9 @@ export function GraficaDona({ segmentos, etiquetaCentro, vacio }: Props) {
           ))}
         </svg>
         <figcaption className={estilos.centro}>
-          <strong className={estilos.porcentaje}>{porcentaje === null ? "—" : `${porcentaje}%`}</strong>
+          <strong className={estilos.porcentaje}>
+            {porcentaje === null ? "—" : <NumeroAnimado valor={porcentaje} formato={(valor) => `${valor}%`} />}
+          </strong>
           <span className={estilos.etiquetaCentro}>{etiquetaCentro}</span>
         </figcaption>
       </figure>

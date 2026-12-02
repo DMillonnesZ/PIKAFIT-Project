@@ -1,6 +1,7 @@
 import type { ComponentType, CSSProperties } from "react";
 import { GrupoAvatares } from "@/componentes/ui/GrupoAvatares";
 import type { PropsIcono } from "@/componentes/ui/Iconos";
+import { NumeroAnimado } from "@/componentes/ui/NumeroAnimado";
 import type { PersonasTarjeta } from "@/tipos/personas";
 import { Minigrafica } from "./Minigrafica";
 import estilos from "./TarjetaIndicador.module.css";
@@ -92,7 +93,8 @@ export function TarjetaIndicador({
       ) : (
         <>
           <p className={estilos.valor} title={textoValor ?? NUMERO.format(valor)}>
-            {textoValor ?? NUMERO.format(valor)}
+            {/* El número sube al cargar; el texto armado por el back (ej. soles) se muestra tal cual */}
+            {textoValor ?? <NumeroAnimado valor={valor} />}
           </p>
           {variacion !== null && (
             <p className={estilos.pie}>

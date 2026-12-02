@@ -70,30 +70,29 @@
   justify-self: start;
   gap: 6px;
   padding: 0 var(--espacio-2);
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-texto-secundario);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.7;
 }
 
 .activa {
-  background: rgba(61, 220, 132, 0.12);
-  color: var(--color-exito);
+  --tono: var(--color-exito);
 }
 
 /* Activa pero fuera de su horario: el socio la ve "sin servicio" */
 .sinServicio {
-  background: var(--color-primario-suave);
-  color: var(--color-primario);
+  --tono: var(--color-primario);
 }
 
 .punto {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--tono, var(--color-texto-secundario));
 }
 
 .dato {

@@ -36,8 +36,14 @@ export function MapaHorario({ mapa, vacio = "Sin asistencias en este rango." }: 
                   return (
                     <td key={dia}>
                       <span
-                        className={`${estilos.celda} ${intensidad > 0.55 ? estilos.celdaFuerte : ""}`}
-                        style={{ "--intensidad": valor ? 0.12 + intensidad * 0.88 : 0 } as CSSProperties}
+                        className={`${estilos.celda} ${intensidad > 0.55 ? estilos.celdaFuerte : ""} anim-saltar`}
+                        // Las celdas se encienden en diagonal, de arriba a la izquierda hacia abajo a la derecha
+                        style={
+                          {
+                            "--intensidad": valor ? 0.12 + intensidad * 0.88 : 0,
+                            "--retraso": `${(fila + columna) * 30}ms`,
+                          } as CSSProperties
+                        }
                         title={`${dia} ${franja}: ${valor} ${valor === 1 ? "asistencia" : "asistencias"}`}
                       >
                         {valor || ""}

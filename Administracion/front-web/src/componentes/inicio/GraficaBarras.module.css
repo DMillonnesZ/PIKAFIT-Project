@@ -26,8 +26,30 @@
   fill: transparent;
 }
 
+/* Riel de fondo de cada columna (sólido) */
+.riel {
+  fill: var(--color-grafica-pista);
+}
+
+.barra {
+  transition: opacity var(--duracion-rapida);
+}
+
+/* Total encima de cada barra: píldora sólida */
+.total {
+  fill: var(--color-chip-fondo);
+  stroke: var(--color-chip-borde);
+  stroke-width: 1;
+}
+
+.textoTotal {
+  fill: var(--color-chip-texto);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* Al marcar una barra, las demás se apagan un poco */
-.atenuada rect:not(.zona) {
+.atenuada .barra {
   opacity: 0.35;
 }
 
@@ -46,12 +68,13 @@
   position: absolute;
   top: 8px;
   z-index: 2;
-  min-width: 140px;
+  min-width: 160px;
   max-width: 260px;
-  padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-sm);
-  background: rgba(10, 10, 10, 0.92);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-globo);
+  box-shadow: var(--sombra-tarjeta);
   pointer-events: none;
   transform: translateX(10px);
 }
@@ -61,9 +84,12 @@
 }
 
 .globoTitulo {
-  margin-bottom: var(--espacio-1);
-  color: var(--color-texto-suave);
-  font-size: var(--texto-xs);
+  margin-bottom: var(--espacio-2);
+  padding-bottom: var(--espacio-2);
+  border-bottom: 1px solid var(--color-chip-borde);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
 }
 
 .globoFila {

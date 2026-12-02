@@ -163,6 +163,99 @@
   animation: saltito 260ms var(--curva-salida);
 }
 
+/* Gráficas: la línea se dibuja de izquierda a derecha (el trazo lleva pathLength="1") */
+@keyframes trazar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* El relleno bajo la línea aparece de izquierda a derecha, junto con ella */
+@keyframes revelar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Barras: crecen desde la base */
+@keyframes crecer-barra {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Arcos de la dona: se dibujan desde cero hasta su largo */
+@keyframes trazar-arco {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Puntos y valores de las gráficas: aparecen con un pequeño salto */
+@keyframes saltar {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anim-trazar {
+  stroke-dasharray: 1;
+  animation: trazar var(--duracion-grafica) var(--curva-suave) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.anim-revelar {
+  animation: revelar var(--duracion-grafica) var(--curva-suave) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.anim-crecer-barra {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: crecer-barra var(--duracion-lenta) var(--curva-salida) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.anim-trazar-arco {
+  animation: trazar-arco var(--duracion-grafica) var(--curva-salida) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.anim-aparecer {
+  animation: aparecer var(--duracion-media) ease both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+.anim-saltar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saltar var(--duracion-media) var(--curva-salida) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
 /* Si la persona pidió menos movimiento en su sistema, todo aparece sin animar */
 @media (prefers-reduced-motion: reduce) {
   *,
