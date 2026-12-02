@@ -94,6 +94,11 @@
   position: sticky;
   top: var(--espacio-4);
   min-width: 0;
+  /* Más alto que la pantalla: se desplaza por dentro (si no, el mapa y lo de abajo no se alcanzan) */
+  max-height: calc(100dvh - var(--espacio-4) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radio-lg);
 }
 
 .sinResultados {

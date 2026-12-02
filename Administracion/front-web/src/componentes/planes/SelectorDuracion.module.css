@@ -1,0 +1,99 @@
+/* El panel con los números se abre debajo del campo */
+.selector {
+  position: relative;
+}
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flecha {
+  display: inline-flex;
+  color: var(--color-texto-secundario);
+  rotate: 90deg;
+  transition: rotate var(--duracion-media) var(--curva-salida);
+}
+
+.flechaAbierta {
+  rotate: -90deg;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--espacio-2));
+  left: 0;
+  z-index: var(--capa-aviso);
+  width: max(100%, 280px);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-globo);
+  box-shadow: var(--sombra-tarjeta);
+  animation: abrir var(--duracion-rapida) var(--curva-salida);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.titulo {
+  margin-bottom: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--espacio-1);
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.opcion {
+  height: 36px;
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-sm);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida);
+}
+
+.opcion:hover {
+  border-color: var(--color-primario-borde);
+}
+
+.opcion:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+.elegida {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.pista {
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}

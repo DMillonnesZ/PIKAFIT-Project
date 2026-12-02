@@ -6,12 +6,21 @@ import { Boton } from "@/componentes/ui/Boton";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
-import { LARGO_INSIGNIA, LARGO_NOTA, MAXIMOS_DURACION, OPCIONES_UNIDAD, TEMAS_PLAN } from "@/constantes/planes";
+import {
+  CIFRAS_PRECIO,
+  LARGO_INSIGNIA,
+  LARGO_NOTA,
+  MAXIMOS_DURACION,
+  OPCIONES_DURACION,
+  OPCIONES_UNIDAD,
+  TEMAS_PLAN,
+} from "@/constantes/planes";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import { planesServicio } from "@/servicios/planesServicio";
 import type { DatosPlan, DetallePlan, PeticionEditarPlan, UnidadDuracion } from "@/tipos/planes";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { EditorBeneficios } from "./EditorBeneficios";
+import { SelectorDuracion } from "./SelectorDuracion";
 import { TarjetaVistaPlan } from "./TarjetaVistaPlan";
 import estilos from "./FormularioPlan.module.css";
 
@@ -25,6 +34,21 @@ interface Props {
 }
 
 const ERRORES_DE_CAMPO = new Set(["DATOS_INVALIDOS", "DATO_DUPLICADO"]);
+
+/** "1234.5" → "1,234.5": separadores de miles mientras se escribe (el back recibe el número sin comas). */
+function conSeparadores(precio: string): string {
+  const [entero, decimal] = precio.split(".");
+  const miles = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return decimal === undefined ? miles : `${miles}.${decimal}`;
+}
+
+/** Lo escrito → número sin comas: hasta 5 cifras enteras y 2 decimales (S/ 99,999.99 como máximo). */
+function soloPrecio(texto: string): string {
+  const limpio = texto.replace(/[^\d.]/g, "");
+  const [entero = "", ...resto] = limpio.split(".");
+  const cifras = entero.replace(/^0+(?=\d)/, "").slice(0, CIFRAS_PRECIO);
+  return limpio.includes(".") ? `${cifras}.${resto.join("").slice(0, 2)}` : cifras;
+}
 
 /** Duración como texto mientras se escribe (el back recibe el número). */
 type Campos = Omit<DatosPlan, "duracion"> & { duracion: string };
@@ -220,24 +244,28 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
         <Seccion numero={2} titulo="Precio y duración">
           <CampoTexto
             etiqueta="Precio (S/)"
-            valor={campos.precio}
-            onCambiar={(precio) => cambiar({ precio: precio.replace(/[^\d.]/g, "").slice(0, 9) })}
-            pista="Ej.: 139 o 99.90"
+            valor={conSeparadores(campos.precio)}
+            onCambiar={(precio) => cambiar({ precio: soloPrecio(precio) })}
+            pista="Ej.: 139 o 1,299.90"
             autoComplete="off"
             error={errorDe("precio")}
           />
           <div className={estilos.fila2}>
-            <CampoTexto
-              etiqueta="Duración"
-              valor={campos.duracion}
-              onCambiar={(duracion) => cambiar({ duracion: duracion.replace(/\D/g, "").slice(0, 2) })}
-              autoComplete="off"
+            <SelectorDuracion
+              valor={Number(campos.duracion) || 1}
+              unidad={campos.unidad_duracion}
+              onCambiar={(duracion) => cambiar({ duracion: String(duracion) })}
               error={errorDe("duracion")}
             />
             <CampoSeleccion
               etiqueta="En"
               valor={campos.unidad_duracion}
-              onCambiar={(unidad) => cambiar({ unidad_duracion: unidad as UnidadDuracion })}
+              onCambiar={(unidad) => {
+                // Si la duración no existe en la otra unidad (ej. 30 → meses), vuelve a 1
+                const nueva = unidad as UnidadDuracion;
+                const existe = OPCIONES_DURACION[nueva].includes(Number(campos.duracion));
+                cambiar({ unidad_duracion: nueva, ...(existe ? {} : { duracion: "1" }) });
+              }}
               opciones={OPCIONES_UNIDAD}
               error={errorDe("unidad_duracion")}
             />

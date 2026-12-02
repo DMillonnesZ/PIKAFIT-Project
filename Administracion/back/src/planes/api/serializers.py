@@ -8,7 +8,7 @@ from core.campos import FechaHoraUTCField, ListaField
 from planes.dominio import textos
 from planes.persistencia.models import Tema, UnidadDuracion
 
-MAXIMOS_DURACION = {textos.DIAS: 90, textos.MESES: 36}
+MAXIMOS_DURACION = {textos.DIAS: 90, textos.MESES: 24}  # más de 2 años nadie lo compra por adelantado
 PRECIO_MAXIMO = Decimal("99999.99")
 MAXIMO_BENEFICIOS = 12
 LARGO_BENEFICIO = 80
@@ -88,7 +88,7 @@ class _DatosPlan(serializers.Serializer):
 
 
 def validar_duracion(duracion: int, unidad: str) -> None:
-    """La duración máxima depende de la unidad: hasta 90 días o hasta 36 meses."""
+    """La duración máxima depende de la unidad: hasta 90 días o hasta 24 meses."""
     maximo = MAXIMOS_DURACION[unidad]
     if duracion > maximo:
         nombre = "días" if unidad == textos.DIAS else "meses"
