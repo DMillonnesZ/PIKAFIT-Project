@@ -12,8 +12,11 @@
   overflow: hidden;
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
-  /* Mientras la cámara no da imagen: fondo negro liso */
-  background: var(--color-fondo);
+  /* Mientras la cámara no da imagen: la foto del QR de PikaFit, oscurecida */
+  background:
+    var(--velo-escaner),
+    url("../../assets/imagenes/qr/fondo-escaner-qr.webp") center / cover no-repeat,
+    var(--color-fondo);
 }
 
 .video {
@@ -64,15 +67,30 @@
   }
 }
 
+/* Sin imagen de la cámara: el recuadro encierra la tarjeta con el QR de la foto de fondo */
+.marcoFoto {
+  inset: 43.4% auto auto 51%;
+  width: 47%;
+  height: 56%;
+  aspect-ratio: auto;
+}
+
+/* La cámara no se pudo usar: el recuadro gris y sin línea */
+.marcoApagado {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.marcoApagado .linea {
+  visibility: hidden;
+}
+
+/* Debajo del recuadro: encendiendo la cámara o por qué no se pudo usar */
 .aviso {
-  position: absolute;
-  inset: 0;
   display: grid;
-  place-content: center;
   justify-items: center;
   gap: var(--espacio-3);
   margin: 0;
-  padding: var(--espacio-5);
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
   line-height: 1.5;

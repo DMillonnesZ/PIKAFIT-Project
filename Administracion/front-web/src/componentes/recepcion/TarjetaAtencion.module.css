@@ -36,28 +36,42 @@
   font-size: var(--texto-sm);
 }
 
-/* Sin socio elegido: el mismo marco, con el aviso */
-.marcoVacio {
-  display: grid;
-  place-content: center;
-  justify-items: center;
+/* Sin socio elegido: llega hasta el final de la columna de solicitudes y la foto ocupa el alto que queda. Con la
+   lista desplegada no se estira más (la foto ya está en su tamaño completo) */
+.vacia {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   gap: var(--espacio-4);
-  justify-self: center;
-  width: 100%;
-  max-width: 420px;
+  max-height: 540px;
+  container-type: inline-size; /* la foto no pasa del ancho de la tarjeta */
+}
+
+/* El mismo recuadro que los escáneres (la foto del QR de PikaFit con sus esquinas amarillas) */
+.marcoVacio {
+  position: relative;
+  flex: 1 1 0;
+  align-self: center;
+  min-height: 150px;
+  margin-block: auto; /* si sobra alto, la foto queda al centro */
+  max-height: min(315px, 75cqi);
+  max-width: 100%;
   aspect-ratio: 4 / 3;
-  padding: var(--espacio-6);
-  border: 1px dashed var(--color-primario-borde);
-  border-radius: var(--radio-md);
-  background: var(--color-fondo);
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background:
+    var(--velo-escaner),
+    url("../../assets/imagenes/qr/fondo-escaner-qr.webp") center 24% / cover no-repeat,
+    var(--color-fondo);
+}
+
+/* El aviso, debajo del recuadro */
+.avisoVacio {
+  margin: 0;
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
   text-align: center;
-}
-
-.iconoVacio {
-  color: var(--color-primario);
-  opacity: 0.6;
 }
 
 /* QR: cuadro blanco centrado, del mismo tamaño en todos los paneles (--tamano-qr) */
@@ -226,6 +240,20 @@
 .secundario:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+/* En una sola columna la foto toma el ancho de la tarjeta */
+@media (max-width: 1023px) {
+  .vacia {
+    max-height: none;
+  }
+
+  .marcoVacio {
+    flex: none;
+    width: 100%;
+    max-width: 420px;
+    max-height: none;
+  }
 }
 
 @media (max-width: 599px) {

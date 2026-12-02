@@ -12,6 +12,7 @@ import {
   IconoTeclado,
   IconoTendenciaSube,
 } from "@/componentes/ui/Iconos";
+import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
 import { FILAS_ULTIMAS, FILTROS_HISTORIAL_VACIOS, RANGOS_HISTORIAL, RANGOS_ULTIMAS } from "@/constantes/asistencias";
 import { useSesion } from "@/hooks/useSesion";
 import { asistenciasServicio } from "@/servicios/asistenciasServicio";
@@ -291,16 +292,11 @@ export function Asistencias() {
                 <div className={estilos.lectorUsb}>
                   <button
                     type="button"
-                    className={`${estilos.zonaLector} ${lectorActivo ? "" : estilos.zonaInactiva}`}
+                    className={estilos.zonaLector}
                     aria-label={lectorActivo ? "Lector QR activo" : "Activar el lector QR"}
                     onClick={() => campoLector.current?.focus()}
                   >
-                    <span className={`${estilos.marcoLector} ${enviando ? estilos.marcoLeyendo : ""}`} aria-hidden="true">
-                      <span className={estilos.qrGuia}>
-                        <IconoQr tamano={44} />
-                      </span>
-                      <span className={estilos.lineaLector} />
-                    </span>
+                    <MarcoQrFoto rapido={enviando} apagado={!lectorActivo} />
                   </button>
                   <div className={estilos.acciones}>
                     <button type="button" className={estilos.accion} onClick={() => cambiarModo("camara")}>

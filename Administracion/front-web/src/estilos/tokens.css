@@ -37,6 +37,9 @@
   --color-grafica-azul: #4da3ff;
   --color-grafica-morado: #a78bfa;
 
+  /* Velo sobre la foto de fondo de los escáneres QR: oscurece para que el marco y los avisos se lean */
+  --velo-escaner: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.78) 100%);
+
   /* Avatares: el mismo nombre siempre cae en el mismo color */
   --color-avatar-1: #fcd34d;
   --color-avatar-2: #4da3ff;

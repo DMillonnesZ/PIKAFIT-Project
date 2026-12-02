@@ -145,28 +145,46 @@ export function CamaraQr({ leyendo, onLeer }: Props) {
             <span className={estilos.linea} />
           </div>
         )}
-        {estado === "iniciando" && <p className={estilos.aviso}>Encendiendo la cámara…</p>}
-        {problema && (
-          <div className={estilos.aviso}>
-            {estado === "sin_trasera" && (
-              <>
-                <span className={estilos.iconoAviso} aria-hidden="true">
-                  <IconoCelular tamano={26} />
-                </span>
-                <strong>Usa tu celular</strong>
-              </>
-            )}
-            <p>{problema}</p>
-            {CON_REINTENTO.includes(estado) && (
-              <button type="button" className={estilos.reintentar} onClick={() => setIntento((valor) => valor + 1)}>
-                Reintentar
-              </button>
-            )}
+        {/* Sin imagen de la cámara: la foto con su recuadro; apagado si la cámara no se pudo usar */}
+        {estado !== "activa" && (
+          <div
+            className={`${estilos.marco} ${estilos.marcoFoto} ${problema ? estilos.marcoApagado : ""}`}
+            aria-hidden="true"
+          >
+            <span className={estilos.linea} />
           </div>
         )}
       </div>
+      {estado === "iniciando" && (
+        <p className={estilos.aviso} role="status">
+          Encendiendo la cámara…
+        </p>
+      )}
+      {problema && (
+        <div className={estilos.aviso} role="alert">
+          {estado === "sin_trasera" && (
+            <>
+              <span className={estilos.iconoAviso} aria-hidden="true">
+                <IconoCelular tamano={26} />
+              </span>
+              <strong>Usa tu celular</strong>
+            </>
+          )}
+          <p>{problema}</p>
+          {CON_REINTENTO.includes(estado) && (
+            <button type="button" className={estilos.reintentar} onClick={() => setIntento((valor) => valor + 1)}>
+              Reintentar
+            </button>
+          )}
+        </div>
+      )}
       {conLinterna && (
-        <button type="button" className={estilos.linterna} aria-pressed={linterna} onClick={() => void cambiarLinterna()}>
+        <button
+          type="button"
+          className={estilos.linterna}
+          aria-pressed={linterna}
+          onClick={() => void cambiarLinterna()}
+        >
           <IconoLinterna tamano={16} />
           {linterna ? "Apagar linterna" : "Activar linterna"}
         </button>

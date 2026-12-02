@@ -174,10 +174,15 @@
 }
 
 /* Escáner: borde amarillo con brillo, como el foco de la pantalla */
+/* Llega hasta el final de la columna de la derecha: la foto (o la cámara) ocupa el alto que queda. Si la columna
+   crece mucho (el resultado de una lectura), no se estira más */
 .escaner {
   position: relative;
-  display: grid;
-  gap: var(--espacio-5);
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--espacio-4);
+  max-height: 520px;
   padding: var(--espacio-6);
   border: 1.5px solid var(--color-primario);
   border-radius: var(--radio-lg);
@@ -237,23 +242,34 @@
 
 /* Lector QR USB */
 .lectorUsb {
-  display: grid;
-  justify-self: center;
-  gap: var(--espacio-4);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: var(--espacio-3);
   width: 100%;
   max-width: var(--ancho-escaner);
 }
 
-/* Zona de lectura: pantalla de escáner en negro liso; al pasar el mouse solo se marca el borde */
+/* Zona de lectura: la foto del QR de PikaFit, oscurecida; al pasar el mouse solo se marca el borde */
 .zonaLector {
   position: relative;
   display: block;
+  flex: 1 1 0;
+  min-height: 140px;
+  max-height: calc(var(--ancho-escaner) * 3 / 4);
+  max-width: 100%;
+  margin-block: auto; /* si sobra alto, la foto queda al centro */
   aspect-ratio: 4 / 3;
-  width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
-  background: var(--color-fondo);
+  /* La foto subida un poco: su tarjeta con el QR queda al centro, dentro del recuadro */
+  background:
+    var(--velo-escaner),
+    url("../../assets/imagenes/qr/fondo-escaner-qr.webp") center 24% / cover no-repeat,
+    var(--color-fondo);
   cursor: pointer;
   transition: border-color var(--duracion-rapida);
 }
@@ -261,75 +277,6 @@
 .zonaLector:hover,
 .zonaLector:focus-visible {
   border-color: var(--color-primario-borde);
-}
-
-/* Mismo recuadro que la cámara: esquinas amarillas con brillo, un QR de guía y la línea que recorre */
-.marcoLector {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  place-items: center;
-  width: min(48%, 128px);
-  aspect-ratio: 1;
-  border-radius: 12px;
-  transform: translate(-50%, -50%);
-  background:
-    linear-gradient(var(--color-primario), var(--color-primario)) top left / 22px 3px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top left / 3px 22px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top right / 22px 3px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) top right / 3px 22px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 22px 3px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 3px 22px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 22px 3px no-repeat,
-    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 3px 22px no-repeat;
-  filter: drop-shadow(0 0 6px var(--color-primario-brillo));
-}
-
-.qrGuia {
-  display: grid;
-  color: var(--color-texto-tenue);
-  opacity: 0.55;
-}
-
-.lineaLector {
-  position: absolute;
-  inset: 6% 4% auto;
-  height: 2px;
-  border-radius: var(--radio-pildora);
-  background: linear-gradient(90deg, transparent, var(--color-primario), transparent);
-  box-shadow: 0 0 10px var(--color-primario-brillo);
-  animation: recorrer 2.2s ease-in-out infinite alternate;
-}
-
-.marcoLeyendo .lineaLector {
-  animation-duration: 0.6s;
-}
-
-@keyframes recorrer {
-  to {
-    top: 94%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lineaLector {
-    animation: none;
-    top: 50%;
-  }
-}
-
-/* Lector sin foco: el recuadro se apaga (gris, sin brillo ni línea) hasta que un clic en la zona lo activa */
-.zonaInactiva .marcoLector {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-
-.zonaInactiva .lineaLector {
-  visibility: hidden;
-}
-
-.zonaInactiva:hover .marcoLector {
-  opacity: 0.8;
 }
 
 /* Campo del lector USB: recibe el foco y el texto, pero no se ve */
@@ -419,6 +366,17 @@
 @media (max-width: 1023px) {
   .columnas {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .escaner {
+    max-height: none;
+  }
+
+  /* En una sola columna la foto toma el ancho del escáner */
+  .zonaLector {
+    flex: none;
+    width: 100%;
+    max-height: none;
   }
 }
 

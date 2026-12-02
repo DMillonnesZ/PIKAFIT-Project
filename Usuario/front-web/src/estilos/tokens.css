@@ -126,6 +126,9 @@
 
   /* Transición en pixeles (al pulsar "Continuar"): cuadros amarillos de la marca que tapan la pantalla */
   --color-pixeles: var(--color-primario);
+
+  /* Velo sobre la foto de fondo de los escáneres QR: oscurece para que el marco y los avisos se lean */
+  --velo-escaner: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.78) 100%);
   --capa-transicion: 110;
 
   /* Mapa de "Cómo llegar" */

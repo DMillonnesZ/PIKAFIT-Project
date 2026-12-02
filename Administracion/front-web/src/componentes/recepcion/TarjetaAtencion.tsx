@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { IconoCheck, IconoEscanear, IconoRenovar } from "@/componentes/ui/Iconos";
+import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
 import { recepcionServicio } from "@/servicios/recepcionServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -37,11 +38,9 @@ export function TarjetaAtencion({ atencion, onQrGenerado, onAtendida, onCerrar }
       <section className={`${estilos.tarjeta} ${estilos.vacia}`}>
         <Cabecera />
         <div className={estilos.marcoVacio}>
-          <span className={estilos.iconoVacio}>
-            <IconoEscanear tamano={40} />
-          </span>
-          <p>Elige un socio de las solicitudes para generar su QR de atención.</p>
+          <MarcoQrFoto />
         </div>
+        <p className={estilos.avisoVacio}>Elige un socio de las solicitudes para generar su QR de atención.</p>
       </section>
     );
   }
