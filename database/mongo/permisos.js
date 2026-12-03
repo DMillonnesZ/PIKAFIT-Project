@@ -7,8 +7,9 @@
  *     pases_socio que lee el lector de la sede, escribe el QR de recepción en atenciones_clinica y no tiene
  *     acceso a los resultados médicos.
  *   - App del socio (Spring Boot, USUARIO_DB_USER): dueña de cuentas_socio, sesiones_socio, intentos_acceso_socio,
- *     pases_socio, atenciones_clinica y resultados_medicos; atiende solicitudes_codigo_socio, actualiza el perfil
- *     en socios y agrega sus eventos en eventos_seguridad; todo lo demás solo lo lee. Aplica la validación
+ *     pases_socio, atenciones_clinica, resultados_medicos, recomendaciones_socio, perfiles_socio y lecturas_comunicados;
+ *     atiende solicitudes_codigo_socio, actualiza el perfil en socios y agrega sus eventos en eventos_seguridad; todo
+ *     lo demás solo lo lee. Aplica la validación
  *     $jsonSchema de sus colecciones. No puede crear, borrar ni cambiar la estructura de las del panel.
  *
  * Se ejecuta solo al crear la base (docker-entrypoint-initdb.d). Se puede volver a ejecutar sin romper nada para
@@ -41,7 +42,8 @@ const DEL_PANEL = [
 
 /** Colecciones de la app del socio (solo las escribe Spring Boot). */
 const DE_LA_APP = ['cuentas_socio', 'sesiones_socio', 'intentos_acceso_socio', 'pases_socio',
-    'atenciones_clinica', 'resultados_medicos.files', 'resultados_medicos.chunks'];
+    'atenciones_clinica', 'resultados_medicos.files', 'resultados_medicos.chunks', 'recomendaciones_socio',
+    'perfiles_socio', 'lecturas_comunicados'];
 
 /** Del panel que la app también modifica: atiende las solicitudes de código y el socio edita su perfil. */
 const LA_APP_ACTUALIZA = ['socios', 'solicitudes_codigo_socio'];

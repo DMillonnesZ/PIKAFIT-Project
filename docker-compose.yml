@@ -110,6 +110,9 @@ services:
       BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
       # none en local · native detrás de Nginx (toma la IP real de X-Forwarded-For)
       USUARIO_CABECERAS_PROXY: ${USUARIO_CABECERAS_PROXY:-none}
+      # --- Coach IA y análisis de resultados (Gemini; vacía: esas pantallas avisan que no están disponibles)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
       # --- Correo (el mismo servidor que usa el panel)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
       EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}

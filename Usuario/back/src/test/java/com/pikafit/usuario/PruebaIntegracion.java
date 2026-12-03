@@ -53,7 +53,8 @@ public abstract class PruebaIntegracion {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
         "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
         "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad",
-        "pases_socio", "atenciones_clinica"};
+        "pases_socio", "atenciones_clinica", "rutinas", "recomendaciones_socio", "perfiles_socio",
+        "lecturas_comunicados"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -64,6 +65,8 @@ public abstract class PruebaIntegracion {
     protected CorreosCapturados correos;
     @Autowired
     protected RutasDePrueba rutas;
+    @Autowired
+    protected IaDePrueba ia;
     @Autowired
     private SolicitudesCodigoService solicitudes;
     protected MockMvc mvc;
@@ -91,6 +94,7 @@ public abstract class PruebaIntegracion {
         }
         correos.limpiar();
         rutas.reiniciar();
+        ia.reiniciar();
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
     }
 
@@ -297,6 +301,12 @@ public abstract class PruebaIntegracion {
         @Primary
         RutasDePrueba rutasDePrueba() {
             return new RutasDePrueba();
+        }
+
+        @Bean
+        @Primary
+        IaDePrueba iaDePrueba() {
+            return new IaDePrueba();
         }
 
         /** Google de mentira: el token "google|sub|correo" es válido; cualquier otro no. */

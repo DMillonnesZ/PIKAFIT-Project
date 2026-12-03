@@ -112,3 +112,8 @@ app:
     revisar-solicitudes: PT10S
     reintento-solicitud: PT2M
     google-client-ids: ${GOOGLE_CLIENT_IDS:}
+  # Coach IA y análisis de los resultados médicos para recomendar rutinas (Gemini, llave de Google AI Studio).
+  # Llave vacía: esas pantallas avisan que no están disponibles
+  ia:
+    llave: ${GEMINI_API_KEY:}
+    modelo: ${GEMINI_MODELO:gemini-3.5-flash-lite}
