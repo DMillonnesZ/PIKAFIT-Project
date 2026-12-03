@@ -1,12 +1,18 @@
 package com.pikafit.movil.core.datos.di
 
 import com.pikafit.movil.core.datos.remoto.api.AuthApi
+import com.pikafit.movil.core.datos.remoto.api.ClinicasApi
+import com.pikafit.movil.core.datos.remoto.api.ResultadosApi
 import com.pikafit.movil.core.datos.remoto.api.SesionApi
 import com.pikafit.movil.core.datos.repositorio.AvisosRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.ClinicasRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.CuentaRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.ResultadosRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.SesionRepositorioImpl
 import com.pikafit.movil.core.dominio.repositorio.AvisosRepositorio
+import com.pikafit.movil.core.dominio.repositorio.ClinicasRepositorio
 import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
+import com.pikafit.movil.core.dominio.repositorio.ResultadosRepositorio
 import com.pikafit.movil.core.dominio.repositorio.SesionRepositorio
 import com.pikafit.movil.core.red.ClienteApi
 import dagger.Binds
@@ -33,6 +39,12 @@ internal abstract class ModuloDatos {
     @Binds
     abstract fun avisos(implementacion: AvisosRepositorioImpl): AvisosRepositorio
 
+    @Binds
+    abstract fun clinicas(implementacion: ClinicasRepositorioImpl): ClinicasRepositorio
+
+    @Binds
+    abstract fun resultados(implementacion: ResultadosRepositorioImpl): ResultadosRepositorio
+
     companion object {
         @Provides
         @Singleton
@@ -41,5 +53,13 @@ internal abstract class ModuloDatos {
         @Provides
         @Singleton
         fun sesionApi(cliente: ClienteApi): SesionApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun clinicasApi(cliente: ClienteApi): ClinicasApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun resultadosApi(cliente: ClienteApi): ResultadosApi = cliente.crear()
     }
 }

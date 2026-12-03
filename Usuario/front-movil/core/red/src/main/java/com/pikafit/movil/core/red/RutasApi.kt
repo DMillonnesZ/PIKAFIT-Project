@@ -19,4 +19,13 @@ object RutasApi {
 
     const val ESTADO_SESION = "sesion"
     const val AVISOS = "comunicados/avisos"
+
+    const val CLINICAS_CERCANAS = "clinicas/cercanas"
+    const val CLINICA = "clinicas/{identificador}"
+    const val CLINICA_RUTA = "clinicas/{identificador}/ruta"
+    const val CLINICA_ATENCION = "clinicas/{identificador}/atencion"
+    const val ATENCION = "atencion"
+    const val ATENCION_ESCANEO = "atencion/escaneo"
+
+    const val RESULTADOS = "resultados"
 }

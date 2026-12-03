@@ -39,3 +39,6 @@ import kotlinx.serialization.Serializable
 
 /** Clínicas afiliadas: el chequeo general. Es el inicio del socio. */
 @Serializable data object Clinicas
+
+/** Detalle de una clínica: cómo llegar, horario y qué llevar. */
+@Serializable data class Clinica(val identificador: String)

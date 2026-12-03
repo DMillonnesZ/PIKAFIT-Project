@@ -10,6 +10,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.pikafit.movil.core.dominio.modelo.EstadoSesion
+import com.pikafit.movil.core.ui.componentes.BarraSocio
 import com.pikafit.movil.core.ui.componentes.PantallaCarga
 import com.pikafit.movil.core.ui.componentes.PantallaSinRespuesta
 import com.pikafit.movil.core.ui.tema.Colores
@@ -18,7 +19,8 @@ import com.pikafit.movil.navegacion.PikaFitNavHost
 
 /**
  * Raíz de la UI: mientras se recupera la sesión, la carga; si el servidor no respondió, "Reintentar"; si no, el
- * Scaffold único de la app con el NavHost dentro (la barra de secciones del espacio se agrega aquí).
+ * Scaffold único de la app con el NavHost dentro: con sesión, la barra superior del socio (logo y apagar); la barra
+ * de secciones del espacio se agrega aquí.
  */
 @Composable
 fun PikaFitAppUi(viewModel: EstadoAppViewModel = hiltViewModel()) {
@@ -31,14 +33,18 @@ fun PikaFitAppUi(viewModel: EstadoAppViewModel = hiltViewModel()) {
         is EstadoSesion.SinSesion, is EstadoSesion.Conectado -> {
             val conectado = actual is EstadoSesion.Conectado
             val navegador = rememberNavController()
-            Scaffold(containerColor = Colores.Fondo) { relleno ->
+            val saliendo by viewModel.saliendo.collectAsStateWithLifecycle()
+            Scaffold(
+                containerColor = Colores.Fondo,
+                topBar = { if (conectado) BarraSocio(saliendo = saliendo, onCerrarSesion = viewModel::cerrarSesion) },
+            ) { relleno ->
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Sin sesión: la escena fija del acceso va detrás y solo cambia el formulario de cada pantalla
                     if (!conectado) FondoAcceso()
                     PikaFitNavHost(navegador = navegador, conectado = conectado, relleno = relleno)
                 }
             }
-            if (conectado) PermisoAvisos()
+            if (conectado) PermisosSocio()
         }
     }
 }

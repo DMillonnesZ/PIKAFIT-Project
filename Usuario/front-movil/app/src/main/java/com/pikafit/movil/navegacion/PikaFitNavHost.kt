@@ -43,7 +43,12 @@ fun PikaFitNavHost(
     ) {
         grafoAcceso(navegador = navegador)
         navigation<GrafoSocio>(startDestination = Clinicas) {
-            grafoClinicas(relleno = relleno)
+            grafoClinicas(
+                navegador = navegador,
+                relleno = relleno,
+                // El espacio del socio (rutina, resultados, QR…) llega en la siguiente fase
+                onIrAlEspacio = {},
+            )
         }
     }
 

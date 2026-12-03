@@ -10,6 +10,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.pikafit.movil.core.ui.plataforma.ActivadorUbicacion
+import com.pikafit.movil.core.ui.plataforma.EscanerCodigo
+import com.pikafit.movil.core.ui.plataforma.LocalActivadorUbicacion
+import com.pikafit.movil.core.ui.plataforma.LocalEscanerCodigo
 import com.pikafit.movil.core.ui.plataforma.LocalSelectorCuentaGoogle
 import com.pikafit.movil.core.ui.plataforma.SelectorCuentaGoogle
 import com.pikafit.movil.core.ui.tema.PikaFitTema
@@ -24,6 +28,12 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var selectorGoogle: SelectorCuentaGoogle
 
+    @Inject
+    lateinit var escaner: EscanerCodigo
+
+    @Inject
+    lateinit var activadorUbicacion: ActivadorUbicacion
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // La app es siempre oscura: íconos claros en la barra de estado aunque el celular esté en modo claro
         enableEdgeToEdge(
@@ -34,7 +44,11 @@ class MainActivity : ComponentActivity() {
         ocultarBarraDeNavegacion()
         setContent {
             PikaFitTema {
-                CompositionLocalProvider(LocalSelectorCuentaGoogle provides selectorGoogle) {
+                CompositionLocalProvider(
+                    LocalSelectorCuentaGoogle provides selectorGoogle,
+                    LocalEscanerCodigo provides escaner,
+                    LocalActivadorUbicacion provides activadorUbicacion,
+                ) {
                     PikaFitAppUi()
                 }
             }

@@ -37,6 +37,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.serializacion.json)
+    // Mapa de "Cómo llegar": calles de OpenStreetMap (no piden llave), como el mapa de respaldo de la web
+    implementation(libs.osmdroid)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.foundation)

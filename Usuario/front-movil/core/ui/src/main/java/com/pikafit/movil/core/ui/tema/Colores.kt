@@ -39,4 +39,17 @@ object Colores {
     val Exito = Color(0xFF3DDC84)
     val ExitoFondo = Color(0x1F3DDC84)
     val ExitoBorde = Color(0x593DDC84)
+
+    /** Atención pedida: ámbar (amarillo hacia naranja). */
+    val Ambar = Color(0xFFF2A300)
+    val AmbarClaro = Color(0xFFFFC21A)
+    /** Fondo de las insignias y flechas sobre fotos. */
+    val VeloInsignia = Color(0xC70A0A0A)
+
+    // Mapa
+    val MapaFondo = Color(0xFF1B1D20)
+    /** Punto azul de "Mi ubicación", como en los mapas del celular. */
+    val Ubicacion = Color(0xFF3B82F6)
+    val UbicacionHalo = Color(0x473B82F6)
+    val NeutroSuave = Color(0x14FFFFFF)
 }
