@@ -217,6 +217,53 @@
   font-weight: 600;
 }
 
+/* Abajo: últimos registros y datos de la clínica con la misma altura */
+.columnasIguales {
+  align-items: stretch;
+}
+
+.ultimos {
+  grid-template-rows: auto 1fr;
+  align-content: start;
+}
+
+.sinRegistros {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--espacio-2);
+  min-height: 220px;
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  background: radial-gradient(circle at 50% 30%, var(--color-primario-suave), transparent 60%);
+  text-align: center;
+}
+
+.sinRegistros strong {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+}
+
+.sinRegistros p {
+  max-width: 32ch;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.sinRegistrosIcono {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: var(--espacio-2);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-primario);
+  box-shadow: 0 0 18px var(--color-primario-suave);
+}
+
 .verTodo {
   justify-self: start;
   padding: 0;

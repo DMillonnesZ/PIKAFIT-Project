@@ -238,19 +238,30 @@ export function Recepcion() {
             </div>
           </div>
 
-          <div className={estilos.columnas}>
-            <section className={estilos.tarjeta}>
+          <div className={`${estilos.columnas} ${estilos.columnasIguales}`}>
+            <section className={`${estilos.tarjeta} ${estilos.ultimos}`}>
               <div className={estilos.cabeceraLista}>
                 <h2 className={estilos.tituloTarjeta}>
                   <IconoReloj tamano={22} />
                   Últimos registros
                 </h2>
-                <span className={estilos.chip}>Hoy</span>
+                <span className={estilos.chip}>Hoy · {ultimas?.total ?? 0}</span>
               </div>
-              <TablaAtenciones
-                filas={(ultimas?.resultados ?? []).slice(0, FILAS_ULTIMAS)}
-                vacio="Aún no hay atenciones registradas hoy."
-              />
+              {ultimas?.total === 0 ? (
+                <div className={estilos.sinRegistros}>
+                  <span className={estilos.sinRegistrosIcono} aria-hidden="true">
+                    <IconoEscanear tamano={28} />
+                  </span>
+                  <strong>Aún no hay atenciones hoy</strong>
+                  <p>Cuando un socio escanee su QR aparecerá aquí.</p>
+                </div>
+              ) : (
+                <TablaAtenciones
+                  filas={(ultimas?.resultados ?? []).slice(0, FILAS_ULTIMAS)}
+                  vacio="Aún no hay atenciones registradas hoy."
+                  cargando={ultimas === null}
+                />
+              )}
               {ultimas && ultimas.total > FILAS_ULTIMAS && (
                 <button type="button" className={estilos.verTodo} onClick={() => setPestana("historial")}>
                   Ver las {ultimas.total} atenciones de hoy en el historial →

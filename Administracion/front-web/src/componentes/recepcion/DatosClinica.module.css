@@ -23,16 +23,40 @@
   font-size: var(--texto-sm);
 }
 
+/* Datos en fichas de solo lectura: teléfono y correo comparten fila si entran, los largos ocupan todo el ancho */
 .lista {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-3);
   margin: 0;
+}
+
+.lista > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 3px solid var(--color-primario-borde);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo);
+}
+
+.lista > .ancho {
+  flex-basis: 100%;
+}
+
+.lista > div:not(.ancho) .valor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lista dt {
   margin-bottom: var(--espacio-1);
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .lista dd {
@@ -41,18 +65,15 @@
 
 .valor {
   display: block;
-  width: 100%;
-  min-height: 38px;
-  padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-sm);
-  background: var(--color-fondo);
   color: var(--color-texto-fuerte);
   font-size: var(--texto-sm);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
+
 .editar {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   justify-content: center;

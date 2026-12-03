@@ -23,11 +23,11 @@ export function DatosClinica({ clinica, editable }: Props) {
         <p className={estilos.ayuda}>Cargando…</p>
       ) : (
         <dl className={estilos.lista}>
-          <Dato etiqueta="Nombre de la clínica" valor={clinica.nombre} />
-          <Dato etiqueta="Dirección" valor={[clinica.direccion, clinica.distrito].filter(Boolean).join(", ")} />
+          <Dato etiqueta="Nombre de la clínica" valor={clinica.nombre} ancho />
+          <Dato etiqueta="Dirección" valor={[clinica.direccion, clinica.distrito].filter(Boolean).join(", ")} ancho />
           <Dato etiqueta="Teléfono" valor={clinica.telefono ? formatearTelefono(clinica.telefono) : ""} />
           <Dato etiqueta="Correo" valor={clinica.correo} />
-          <Dato etiqueta="Horario de atención" valor={clinica.horario_resumen} />
+          <Dato etiqueta="Horario de atención" valor={clinica.horario_resumen} ancho />
         </dl>
       )}
       {editable && (
@@ -39,9 +39,9 @@ export function DatosClinica({ clinica, editable }: Props) {
   );
 }
 
-function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+function Dato({ etiqueta, valor, ancho = false }: { etiqueta: string; valor: string; ancho?: boolean }) {
   return (
-    <div>
+    <div className={ancho ? estilos.ancho : undefined}>
       <dt>{etiqueta}</dt>
       <dd className={estilos.valor}>{valor || "—"}</dd>
     </div>
