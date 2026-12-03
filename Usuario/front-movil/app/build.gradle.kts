@@ -76,6 +76,9 @@ dependencies {
     implementation(project(":feature:rutina"))
     implementation(project(":feature:resultados"))
     implementation(project(":feature:pase"))
+    implementation(project(":feature:coach"))
+    implementation(project(":feature:comunicados"))
+    implementation(project(":feature:perfil"))
     // GIF y la primera imagen de los videos en las fotos que carga Coil
     implementation(libs.coil.gif)
     implementation(libs.coil.video)

@@ -54,3 +54,12 @@ import kotlinx.serialization.Serializable
 
 /** Su pase QR para entrar al gimnasio. */
 @Serializable data object Qr
+
+/** Coach IA de nutrición. */
+@Serializable data object Coach
+
+/** Comunicados del gimnasio. ver: el que se abre desde una notificación (queda abierto y a la vista). */
+@Serializable data class Comunicados(val ver: String? = null)
+
+/** Mi perfil: datos, ficha, foto y contraseña. */
+@Serializable data object Perfil

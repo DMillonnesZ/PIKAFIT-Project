@@ -31,7 +31,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -61,8 +60,6 @@ import kotlin.math.roundToInt
 class SeccionBarra(
     val nombre: String,
     val icono: Int,
-    /** false mientras la sección no existe en la app: se ve apagada y no se puede tocar. */
-    val disponible: Boolean = true,
     val noLeidos: Int = 0,
 )
 
@@ -189,8 +186,7 @@ private fun Seccion(seccion: SeccionBarra, actual: Boolean, lado: Dp, anchoBarra
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(if (actual) separacion * 2 else separacion),
         modifier = Modifier
-            .alpha(if (seccion.disponible) 1f else 0.4f)
-            .clickable(enabled = seccion.disponible && !actual, role = Role.Tab, onClickLabel = seccion.nombre, onClick = onClick)
+            .clickable(enabled = !actual, role = Role.Tab, onClickLabel = seccion.nombre, onClick = onClick)
             .semantics { selected = actual },
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(lado)) {

@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat
 import com.pikafit.movil.core.dominio.modelo.Aviso
 import com.pikafit.movil.core.plataforma.R
 
-/** Muestra un comunicado como notificación del sistema, en el canal de su tipo. Tocarla abre la app. */
+/** Muestra un comunicado como notificación del sistema, en el canal de su tipo. Tocarla abre ese comunicado. */
 internal object NotificadorAvisos {
 
     fun mostrar(contexto: Context, aviso: Aviso) {
@@ -23,9 +23,10 @@ internal object NotificadorAvisos {
             return // el socio no dio el permiso de notificaciones
         }
         val numero = aviso.identificador.ifBlank { aviso.titulo }.hashCode()
-        // Abre la app por su pantalla de inicio, sin depender del módulo app
+        // Abre la app (sin depender del módulo app) y le dice qué comunicado mostrar
         val abrir = contexto.packageManager.getLaunchIntentForPackage(contexto.packageName)
-            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            ?.apply { if (aviso.identificador.isNotBlank()) putExtra(AperturaAviso.EXTRA_COMUNICADO, aviso.identificador) }
             ?.let { abrirApp ->
                 PendingIntent.getActivity(
                     contexto, numero, abrirApp, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

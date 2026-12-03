@@ -4,6 +4,15 @@
     <!-- Clínicas cercanas y "Cómo llegar": se pide recién en esa pantalla; sin él se mide desde su sede -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Dictarle al Coach IA: se pide al tocar el micrófono -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Para encontrar el motor de voz del celular (el coach lee sus respuestas en voz alta) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application>
         <!-- El escáner de QR de Google se descarga al instalar la app, no la primera vez que se usa -->

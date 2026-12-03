@@ -43,6 +43,7 @@ object Colores {
     /** Atención pedida: ámbar (amarillo hacia naranja). */
     val Ambar = Color(0xFFF2A300)
     val AmbarClaro = Color(0xFFFFC21A)
+    val AmbarBrillo = Color(0x66F2A300)
     /** Fondo de las insignias y flechas sobre fotos. */
     val VeloInsignia = Color(0xC70A0A0A)
 

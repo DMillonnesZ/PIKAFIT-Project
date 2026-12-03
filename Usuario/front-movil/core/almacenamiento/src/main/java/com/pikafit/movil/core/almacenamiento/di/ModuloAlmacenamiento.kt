@@ -1,8 +1,10 @@
 package com.pikafit.movil.core.almacenamiento.di
 
 import com.pikafit.movil.core.almacenamiento.MarcaAvisosPreferencias
+import com.pikafit.movil.core.almacenamiento.PreferenciasCoachLocales
 import com.pikafit.movil.core.almacenamiento.TokensCifrados
 import com.pikafit.movil.core.datos.local.MarcaAvisos
+import com.pikafit.movil.core.datos.local.PreferenciasCoach
 import com.pikafit.movil.core.red.FuenteTokens
 import dagger.Binds
 import dagger.Module
@@ -19,4 +21,7 @@ internal abstract class ModuloAlmacenamiento {
 
     @Binds
     abstract fun marcaAvisos(implementacion: MarcaAvisosPreferencias): MarcaAvisos
+
+    @Binds
+    abstract fun preferenciasCoach(implementacion: PreferenciasCoachLocales): PreferenciasCoach
 }

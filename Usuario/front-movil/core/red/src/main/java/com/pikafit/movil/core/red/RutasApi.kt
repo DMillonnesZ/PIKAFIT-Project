@@ -18,7 +18,16 @@ object RutasApi {
     const val RECUPERACION_CONTRASENA = "auth/recuperacion/contrasena"
 
     const val ESTADO_SESION = "sesion"
+    const val SESION_CONTRASENA = "sesion/contrasena"
+
+    const val COMUNICADOS = "comunicados"
+    const val COMUNICADO = "comunicados/{identificador}"
     const val AVISOS = "comunicados/avisos"
+    const val COMUNICADOS_NO_LEIDOS = "comunicados/no-leidos"
+    const val COMUNICADOS_VISTOS = "comunicados/vistos"
+
+    const val SOCIO = "socios/yo"
+    const val SOCIO_FOTO = "socios/yo/foto"
 
     const val CLINICAS_CERCANAS = "clinicas/cercanas"
     const val CLINICA = "clinicas/{identificador}"
@@ -36,4 +45,6 @@ object RutasApi {
     const val RUTINA = "rutinas/{codigo}"
     const val RECOMENDACION = "rutinas/recomendacion"
     const val PASE = "pase"
+    const val COACH_MENSAJES = "coach/mensajes"
+    const val COACH_TRANSCRIPCION = "coach/transcripcion"
 }

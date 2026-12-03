@@ -2,21 +2,30 @@ package com.pikafit.movil.core.datos.di
 
 import com.pikafit.movil.core.datos.remoto.api.AuthApi
 import com.pikafit.movil.core.datos.remoto.api.ClinicasApi
+import com.pikafit.movil.core.datos.remoto.api.CoachApi
+import com.pikafit.movil.core.datos.remoto.api.ComunicadosApi
 import com.pikafit.movil.core.datos.remoto.api.PaseApi
+import com.pikafit.movil.core.datos.remoto.api.PerfilApi
 import com.pikafit.movil.core.datos.remoto.api.ResultadosApi
 import com.pikafit.movil.core.datos.remoto.api.RutinasApi
 import com.pikafit.movil.core.datos.remoto.api.SesionApi
 import com.pikafit.movil.core.datos.repositorio.AvisosRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.ClinicasRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.CoachRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.ComunicadosRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.CuentaRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.PaseRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.PerfilRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.ResultadosRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.RutinasRepositorioImpl
 import com.pikafit.movil.core.datos.repositorio.SesionRepositorioImpl
 import com.pikafit.movil.core.dominio.repositorio.AvisosRepositorio
 import com.pikafit.movil.core.dominio.repositorio.ClinicasRepositorio
+import com.pikafit.movil.core.dominio.repositorio.CoachRepositorio
+import com.pikafit.movil.core.dominio.repositorio.ComunicadosRepositorio
 import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
 import com.pikafit.movil.core.dominio.repositorio.PaseRepositorio
+import com.pikafit.movil.core.dominio.repositorio.PerfilRepositorio
 import com.pikafit.movil.core.dominio.repositorio.ResultadosRepositorio
 import com.pikafit.movil.core.dominio.repositorio.RutinasRepositorio
 import com.pikafit.movil.core.dominio.repositorio.SesionRepositorio
@@ -57,6 +66,15 @@ internal abstract class ModuloDatos {
     @Binds
     abstract fun pase(implementacion: PaseRepositorioImpl): PaseRepositorio
 
+    @Binds
+    abstract fun comunicados(implementacion: ComunicadosRepositorioImpl): ComunicadosRepositorio
+
+    @Binds
+    abstract fun perfil(implementacion: PerfilRepositorioImpl): PerfilRepositorio
+
+    @Binds
+    abstract fun coach(implementacion: CoachRepositorioImpl): CoachRepositorio
+
     companion object {
         @Provides
         @Singleton
@@ -81,5 +99,17 @@ internal abstract class ModuloDatos {
         @Provides
         @Singleton
         fun paseApi(cliente: ClienteApi): PaseApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun comunicadosApi(cliente: ClienteApi): ComunicadosApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun perfilApi(cliente: ClienteApi): PerfilApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun coachApi(cliente: ClienteApi): CoachApi = cliente.crear()
     }
 }

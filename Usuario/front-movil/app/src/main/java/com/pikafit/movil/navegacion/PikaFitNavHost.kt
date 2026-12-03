@@ -20,6 +20,9 @@ import com.pikafit.movil.core.navegacion.Rutina
 import com.pikafit.movil.core.ui.tema.Movimiento
 import com.pikafit.movil.feature.acceso.navegacion.grafoAcceso
 import com.pikafit.movil.feature.clinicas.navegacion.grafoClinicas
+import com.pikafit.movil.feature.coach.navegacion.pantallaCoach
+import com.pikafit.movil.feature.comunicados.navegacion.pantallaComunicados
+import com.pikafit.movil.feature.perfil.navegacion.pantallaPerfil
 import com.pikafit.movil.feature.pase.navegacion.pantallaQr
 import com.pikafit.movil.feature.resultados.navegacion.pantallaResultados
 import com.pikafit.movil.feature.rutina.navegacion.pantallaRutina
@@ -59,6 +62,9 @@ fun PikaFitNavHost(
                 pantallaRutina(relleno = relleno)
                 pantallaResultados(relleno = relleno)
                 pantallaQr(relleno = relleno)
+                pantallaCoach(relleno = relleno)
+                pantallaComunicados(relleno = relleno)
+                pantallaPerfil(relleno = relleno)
             }
         }
     }
