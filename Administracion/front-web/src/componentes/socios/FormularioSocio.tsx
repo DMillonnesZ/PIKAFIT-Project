@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react";
 import { CampoSeleccion } from "@/componentes/sedes/CamposSede";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
+import { CampoTelefono } from "@/componentes/ui/CampoTelefono";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
-import { IconoCorreo, IconoTelefono } from "@/componentes/ui/Iconos";
+import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -14,7 +15,7 @@ import type { DetalleSocio, PeticionCrearSocio, PeticionEditarSocio, Socio } fro
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { hoyEnLima } from "@/utils/tiempo";
 import { FechasMembresia } from "./FechasMembresia";
-import { validarCorreo, validarDni, validarNombre, validarTelefono } from "@/utils/validaciones";
+import { soloNombre, validarCorreo, validarDni, validarNombre, validarTelefono } from "@/utils/validaciones";
 import estilos from "./FormularioSocio.module.css";
 
 /** Lo que ya se eligió en el alta, para no volver a escribirlo si se pasa a renovar. */
@@ -184,6 +185,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
               <CampoTexto
                 etiqueta="Correo electrónico"
                 tipo="email"
+                maxLength={254}
                 valor={datos.correo}
                 onCambiar={(correo) => cambiar({ correo })}
                 icono={<IconoCorreo />}
@@ -191,12 +193,10 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                 autoFocus
                 error={errorDe("correo")}
               />
-              <CampoTexto
+              <CampoTelefono
                 etiqueta="Teléfono (opcional)"
                 valor={datos.telefono}
                 onCambiar={(telefono) => cambiar({ telefono })}
-                icono={<IconoTelefono />}
-                autoComplete="off"
                 error={errorDe("telefono")}
               />
               {cambiaCorreo ? (
@@ -219,7 +219,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                 <CampoTexto
                   etiqueta="Nombres"
                   valor={datos.nombres}
-                  onCambiar={(nombres) => cambiar({ nombres })}
+                  onCambiar={(nombres) => cambiar({ nombres: soloNombre(nombres) })}
                   autoComplete="off"
                   autoFocus
                   error={errorDe("nombres")}
@@ -227,7 +227,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                 <CampoTexto
                   etiqueta="Apellidos"
                   valor={datos.apellidos}
-                  onCambiar={(apellidos) => cambiar({ apellidos })}
+                  onCambiar={(apellidos) => cambiar({ apellidos: soloNombre(apellidos) })}
                   autoComplete="off"
                   error={errorDe("apellidos")}
                 />
@@ -240,12 +240,10 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
                   autoComplete="off"
                   error={renovable ? undefined : errorDe("dni")}
                 />
-                <CampoTexto
+                <CampoTelefono
                   etiqueta="Teléfono (opcional)"
                   valor={datos.telefono}
                   onCambiar={(telefono) => cambiar({ telefono })}
-                  icono={<IconoTelefono />}
-                  autoComplete="off"
                   error={errorDe("telefono")}
                 />
               </div>
@@ -255,6 +253,7 @@ export function FormularioSocio({ socio, planes, sedes, sedePropia, onGuardado, 
               <CampoTexto
                 etiqueta="Correo electrónico"
                 tipo="email"
+                maxLength={254}
                 valor={datos.correo}
                 onCambiar={(correo) => cambiar({ correo })}
                 icono={<IconoCorreo />}

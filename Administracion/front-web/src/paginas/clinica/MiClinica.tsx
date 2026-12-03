@@ -3,8 +3,9 @@ import { EditorHorario } from "@/componentes/clinicas/EditorHorario";
 import { EditorRequisitos } from "@/componentes/clinicas/EditorRequisitos";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
+import { CampoTelefono } from "@/componentes/ui/CampoTelefono";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
-import { IconoClinicas, IconoCorreo, IconoTelefono } from "@/componentes/ui/Iconos";
+import { IconoClinicas, IconoCorreo } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
@@ -152,17 +153,16 @@ export function MiClinica() {
 
           <Seccion numero={1} titulo="Contacto">
             <div className={estilos.fila}>
-              <CampoTexto
+              <CampoTelefono
                 etiqueta="Teléfono"
                 valor={datos.telefono}
                 onCambiar={cambiar("telefono")}
-                icono={<IconoTelefono />}
-                autoComplete="off"
                 error={errorDe("telefono")}
               />
               <CampoTexto
                 etiqueta="Correo (opcional)"
                 tipo="email"
+                maxLength={254}
                 valor={datos.correo}
                 onCambiar={cambiar("correo")}
                 icono={<IconoCorreo />}

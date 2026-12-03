@@ -17,6 +17,10 @@ export interface PropsCampoTexto {
   autoFocus?: boolean;
   /** Al salir del campo (ej. ubicar en el mapa la dirección escrita). */
   onSalir?: () => void;
+  /** Texto fijo antes del valor (el +51 del teléfono). */
+  prefijo?: string;
+  maxLength?: number;
+  inputMode?: "text" | "numeric" | "email" | "tel";
 }
 
 export function CampoTexto({
@@ -31,6 +35,9 @@ export function CampoTexto({
   autoComplete,
   autoFocus,
   onSalir,
+  prefijo,
+  maxLength,
+  inputMode,
 }: PropsCampoTexto) {
   const id = useId();
   const idError = `${id}-error`;
@@ -46,6 +53,11 @@ export function CampoTexto({
             {icono}
           </span>
         )}
+        {prefijo && (
+          <span className={estilos.prefijo} aria-hidden="true">
+            {prefijo}
+          </span>
+        )}
         <div className={estilos.zona}>
           <input
             id={id}
@@ -56,6 +68,8 @@ export function CampoTexto({
             placeholder={pista ?? " "}
             autoComplete={autoComplete}
             autoFocus={autoFocus}
+            maxLength={maxLength}
+            inputMode={inputMode}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
             onChange={(e) => onCambiar(e.target.value)}

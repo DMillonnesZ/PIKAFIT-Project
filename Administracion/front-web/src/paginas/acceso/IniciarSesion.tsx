@@ -105,6 +105,7 @@ export function IniciarSesion() {
       <CampoTexto
         etiqueta="Correo electrónico"
         tipo="email"
+        maxLength={254}
         valor={correo}
         onCambiar={(valor) => {
           setCorreo(valor);

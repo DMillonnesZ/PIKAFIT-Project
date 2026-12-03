@@ -134,6 +134,15 @@ class AltaSedeApiTests(PruebaSedesApi):
         errores = respuesta.json()["errors"]
         self.assertTrue({"nombre", "departamento", "telefono", "correo"} <= set(errores), errores)
 
+    def test_el_telefono_tiene_9_digitos_y_el_51_es_opcional(self):
+        for invalido in ("98765432a", "98765432", "9876543210", "+51 9876 5432"):
+            respuesta = self.post(URL_SEDES, {**SEDE, "telefono": invalido})
+            self.assertEqual(respuesta.status_code, 400, invalido)
+            self.assertEqual(respuesta.json()["errors"]["telefono"], ["El teléfono debe tener 9 dígitos."])
+        respuesta = self.post(URL_SEDES, {**SEDE, "telefono": "+51 987 654 321"})
+        self.assertEqual(respuesta.status_code, 201, respuesta.json())
+        self.assertEqual(respuesta.json()["telefono"], "987654321")
+
     def test_el_horario_de_cierre_va_despues_de_la_apertura(self):
         respuesta = self.post(URL_SEDES, {**SEDE, "hora_apertura": "22:00", "hora_cierre": "06:00"})
         self.assertEqual(respuesta.status_code, 400)

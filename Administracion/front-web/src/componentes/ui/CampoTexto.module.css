@@ -51,6 +51,19 @@
   filter: drop-shadow(0 0 4px rgba(252, 244, 0, 0.35));
 }
 
+/* Prefijo fijo (+51): separado del número por una línea */
+.prefijo {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--espacio-3) 7px 0;
+  border-right: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
 /* Zona del texto: el input y su etiqueta flotante */
 .zona {
   position: relative;

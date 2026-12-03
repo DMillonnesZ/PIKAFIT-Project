@@ -52,6 +52,11 @@ export function validarNombre(texto: string, campo: string): string | undefined 
   return undefined;
 }
 
+/** Mientras escribe: solo letras, espacios, apóstrofos y guiones, hasta 80 (igual que el back). */
+export function soloNombre(texto: string): string {
+  return texto.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]/g, "").replace(/ {2,}/g, " ").slice(0, 80);
+}
+
 export function validarDni(dni: string): string | undefined {
   if (!dni.trim()) return "Ingresa el DNI.";
   if (!/^\d{8}$/.test(dni.trim())) return "El DNI tiene 8 dígitos.";
@@ -59,7 +64,7 @@ export function validarDni(dni: string): string | undefined {
 }
 
 // Sedes (HU-010): mismas reglas que sedes/api/serializers.py
-const FORMATO_TELEFONO = /^(\+51)?\d{6,9}$/;
+const FORMATO_TELEFONO = /^\d{9}$/;
 
 /** Texto obligatorio con tope de largo. mensaje: "Ingresa el nombre de la sede." */
 export function validarTexto(texto: string, mensaje: string, maximo: number): string | undefined {
@@ -69,11 +74,11 @@ export function validarTexto(texto: string, mensaje: string, maximo: number): st
   return undefined;
 }
 
-/** Fijo o celular peruano, con o sin +51; los espacios, guiones y paréntesis no cuentan. */
+/** Peruano de 9 dígitos; el +51 va aparte, los espacios, guiones y paréntesis no cuentan. */
 export function validarTelefono(telefono: string, obligatorio: boolean): string | undefined {
-  const limpio = telefono.replace(/[\s\-()]/g, "");
+  const limpio = telefono.replace(/[\s\-()]/g, "").replace(/^\+51/, "");
   if (!limpio) return obligatorio ? "Ingresa el teléfono principal." : undefined;
-  if (!FORMATO_TELEFONO.test(limpio)) return "Ingresa un teléfono válido (6 a 9 dígitos, con o sin +51).";
+  if (!FORMATO_TELEFONO.test(limpio)) return "El teléfono debe tener 9 dígitos.";
   return undefined;
 }
 

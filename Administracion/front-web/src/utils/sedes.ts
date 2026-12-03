@@ -1,8 +1,8 @@
 import type { Sede } from "@/tipos/sedes";
 
-/** "987654321" → "987 654 321"; "014567890" → "01 456 7890". Solo para mostrar: se guarda sin espacios. */
+/** "987654321" → "+51 987 654 321"; "014567890" → "+51 01 456 7890". Solo para mostrar: se guarda sin espacios. */
 export function formatearTelefono(telefono: string): string {
-  const prefijo = telefono.startsWith("+51") ? "+51 " : "";
+  const prefijo = "+51 ";
   const numero = telefono.replace(/^\+51/, "");
   if (/^9\d{8}$/.test(numero)) return `${prefijo}${numero.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3")}`;
   if (/^01\d{7}$/.test(numero)) return `${prefijo}${numero.replace(/(\d{2})(\d{3})(\d{4})/, "$1 $2 $3")}`;

@@ -14,7 +14,7 @@ import type { Clinica } from "@/tipos/clinicas";
 import type { Sede } from "@/tipos/sedes";
 import { codigoDe } from "@/utils/identificadores";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
-import { validarCorreo, validarDni, validarNombre } from "@/utils/validaciones";
+import { soloNombre, validarCorreo, validarDni, validarNombre } from "@/utils/validaciones";
 import estilos from "./FormularioPersonal.module.css";
 
 interface Props {
@@ -222,7 +222,7 @@ export function FormularioPersonal({
           <CampoTexto
             etiqueta="Nombres"
             valor={nombres}
-            onCambiar={cambiar(setNombres)}
+            onCambiar={cambiar((valor) => setNombres(soloNombre(valor)))}
             autoComplete="off"
             autoFocus
             error={errores.nombres}
@@ -230,7 +230,7 @@ export function FormularioPersonal({
           <CampoTexto
             etiqueta="Apellidos"
             valor={apellidos}
-            onCambiar={cambiar(setApellidos)}
+            onCambiar={cambiar((valor) => setApellidos(soloNombre(valor)))}
             autoComplete="off"
             error={errores.apellidos}
           />
@@ -255,6 +255,7 @@ export function FormularioPersonal({
           <CampoTexto
             etiqueta="Correo de la empresa"
             tipo="email"
+            maxLength={254}
             valor={correo}
             onCambiar={cambiar(setCorreo)}
             icono={<IconoCorreo />}

@@ -7,7 +7,7 @@ from core.campos import FechaHoraUTCField
 
 from sedes.dominio.constantes import DEPARTAMENTOS
 
-PATRON_TELEFONO = re.compile(r"^(\+51)?\d{6,9}$")
+PATRON_TELEFONO = re.compile(r"^\d{9}$")
 # Rectángulo que contiene al Perú: un punto fuera es un error al marcar el mapa
 LATITUD_PERU = (-18.5, 0.1)
 LONGITUD_PERU = (-81.5, -68.5)
@@ -26,12 +26,12 @@ def _texto(nombre, maximo, requerido=True):
 
 
 class TelefonoField(serializers.CharField):
-    """Teléfono peruano: fijo o celular, con o sin +51. Se guarda sin espacios ni guiones."""
+    """Teléfono peruano de 9 dígitos; el +51 es opcional y se guarda solo el número, sin espacios ni guiones."""
 
     def to_internal_value(self, data):
-        texto = re.sub(r"[\s\-()]", "", super().to_internal_value(data))
+        texto = re.sub(r"^\+51", "", re.sub(r"[\s\-()]", "", super().to_internal_value(data)))
         if texto and not PATRON_TELEFONO.fullmatch(texto):
-            raise serializers.ValidationError("Ingresa un teléfono válido (6 a 9 dígitos, con o sin +51).")
+            raise serializers.ValidationError("El teléfono debe tener 9 dígitos.")
         return texto
 
 

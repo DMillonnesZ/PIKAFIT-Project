@@ -226,7 +226,7 @@ export function FormularioPlan({ plan, onActualizado, onGuardado, onCerrar }: Pr
           <CampoTexto
             etiqueta="Nombre del plan"
             valor={campos.nombre}
-            onCambiar={(nombre) => cambiar({ nombre })}
+            onCambiar={(nombre) => cambiar({ nombre: nombre.slice(0, 60) })}
             autoComplete="off"
             autoFocus={!editando}
             error={errorDe("nombre")}

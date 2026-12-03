@@ -4,8 +4,9 @@ import { SelectorFoto } from "@/componentes/sedes/SelectorFoto";
 import { CamposUbicacion } from "@/componentes/ubicacion/CamposUbicacion";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
+import { CampoTelefono } from "@/componentes/ui/CampoTelefono";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
-import { IconoCorreo, IconoTelefono } from "@/componentes/ui/Iconos";
+import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
 import { HORARIO_INICIAL } from "@/constantes/clinicas";
@@ -222,7 +223,7 @@ export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar
           <CampoTexto
             etiqueta="Nombre de la clínica"
             valor={datos.nombre}
-            onCambiar={cambiar("nombre")}
+            onCambiar={(nombre) => cambiar("nombre")(nombre.slice(0, 100))}
             autoComplete="off"
             autoFocus={!editando}
             error={errorDe("nombre")}
@@ -297,17 +298,16 @@ export function FormularioClinica({ clinica, onActualizado, onGuardado, onCerrar
           <>
             <Seccion numero={3} titulo="Contacto">
               <div className={estilos.fila2}>
-                <CampoTexto
+                <CampoTelefono
                   etiqueta="Teléfono"
                   valor={datos.telefono}
                   onCambiar={cambiar("telefono")}
-                  icono={<IconoTelefono />}
-                  autoComplete="off"
                   error={errorDe("telefono")}
                 />
                 <CampoTexto
                   etiqueta="Correo (opcional)"
                   tipo="email"
+                  maxLength={254}
                   valor={datos.correo}
                   onCambiar={cambiar("correo")}
                   icono={<IconoCorreo />}
