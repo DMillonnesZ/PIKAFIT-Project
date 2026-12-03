@@ -22,6 +22,7 @@ from django.utils import timezone
 
 from core.excepciones import OperacionNoPermitida, RecursoNoEncontrado
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from parametros.aplicacion import services as parametros
@@ -37,6 +38,7 @@ PREFIJO_QR = "pikafit:atencion:"  # lo que lleva el QR: la app lo envía al back
 POR_PAGINA = 20
 POR_PAGINA_PENDIENTES = 8
 ULTIMAS = 5  # últimas atendidas en el Inicio del administrador
+PERIODOS_PANEL = (7, 30, 90)  # días que se pueden elegir en el Inicio
 MAX_RECEPCIONISTAS = 5  # porciones de la gráfica de atenciones por recepcionista
 MUESTRA_PERSONAS = 8  # socios con nombre en cada tarjeta (círculos y lista del "+N")
 
@@ -214,13 +216,8 @@ def resumen(cuenta) -> dict:
 
 
 # Administrador de la clínica: estadísticas y socios atendidos
-def _variacion(actual: int, anterior: int) -> int | None:
-    """% frente al periodo anterior (None si antes no hubo atenciones: no hay con qué comparar)."""
-    return round((actual - anterior) * 100 / anterior) if anterior else None
-
-
 def _indicador(actual: int, anterior: int) -> dict:
-    return {"total": actual, "anterior": anterior, "variacion": _variacion(actual, anterior)}
+    return {"total": actual, "anterior": anterior, "variacion": variacion(actual, anterior)}
 
 
 def _recepcionistas(filas: list[dict]) -> list[dict]:
@@ -239,6 +236,12 @@ def _recepcionistas(filas: list[dict]) -> list[dict]:
                            "total": sum(fila["total"] for fila in lista[MAX_RECEPCIONISTAS - 1:])}]
 
 
+def _periodo_con(momento: datetime, hoy: date) -> int | None:
+    """7, 30 o 90: el periodo más corto del panel que llega hasta ese momento; None si es más antiguo."""
+    dias = (hoy - fechas.fecha_local(momento)).days + 1
+    return next((periodo for periodo in PERIODOS_PANEL if dias <= periodo), None)
+
+
 def panel(cuenta, dias: int) -> dict:
     """Inicio del jefe de la clínica: los últimos `dias` días (hoy incluido) frente a los anteriores."""
     hoy = fechas.hoy()
@@ -250,8 +253,11 @@ def panel(cuenta, dias: int) -> dict:
     anterior = atenciones.totales(clinica_id, inicio_anterior, inicio)
     por_dia = atenciones.por_dia(clinica_id, inicio, fin)
     por_hora = atenciones.por_hora(clinica_id, inicio, fin)
+    ultimas = atenciones.atendidas(clinica_id, None, None, limite=ULTIMAS)[0]
     return {
         "dias": dias,
+        # El periodo más corto que incluye la última atención: el panel lo abre solo si el elegido sale vacío
+        "periodo_con_atenciones": _periodo_con(_utc(ultimas[0]["atendida_en"]), hoy) if ultimas else None,
         "pendientes": atenciones.contar(clinica_id, atenciones.PENDIENTE),
         "atendidas_hoy": atenciones.contar(clinica_id, atenciones.ATENDIDA, fechas.inicio_del_dia(hoy)),
         "atenciones": _indicador(actual["atenciones"], anterior["atenciones"]),
@@ -263,7 +269,7 @@ def panel(cuenta, dias: int) -> dict:
         "por_hora": [{"hora": hora, "etiqueta": f"{hora:02d}:00", "total": por_hora.get(hora, 0)}
                      for hora in range(min(por_hora), max(por_hora) + 1)] if por_hora else [],
         "por_recepcionista": _recepcionistas(atenciones.por_recepcionista(clinica_id, inicio, fin)),
-        "ultimas": _filas(atenciones.atendidas(clinica_id, None, None, limite=ULTIMAS)[0]),
+        "ultimas": _filas(ultimas),
         # Socios de cada tarjeta: los que esperan su QR, los atendidos hoy y los atendidos en el periodo
         "personas": {
             "pendientes": _personas(clinica_id, atenciones.PENDIENTE),

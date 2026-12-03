@@ -15,12 +15,10 @@ import { TablaAsistencias } from "@/componentes/reportes/TablaAsistencias";
 import { TablaReporte } from "@/componentes/reportes/TablaReporte";
 import { Alerta } from "@/componentes/ui/Alerta";
 import {
-  IconoArchivoPdf,
   IconoBillete,
   IconoCalendarioCheck,
   IconoCheck,
   IconoDescargar,
-  IconoHojaCalculo,
   IconoMaletin,
   IconoPersonal,
   IconoPesa,
@@ -36,6 +34,7 @@ import {
   IconoUsuarios,
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
+import { LogoArchivo } from "@/componentes/ui/LogoArchivo";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { Selector } from "@/componentes/ui/Selector";
@@ -290,7 +289,6 @@ export function Reportes() {
         </p>
         <div className={estilos.descargas}>
           {opciones.formatos.map((formato) => {
-            const IconoFormato = formato.valor === "pdf" ? IconoArchivoPdf : IconoHojaCalculo;
             return (
               <button
                 key={formato.valor}
@@ -300,7 +298,11 @@ export function Reportes() {
                 onClick={() => void descargar(formato.valor)}
                 title={`Descargar en ${formato.texto}`}
               >
-                {descargando === formato.valor ? <IconoDescargar tamano={16} /> : <IconoFormato tamano={17} />}
+                {descargando === formato.valor ? (
+                  <IconoDescargar tamano={16} />
+                ) : (
+                  <LogoArchivo tipo={formato.valor === "pdf" ? "pdf" : "excel"} tamano={20} />
+                )}
                 {descargando === formato.valor ? "Generando…" : formato.texto}
               </button>
             );
@@ -341,15 +343,16 @@ export function Reportes() {
       ) : !datos ? (
         <p className={estilos.cargando}>Cargando el reporte…</p>
       ) : historialDe ? (
-        // Historial de un registro (desde "Ver historial"): solo la lista de sus cambios, sin totales de la empresa
+        // Historial de un registro (desde "Ver historial"): sus cambios en el panel y lo que vivió (atenciones, ventas,
+        // publicación), sin totales de la empresa
         <div className={`${estilos.contenido} ${cargando ? estilos.actualizando : ""}`}>
           {datos.tabla && (
-            <Bloque titulo={`Cambios de ${historialDe.nombre || "este registro"}`} retraso={120}>
+            <Bloque titulo={`Movimientos de ${historialDe.nombre || "este registro"}`} retraso={120}>
               <TablaReporte
                 tabla={datos.tabla}
                 porPagina={porPagina}
                 tamanos={TAMANOS}
-                vacio={`Aún no hay cambios hechos desde el panel en ${historialDe.nombre || "este registro"}. Se cargó con los datos iniciales; cada cambio que se haga desde ahora aparecerá aquí.`}
+                vacio={`Aún no hay movimientos de ${historialDe.nombre || "este registro"}.`}
                 onCambiarPagina={setPagina}
                 onCambiarPorPagina={(tamano) => {
                   setPorPagina(tamano);

@@ -18,15 +18,27 @@ from django.utils import timezone
 
 from asistencias.persistencia.models import Asistencia
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from planes.persistencia.models import Plan
 from sedes.persistencia.models import Sede
-from socios.aplicacion.estadisticas import variacion
 from socios.aplicacion.services import dias_aviso
 from socios.dominio import estados, fechas
 from socios.persistencia.models import Membresia, Socio
 
 from reportes.aplicacion.datos import _documento
-from reportes.aplicacion.documento import FECHA_HORA, NUMERO, PORCENTAJE, Columna, Documento, Tabla
+from reportes.aplicacion.documento import (
+    BARRAS,
+    COLUMNAS,
+    DONA,
+    FECHA_HORA,
+    LINEAS,
+    NUMERO,
+    PORCENTAJE,
+    Columna,
+    Documento,
+    Grafica,
+    Tabla,
+)
 from reportes.dominio.constantes import TOP_PLANES
 from reportes.dominio.rango import Rango, tramos
 
@@ -223,17 +235,20 @@ def documento_asistencias(sede_id, rango: Rango, cuenta, **filtros) -> Documento
     tablas = [
         detalle,
         Tabla("Evolución", [Columna("Periodo", ancho=14), Columna("Asistencias", NUMERO), Columna("Socios", NUMERO)],
-              [list(fila) for fila in zip(evolucion["etiquetas"], evolucion["asistencias"], evolucion["socios"])]),
+              [list(fila) for fila in zip(evolucion["etiquetas"], evolucion["asistencias"], evolucion["socios"])],
+              Grafica(LINEAS, [1, 2])),
         Tabla("Por día de la semana", [Columna("Día", ancho=10), Columna("Asistencias", NUMERO)],
-              [[d["nombre"], d["total"]] for d in datos["por_dia_semana"]]),
+              [[d["nombre"], d["total"]] for d in datos["por_dia_semana"]], Grafica(COLUMNAS, [1])),
         Tabla("Por plan", [Columna("Plan", ancho=24), Columna("Asistencias", NUMERO), Columna("%", PORCENTAJE)],
-              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["asistencias_por_plan"]]),
+              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["asistencias_por_plan"]], Grafica(DONA, [1])),
+        # El mapa de calor de la pantalla: una columna por día con sus franjas apiladas
         Tabla("Por horario", [Columna("Franja", ancho=12), *[Columna(d, NUMERO, 8) for d in DIAS_SEMANA]],
-              [[franja, *valores] for franja, valores in zip(FRANJAS, datos["mapa_horario"]["valores"])]),
+              [[franja, *valores] for franja, valores in zip(FRANJAS, datos["mapa_horario"]["valores"])],
+              Grafica(COLUMNAS, list(range(1, len(DIAS_SEMANA) + 1)))),
     ]
     if "asistencias_por_sede" in datos:
         tablas.append(Tabla("Por sede", [Columna("Sede", ancho=24), Columna("Asistencias", NUMERO)],
-                            [[s["nombre"], s["total"]] for s in datos["asistencias_por_sede"]]))
+                            [[s["nombre"], s["total"]] for s in datos["asistencias_por_sede"]], Grafica(BARRAS, [1])))
     documento = _documento("Reporte de asistencias", rango, sede_id, cuenta, datos["tarjetas"], tablas)
     planes = _planes(filtros.get("plan"))
     if planes:

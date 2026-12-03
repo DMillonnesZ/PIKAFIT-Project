@@ -21,6 +21,8 @@ export interface PuntoSerie {
 
 export interface PanelClinica {
   dias: DiasPanel;
+  /** El periodo más corto que llega a la última atención (null: ninguna en 90 días). */
+  periodo_con_atenciones: DiasPanel | null;
   pendientes: number;
   atendidas_hoy: number;
   atenciones: IndicadorClinica;

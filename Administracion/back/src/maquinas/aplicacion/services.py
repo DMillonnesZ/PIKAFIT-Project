@@ -25,6 +25,7 @@ from bitacora.aplicacion import services as bitacora
 from bitacora.persistencia.models import TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado, SinPermiso
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from cuenta.aplicacion.alcance import es_general
 from sedes.persistencia import archivos
 from sedes.aplicacion import services as sedes
@@ -380,7 +381,7 @@ def indicadores(sede_id) -> dict[str, Any]:
     serie = [vigentes_al(dia) for dia in cortes]
     total, anterior = serie[-1], serie[-2]
     return {
-        "maquinas": {"total": total, "variacion": round((total - anterior) * 100 / anterior) if anterior else None,
+        "maquinas": {"total": total, "variacion": variacion(total, anterior),
                      "serie": serie},
         "en_mantenimiento": sum(1 for _, eliminada, _, estado in filas
                                 if not eliminada and estado == Estado.MANTENIMIENTO),

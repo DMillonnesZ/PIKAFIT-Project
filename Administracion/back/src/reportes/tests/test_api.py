@@ -119,14 +119,32 @@ class DescargaTests(PruebaReportesApi):
         acciones = [e["accion"] for e in panel.resumen()["actividad_reciente"]]
         self.assertIn("Descargó el reporte de ventas (Excel)", acciones)
 
+    def test_el_excel_y_el_pdf_llevan_las_graficas(self):
+        reporte = self.descargar(tipo="resumen")
+        archivo = self.cliente.get(f"{URL_DESCARGAS}/{reporte['identificador']}/archivo")
+        libro = load_workbook(BytesIO(b"".join(archivo.streaming_content)))
+        # Cada tabla con datos lleva su gráfica nativa de Excel (lee las celdas de la hoja)
+        graficas = {hoja: len(libro[hoja]._charts) for hoja in libro.sheetnames}
+        self.assertEqual((graficas["Evolución"], graficas["Planes vendidos"], graficas["Socios activos por sede"]),
+                         (1, 1, 1))
+        self.assertEqual(graficas["Resumen"], 0)
+
+        from reportes.aplicacion.documento import BARRAS, Columna, Documento, Grafica, Tabla, a_pdf
+        con = Documento("Prueba", [("Rango", "Hoy")], tablas=[
+            Tabla("Por sede", [Columna("Sede"), Columna("Socios", "numero")], [["A", 3], ["B", 1]],
+                  Grafica(BARRAS, [1]))])
+        sin = Documento("Prueba", [("Rango", "Hoy")], tablas=[
+            Tabla("Por sede", [Columna("Sede"), Columna("Socios", "numero")], [["A", 3], ["B", 1]])])
+        self.assertGreater(len(a_pdf(con)), len(a_pdf(sin)))  # la gráfica va dibujada en el PDF
+
     def test_pdf_de_cada_reporte(self):
-        for tipo in ("resumen", "socios", "ventas", "actividad", "personal", "instalaciones"):
+        for tipo in ("resumen", "socios", "ventas", "actividad", "personal", "instalaciones", "asistencias"):
             reporte = self.descargar(tipo=tipo, formato="pdf")
             archivo = self.cliente.get(f"{URL_DESCARGAS}/{reporte['identificador']}/archivo")
             self.assertTrue(b"".join(archivo.streaming_content).startswith(b"%PDF"), tipo)
         recientes = self.get(f"{URL_DESCARGAS}?por_pagina=5").json()
-        self.assertEqual((recientes["total"], len(recientes["resultados"])), (6, 5))
-        self.assertEqual(recientes["resultados"][0]["rango_texto"], "Estado del día")  # instalaciones
+        self.assertEqual((recientes["total"], len(recientes["resultados"])), (7, 5))
+        self.assertEqual(recientes["resultados"][1]["rango_texto"], "Estado del día")  # instalaciones
 
     def test_alcance_de_las_descargas(self):
         general = self.descargar()
@@ -223,12 +241,58 @@ class FiltrosActividadTests(PruebaReportesApi):
         datos = self.filas("?registro=no-existe")
         self.assertEqual((datos["tabla"]["total"], datos["registro"]["nombre"]), (0, ""))
 
-    def test_un_registro_sin_cambios_igual_trae_su_nombre(self):
+    def test_un_plan_cargado_con_la_semilla_muestra_su_alta_y_sus_ventas(self):
         plan = self.anual["identificador"]
         RegistroBitacora.objects.filter(afectado=extraer_codigo(plan)).delete()  # como los cargados con la semilla
         datos = self.filas(f"?registro={plan}")
-        self.assertEqual(datos["registro"], {"identificador": plan, "nombre": self.anual["nombre"], "cambios": 0})
-        self.assertEqual(datos["tabla"]["total"], 0)
+        self.assertEqual(datos["registro"], {"identificador": plan, "nombre": self.anual["nombre"], "cambios": 2})
+        acciones = [fila[2] for fila in datos["tabla"]["filas"]]
+        self.assertTrue(acciones[0].startswith("Vendió el plan a Lucía"), acciones)  # la más reciente primero
+        self.assertIn("(DNI 11223344) por S/ ", acciones[0])
+        self.assertEqual(acciones[1], f"Se creó el plan {self.anual['nombre']}")
+        self.assertEqual(datos["tabla"]["filas"][0][1], self.cuenta.nombre_completo)  # quien la registró
+        # Con una acción concreta de la bitácora no aparecen; con su responsable sí
+        self.assertEqual(self.filas(f"?registro={plan}&modulo=planes&accion=alta_plan")["tabla"]["total"], 0)
+        self.assertEqual(self.filas(f"?registro={plan}&responsable={self.cuenta.codigo}")["tabla"]["total"], 1)
+
+    def test_una_clinica_muestra_las_atenciones_que_registro(self):
+        from django.db import connection
+        from django.utils import timezone
+
+        from clinicas.persistencia.models import Clinica
+        from socios.persistencia.models import Socio
+
+        clinica = Clinica.objects.create(
+            nombre="Clínica Vida", ruc="20100047218", direccion="Av. Arequipa 100", departamento="Lima",
+            provincia="Lima", distrito="Lince", telefono="014445555",
+            fecha_creacion=timezone.now() - timedelta(days=30))
+        socio = Socio.objects.get(dni="11223344")
+        atendida = (timezone.now() - timedelta(days=1)).replace(tzinfo=None)  # el back del socio la guarda sin zona
+        connection.database["atenciones_clinica"].insert_one({
+            "codigo": "atencion0000001", "socio_id": socio.pk, "clinica_id": clinica.pk, "estado": "atendida",
+            "creada_en": atendida, "atendida_en": atendida,
+            "qr": {"generado_por": "recepcion0001", "generado_por_nombre": "Valeria Campos"}})
+        datos = self.filas(f"?registro={clinica.identificador}")
+        self.assertEqual([fila[1:] for fila in datos["tabla"]["filas"]], [
+            ["Valeria Campos", f"Atendió a {socio.nombre_completo} (DNI 11223344)", "Clínicas"],
+            ["Datos iniciales", "Se afilió la clínica Clínica Vida", "Clínicas"],
+        ])
+        self.assertIn({"valor": "recepcion0001", "texto": "Valeria Campos"}, datos["responsables"])
+
+    def test_un_comunicado_muestra_cuando_se_redacto_y_se_publico(self):
+        from django.utils import timezone
+
+        from comunicados.persistencia.models import Comunicado
+
+        ahora = timezone.now()
+        comunicado = Comunicado.objects.create(
+            titulo="Horario de feriado", mensaje="Abrimos de 8 a 14.", autor_id=self.cuenta.pk, borrador=False,
+            fecha_publicacion=ahora - timedelta(hours=1), fecha_creacion=ahora - timedelta(hours=2))
+        filas = self.filas(f"?registro={comunicado.identificador}")["tabla"]["filas"]
+        self.assertEqual([fila[1:3] for fila in filas], [
+            [self.cuenta.nombre_completo, "Se publicó el comunicado «Horario de feriado»"],
+            [self.cuenta.nombre_completo, "Redactó el comunicado «Horario de feriado»"],
+        ])
 
     def test_el_archivo_lleva_los_filtros(self):
         reporte = self.descargar(tipo="actividad", formato="xlsx", modulo="planes", accion="alta_plan")

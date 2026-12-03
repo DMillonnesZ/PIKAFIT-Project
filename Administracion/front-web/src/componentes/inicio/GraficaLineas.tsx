@@ -25,11 +25,15 @@ const DIVISIONES = 4;
 const ESPACIO_POR_ETIQUETA = 56;
 const COLORES = { primario: "var(--color-primario)", gris: "var(--color-texto-secundario)" };
 
-/** Variación del punto frente al anterior de la misma serie, en % con un decimal (null si no se puede calcular). */
+/**
+ * Variación del punto frente al anterior de la misma serie, en % con un decimal, siempre entre -100 y +100 (igual que
+ * el back: la diferencia sobre el mayor de los dos). null si el anterior es 0 y no hay con qué comparar.
+ */
 function variacion(valores: readonly number[], i: number): number | null {
   const anterior = valores[i - 1];
   if (i < 1 || anterior === undefined || anterior === 0) return null;
-  return Math.round((((valores[i] ?? 0) - anterior) / anterior) * 1000) / 10;
+  const actual = valores[i] ?? 0;
+  return Math.round(((actual - anterior) / Math.max(actual, anterior)) * 1000) / 10;
 }
 
 /**
@@ -43,7 +47,8 @@ export function GraficaLineas({ etiquetas, series, vacio }: Props) {
   const [referencia, ancho] = useAncho<HTMLDivElement>();
   const areaAncho = Math.max(1, ancho - MARGEN.izquierda - MARGEN.derecha);
   const [activo, setActivo] = useState<number | null>(null);
-  const hayDatos = etiquetas.length > 0 && series.some((serie) => serie.valores.length > 0);
+  // Todo en cero también es "sin datos": una línea plana en el piso parece un error
+  const hayDatos = etiquetas.length > 0 && series.some((serie) => serie.valores.some((valor) => valor > 0));
 
   const tope = topeEje(Math.max(0, ...series.flatMap((serie) => serie.valores)), DIVISIONES);
   const x = (i: number) => MARGEN.izquierda + (etiquetas.length > 1 ? (i / (etiquetas.length - 1)) * areaAncho : areaAncho / 2);

@@ -209,15 +209,6 @@ export function IconoPase({ tamano = 22 }: PropsIcono) {
 }
 
 // Configuración: un ícono por parámetro
-export function IconoLlave({ tamano = 22 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="7.5" cy="15.5" r="4" {...TRAZO} />
-      <path d="M10.5 12.5 20 3M16 7l3 3M13.5 9.5l2 2" {...TRAZO} />
-    </svg>
-  );
-}
-
 export function IconoReloj({ tamano = 22 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
@@ -570,26 +561,6 @@ export function IconoLista({ tamano = 22 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" {...TRAZO} strokeWidth={2} />
-    </svg>
-  );
-}
-
-/** Hoja de cálculo (descargas en Excel): una cuadrícula con su fila de encabezado. */
-export function IconoHojaCalculo({ tamano = 22 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2" {...TRAZO} />
-      <path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" {...TRAZO} />
-    </svg>
-  );
-}
-
-/** Documento para imprimir (descargas en PDF): hoja con la esquina doblada y una franja de etiqueta. */
-export function IconoArchivoPdf({ tamano = 22 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zM14 3.5V8h4.5" {...TRAZO} />
-      <rect x="3.5" y="12" width="12" height="5" rx="1.2" fill="currentColor" />
     </svg>
   );
 }

@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
+from core.porcentajes import variacion
 from planes.dominio import textos
 
 from socios.dominio import estados, fechas, renovaciones
@@ -29,12 +30,6 @@ def _socios(sede_id):
 
 def _membresias(sede_id):
     return Membresia.objects.all() if sede_id is None else Membresia.objects.filter(sede_id=sede_id)
-
-
-def variacion(actual, anterior) -> int | None:
-    if not anterior:
-        return None
-    return round((actual - anterior) * 100 / anterior)
 
 
 def _meses(hoy: date, cantidad: int) -> list[tuple[date, date]]:

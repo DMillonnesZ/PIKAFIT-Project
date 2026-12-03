@@ -1,4 +1,7 @@
-"""Pruebas unitarias de core: identificador público, formato de error, id de solicitud y envío de correos. Sin base de datos."""
+"""
+Pruebas unitarias de core: identificador público, formato de error, id de solicitud, envío de correos y variación en %.
+Sin base de datos.
+"""
 import logging
 import threading
 from unittest import mock
@@ -28,6 +31,18 @@ from core.identificadores import (
 )
 
 CLAVES_ERROR = {"timestamp", "status", "error", "message", "path", "codigo", "errors"}
+
+
+class VariacionTests(SimpleTestCase):
+    def test_siempre_entre_menos_100_y_100(self):
+        from core.porcentajes import variacion
+
+        self.assertEqual(variacion(10, 5), 50)  # subió a 10: 5 de 10
+        self.assertEqual(variacion(5, 10), -50)
+        self.assertEqual(variacion(26, 1), 96)  # no +2500%
+        self.assertEqual(variacion(0, 7), -100)
+        self.assertEqual(variacion(4, 4), 0)
+        self.assertIsNone(variacion(9, 0))  # antes no hubo nada: no hay con qué comparar
 
 
 class IdentificadoresTests(SimpleTestCase):

@@ -8,6 +8,7 @@ import math
 from datetime import date, timedelta
 from typing import Any
 
+from core.porcentajes import variacion
 from sedes.persistencia.models import Sede
 from socios.dominio import fechas, renovaciones
 from socios.persistencia.consultas import historial_de
@@ -24,13 +25,6 @@ TEXTOS_ESTADO = {"vigente": "Activa", "vencida": "Vencida", "por_iniciar": "Por 
 
 
 # Utilidades internas
-def variacion(actual, anterior) -> int | None:
-    """% frente al periodo anterior; None si el anterior fue 0 (no hay con qué comparar)."""
-    if not anterior:
-        return None
-    return round((actual - anterior) * 100 / anterior)
-
-
 def _membresias(sede_id, plan=None):
     membresias = Membresia.objects.all() if sede_id is None else Membresia.objects.filter(sede_id=sede_id)
     return membresias if plan is None else membresias.filter(plan_id=plan.pk)

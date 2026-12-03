@@ -10,6 +10,7 @@ from unittest import mock
 from django.db import connection
 from django.utils import timezone
 
+from clinicas.persistencia import atenciones
 from clinicas.persistencia.models import Clinica
 from clinicas.tests.test_api import CLINICA, URL_CLINICAS, semana
 from cuenta.dominio.roles import Rol
@@ -260,8 +261,8 @@ class EstadisticasClinicaTests(PruebaClinicaPersonal):
     def test_indicadores_frente_al_periodo_anterior(self):
         panel = self.get(f"{URL}/panel").json()
         self.assertEqual((panel["dias"], panel["pendientes"], panel["atendidas_hoy"]), (7, 1, 2))
-        self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 200})
-        self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 100})
+        self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 67})
+        self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 50})
         # Socios de las tarjetas: el último atendido primero y cada uno una vez
         self.assertEqual(panel["personas"]["periodo"]["total"], 2)
         self.assertEqual([p["nombre"] for p in panel["personas"]["periodo"]["lista"]],
@@ -285,6 +286,15 @@ class EstadisticasClinicaTests(PruebaClinicaPersonal):
                          ["atencion0000003", "atencion0000001", "atencion0000002", "atencion0000004"])
         self.assertEqual(self.get(f"{URL}/panel?dias=90").json()["atenciones"]["total"], 4)
         self.assertEqual(self.get(f"{URL}/panel?dias=15").status_code, 400)
+
+    def test_sugiere_el_periodo_que_llega_a_la_ultima_atencion(self):
+        self.assertEqual(self.get(f"{URL}/panel").json()["periodo_con_atenciones"], 7)
+        # Solo queda la de hace 8 días: los últimos 7 salen vacíos y el de 30 la incluye
+        atenciones._coleccion().delete_many({"codigo": {"$ne": "atencion0000004"}, "estado": "atendida"})
+        panel = self.get(f"{URL}/panel").json()
+        self.assertEqual((panel["atenciones"]["total"], panel["periodo_con_atenciones"]), (0, 30))
+        atenciones._coleccion().delete_many({"estado": "atendida"})
+        self.assertIsNone(self.get(f"{URL}/panel").json()["periodo_con_atenciones"])
 
     def test_socios_atendidos_con_sus_visitas(self):
         lista = self.get(f"{URL}/socios").json()

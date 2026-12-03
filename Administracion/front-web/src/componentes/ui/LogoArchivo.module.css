@@ -1,0 +1,40 @@
+.logo {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.hoja {
+  fill: var(--color-claro-fondo);
+}
+
+.doblez {
+  fill: var(--color-archivo-doblez);
+}
+
+.franja {
+  fill: var(--banda);
+}
+
+.texto {
+  fill: var(--color-claro-fondo);
+  font-family: var(--fuente-texto);
+  font-size: 5.6px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.pdf {
+  --banda: var(--color-pdf);
+}
+
+.word {
+  --banda: var(--color-word);
+}
+
+.excel {
+  --banda: var(--color-excel);
+}
+
+.imagen {
+  --banda: var(--color-imagen);
+}
