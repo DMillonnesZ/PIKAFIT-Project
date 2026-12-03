@@ -73,6 +73,12 @@ dependencies {
     implementation(project(":core:navegacion"))
     implementation(project(":feature:acceso"))
     implementation(project(":feature:clinicas"))
+    implementation(project(":feature:rutina"))
+    implementation(project(":feature:resultados"))
+    implementation(project(":feature:pase"))
+    // GIF y la primera imagen de los videos en las fotos que carga Coil
+    implementation(libs.coil.gif)
+    implementation(libs.coil.video)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

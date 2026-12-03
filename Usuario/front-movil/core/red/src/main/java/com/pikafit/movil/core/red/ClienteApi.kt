@@ -39,6 +39,7 @@ class ClienteApi @Inject constructor(
 
     private val http: OkHttpClient = base.newBuilder()
         .addInterceptor(InterceptorToken(tokens))
+        .addInterceptor(InterceptorEspera())
         .authenticator(
             AutenticadorRenovacion(
                 tokens = tokens,

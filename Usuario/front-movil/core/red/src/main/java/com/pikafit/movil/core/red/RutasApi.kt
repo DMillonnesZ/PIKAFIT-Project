@@ -28,4 +28,12 @@ object RutasApi {
     const val ATENCION_ESCANEO = "atencion/escaneo"
 
     const val RESULTADOS = "resultados"
+    const val RESULTADO_ARCHIVO = "resultados/{codigo}/archivo"
+    const val RESULTADO = "resultados/{codigo}"
+
+    // Espacio del socio (piden el chequeo completo)
+    const val RUTINAS = "rutinas"
+    const val RUTINA = "rutinas/{codigo}"
+    const val RECOMENDACION = "rutinas/recomendacion"
+    const val PASE = "pase"
 }

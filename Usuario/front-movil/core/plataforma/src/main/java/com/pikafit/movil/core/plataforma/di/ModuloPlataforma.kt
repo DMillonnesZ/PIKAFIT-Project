@@ -2,7 +2,9 @@ package com.pikafit.movil.core.plataforma.di
 
 import com.pikafit.movil.core.dominio.plataforma.LectorArchivos
 import com.pikafit.movil.core.dominio.plataforma.Ubicacion
+import com.pikafit.movil.core.dominio.plataforma.VisorDocumentos
 import com.pikafit.movil.core.plataforma.archivos.LectorArchivosAndroid
+import com.pikafit.movil.core.plataforma.documentos.VisorDocumentosAndroid
 import com.pikafit.movil.core.plataforma.escaner.EscanerQrGoogle
 import com.pikafit.movil.core.plataforma.google.SelectorGoogleCredenciales
 import com.pikafit.movil.core.plataforma.ubicacion.ActivadorUbicacionGoogle
@@ -31,6 +33,9 @@ internal abstract class ModuloPlataforma {
 
     @Binds
     abstract fun activadorUbicacion(implementacion: ActivadorUbicacionGoogle): ActivadorUbicacion
+
+    @Binds
+    abstract fun visorDocumentos(implementacion: VisorDocumentosAndroid): VisorDocumentos
 
     @Binds
     abstract fun lectorArchivos(implementacion: LectorArchivosAndroid): LectorArchivos

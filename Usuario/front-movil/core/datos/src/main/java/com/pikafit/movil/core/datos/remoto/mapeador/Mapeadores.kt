@@ -2,27 +2,42 @@ package com.pikafit.movil.core.datos.remoto.mapeador
 
 import com.pikafit.movil.core.datos.remoto.dto.AtencionDto
 import com.pikafit.movil.core.datos.remoto.dto.AvisoDto
+import com.pikafit.movil.core.datos.remoto.dto.CatalogoRutinasDto
 import com.pikafit.movil.core.datos.remoto.dto.ClinicasCercanasDto
 import com.pikafit.movil.core.datos.remoto.dto.ComoLlegarDto
 import com.pikafit.movil.core.datos.remoto.dto.DetalleClinicaDto
 import com.pikafit.movil.core.datos.remoto.dto.MisResultadosDto
+import com.pikafit.movil.core.datos.remoto.dto.PaseDto
 import com.pikafit.movil.core.datos.remoto.dto.PuntoRutaDto
+import com.pikafit.movil.core.datos.remoto.dto.RecomendacionDto
+import com.pikafit.movil.core.datos.remoto.dto.RutinaDetalleDto
+import com.pikafit.movil.core.datos.remoto.dto.RutinaResumenDto
 import com.pikafit.movil.core.datos.remoto.dto.SocioDto
 import com.pikafit.movil.core.dominio.modelo.ArchivoResultado
 import com.pikafit.movil.core.dominio.modelo.Atencion
 import com.pikafit.movil.core.dominio.modelo.Aviso
+import com.pikafit.movil.core.dominio.modelo.CatalogoRutinas
 import com.pikafit.movil.core.dominio.modelo.ClinicaResumen
 import com.pikafit.movil.core.dominio.modelo.ClinicasCercanas
 import com.pikafit.movil.core.dominio.modelo.ComoLlegar
 import com.pikafit.movil.core.dominio.modelo.DetalleClinica
 import com.pikafit.movil.core.dominio.modelo.DiaHorario
+import com.pikafit.movil.core.dominio.modelo.EjercicioRutina
 import com.pikafit.movil.core.dominio.modelo.Indicacion
+import com.pikafit.movil.core.dominio.modelo.Medio
 import com.pikafit.movil.core.dominio.modelo.MisResultados
+import com.pikafit.movil.core.dominio.modelo.Objetivo
 import com.pikafit.movil.core.dominio.modelo.OpcionRuta
 import com.pikafit.movil.core.dominio.modelo.OrigenClinicas
+import com.pikafit.movil.core.dominio.modelo.Pase
 import com.pikafit.movil.core.dominio.modelo.Punto
 import com.pikafit.movil.core.dominio.modelo.PuntoRuta
+import com.pikafit.movil.core.dominio.modelo.Recomendacion
+import com.pikafit.movil.core.dominio.modelo.RutinaDetalle
+import com.pikafit.movil.core.dominio.modelo.RutinaResumen
 import com.pikafit.movil.core.dominio.modelo.Socio
+import com.pikafit.movil.core.dominio.modelo.TipoMedio
+import java.time.Instant
 
 // DTO del back → modelo del dominio. Si el JSON cambia, solo cambian los DTO y estas funciones
 
@@ -117,3 +132,75 @@ fun MisResultadosDto.aDominio() = MisResultados(
     tamanoMaximoMb = tamanoMaximoMb,
     archivos = archivos.map { ArchivoResultado(it.codigo, it.nombre, it.tamanoTexto, it.subidoEn) },
 )
+
+// Rutinas y pase
+
+private fun medio(url: String?, tipo: String?): Medio? = url?.takeIf { it.isNotBlank() }?.let {
+    Medio(
+        url = it,
+        tipo = when (tipo) {
+            "video" -> TipoMedio.Video
+            "gif" -> TipoMedio.Gif
+            else -> TipoMedio.Foto
+        },
+    )
+}
+
+fun RutinaResumenDto.aDominio() = RutinaResumen(
+    codigo = codigo,
+    nombre = nombre,
+    objetivo = Objetivo.de(objetivo),
+    objetivoTexto = objetivoTexto,
+    nivelTexto = nivelTexto,
+    duracionMinutos = duracionMinutos,
+    ejercicios = ejercicios,
+    portada = medio(portadaUrl, portadaTipo),
+    recomendada = estado == RECOMENDADA,
+    motivo = motivo?.takeIf { it.isNotBlank() },
+)
+
+fun CatalogoRutinasDto.aDominio() = CatalogoRutinas(analizada = analizada, rutinas = rutinas.map { it.aDominio() })
+
+fun RutinaDetalleDto.aDominio() = RutinaDetalle(
+    codigo = codigo,
+    nombre = nombre,
+    descripcion = descripcion?.takeIf { it.isNotBlank() },
+    objetivoTexto = objetivoTexto,
+    nivelTexto = nivelTexto,
+    duracionMinutos = duracionMinutos,
+    portada = medio(portadaUrl, portadaTipo),
+    recomendada = estado == RECOMENDADA,
+    motivo = motivo?.takeIf { it.isNotBlank() },
+    ejercicios = ejercicios.map { ejercicio ->
+        EjercicioRutina(
+            nombre = ejercicio.nombre,
+            maquina = ejercicio.maquina?.takeIf { it.isNotBlank() },
+            // Sin medio propio, la foto de la máquina de su sede
+            medio = medio(ejercicio.medioUrl, ejercicio.medioTipo) ?: medio(ejercicio.maquinaFotoUrl, "foto"),
+            series = ejercicio.series,
+            repeticiones = ejercicio.repeticiones,
+            descansoSegundos = ejercicio.descansoSegundos,
+        )
+    },
+)
+
+fun RecomendacionDto.aDominio() = Recomendacion(
+    disponible = disponible,
+    conResultados = conResultados,
+    desactualizada = desactualizada,
+    resumen = resumen,
+    cuidados = cuidados,
+    objetivo = Objetivo.de(objetivo),
+    recomendadas = recomendadas.map { it.aDominio() },
+)
+
+fun PaseDto.aDominio() = Pase(
+    qr = qr,
+    // Si la fecha no se entiende, vence a los segundos que dura desde ahora
+    expiraEnMs = runCatching { Instant.parse(expiraEn).toEpochMilli() }
+        .getOrElse { System.currentTimeMillis() + segundos * MILISEGUNDOS },
+)
+
+private const val MILISEGUNDOS = 1_000L
+
+private const val RECOMENDADA = "recomendada"

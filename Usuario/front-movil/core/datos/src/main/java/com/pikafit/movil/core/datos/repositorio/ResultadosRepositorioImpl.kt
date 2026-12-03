@@ -51,6 +51,14 @@ internal class ResultadosRepositorioImpl @Inject constructor(
         }
     }.flowOn(io)
 
+    override suspend fun archivo(codigo: String): Resultado<ByteArray> = withContext(io) {
+        llamada { api.archivo(codigo).use { it.bytes() } }
+    }
+
+    override suspend fun eliminar(codigo: String): Resultado<MisResultados> = withContext(io) {
+        llamada { api.eliminar(codigo).aDominio() }
+    }
+
     private companion object {
         const val CAMPO = "archivos"
     }

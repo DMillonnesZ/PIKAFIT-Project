@@ -13,4 +13,10 @@ interface ResultadosRepositorio {
 
     /** Sube los PDF con el avance real; si el back rechaza uno, no se guarda ninguno. */
     fun subir(archivos: List<ArchivoLocal>): Flow<ProgresoSubida>
+
+    /** El PDF tal como lo subió, para abrirlo. */
+    suspend fun archivo(codigo: String): Resultado<ByteArray>
+
+    /** Lo borra; si era el último, el chequeo vuelve a quedar pendiente. */
+    suspend fun eliminar(codigo: String): Resultado<MisResultados>
 }

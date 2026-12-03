@@ -42,3 +42,15 @@ import kotlinx.serialization.Serializable
 
 /** Detalle de una clínica: cómo llegar, horario y qué llevar. */
 @Serializable data class Clinica(val identificador: String)
+
+/** Espacio del socio: solo con el chequeo general completo. Lleva la barra de secciones abajo. */
+@Serializable data object GrafoEspacio
+
+/** Rutina de hoy: lo que la IA recomienda de las rutinas de su sede. */
+@Serializable data object Rutina
+
+/** Mis resultados: los PDF del chequeo. */
+@Serializable data object Resultados
+
+/** Su pase QR para entrar al gimnasio. */
+@Serializable data object Qr
