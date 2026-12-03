@@ -1,37 +1,27 @@
 package com.pikafit.movil
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import com.pikafit.movil.ui.health.HealthScreen
-import com.pikafit.movil.ui.theme.PikaFitTheme
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import com.pikafit.movil.core.ui.plataforma.LocalSelectorCuentaGoogle
+import com.pikafit.movil.core.ui.tema.PikaFitTema
+import com.pikafit.movil.ui.PikaFitAppUi
 
+/** Única actividad: dibuja la app con Compose y le entrega lo que necesita de la plataforma. */
 class MainActivity : ComponentActivity() {
 
-    // Si el socio los niega, la app sigue: sin avisos o sin escanear QR hasta que los active en Ajustes
-    private val pedirPermisos = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
-
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) pedirPermisosFaltantes()
+        val contenedor = (application as PikaFitApp).contenedor
         setContent {
-            PikaFitTheme {
-                HealthScreen()
+            PikaFitTema {
+                CompositionLocalProvider(LocalSelectorCuentaGoogle provides contenedor.selectorGoogle) {
+                    PikaFitAppUi(contenedor)
+                }
             }
         }
-    }
-
-    /** Avisos de comunicados (Android 13 o más) y cámara trasera para escanear los QR de la recepción. */
-    private fun pedirPermisosFaltantes() {
-        val permisos = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-            add(Manifest.permission.CAMERA)
-        }.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
-        if (permisos.isNotEmpty()) pedirPermisos.launch(permisos.toTypedArray())
     }
 }

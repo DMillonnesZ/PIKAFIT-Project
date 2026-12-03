@@ -23,5 +23,15 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PikaFit"
+
+// Monolito modular: app une todo; core es la base compartida; cada feature es una sección de la app
 include(":app")
- 
+include(":core:dominio")
+include(":core:red")
+include(":core:almacenamiento")
+include(":core:datos")
+include(":core:plataforma")
+include(":core:ui")
+include(":core:navegacion")
+include(":feature:acceso")
+include(":feature:clinicas")

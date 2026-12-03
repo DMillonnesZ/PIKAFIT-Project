@@ -1,10 +1,12 @@
 import java.util.Properties
 
+// Valores locales que no se suben al repo (local.properties): url del back y el ID de cliente web de Google
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 val debugApiUrl: String = localProps.getProperty("api.base.url") ?: "http://10.0.2.2:8080/"
+val googleClienteWeb: String = localProps.getProperty("google.web.client.id") ?: ""
 
 plugins {
     alias(libs.plugins.android.application)
@@ -25,23 +27,21 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Vacío: el botón "Continuar con Google" no aparece
+        buildConfigField("String", "GOOGLE_CLIENTE_WEB", "\"$googleClienteWeb\"")
     }
-
 
     buildTypes {
         debug {
-            buildConfigField(
-                "String",
-                "API_BASE_URL",
-                "\"$debugApiUrl\"")
+            buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
         }
 
         release {
-            buildConfigField(
-                "String",
-                "API_BASE_URL",
-                "\"https://api.pikafit.invalid/\""
-            )
+            buildConfigField("String", "API_BASE_URL", "\"https://api.pikafit.invalid/\"")
+            // Código reducido y ofuscado: más liviano y más difícil de leer si alguien descompila la app
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
 
@@ -56,6 +56,17 @@ android {
 }
 
 dependencies {
+    // Módulos: app solo los une (contenedor de dependencias, Scaffold y NavHost)
+    implementation(project(":core:dominio"))
+    implementation(project(":core:red"))
+    implementation(project(":core:almacenamiento"))
+    implementation(project(":core:datos"))
+    implementation(project(":core:plataforma"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:navegacion"))
+    implementation(project(":feature:acceso"))
+    implementation(project(":feature:clinicas"))
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -64,9 +75,11 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.okhttp)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.kotlinx.corrutinas.android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -74,5 +87,4 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-
 }

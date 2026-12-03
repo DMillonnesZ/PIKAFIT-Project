@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.PikaFit" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Fondo negro desde el primer cuadro (sin destello blanco al abrir); Compose dibuja todo lo demás -->
+    <style name="Theme.PikaFit" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
 </resources>

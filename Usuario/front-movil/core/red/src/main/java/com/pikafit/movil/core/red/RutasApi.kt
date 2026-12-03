@@ -1,0 +1,22 @@
+package com.pikafit.movil.core.red
+
+/**
+ * Rutas de la API de Usuario, relativas a <url del back>/api/v1/. Escritas una sola vez: si el back cambia una ruta,
+ * solo se toca este archivo.
+ */
+object RutasApi {
+    const val BASE = "api/v1/"
+
+    const val SESION = "auth/sesion"
+    const val SESION_GOOGLE = "auth/sesion/google"
+    const val RENOVACION = "auth/sesion/renovacion"
+    const val CIERRE = "auth/sesion/cierre"
+    const val ACTIVACION_VERIFICACION = "auth/activacion/verificacion"
+    const val ACTIVACION = "auth/activacion"
+    const val RECUPERACION = "auth/recuperacion"
+    const val RECUPERACION_VERIFICACION = "auth/recuperacion/verificacion"
+    const val RECUPERACION_CONTRASENA = "auth/recuperacion/contrasena"
+
+    const val ESTADO_SESION = "sesion"
+    const val AVISOS = "comunicados/avisos"
+}
