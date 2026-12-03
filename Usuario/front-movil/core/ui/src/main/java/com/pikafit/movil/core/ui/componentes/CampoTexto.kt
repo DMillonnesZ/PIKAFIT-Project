@@ -1,6 +1,8 @@
 package com.pikafit.movil.core.ui.componentes
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +48,7 @@ import com.pikafit.movil.core.ui.R
 import com.pikafit.movil.core.ui.tema.Colores
 import com.pikafit.movil.core.ui.tema.Figtree
 import com.pikafit.movil.core.ui.tema.Medidas
+import com.pikafit.movil.core.ui.tema.Movimiento
 
 /**
  * Campo de la marca: ícono amarillo a la izquierda, etiqueta que sube al escribir y el error en rojo debajo. Colores
@@ -91,16 +96,22 @@ fun CampoTexto(
                     modifier = Modifier.padding(end = 10.dp).size(20.dp),
                 )
             }
-            Box(modifier = Modifier.weight(1f)) {
-                val arriba = enfocado || valor.isNotEmpty()
+            // Ocupa todo el alto del campo: la etiqueta sube al escribir y el texto queda debajo, sin montarse
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                val arriba by animateFloatAsState(
+                    targetValue = if (enfocado || valor.isNotEmpty()) 1f else 0f,
+                    animationSpec = tween(Movimiento.RAPIDA, easing = Movimiento.CurvaSalida),
+                    label = "etiqueta",
+                )
                 Text(
                     text = etiqueta,
-                    color = Colores.TextoPlaceholder,
+                    color = if (enfocado && error == null) Colores.Primario else Colores.TextoPlaceholder,
                     fontFamily = Figtree,
-                    fontSize = if (arriba) 12.sp else 16.sp,
+                    fontSize = (16f - 4f * arriba).sp,
                     maxLines = 1,
-                    modifier = Modifier.align(if (arriba) Alignment.TopStart else Alignment.CenterStart)
-                        .padding(top = if (arriba) 6.dp else 0.dp),
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .graphicsLayer { translationY = -13.dp.toPx() * arriba },
                 )
                 BasicTextField(
                     value = valor,
@@ -116,7 +127,7 @@ fun CampoTexto(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomStart)
-                        .padding(bottom = 8.dp)
+                        .padding(bottom = 7.dp)
                         .semantics { contentDescription = etiqueta },
                 )
             }
