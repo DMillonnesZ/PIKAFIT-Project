@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { LogoPikafit } from "@/componentes/acceso/LogoPikafit";
+import { RUTAS } from "@/rutas/rutas";
 import { CONFIG_ERRORES, type TipoError } from "./configErrores";
 import estilos from "./PaginaError.module.css";
 
@@ -54,12 +55,12 @@ export function PaginaError({ tipo, ruta = "", idSolicitud, onReintentar }: Prop
                 <button type="button" className={estilos.botonPrincipal} onClick={reintentar}>
                   Reintentar
                 </button>
-                <a className={estilos.enlace} href="/">
+                <a className={estilos.enlace} href={RUTAS.raiz}>
                   Ir al inicio
                 </a>
               </>
             ) : (
-              <a className={estilos.botonPrincipal} href="/">
+              <a className={estilos.botonPrincipal} href={RUTAS.raiz}>
                 {tipo === "403" ? "Volver al inicio" : "Ir al inicio"}
               </a>
             )}

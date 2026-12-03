@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { autenticacionServicio } from "@/servicios/autenticacionServicio";
-import { alVencerSesion, esCancelacion } from "@/servicios/http/clienteHttp";
+import { alPerderChequeo, alVencerSesion, esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import type { PeticionInicioSesion, Socio } from "@/tipos/autenticacion";
 import { SesionContexto, type EstadoSesion, type ValorSesion } from "./SesionContexto";
@@ -95,6 +95,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       // Si falla, se queda con lo que ya sabía; una sesión vencida la maneja alVencerSesion
     }
   }, []);
+
+  // Si el back cierra el espacio del socio (su chequeo ya no está completo), se piden de nuevo sus pendientes
+  useEffect(() => alPerderChequeo(() => void actualizarSocio()), [actualizarSocio]);
 
   const reintentar = useCallback(() => {
     setError(null);

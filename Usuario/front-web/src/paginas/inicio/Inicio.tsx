@@ -23,6 +23,7 @@ import { clinicasServicio } from "@/servicios/clinicasServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import type { Atencion, ClinicaResumen, ClinicasCercanas } from "@/tipos/clinicas";
+import { chequeoCompleto } from "@/utils/chequeo";
 import estilos from "./Inicio.module.css";
 
 /** Cada cuánto se revisa si la clínica ya registró la atención pedida (el socio escanea el QR en la app). */
@@ -64,7 +65,8 @@ export function Inicio() {
   const [conServicio, setConServicio] = useState(false);
   const [escaneando, setEscaneando] = useState(false);
   const cerrarEscaner = useCallback(() => setEscaneando(false), []);
-  // "Continuar": con el chequeo completo, pasa a su rutina con la transición en pixeles; si no, el aviso del rayo
+  // "Continuar": con el chequeo completo entra al espacio del socio (su rutina) con la transición en pixeles; si no,
+  // el aviso del rayo. Es la única entrada: las rutas del espacio vuelven aquí mientras falte algo
   const { irConPixeles, enCurso } = useTransicion();
   const [sinPoderSeguir, setSinPoderSeguir] = useState(false);
   const cerrarAvisoSeguir = useCallback(() => setSinPoderSeguir(false), []);
@@ -313,7 +315,7 @@ export function Inicio() {
         bloqueado={debeAtenderse}
         onSubido={() => void actualizarSocio()}
       >
-        {!debeAtenderse && (
+        {chequeoCompleto(socio) && (
           <Link className={estilos.verResultados} to={RUTAS.resultados}>
             <IconoDocumento tamano={16} />
             Ver mis resultados
@@ -326,7 +328,7 @@ export function Inicio() {
         <Boton
           tamano="compacto"
           deshabilitado={enCurso}
-          onClick={() => (pasoChequeo < 4 ? setSinPoderSeguir(true) : irConPixeles(RUTAS.rutina))}
+          onClick={() => (chequeoCompleto(socio) ? irConPixeles(RUTAS.rutina) : setSinPoderSeguir(true))}
         >
           Continuar
           <IconoChevron tamano={18} />

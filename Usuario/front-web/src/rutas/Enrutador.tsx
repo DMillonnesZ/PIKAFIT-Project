@@ -18,6 +18,7 @@ import { Coach, Comunicados, Perfil, Qr, Rutina } from "@/paginas/espacio/Seccio
 import { Resultados } from "@/paginas/resultados/Resultados";
 import { IrAlInicio } from "./IrAlInicio";
 import { Raiz } from "./Raiz";
+import { RutaEspacio } from "./RutaEspacio";
 import { RutaPrivada } from "./RutaPrivada";
 import { RutaPublica } from "./RutaPublica";
 import { RUTAS } from "./rutas";
@@ -72,15 +73,21 @@ const enrutador = createBrowserRouter([
               { path: RUTAS.inicio, element: <Inicio /> },
               { path: RUTAS.clinica, element: <DetalleClinica /> },
               {
-                // Espacio tras el chequeo: barra de secciones abajo (por ahora se entra directo por la URL)
-                element: <LayoutEspacio />,
+                // Espacio del socio: solo con el chequeo completo (se entra con "Continuar" en las clínicas)
+                element: <RutaEspacio />,
                 children: [
-                  { path: RUTAS.rutina, element: <Rutina /> },
-                  { path: RUTAS.resultados, element: <Resultados /> },
-                  { path: RUTAS.coach, element: <Coach /> },
-                  { path: RUTAS.qr, element: <Qr /> },
-                  { path: RUTAS.perfil, element: <Perfil /> },
-                  { path: RUTAS.comunicados, element: <Comunicados /> },
+                  {
+                    // Barra de secciones abajo
+                    element: <LayoutEspacio />,
+                    children: [
+                      { path: RUTAS.rutina, element: <Rutina /> },
+                      { path: RUTAS.resultados, element: <Resultados /> },
+                      { path: RUTAS.coach, element: <Coach /> },
+                      { path: RUTAS.qr, element: <Qr /> },
+                      { path: RUTAS.perfil, element: <Perfil /> },
+                      { path: RUTAS.comunicados, element: <Comunicados /> },
+                    ],
+                  },
                 ],
               },
             ],

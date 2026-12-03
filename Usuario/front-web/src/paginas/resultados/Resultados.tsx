@@ -11,7 +11,6 @@ import type { ArchivoResultado, MisResultados } from "@/tipos/resultados";
 import { tipoDeArchivo } from "@/utils/tipoArchivo";
 import estilos from "./Resultados.module.css";
 
-const ESTADOS = { pendiente: "Pendiente", vigente: "Vigentes", vencido: "Vencidos" } as const;
 const ETIQUETA_TIPO = { pdf: "PDF", word: "Word", excel: "Excel", imagen: "Imagen" } as const;
 /** "2026-12-02" (fecha de Perú). */
 const FECHA_CARGA = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" });
@@ -26,7 +25,7 @@ function sinExtension(nombre: string): string {
  * los elimina y sube otros.
  */
 export function Resultados() {
-  const { socio, actualizarSocio } = useSesion();
+  const { actualizarSocio } = useSesion();
   const [datos, setDatos] = useState<MisResultados | null>(null);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -38,9 +37,8 @@ export function Resultados() {
   const selector = useRef<HTMLInputElement>(null);
   const envio = useRef<AbortController | null>(null);
 
-  const debeAtenderse = socio?.pendientes.includes("atencion") ?? false;
   const lleno = datos ? datos.archivos.length >= datos.maximo_archivos : false;
-  const puedeSubir = Boolean(datos) && !debeAtenderse && !lleno && subiendo === null;
+  const puedeSubir = Boolean(datos) && !lleno && subiendo === null;
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -123,14 +121,12 @@ export function Resultados() {
     }
   }
 
-  // Por qué aún no puede subir (o hasta cuánto)
+  // Hasta cuánto puede subir, o por qué ya no
   const ayudaSubir = !datos
     ? ""
-    : debeAtenderse
-      ? "Se habilita cuando la clínica registre tu atención."
-      : lleno
-        ? `Ya tienes ${datos.maximo_archivos} archivos. Elimina alguno para subir otros.`
-        : `PDF de hasta ${datos.tamano_maximo_mb} MB cada uno.`;
+    : lleno
+      ? `Ya tienes ${datos.maximo_archivos} archivos. Elimina alguno para subir otros.`
+      : `PDF de hasta ${datos.tamano_maximo_mb} MB cada uno.`;
 
   return (
     <div className={`${estilos.pagina} anim-pagina-entrar`}>
@@ -150,13 +146,6 @@ export function Resultados() {
       <h1 className={estilos.titulo}>
         Mis <span>Resultados</span>
       </h1>
-
-      {datos && (
-        <p className={estilos.estado}>
-          <span className={`${estilos.insignia} ${estilos[datos.estado]}`}>{ESTADOS[datos.estado]}</span>
-          {datos.mensaje}
-        </p>
-      )}
 
       <div className={estilos.subir}>
         <input ref={selector} type="file" accept="application/pdf,.pdf" multiple hidden onChange={alElegir} />

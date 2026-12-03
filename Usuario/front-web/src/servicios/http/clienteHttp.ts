@@ -38,6 +38,17 @@ export function alVencerSesion(oyente: Oyente): () => void {
   };
 }
 
+// Aviso de chequeo pendiente: sus resultados vencieron (o los borró) mientras usaba el espacio del socio. El contexto
+// de sesión se suscribe para volver a pedir sus pendientes, y la ruta del espacio lo lleva a las clínicas
+const oyentesChequeoPendiente = new Set<Oyente>();
+
+export function alPerderChequeo(oyente: Oyente): () => void {
+  oyentesChequeoPendiente.add(oyente);
+  return () => {
+    oyentesChequeoPendiente.delete(oyente);
+  };
+}
+
 // 1. Petición: adjunta el token de acceso a las rutas protegidas
 clienteHttp.interceptors.request.use((config) => {
   const token = almacenTokens.obtenerAcceso();
@@ -81,14 +92,19 @@ function puedeRenovar(error: unknown, config: InternalAxiosRequestConfig): boole
   );
 }
 
-// 2. Respuesta: ante un 401 renueva el token y repite la petición; todo otro error sale como ErrorApi
+// 2. Respuesta: ante un 401 renueva el token y repite la petición; todo otro error sale como ErrorApi (y un 403
+// CHEQUEO_PENDIENTE avisa al contexto de sesión)
 clienteHttp.interceptors.response.use(
   (respuesta) => respuesta,
   async (error: unknown) => {
     if (axios.isCancel(error)) throw error;
 
     const original = axios.isAxiosError(error) ? error.config : undefined;
-    if (!original || !puedeRenovar(error, original)) throw ErrorApi.desde(error);
+    if (!original || !puedeRenovar(error, original)) {
+      const fallo = ErrorApi.desde(error);
+      if (fallo.codigo === "CHEQUEO_PENDIENTE") oyentesChequeoPendiente.forEach((oyente) => oyente());
+      throw fallo;
+    }
 
     original.reintentada = true;
     let token: string;
