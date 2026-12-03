@@ -12,12 +12,13 @@ import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import javax.inject.Inject
 
 /**
  * Ejecuta una llamada a la API y la convierte en Resultado: ningún error de red o de HTTP sale de aquí como
  * excepción. Un 403 CHEQUEO_PENDIENTE además avisa a la sesión.
  */
-class Llamada(private val json: Json, private val eventos: EventosSesion) {
+class Llamada @Inject constructor(private val json: Json, private val eventos: EventosSesion) {
 
     suspend operator fun <T> invoke(bloque: suspend () -> T): Resultado<T> = try {
         Resultado.Exito(bloque())

@@ -1,6 +1,8 @@
 // Clínicas: el chequeo general antes de entrar al espacio del socio
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serializacion)
 }
@@ -25,6 +27,9 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compilador)
+    implementation(libs.androidx.hilt.viewmodel.compose)
     implementation(project(":core:dominio"))
     implementation(project(":core:ui"))
     implementation(project(":core:navegacion"))

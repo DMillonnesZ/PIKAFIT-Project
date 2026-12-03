@@ -1,18 +1,23 @@
 package com.pikafit.movil.core.plataforma.avisos
 
 import android.content.Context
+import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.pikafit.movil.core.dominio.error.Resultado
 import com.pikafit.movil.core.dominio.repositorio.AvisosRepositorio
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 
 /**
  * Pide los comunicados con "Avisar al celular" publicados desde la última revisión y muestra cada uno como
- * notificación. Sin sesión guardada no hace nada. El repositorio llega inyectado por FabricaTrabajadores.
+ * notificación. Sin sesión guardada no hace nada. Hilt lo crea con el repositorio inyectado; el contexto y los
+ * parámetros los pone WorkManager.
  */
-class RevisarComunicadosWorker(
-    contexto: Context,
-    parametros: WorkerParameters,
+@HiltWorker
+class RevisarComunicadosWorker @AssistedInject constructor(
+    @Assisted contexto: Context,
+    @Assisted parametros: WorkerParameters,
     private val avisos: AvisosRepositorio,
 ) : CoroutineWorker(contexto, parametros) {
 

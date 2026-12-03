@@ -14,9 +14,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pikafit.movil.core.ui.componentes.Alerta
 import com.pikafit.movil.core.ui.componentes.Boton
 import com.pikafit.movil.core.ui.componentes.CasillasCodigo
@@ -34,13 +32,12 @@ import com.pikafit.movil.feature.acceso.ui.componentes.TituloAcceso
 
 @Composable
 fun VerificarCodigoRuta(
-    factory: ViewModelProvider.Factory,
+    viewModel: VerificarCodigoViewModel,
     onVerificado: (correo: String, autorizacion: String) -> Unit,
     onReenviado: (correo: String) -> Unit,
     onOtroCorreo: () -> Unit,
     onVolver: () -> Unit,
 ) {
-    val viewModel: VerificarCodigoViewModel = viewModel(factory = factory)
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect { evento ->

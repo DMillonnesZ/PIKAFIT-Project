@@ -2,6 +2,9 @@ package com.pikafit.movil.feature.acceso.presentacion.activar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pikafit.movil.core.dominio.error.Resultado
 import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
 import com.pikafit.movil.core.dominio.validacion.Validaciones
@@ -18,9 +21,10 @@ import kotlinx.coroutines.launch
  * Activación, paso 1: correo y el código del correo de bienvenida que llegó cuando el gimnasio lo inscribió. Luego
  * crea su contraseña y acepta los términos.
  */
-class ActivarCuentaViewModel(
+@HiltViewModel(assistedFactory = ActivarCuentaViewModelFactory::class)
+class ActivarCuentaViewModel @AssistedInject constructor(
     private val cuenta: CuentaRepositorio,
-    correoInicial: String,
+    @Assisted correoInicial: String,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(ActivarCuentaEstado(correo = correoInicial))

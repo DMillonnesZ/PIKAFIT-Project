@@ -10,6 +10,8 @@ val googleClienteWeb: String = localProps.getProperty("google.web.client.id") ?:
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -56,7 +58,12 @@ android {
 }
 
 dependencies {
-    // Módulos: app solo los une (contenedor de dependencias, Scaffold y NavHost)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compilador)
+    implementation(libs.androidx.hilt.viewmodel.compose)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compilador)
+    // Módulos: app solo los une (Hilt arma las dependencias; aquí viven el Scaffold y el NavHost)
     implementation(project(":core:dominio"))
     implementation(project(":core:red"))
     implementation(project(":core:almacenamiento"))

@@ -15,9 +15,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pikafit.movil.core.ui.R
 import com.pikafit.movil.core.ui.componentes.Alerta
 import com.pikafit.movil.core.ui.componentes.Boton
@@ -41,11 +40,10 @@ import kotlinx.coroutines.launch
 /** Une el ViewModel con la pantalla. El selector de Google lo muestra la pantalla y el ViewModel recibe el token. */
 @Composable
 fun IniciarSesionRuta(
-    factory: ViewModelProvider.Factory,
     onRecuperar: () -> Unit,
     onActivar: (correo: String) -> Unit,
+    viewModel: IniciarSesionViewModel = hiltViewModel(),
 ) {
-    val viewModel: IniciarSesionViewModel = viewModel(factory = factory)
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val google = LocalSelectorCuentaGoogle.current
     val contexto = LocalContext.current

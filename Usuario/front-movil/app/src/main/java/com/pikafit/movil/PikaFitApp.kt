@@ -1,22 +1,25 @@
 package com.pikafit.movil
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.pikafit.movil.core.plataforma.avisos.CanalesAvisos
-import com.pikafit.movil.core.plataforma.avisos.FabricaTrabajadores
 import com.pikafit.movil.core.plataforma.avisos.ProgramadorAvisos
-import com.pikafit.movil.di.ContenedorApp
+import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 /**
- * Arranque de la app: crea el contenedor de dependencias (una sola vez, la primera vez que se pide), los canales de
- * notificaciones y la revisión periódica de comunicados. WorkManager crea sus trabajos con la FabricaTrabajadores.
+ * Arranque de la app: Hilt arma el grafo de dependencias, se crean los canales de notificaciones y se programa la
+ * revisión periódica de comunicados. WorkManager crea sus trabajos con la fábrica de Hilt (dependencias inyectadas).
  */
+@HiltAndroidApp
 class PikaFitApp : Application(), Configuration.Provider {
 
-    val contenedor: ContenedorApp by lazy { ContenedorApp(this) }
+    @Inject
+    lateinit var fabricaTrabajos: HiltWorkerFactory
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder().setWorkerFactory(FabricaTrabajadores(contenedor.avisos)).build()
+        get() = Configuration.Builder().setWorkerFactory(fabricaTrabajos).build()
 
     override fun onCreate() {
         super.onCreate()

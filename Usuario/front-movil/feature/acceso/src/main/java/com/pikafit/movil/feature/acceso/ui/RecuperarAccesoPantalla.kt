@@ -11,9 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pikafit.movil.core.ui.R
 import com.pikafit.movil.core.ui.componentes.Alerta
 import com.pikafit.movil.core.ui.componentes.Boton
@@ -29,11 +27,10 @@ import com.pikafit.movil.feature.acceso.ui.componentes.descripcion
 
 @Composable
 fun RecuperarAccesoRuta(
-    factory: ViewModelProvider.Factory,
+    viewModel: RecuperarAccesoViewModel,
     onCodigoEnviado: (correo: String) -> Unit,
     onVolver: () -> Unit,
 ) {
-    val viewModel: RecuperarAccesoViewModel = viewModel(factory = factory)
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect { evento ->

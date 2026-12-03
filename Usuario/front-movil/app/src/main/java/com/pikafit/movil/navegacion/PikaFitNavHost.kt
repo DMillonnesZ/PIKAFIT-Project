@@ -9,7 +9,6 @@ import androidx.navigation.compose.navigation
 import com.pikafit.movil.core.navegacion.Clinicas
 import com.pikafit.movil.core.navegacion.GrafoAcceso
 import com.pikafit.movil.core.navegacion.GrafoSocio
-import com.pikafit.movil.di.ContenedorApp
 import com.pikafit.movil.feature.acceso.navegacion.grafoAcceso
 import com.pikafit.movil.feature.clinicas.navegacion.grafoClinicas
 
@@ -20,7 +19,6 @@ import com.pikafit.movil.feature.clinicas.navegacion.grafoClinicas
 @Composable
 fun PikaFitNavHost(
     navegador: NavHostController,
-    contenedor: ContenedorApp,
     conectado: Boolean,
     relleno: PaddingValues,
 ) {
@@ -28,9 +26,9 @@ fun PikaFitNavHost(
     val inicio: Any = remember { if (conectado) GrafoSocio else GrafoAcceso }
 
     NavHost(navController = navegador, startDestination = inicio) {
-        grafoAcceso(navegador = navegador, dependencias = contenedor)
+        grafoAcceso(navegador = navegador)
         navigation<GrafoSocio>(startDestination = Clinicas) {
-            grafoClinicas(dependencias = contenedor, relleno = relleno)
+            grafoClinicas(relleno = relleno)
         }
     }
 

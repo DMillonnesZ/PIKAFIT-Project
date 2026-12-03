@@ -3,14 +3,13 @@ package com.pikafit.movil.ui
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.pikafit.movil.core.dominio.modelo.EstadoSesion
 import com.pikafit.movil.core.ui.componentes.PantallaCarga
 import com.pikafit.movil.core.ui.componentes.PantallaSinRespuesta
 import com.pikafit.movil.core.ui.tema.Colores
-import com.pikafit.movil.di.ContenedorApp
 import com.pikafit.movil.navegacion.PikaFitNavHost
 
 /**
@@ -18,8 +17,7 @@ import com.pikafit.movil.navegacion.PikaFitNavHost
  * Scaffold único de la app con el NavHost dentro (la barra de secciones del espacio se agrega aquí).
  */
 @Composable
-fun PikaFitAppUi(contenedor: ContenedorApp) {
-    val viewModel: EstadoAppViewModel = viewModel(factory = EstadoAppViewModelFactory(contenedor.sesion))
+fun PikaFitAppUi(viewModel: EstadoAppViewModel = hiltViewModel()) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
     when (val actual = estado) {
@@ -30,7 +28,7 @@ fun PikaFitAppUi(contenedor: ContenedorApp) {
             val conectado = actual is EstadoSesion.Conectado
             val navegador = rememberNavController()
             Scaffold(containerColor = Colores.Fondo) { relleno ->
-                PikaFitNavHost(navegador = navegador, contenedor = contenedor, conectado = conectado, relleno = relleno)
+                PikaFitNavHost(navegador = navegador, conectado = conectado, relleno = relleno)
             }
             if (conectado) PermisoAvisos()
         }

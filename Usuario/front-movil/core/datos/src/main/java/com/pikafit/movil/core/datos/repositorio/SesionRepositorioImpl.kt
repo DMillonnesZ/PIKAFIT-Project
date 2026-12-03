@@ -1,5 +1,7 @@
 package com.pikafit.movil.core.datos.repositorio
 
+import com.pikafit.movil.core.datos.di.AlcanceApp
+import com.pikafit.movil.core.datos.di.DespachadorIo
 import com.pikafit.movil.core.datos.remoto.api.AuthApi
 import com.pikafit.movil.core.datos.remoto.api.SesionApi
 import com.pikafit.movil.core.datos.remoto.dto.PeticionActivacion
@@ -23,20 +25,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * La sesión del socio contra la API de Usuario. Guarda los tokens al abrirla, los borra al cerrarla y escucha a la
  * red: si el token ya no se pudo renovar, la sesión pasa a vencida; si el back cerró el espacio, pide de nuevo los
  * pendientes. Todo el trabajo de red corre en el despachador de entrada y salida.
  */
-internal class SesionRepositorioImpl(
+@Singleton
+internal class SesionRepositorioImpl @Inject constructor(
     private val auth: AuthApi,
     private val api: SesionApi,
     private val tokens: FuenteTokens,
     private val llamada: Llamada,
-    private val io: CoroutineDispatcher,
+    @param:DespachadorIo private val io: CoroutineDispatcher,
     eventos: EventosSesion,
-    alcance: CoroutineScope,
+    @AlcanceApp alcance: CoroutineScope,
 ) : SesionRepositorio {
 
     private val _estado = MutableStateFlow<EstadoSesion>(

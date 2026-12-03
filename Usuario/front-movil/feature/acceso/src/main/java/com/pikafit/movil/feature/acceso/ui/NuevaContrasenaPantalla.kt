@@ -10,9 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pikafit.movil.core.ui.componentes.Alerta
 import com.pikafit.movil.core.ui.componentes.Boton
 import com.pikafit.movil.core.ui.componentes.CampoContrasena
@@ -28,12 +26,11 @@ import com.pikafit.movil.feature.acceso.ui.componentes.descripcion
 
 @Composable
 fun NuevaContrasenaRuta(
-    factory: ViewModelProvider.Factory,
+    viewModel: NuevaContrasenaViewModel,
     onActualizada: () -> Unit,
     onVencida: () -> Unit,
     onVolver: () -> Unit,
 ) {
-    val viewModel: NuevaContrasenaViewModel = viewModel(factory = factory)
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect { evento ->

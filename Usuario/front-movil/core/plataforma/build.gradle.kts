@@ -1,6 +1,8 @@
 // Implementaciones de Android: inicio con Google, avisos en segundo plano y más
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -20,6 +22,10 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compilador)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compilador)
     implementation(project(":core:dominio"))
     implementation(project(":core:ui"))
     implementation(libs.androidx.core.ktx)

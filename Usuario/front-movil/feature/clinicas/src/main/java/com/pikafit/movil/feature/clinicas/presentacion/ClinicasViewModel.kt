@@ -4,15 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pikafit.movil.core.dominio.modelo.EstadoSesion
 import com.pikafit.movil.core.dominio.repositorio.SesionRepositorio
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** Inicio del socio. Por ahora: su nombre y cerrar sesión (las clínicas cercanas llegan en la siguiente fase). */
-class ClinicasViewModel(private val sesion: SesionRepositorio) : ViewModel() {
+@HiltViewModel
+class ClinicasViewModel @Inject constructor(private val sesion: SesionRepositorio) : ViewModel() {
 
     private val cerrando = MutableStateFlow(false)
 

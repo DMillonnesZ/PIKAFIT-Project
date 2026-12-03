@@ -11,14 +11,15 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.pikafit.movil.core.ui.plataforma.EleccionGoogle
 import com.pikafit.movil.core.ui.plataforma.SelectorCuentaGoogle
+import javax.inject.Inject
 
 /**
  * "Continuar con Google" con Credential Manager. El token que entrega Google lo verifica el back (mismo ID de cliente
  * web que GOOGLE_CLIENT_IDS); la app nunca lo guarda.
- *
- * @param idClienteWeb ID de cliente web de Google; vacío desactiva el botón
  */
-class SelectorGoogleCredenciales(private val idClienteWeb: String) : SelectorCuentaGoogle {
+internal class SelectorGoogleCredenciales @Inject constructor(configuracion: ConfiguracionGoogle) : SelectorCuentaGoogle {
+
+    private val idClienteWeb = configuracion.idClienteWeb
 
     override val disponible: Boolean get() = idClienteWeb.isNotBlank()
 

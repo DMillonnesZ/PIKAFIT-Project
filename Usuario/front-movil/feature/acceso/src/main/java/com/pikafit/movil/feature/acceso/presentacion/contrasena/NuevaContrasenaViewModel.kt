@@ -2,6 +2,9 @@ package com.pikafit.movil.feature.acceso.presentacion.contrasena
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pikafit.movil.core.dominio.error.CodigosError
 import com.pikafit.movil.core.dominio.error.ErrorDominio
 import com.pikafit.movil.core.dominio.error.Resultado
@@ -22,11 +25,12 @@ import kotlinx.coroutines.launch
  * Último paso: la nueva contraseña (recuperación) o la primera, con los términos (activación). La activación abre la
  * sesión al terminar; la recuperación lleva a "¡Listo!" para iniciar sesión.
  */
-class NuevaContrasenaViewModel(
+@HiltViewModel(assistedFactory = NuevaContrasenaViewModelFactory::class)
+class NuevaContrasenaViewModel @AssistedInject constructor(
     private val cuenta: CuentaRepositorio,
     private val sesion: SesionRepositorio,
-    modo: ModoFlujo,
-    private val autorizacion: String,
+    @Assisted modo: ModoFlujo,
+    @Assisted private val autorizacion: String,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(NuevaContrasenaEstado(modo = modo))

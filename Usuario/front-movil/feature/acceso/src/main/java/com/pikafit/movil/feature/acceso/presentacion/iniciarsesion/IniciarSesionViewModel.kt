@@ -9,17 +9,20 @@ import com.pikafit.movil.core.dominio.modelo.EstadoSesion
 import com.pikafit.movil.core.dominio.repositorio.SesionRepositorio
 import com.pikafit.movil.core.dominio.validacion.Validaciones
 import com.pikafit.movil.core.ui.plataforma.EleccionGoogle
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * Inicio de sesión con correo y contraseña o con Google. No navega: al abrirse la sesión, la navegación de la app
  * lleva al socio a su inicio por sí sola. No conoce Context: el selector de Google lo muestra la pantalla.
  */
-class IniciarSesionViewModel(private val sesion: SesionRepositorio) : ViewModel() {
+@HiltViewModel
+class IniciarSesionViewModel @Inject constructor(private val sesion: SesionRepositorio) : ViewModel() {
 
     private val _estado = MutableStateFlow(
         IniciarSesionEstado(sesionVencida = (sesion.estado.value as? EstadoSesion.SinSesion)?.vencida == true),

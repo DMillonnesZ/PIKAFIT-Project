@@ -2,6 +2,9 @@ package com.pikafit.movil.feature.acceso.presentacion.codigo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pikafit.movil.core.dominio.error.Resultado
 import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
 import com.pikafit.movil.core.dominio.validacion.Validaciones
@@ -15,9 +18,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Recuperación, paso 2: valida el código de 6 dígitos y permite pedir otro (el back espera un minuto entre envíos). */
-class VerificarCodigoViewModel(
+@HiltViewModel(assistedFactory = VerificarCodigoViewModelFactory::class)
+class VerificarCodigoViewModel @AssistedInject constructor(
     private val cuenta: CuentaRepositorio,
-    correo: String,
+    @Assisted correo: String,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(VerificarCodigoEstado(correo = correo))

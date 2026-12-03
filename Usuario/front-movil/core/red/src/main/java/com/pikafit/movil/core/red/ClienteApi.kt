@@ -7,30 +7,26 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
- * Arma el cliente de la API: token en cada petición, renovación ante un 401 y JSON del back. En debug registra solo
- * la línea de cada petición (nunca cuerpos ni tokens).
- *
- * @param urlBack url del back de Usuario con "/" al final (http://10.0.2.2:8080/ en el emulador)
+ * El cliente de la API, uno solo para toda la app: token en cada petición, renovación ante un 401 y JSON del back.
+ * En debug registra solo la línea de cada petición (nunca cuerpos ni tokens).
  */
-class ClienteApi(
-    urlBack: String,
+@Singleton
+class ClienteApi @Inject constructor(
+    configuracion: ConfiguracionRed,
     tokens: FuenteTokens,
-    val eventos: EventosSesion,
-    depurar: Boolean,
+    eventos: EventosSesion,
+    json: Json,
 ) {
-    val json: Json = Json {
-        ignoreUnknownKeys = true
-        explicitNulls = false
-    }
-
     private val base: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .apply {
-            if (depurar) {
+            if (configuracion.depurar) {
                 addInterceptor(
                     HttpLoggingInterceptor().apply {
                         level = HttpLoggingInterceptor.Level.BASIC
@@ -43,11 +39,19 @@ class ClienteApi(
 
     private val http: OkHttpClient = base.newBuilder()
         .addInterceptor(InterceptorToken(tokens))
-        .authenticator(AutenticadorRenovacion(tokens, eventos, json, urlBack + RutasApi.BASE + RutasApi.RENOVACION, base))
+        .authenticator(
+            AutenticadorRenovacion(
+                tokens = tokens,
+                eventos = eventos,
+                json = json,
+                urlRenovacion = configuracion.urlBack + RutasApi.BASE + RutasApi.RENOVACION,
+                clienteSinAutenticador = base,
+            ),
+        )
         .build()
 
     val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl(urlBack + RutasApi.BASE)
+        .baseUrl(configuracion.urlBack + RutasApi.BASE)
         .client(http)
         .addConverterFactory(json.asConverterFactory("application/json; charset=UTF-8".toMediaType()))
         .build()

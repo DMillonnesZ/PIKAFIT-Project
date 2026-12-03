@@ -2,6 +2,9 @@ package com.pikafit.movil.feature.acceso.presentacion.recuperar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
 import com.pikafit.movil.core.dominio.error.CodigosError
 import com.pikafit.movil.core.dominio.error.Resultado
 import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
@@ -16,9 +19,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Recuperación, paso 1: pide el correo y solicita el código de 6 dígitos. */
-class RecuperarAccesoViewModel(
+@HiltViewModel(assistedFactory = RecuperarAccesoViewModelFactory::class)
+class RecuperarAccesoViewModel @AssistedInject constructor(
     private val cuenta: CuentaRepositorio,
-    correoInicial: String,
+    @Assisted correoInicial: String,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(RecuperarAccesoEstado(correo = correoInicial))

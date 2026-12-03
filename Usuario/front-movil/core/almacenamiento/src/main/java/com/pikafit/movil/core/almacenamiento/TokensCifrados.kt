@@ -3,12 +3,16 @@ package com.pikafit.movil.core.almacenamiento
 import android.content.Context
 import androidx.core.content.edit
 import com.pikafit.movil.core.red.FuenteTokens
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Tokens de la sesión cifrados con el Keystore. Se leen del disco una sola vez y quedan en memoria; el archivo está
  * excluido de las copias de seguridad.
  */
-class TokensCifrados(contexto: Context) : FuenteTokens {
+@Singleton
+internal class TokensCifrados @Inject constructor(@ApplicationContext contexto: Context) : FuenteTokens {
 
     private val preferencias = contexto.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE)
     private val cifrador = CifradorKeystore(ALIAS)

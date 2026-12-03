@@ -17,9 +17,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.pikafit.movil.core.ui.componentes.Boton
 import com.pikafit.movil.core.ui.componentes.VarianteBoton
 import com.pikafit.movil.core.ui.tema.Colores
@@ -29,8 +28,7 @@ import com.pikafit.movil.feature.clinicas.presentacion.ClinicasEstado
 import com.pikafit.movil.feature.clinicas.presentacion.ClinicasViewModel
 
 @Composable
-fun ClinicasRuta(factory: ViewModelProvider.Factory, relleno: PaddingValues) {
-    val viewModel: ClinicasViewModel = viewModel(factory = factory)
+fun ClinicasRuta(relleno: PaddingValues, viewModel: ClinicasViewModel = hiltViewModel()) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     ClinicasPantalla(estado = estado, relleno = relleno, onCerrarSesion = viewModel::cerrarSesion)
 }

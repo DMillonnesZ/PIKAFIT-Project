@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -24,14 +24,16 @@ import com.pikafit.movil.core.navegacion.NuevaContrasena
 import com.pikafit.movil.core.navegacion.RecuperacionVencida
 import com.pikafit.movil.core.navegacion.RecuperarAcceso
 import com.pikafit.movil.core.navegacion.VerificarCodigo
-import com.pikafit.movil.feature.acceso.di.DependenciasAcceso
+import com.pikafit.movil.feature.acceso.presentacion.activar.ActivarCuentaViewModel
 import com.pikafit.movil.feature.acceso.presentacion.activar.ActivarCuentaViewModelFactory
+import com.pikafit.movil.feature.acceso.presentacion.codigo.VerificarCodigoViewModel
 import com.pikafit.movil.feature.acceso.presentacion.codigo.VerificarCodigoViewModelFactory
+import com.pikafit.movil.feature.acceso.presentacion.contrasena.NuevaContrasenaViewModel
 import com.pikafit.movil.feature.acceso.presentacion.contrasena.NuevaContrasenaViewModelFactory
 import com.pikafit.movil.feature.acceso.presentacion.flujo.FlujoCuentaViewModel
 import com.pikafit.movil.feature.acceso.presentacion.flujo.FlujoCuentaViewModelFactory
 import com.pikafit.movil.feature.acceso.presentacion.flujo.ModoFlujo
-import com.pikafit.movil.feature.acceso.presentacion.iniciarsesion.IniciarSesionViewModelFactory
+import com.pikafit.movil.feature.acceso.presentacion.recuperar.RecuperarAccesoViewModel
 import com.pikafit.movil.feature.acceso.presentacion.recuperar.RecuperarAccesoViewModelFactory
 import com.pikafit.movil.feature.acceso.ui.ActivarCuentaRuta
 import com.pikafit.movil.feature.acceso.ui.AutorizacionVencidaPantalla
@@ -43,19 +45,19 @@ import com.pikafit.movil.feature.acceso.ui.VerificarCodigoRuta
 
 /**
  * Grafo del acceso: qué pantalla va en cada ruta y a dónde lleva cada acción. Las pantallas no conocen las rutas
- * (reciben callbacks) y el NavHost de la app solo agrega este grafo.
+ * (reciben callbacks) y el NavHost de la app solo agrega este grafo. Los ViewModels los crea Hilt; los que necesitan
+ * datos del flujo (correo, autorización) los reciben por su factoría asistida.
  */
-fun NavGraphBuilder.grafoAcceso(navegador: NavController, dependencias: DependenciasAcceso) {
+fun NavGraphBuilder.grafoAcceso(navegador: NavController) {
     navigation<GrafoAcceso>(startDestination = IniciarSesion) {
         composable<IniciarSesion> {
             IniciarSesionRuta(
-                factory = IniciarSesionViewModelFactory(dependencias.sesion),
                 onRecuperar = { navegador.navigate(GrafoRecuperacion) },
                 onActivar = { correo -> navegador.navigate(GrafoActivacion(correo)) },
             )
         }
-        grafoRecuperacion(navegador, dependencias)
-        grafoActivacion(navegador, dependencias)
+        grafoRecuperacion(navegador)
+        grafoActivacion(navegador)
         composable<ContrasenaActualizada> {
             ContrasenaActualizadaPantalla(onIniciarSesion = navegador::volverAlInicioDeSesion)
         }
@@ -63,13 +65,13 @@ fun NavGraphBuilder.grafoAcceso(navegador: NavController, dependencias: Dependen
 }
 
 /** Recuperar la contraseña: correo → código → nueva contraseña. Los pasos comparten el FlujoCuentaViewModel. */
-private fun NavGraphBuilder.grafoRecuperacion(navegador: NavController, dependencias: DependenciasAcceso) {
+private fun NavGraphBuilder.grafoRecuperacion(navegador: NavController) {
     navigation<GrafoRecuperacion>(startDestination = RecuperarAcceso) {
         composable<RecuperarAcceso> { entrada ->
             val flujo = navegador.flujo<GrafoRecuperacion>(entrada)
             val datos by flujo.datos.collectAsStateWithLifecycle()
             RecuperarAccesoRuta(
-                factory = RecuperarAccesoViewModelFactory(dependencias.cuenta, datos.correo),
+                viewModel = hiltViewModel<RecuperarAccesoViewModel, RecuperarAccesoViewModelFactory> { it.crear(datos.correo) },
                 onCodigoEnviado = { correo ->
                     flujo.codigoEnviado(correo)
                     navegador.navigate(VerificarCodigo)
@@ -86,7 +88,7 @@ private fun NavGraphBuilder.grafoRecuperacion(navegador: NavController, dependen
                 return@composable
             }
             VerificarCodigoRuta(
-                factory = VerificarCodigoViewModelFactory(dependencias.cuenta, datos.correo),
+                viewModel = hiltViewModel<VerificarCodigoViewModel, VerificarCodigoViewModelFactory> { it.crear(datos.correo) },
                 onVerificado = { correo, autorizacion ->
                     flujo.codigoVerificado(correo, autorizacion)
                     navegador.navigate(NuevaContrasena)
@@ -105,9 +107,9 @@ private fun NavGraphBuilder.grafoRecuperacion(navegador: NavController, dependen
                 return@composable
             }
             NuevaContrasenaRuta(
-                factory = NuevaContrasenaViewModelFactory(
-                    dependencias.cuenta, dependencias.sesion, ModoFlujo.Recuperacion, autorizacion,
-                ),
+                viewModel = hiltViewModel<NuevaContrasenaViewModel, NuevaContrasenaViewModelFactory> {
+                    it.crear(ModoFlujo.Recuperacion, autorizacion)
+                },
                 onActualizada = {
                     navegador.navigate(ContrasenaActualizada) { popUpTo<GrafoRecuperacion> { inclusive = true } }
                 },
@@ -126,13 +128,13 @@ private fun NavGraphBuilder.grafoRecuperacion(navegador: NavController, dependen
 }
 
 /** Activar la cuenta: correo y código → crear la contraseña. Al terminar se abre la sesión. */
-private fun NavGraphBuilder.grafoActivacion(navegador: NavController, dependencias: DependenciasAcceso) {
+private fun NavGraphBuilder.grafoActivacion(navegador: NavController) {
     navigation<GrafoActivacion>(startDestination = ActivarCuenta) {
         composable<ActivarCuenta> { entrada ->
             val flujo = navegador.flujoActivacion(entrada)
             val datos by flujo.datos.collectAsStateWithLifecycle()
             ActivarCuentaRuta(
-                factory = ActivarCuentaViewModelFactory(dependencias.cuenta, datos.correo),
+                viewModel = hiltViewModel<ActivarCuentaViewModel, ActivarCuentaViewModelFactory> { it.crear(datos.correo) },
                 onVerificado = { correo, autorizacion ->
                     flujo.codigoVerificado(correo, autorizacion)
                     navegador.navigate(CrearContrasena)
@@ -150,9 +152,9 @@ private fun NavGraphBuilder.grafoActivacion(navegador: NavController, dependenci
             }
             // Al activarse se abre la sesión: la navegación de la app lo lleva a su inicio
             NuevaContrasenaRuta(
-                factory = NuevaContrasenaViewModelFactory(
-                    dependencias.cuenta, dependencias.sesion, ModoFlujo.Activacion, autorizacion,
-                ),
+                viewModel = hiltViewModel<NuevaContrasenaViewModel, NuevaContrasenaViewModelFactory> {
+                    it.crear(ModoFlujo.Activacion, autorizacion)
+                },
                 onActualizada = {},
                 onVencida = { navegador.navigate(ActivacionVencida) { popUpTo<CrearContrasena> { inclusive = true } } },
                 onVolver = navegador::volverAlInicioDeSesion,
@@ -175,7 +177,9 @@ private inline fun <reified G : Any> NavController.flujo(
     correoInicial: String = "",
 ): FlujoCuentaViewModel {
     val padre = remember(entrada) { getBackStackEntry<G>() }
-    return viewModel(viewModelStoreOwner = padre, factory = FlujoCuentaViewModelFactory(correoInicial))
+    return hiltViewModel<FlujoCuentaViewModel, FlujoCuentaViewModelFactory>(viewModelStoreOwner = padre) {
+        it.crear(correoInicial)
+    }
 }
 
 /** El flujo de la activación arranca con el correo que trae la ruta (desde el aviso del login). */

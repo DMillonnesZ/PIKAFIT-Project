@@ -1,6 +1,8 @@
 // Cliente HTTP: Retrofit, token, renovación ante un 401 y errores del back convertidos a ErrorDominio
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.serializacion)
 }
 
@@ -21,6 +23,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compilador)
     implementation(project(":core:dominio"))
     api(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serializacion)

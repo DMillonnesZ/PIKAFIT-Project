@@ -1,0 +1,45 @@
+package com.pikafit.movil.core.datos.di
+
+import com.pikafit.movil.core.datos.remoto.api.AuthApi
+import com.pikafit.movil.core.datos.remoto.api.SesionApi
+import com.pikafit.movil.core.datos.repositorio.AvisosRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.CuentaRepositorioImpl
+import com.pikafit.movil.core.datos.repositorio.SesionRepositorioImpl
+import com.pikafit.movil.core.dominio.repositorio.AvisosRepositorio
+import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
+import com.pikafit.movil.core.dominio.repositorio.SesionRepositorio
+import com.pikafit.movil.core.red.ClienteApi
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * Qué implementación va detrás de cada contrato del dominio. Afuera solo se ven los contratos: si la fuente de los
+ * datos cambia (otra API, caché local, otra base), se cambia aquí y el resto de la app no se entera.
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class ModuloDatos {
+
+    @Binds
+    abstract fun sesion(implementacion: SesionRepositorioImpl): SesionRepositorio
+
+    @Binds
+    abstract fun cuenta(implementacion: CuentaRepositorioImpl): CuentaRepositorio
+
+    @Binds
+    abstract fun avisos(implementacion: AvisosRepositorioImpl): AvisosRepositorio
+
+    companion object {
+        @Provides
+        @Singleton
+        fun authApi(cliente: ClienteApi): AuthApi = cliente.crear()
+
+        @Provides
+        @Singleton
+        fun sesionApi(cliente: ClienteApi): SesionApi = cliente.crear()
+    }
+}

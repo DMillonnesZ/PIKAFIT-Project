@@ -1,18 +1,13 @@
 package com.pikafit.movil.feature.acceso.presentacion.codigo
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import com.pikafit.movil.core.dominio.repositorio.CuentaRepositorio
+import dagger.assisted.AssistedFactory
 
-/** @param correo al que se envió el código (lo guarda el flujo de la recuperación) */
-class VerificarCodigoViewModelFactory(
-    private val cuenta: CuentaRepositorio,
-    private val correo: String,
-) : ViewModelProvider.Factory {
-
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        require(modelClass.isAssignableFrom(VerificarCodigoViewModel::class.java)) { "ViewModel no soportado: $modelClass" }
-        @Suppress("UNCHECKED_CAST")
-        return VerificarCodigoViewModel(cuenta, correo) as T
-    }
+/**
+ * Factoría del ViewModel (asistida): Hilt pone los repositorios y la navegación entrega
+ * el correo al que se envió el código (lo guarda el flujo).
+ * Uso: hiltViewModel<VerificarCodigoViewModel, VerificarCodigoViewModelFactory> { it.crear(…) }.
+ */
+@AssistedFactory
+interface VerificarCodigoViewModelFactory {
+    fun crear(correo: String): VerificarCodigoViewModel
 }
