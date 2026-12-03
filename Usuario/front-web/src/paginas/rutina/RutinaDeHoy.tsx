@@ -54,7 +54,7 @@ function TarjetaRutina({ rutina, orden, alAbrir }: { rutina: RutinaAnalizada; or
 }
 
 /**
- * Rutina de hoy: la IA lee los resultados médicos del socio y le recomienda rutinas del catálogo de su sede (el que
+ * Rutina de hoy: la IA lee los resultados médicos del socio y le recomienda rutinas del catálogo del gimnasio (el que
  * arma el panel), cada una con su motivo. Las que podrían afectar su salud el back ya no las envía: no se muestran. El
  * análisis lo hace y lo guarda el back.
  */
@@ -113,7 +113,7 @@ export function RutinaDeHoy() {
         <p className={estilos.antetitulo}>Tu entrenamiento</p>
         <h1 className={estilos.titulo}>Rutina de hoy</h1>
         <p className={estilos.descripcion}>
-          La IA lee los resultados de tu chequeo y elige las rutinas de tu sede que te convienen. Las que podrían
+          La IA lee los resultados de tu chequeo y elige las rutinas del gimnasio que te convienen. Las que podrían
           afectar tu salud no aparecen.
         </p>
       </header>
@@ -186,7 +186,7 @@ export function RutinaDeHoy() {
                 ))}
               </ul>
             ) : (
-              <p className={estilos.ninguna}>Por ahora ninguna rutina de tu sede encaja: consulta con tu entrenador.</p>
+              <p className={estilos.ninguna}>Por ahora ninguna rutina del gimnasio encaja: consulta con tu entrenador.</p>
             )}
           </section>
 
@@ -197,14 +197,14 @@ export function RutinaDeHoy() {
         </>
       )}
 
-      {/* Las rutinas que el gimnasio publica para tu sede, sin las que la IA restringe por su salud */}
+      {/* Las rutinas que el gimnasio publica para todos los socios, sin las que la IA restringe por su salud */}
       {catalogo && !analizando && (
         <section className={estilos.catalogo} aria-labelledby="rutina-catalogo">
           <h2 id="rutina-catalogo" className={estilos.subtitulo}>
-            Rutinas de tu sede
+            Rutinas del gimnasio
           </h2>
           {catalogo.rutinas.length === 0 ? (
-            <p className={estilos.ninguna}>Tu sede aún no publica rutinas. Pregunta en recepción.</p>
+            <p className={estilos.ninguna}>El gimnasio aún no publica rutinas. Pregunta en recepción.</p>
           ) : (
             <>
               {!catalogo.analizada && (

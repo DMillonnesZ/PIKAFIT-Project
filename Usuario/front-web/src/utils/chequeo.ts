@@ -1,3 +1,4 @@
+import { RUTAS } from "@/rutas/rutas";
 import type { Socio } from "@/tipos/autenticacion";
 
 /**
@@ -6,4 +7,12 @@ import type { Socio } from "@/tipos/autenticacion";
  */
 export function chequeoCompleto(socio: Socio | null): boolean {
   return socio !== null && socio.pendientes.length === 0;
+}
+
+/**
+ * A dónde entra el socio al abrir la app o iniciar sesión: con el chequeo completo, directo a su espacio (Rutina);
+ * si no, a las clínicas para terminarlo.
+ */
+export function inicioDelSocio(socio: Socio | null): string {
+  return chequeoCompleto(socio) ? RUTAS.rutina : RUTAS.inicio;
 }

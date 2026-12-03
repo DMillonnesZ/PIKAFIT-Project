@@ -18,7 +18,7 @@ function Medio({ url, tipo, alt }: { url: string; tipo?: TipoMedio; alt: string 
 }
 
 /**
- * Una rutina del catálogo de su sede con sus ejercicios (cada uno con su máquina, series, repeticiones y descanso) y lo
+ * Una rutina del catálogo del gimnasio con sus ejercicios (cada uno con su máquina, series, repeticiones y descanso) y lo
  * que dijo la IA de ella. Se abre encima de toda la pantalla (en el body, fuera de las animaciones de la página) y se
  * cierra con la X, con Escape o tocando fuera.
  */

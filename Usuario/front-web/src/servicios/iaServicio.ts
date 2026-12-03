@@ -23,26 +23,26 @@ const rutas = ENDPOINTS.ia;
 /** La IA puede tardar en leer varios PDF: se espera más que en el resto de la app. */
 const ESPERA_IA = 70_000;
 
-/** Catálogo de rutinas de su sede, Rutina de hoy (análisis de resultados con IA) y Coach IA. Devuelve los datos listos o lanza un ErrorApi. */
+/** Catálogo de rutinas del gimnasio, Rutina de hoy (análisis de resultados con IA) y Coach IA. Devuelve los datos listos o lanza un ErrorApi. */
 export const iaServicio = {
   async recomendacion({ signal }: Opciones = {}): Promise<Recomendacion> {
     const { data } = await clienteHttp.get<Recomendacion>(rutas.recomendacion, { signal });
     return data;
   },
 
-  /** Las rutinas de su sede (las publica el panel), marcadas con su último análisis. */
+  /** Las rutinas del gimnasio (las publica el panel), marcadas con su último análisis. */
   async catalogo({ signal }: Opciones = {}): Promise<CatalogoRutinas> {
     const { data } = await clienteHttp.get<CatalogoRutinas>(rutas.rutinas, { signal });
     return data;
   },
 
-  /** Una rutina de su sede con sus ejercicios. */
+  /** Una rutina del gimnasio con sus ejercicios. */
   async rutina(codigo: string, { signal }: Opciones = {}): Promise<RutinaDetalle> {
     const { data } = await clienteHttp.get<RutinaDetalle>(rutas.rutina(codigo), { signal });
     return data;
   },
 
-  /** Analiza sus resultados más recientes con las rutinas de su sede. */
+  /** Analiza sus resultados más recientes con las rutinas del gimnasio. */
   async analizar(objetivo: Objetivo | null, { signal }: Opciones = {}): Promise<Recomendacion> {
     const { data } = await clienteHttp.post<Recomendacion>(
       rutas.recomendacion,

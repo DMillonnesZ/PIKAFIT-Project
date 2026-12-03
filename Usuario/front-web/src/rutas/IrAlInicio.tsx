@@ -1,9 +1,10 @@
 import { Navigate } from "react-router-dom";
 import { useSesion } from "@/hooks/useSesion";
+import { inicioDelSocio } from "@/utils/chequeo";
 import { RUTAS } from "./rutas";
 
-/** "/": con sesión, a su espacio; sin sesión, al login. */
+/** "/": con sesión, a su espacio (o a las clínicas si le falta el chequeo); sin sesión, al login. */
 export function IrAlInicio() {
-  const { estado } = useSesion();
-  return <Navigate to={estado === "conectado" ? RUTAS.inicio : RUTAS.acceso} replace />;
+  const { estado, socio } = useSesion();
+  return <Navigate to={estado === "conectado" ? inicioDelSocio(socio) : RUTAS.acceso} replace />;
 }
