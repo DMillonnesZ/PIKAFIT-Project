@@ -113,7 +113,12 @@
   background: var(--color-borde);
   transition:
     width var(--duracion-media) var(--curva-salida),
+    scale var(--duracion-media) var(--curva-salida),
     background var(--duracion-media) ease;
+}
+
+.puntoBorde {
+  scale: 0.6;
 }
 
 .punto:hover {

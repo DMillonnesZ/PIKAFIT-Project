@@ -33,6 +33,13 @@
   --color-peligro: #ff4d4f;
   --color-exito: #3ddc84;
 
+  /* Logos de los tipos de archivo (PDF, Word, Excel, imagen) */
+  --color-pdf: #c5221f;
+  --color-word: #2b579a;
+  --color-excel: #1d6f42;
+  --color-imagen: #c77700;
+  --color-archivo-doblez: #d9d9d9;
+
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;
   --color-claro-titulo: #111111;
@@ -110,6 +117,15 @@
   --color-neutro-suave: rgba(255, 255, 255, 0.08);
   --color-velo-insignia: rgba(10, 10, 10, 0.78); /* fondo de las insignias sobre fotos */
   --color-barra: rgba(10, 10, 10, 0.86); /* barra superior fija, sobre el contenido al desplazar */
+  /* Barra de secciones (abajo): panel negro con el borde de arriba en amarillo */
+  --barra-secciones-arriba: rgba(12, 12, 12, 0.98);
+  --barra-secciones-abajo: rgba(0, 0, 0, 0.98);
+  --barra-secciones-brillo: rgba(252, 244, 0, 0.6);
+  --barra-secciones-brillo-abajo: rgba(252, 244, 0, 0.06);
+  --sombra-barra-secciones: drop-shadow(0 0 18px rgba(252, 244, 0, 0.14)) drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+  --degradado-circulo-seccion: linear-gradient(160deg, #1c1c1c 0%, #0e0e0e 100%);
+  --sombra-circulo-seccion: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --ancho-barra-secciones: min(100vw - 8px, 540px);
   --degradado-foto: linear-gradient(180deg, rgba(10, 10, 10, 0) 45%, rgba(10, 10, 10, 0.78) 100%);
   --sombra-tarjeta: 0 10px 28px rgba(0, 0, 0, 0.45);
   --sombra-texto-foto: 0 2px 14px rgba(0, 0, 0, 0.7); /* texto grande sobre una foto */

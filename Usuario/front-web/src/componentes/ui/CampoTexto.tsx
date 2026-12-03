@@ -56,6 +56,8 @@ export function CampoTexto({
             placeholder={pista ?? " "}
             autoComplete={autoComplete}
             autoFocus={autoFocus}
+            // Los mismos topes del back: correo 254 y contraseña 128
+            maxLength={tipo === "email" ? 254 : tipo === "password" ? 128 : undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
             onChange={(e) => onCambiar(e.target.value)}

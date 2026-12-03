@@ -1,26 +1,21 @@
 .pagina {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-5);
-  max-width: 760px;
+  gap: var(--espacio-4);
+  width: min(100%, 820px);
+  margin-inline: auto;
 }
 
-.volver {
-  display: inline-grid;
-  place-items: center;
-  align-self: flex-start;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--color-borde-suave);
-  border-radius: 50%;
-  color: var(--color-texto-suave);
-  transition:
-    border-color var(--duracion-rapida) ease,
-    color var(--duracion-rapida) ease;
+/* Arriba a la izquierda: el ícono de salud, "Tu acceso" y "/ Salud / Resultados" */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
 }
 
-.volver:hover {
-  border-color: var(--color-primario-borde);
+.iconoSalud {
+  display: grid;
+  flex-shrink: 0;
   color: var(--color-primario);
 }
 
@@ -32,25 +27,47 @@
   text-transform: uppercase;
 }
 
-.titulo {
-  margin-top: var(--espacio-1);
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-3);
   color: var(--color-texto-fuerte);
   font-family: var(--fuente-titulo);
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.migas span::before {
+  content: "/ ";
+  color: var(--color-primario);
+}
+
+/* "Mis Resultados" grande y centrado, con "Resultados" en amarillo */
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
   font-style: italic;
   font-weight: 900;
   line-height: 1.05;
-  text-transform: uppercase;
+  text-align: center;
+}
+
+.titulo span {
+  color: var(--color-primario);
 }
 
 .estado {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--espacio-2);
-  margin-top: var(--espacio-3);
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
+  text-align: center;
 }
 
 .insignia {
@@ -79,6 +96,52 @@
   color: var(--color-error-texto);
 }
 
+/* Subir: botón con borde amarillo centrado */
+.subir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.subir small {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.botonSubir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-6);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.botonSubir:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.botonSubir:disabled {
+  opacity: 0.5;
+}
+
+.girando {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
 .problema {
   display: flex;
   flex-direction: column;
@@ -86,95 +149,139 @@
   gap: var(--espacio-3);
 }
 
-.archivos h2 {
-  margin-bottom: var(--espacio-3);
-  color: var(--color-texto-fuerte);
-  font-size: var(--texto-md);
-  font-weight: 800;
-}
-
-.archivos ul {
+/* Tarjeta con la tabla de archivos y la nota al pie */
+.tarjeta {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.archivos li {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-3);
-  padding: var(--espacio-3) var(--espacio-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
   background: var(--color-superficie);
+  transition: border-color var(--duracion-rapida) ease;
 }
 
-.archivoIcono {
-  color: var(--color-primario);
+.soltando {
+  border-color: var(--color-primario);
 }
 
-.archivoDatos {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.archivoDatos strong {
-  overflow: hidden;
-  color: var(--color-texto-fuerte);
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
   font-size: var(--texto-sm);
-  text-overflow: ellipsis;
+}
+
+.tabla th {
+  padding: 0 var(--espacio-3) var(--espacio-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabla td {
+  padding: var(--espacio-3);
+  border-top: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-fuerte);
+  vertical-align: middle;
+}
+
+/* La fecha con una línea a su derecha, como en el diseño */
+.tabla .fecha {
+  position: relative;
+  color: var(--color-texto-suave);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.archivoDatos small {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
+.tabla .fecha::after {
+  content: "";
+  position: absolute;
+  top: 30%;
+  right: 0;
+  bottom: 30%;
+  width: 1px;
+  background: var(--color-borde);
 }
 
-.archivoAcciones {
-  display: flex;
+.archivo {
+  display: inline-flex;
+  align-items: center;
   gap: var(--espacio-2);
+  min-width: 0;
 }
 
-.archivoAcciones button {
-  min-height: 36px;
-  padding: 0 var(--espacio-3);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-pildora);
-  background: transparent;
+.archivo span {
+  overflow-wrap: anywhere;
+}
+
+.tabla .descripcion {
   color: var(--color-texto-suave);
+}
+
+.acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.acciones button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-tenue);
   font-size: var(--texto-xs);
   font-weight: 700;
 }
 
-.archivoAcciones button:hover:not(:disabled) {
-  border-color: var(--color-primario-borde);
-  color: var(--color-primario);
+.acciones button + button {
+  margin-left: var(--espacio-3);
 }
 
-.archivoAcciones .peligro,
-.archivoAcciones .peligro:hover:not(:disabled) {
-  border-color: var(--color-peligro);
-  background: var(--color-peligro);
+.acciones button:hover:not(:disabled) {
   color: var(--color-texto-fuerte);
 }
 
-/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
-.archivos li {
-  transition:
-    translate var(--duracion-media) var(--curva-salida),
-    box-shadow var(--duracion-media) ease,
-    border-color var(--duracion-rapida) ease;
+.acciones .ver {
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-@media (hover: hover) {
-  .archivos li:hover {
-    translate: var(--elevar-tarjeta);
-    box-shadow: var(--sombra-tarjeta);
+.acciones .ver:hover:not(:disabled) {
+  color: var(--color-primario-claro);
+}
+
+.acciones .peligro,
+.acciones .peligro:hover:not(:disabled) {
+  color: var(--color-peligro);
+}
+
+.tabla .vacio {
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+.nota {
+  padding: var(--espacio-2) var(--espacio-4);
+  border-left: 3px solid var(--color-primario);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: var(--espacio-4) var(--espacio-3);
+  }
+
+  .tabla .descripcion {
+    display: none;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding-inline: var(--espacio-2);
   }
 }

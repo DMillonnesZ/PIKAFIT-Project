@@ -15,8 +15,24 @@ export const RUTAS = {
   // Espacio del socio (con sesión)
   inicio: "/inicio",
   clinica: "/clinicas/:identificador",
+  // Espacio del socio tras el chequeo: las secciones de la barra de abajo
   resultados: "/resultados",
+  rutina: "/rutina",
+  coach: "/coach",
+  qr: "/qr",
+  comunicados: "/comunicados",
+  perfil: "/perfil",
 } as const;
+
+/** Pantallas del espacio del socio tras el chequeo: llevan la barra de secciones abajo. */
+export const RUTAS_ESPACIO: readonly string[] = [
+  RUTAS.coach,
+  RUTAS.rutina,
+  RUTAS.resultados,
+  RUTAS.qr,
+  RUTAS.comunicados,
+  RUTAS.perfil,
+];
 
 /** URL del detalle de una clínica ("Cómo llegar"). */
 export function rutaClinica(identificador: string): string {

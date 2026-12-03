@@ -16,6 +16,11 @@ export const ENDPOINTS = {
   },
   sesion: {
     estado: "/sesion",
+    contrasena: "/sesion/contrasena",
+  },
+  perfil: {
+    yo: "/socios/yo",
+    foto: "/socios/yo/foto",
   },
   clinicas: {
     cercanas: "/clinicas/cercanas",
@@ -23,6 +28,7 @@ export const ENDPOINTS = {
     ruta: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/ruta`,
     pedirAtencion: (identificador: string) => `/clinicas/${encodeURIComponent(identificador)}/atencion`,
   },
+  pase: "/pase",
   atencion: {
     actual: "/atencion",
     escaneo: "/atencion/escaneo",
@@ -31,5 +37,19 @@ export const ENDPOINTS = {
     lista: "/resultados",
     archivo: (codigo: string) => `/resultados/${encodeURIComponent(codigo)}/archivo`,
     eliminar: (codigo: string) => `/resultados/${encodeURIComponent(codigo)}`,
+  },
+  comunicados: {
+    lista: "/comunicados",
+    detalle: (identificador: string) => `/comunicados/${encodeURIComponent(identificador)}`,
+    avisos: "/comunicados/avisos",
+    noLeidos: "/comunicados/no-leidos",
+    vistos: "/comunicados/vistos",
+  },
+  ia: {
+    rutinas: "/rutinas",
+    rutina: (codigo: string) => `/rutinas/${encodeURIComponent(codigo)}`,
+    recomendacion: "/rutinas/recomendacion",
+    coach: "/coach/mensajes",
+    transcripcion: "/coach/transcripcion",
   },
 } as const;

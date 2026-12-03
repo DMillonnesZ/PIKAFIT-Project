@@ -26,6 +26,8 @@ function crearCuadros(): Cuadros {
 }
 
 interface Props {
+  /** Pantalla tapada del todo: el momento de cambiar lo que hay debajo (por ejemplo, ir a otra página). */
+  onCubierta?: () => void;
   /** Ya se destapó del todo. */
   onTerminar: () => void;
 }
@@ -34,7 +36,7 @@ interface Props {
  * Transición en pixeles: la pantalla se tapa con cuadros que aparecen al azar y luego se destapa de la misma forma.
  * Mientras dura, no deja hacer clic en la página.
  */
-export function TransicionPixeles({ onTerminar }: Props) {
+export function TransicionPixeles({ onCubierta, onTerminar }: Props) {
   const [cuadros] = useState(crearCuadros);
   const [fase, setFase] = useState<"tapar" | "destapar">("tapar");
 
@@ -42,13 +44,19 @@ export function TransicionPixeles({ onTerminar }: Props) {
     // Con menos movimiento pedido en el sistema, el cambio es inmediato
     const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tramo = sinMovimiento ? 0 : REPARTO_MS + CUADRO_MS;
-    const tapada = window.setTimeout(() => setFase("destapar"), tramo + (sinMovimiento ? 0 : PAUSA_MS));
+    const tapada = window.setTimeout(
+      () => {
+        onCubierta?.();
+        setFase("destapar");
+      },
+      tramo + (sinMovimiento ? 0 : PAUSA_MS),
+    );
     const fin = window.setTimeout(onTerminar, tramo * 2 + (sinMovimiento ? 0 : PAUSA_MS));
     return () => {
       window.clearTimeout(tapada);
       window.clearTimeout(fin);
     };
-  }, [onTerminar]);
+  }, [onCubierta, onTerminar]);
 
   return createPortal(
     <div

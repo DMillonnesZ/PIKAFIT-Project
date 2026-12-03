@@ -1,3 +1,4 @@
+import { AvisosComunicados } from "@/componentes/avisos/AvisosComunicados";
 import { LimiteErrores } from "@/componentes/LimiteErrores";
 import { ProveedorSesion } from "@/contexto/ProveedorSesion";
 import { Enrutador } from "@/rutas/Enrutador";
@@ -7,6 +8,7 @@ function App() {
     <LimiteErrores>
       <ProveedorSesion>
         <Enrutador />
+        <AvisosComunicados />
       </ProveedorSesion>
     </LimiteErrores>
   );

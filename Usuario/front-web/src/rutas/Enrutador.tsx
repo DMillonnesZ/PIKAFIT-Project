@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { LayoutAcceso } from "@/layouts/LayoutAcceso";
+import { LayoutEspacio } from "@/layouts/LayoutEspacio";
 import { LayoutSocio } from "@/layouts/LayoutSocio";
 import { ContrasenaActualizada } from "@/paginas/acceso/ContrasenaActualizada";
 import { IniciarSesion } from "@/paginas/acceso/IniciarSesion";
@@ -13,6 +14,7 @@ import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { DetalleClinica } from "@/paginas/clinicas/DetalleClinica";
 import { Inicio } from "@/paginas/inicio/Inicio";
+import { Coach, Comunicados, Perfil, Qr, Rutina } from "@/paginas/espacio/Secciones";
 import { Resultados } from "@/paginas/resultados/Resultados";
 import { IrAlInicio } from "./IrAlInicio";
 import { Raiz } from "./Raiz";
@@ -69,7 +71,18 @@ const enrutador = createBrowserRouter([
             children: [
               { path: RUTAS.inicio, element: <Inicio /> },
               { path: RUTAS.clinica, element: <DetalleClinica /> },
-              { path: RUTAS.resultados, element: <Resultados /> },
+              {
+                // Espacio tras el chequeo: barra de secciones abajo (por ahora se entra directo por la URL)
+                element: <LayoutEspacio />,
+                children: [
+                  { path: RUTAS.rutina, element: <Rutina /> },
+                  { path: RUTAS.resultados, element: <Resultados /> },
+                  { path: RUTAS.coach, element: <Coach /> },
+                  { path: RUTAS.qr, element: <Qr /> },
+                  { path: RUTAS.perfil, element: <Perfil /> },
+                  { path: RUTAS.comunicados, element: <Comunicados /> },
+                ],
+              },
             ],
           },
         ],

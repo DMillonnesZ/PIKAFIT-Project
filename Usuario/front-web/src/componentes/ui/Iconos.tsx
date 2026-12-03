@@ -217,6 +217,15 @@ export function IconoReloj({ tamano = 18 }: PropsIcono) {
   );
 }
 
+export function IconoRenovar({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+      <path d="M19.5 4.5v4h-4" />
+    </Trazo>
+  );
+}
+
 export function IconoEnlaceExterno({ tamano = 18 }: PropsIcono) {
   return (
     <Trazo tamano={tamano}>
@@ -344,6 +353,183 @@ export function IconoCelular({ tamano = 18 }: PropsIcono) {
     <Trazo tamano={tamano}>
       <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
       <path d="M10.5 18.5h3" />
+    </Trazo>
+  );
+}
+
+/** Mancuerna: rutina. */
+export function IconoPesa({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
+    </Trazo>
+  );
+}
+
+/** Globo de chat con un destello: Coach IA. */
+export function IconoCoach({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M20.5 11.5a8 8 0 0 1-11.6 7.15L3.5 20l1.4-4.6A8 8 0 1 1 20.5 11.5z" />
+      <path d="M12 7.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" />
+    </Trazo>
+  );
+}
+
+/** Persona: perfil. */
+export function IconoUsuario({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+    </Trazo>
+  );
+}
+
+/** Campana: comunicados. */
+export function IconoCampana({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
+      <path d="M10 21a2.2 2.2 0 0 0 4 0" />
+    </Trazo>
+  );
+}
+
+/** Micrófono: hablar por audio. */
+export function IconoMicrofono({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </Trazo>
+  );
+}
+
+/** Flecha hacia arriba: enviar el mensaje. */
+export function IconoEnviar({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </Trazo>
+  );
+}
+
+/** Clip: adjuntar fotos o PDF. */
+export function IconoClip({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.5-7.5" />
+    </Trazo>
+  );
+}
+
+/** Parlante: escuchar la respuesta. */
+export function IconoAltavoz({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+    </Trazo>
+  );
+}
+
+/** Más: abre las opciones del chat (adjuntar, nueva conversación). */
+export function IconoMas({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M12 5v14M5 12h14" />
+    </Trazo>
+  );
+}
+
+/** Etiqueta de precio: promociones. */
+export function IconoEtiqueta({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.5 1.5 0 0 1 0 2.1l-6.9 6.9a1.5 1.5 0 0 1-2.1 0z" />
+      <circle cx="8.5" cy="8.5" r="1.5" />
+    </Trazo>
+  );
+}
+
+/** Llave inglesa: mantenimiento. */
+export function IconoHerramienta({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M14.5 6.5a4 4 0 0 0 5 5l-8.8 8.8a2.1 2.1 0 0 1-3-3l8.8-8.8z" />
+      <path d="M14.5 6.5a4 4 0 0 1 4.6-3.3l-2.6 2.6.6 2.5 2.5.6 2.6-2.6a4 4 0 0 1-3.3 4.6" />
+    </Trazo>
+  );
+}
+
+/** Cámara: cambiar la foto de perfil. */
+export function IconoCamara({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+      <circle cx="12" cy="12.5" r="3.5" />
+    </Trazo>
+  );
+}
+
+/** Lápiz: editar. */
+export function IconoLapiz({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+      <path d="m13.5 6.5 4 4" />
+    </Trazo>
+  );
+}
+
+/** Balanza: el peso. */
+export function IconoBalanza({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M6.5 8h11l2.5 12H4L6.5 8Z" />
+      <circle cx="12" cy="5.5" r="2.5" />
+      <path d="m12 12-1.5 3" />
+    </Trazo>
+  );
+}
+
+/** Regla: la altura. */
+export function IconoRegla({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <rect x="7" y="3" width="10" height="18" rx="1.5" />
+      <path d="M7 7h3M7 11h4M7 15h3M7 19h2" />
+    </Trazo>
+  );
+}
+
+/** Escudo: alergias o restricciones. */
+export function IconoEscudo({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M12 3.5 5 6v5.5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9V6l-7-2.5Z" />
+    </Trazo>
+  );
+}
+
+/** Diana: el objetivo. */
+export function IconoDiana({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1" />
+    </Trazo>
+  );
+}
+
+/** Salud: una cruz con el pulso, para los resultados médicos. */
+export function IconoSalud({ tamano = 18 }: PropsIcono) {
+  return (
+    <Trazo tamano={tamano}>
+      <path d="M9 3.5h6v5.5h5.5v6H15v5.5H9V15H3.5V9H9V3.5Z" />
+      <path d="M6 12h3l1.5-2 2 4 1.5-2h4" />
     </Trazo>
   );
 }

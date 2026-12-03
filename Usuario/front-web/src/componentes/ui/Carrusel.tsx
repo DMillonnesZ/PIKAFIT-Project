@@ -28,6 +28,8 @@ interface Props {
 const COPIAS = 3;
 /** Tras soltar, cuánto se espera a que termine el desplazamiento para acomodar la del centro. */
 const ESPERA_AJUSTE_MS = 140;
+/** Puntos a la vista: con más diapositivas, los puntos se desplazan con la activa y los de los bordes se achican. */
+const PUNTOS_VISIBLES = 7;
 
 /** [1.ª, 2.ª, 3.ª, 4.ª, 5.ª] → [5.ª, 3.ª, 1.ª, 2.ª, 4.ª], y la posición de la 1.ª. */
 function repartirDesdeElCentro<T>(lista: T[]): { orden: T[]; inicial: number } {
@@ -75,6 +77,8 @@ export function Carrusel({ etiqueta, desdeElCentro = false, children }: Props) {
     setPosicion(medio + inicial);
   }
   const activa = total > 0 ? posicion % total : 0;
+  const primerPunto = Math.min(Math.max(activa - Math.floor(PUNTOS_VISIBLES / 2), 0), Math.max(total - PUNTOS_VISIBLES, 0));
+  const ultimoPunto = Math.min(primerPunto + PUNTOS_VISIBLES, total) - 1;
 
   const irA = useCallback((indice: number) => {
     const lista = pista.current;
@@ -208,16 +212,21 @@ export function Carrusel({ etiqueta, desdeElCentro = false, children }: Props) {
 
       {enBucle && (
         <div className={estilos.puntos}>
-          {diapositivas.map((_, indice) => (
-            <button
-              key={llaves[indice]}
-              type="button"
-              className={`${estilos.punto} ${indice === activa ? estilos.puntoActivo : ""}`}
-              onClick={() => irA(posicion - activa + indice)}
-              aria-label={`Ir a la ${indice + 1} de ${total}`}
-              aria-current={indice === activa ? "true" : undefined}
-            />
-          ))}
+          {diapositivas.slice(primerPunto, ultimoPunto + 1).map((_, posicionPunto) => {
+            const indice = primerPunto + posicionPunto;
+            // En el borde de la ventana, si hay más a ese lado: más chico, para que se note que siguen
+            const enBorde = (indice === primerPunto && indice > 0) || (indice === ultimoPunto && indice < total - 1);
+            return (
+              <button
+                key={llaves[indice]}
+                type="button"
+                className={`${estilos.punto} ${indice === activa ? estilos.puntoActivo : enBorde ? estilos.puntoBorde : ""}`}
+                onClick={() => irA(posicion - activa + indice)}
+                aria-label={`Ir a la ${indice + 1} de ${total}`}
+                aria-current={indice === activa ? "true" : undefined}
+              />
+            );
+          })}
         </div>
       )}
     </div>

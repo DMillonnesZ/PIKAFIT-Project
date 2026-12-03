@@ -1,0 +1,303 @@
+/* Todo en una columna centrada que entra en la pantalla sin desplazar */
+.pagina {
+  /* El QR crece con el alto de la pantalla hasta 270 px, así nada queda fuera */
+  --lado-qr: clamp(140px, calc(100dvh - 614px), 270px);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+.antetitulo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Línea amarilla inclinada antes del título, como en las demás secciones */
+.titulo::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--color-primario);
+  transform: skewX(-14deg);
+}
+
+/* "Mi pase" al centro, sobre el QR */
+.barra {
+  display: flex;
+  justify-content: center;
+}
+
+.mipase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  width: min(100%, 280px);
+  min-height: 42px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+/* Tarjeta centrada, de colores planos */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  text-align: center;
+}
+
+.insignia {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radio-md);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.subtitulo {
+  color: var(--color-texto-fuerte);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.detalle {
+  max-width: 44ch;
+  margin-top: calc(var(--espacio-2) * -1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-wrap: balance;
+}
+
+/* QR con cuatro esquinas amarillas alrededor */
+.marco {
+  position: relative;
+  padding: 14px;
+}
+
+.esquinas {
+  --c: var(--color-primario);
+  --l: 26px;
+
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 3px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 3px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 3px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 3px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 3px var(--l) no-repeat;
+  pointer-events: none;
+}
+
+.qr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lado-qr);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--color-primario);
+  border-radius: var(--radio-md);
+  background: var(--color-claro-fondo);
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Cada QR nuevo entra con un giro corto */
+.qrNuevo {
+  width: 100%;
+  height: 100%;
+  animation: qr-nuevo 420ms var(--curva-salida);
+}
+
+/* Cargando: las esquinas laten, el QR se atenúa y una franja lo recorre */
+.cargando .esquinas {
+  animation: latir 0.9s ease-in-out infinite alternate;
+}
+
+.cargando .qrNuevo {
+  opacity: 0.25;
+}
+
+.cargando .qr::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, var(--color-primario-suave), transparent);
+  animation: recorrer 1.2s ease-in-out infinite;
+}
+
+.girando {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--color-borde-suave);
+  border-top-color: var(--color-texto-sobre-primario);
+  border-radius: 50%;
+}
+
+/* Segundos que le quedan: rojos los últimos 10 */
+.cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-md);
+}
+
+.cuenta svg,
+.cuenta strong {
+  color: var(--color-primario);
+}
+
+.cuenta strong {
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duracion-media) ease;
+}
+
+.cuentaFinal svg,
+.cuentaFinal strong {
+  color: var(--color-peligro);
+}
+
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-width: 220px;
+  padding: var(--espacio-3) var(--espacio-6);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.secundario:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.secundario:disabled {
+  opacity: 0.5;
+}
+
+.secundario:disabled svg {
+  animation: girar-icono 0.8s linear infinite;
+}
+
+/* Pantallas bajas y celular: más compacto y sin el ícono de arriba, para que el QR quede más grande */
+@media (max-height: 860px), (max-width: 700px) {
+  .pagina {
+    --lado-qr: clamp(140px, calc(100dvh - 530px), 270px);
+
+    gap: var(--espacio-3);
+  }
+
+  .tarjeta {
+    gap: var(--espacio-2);
+    padding: var(--espacio-3) var(--espacio-4);
+  }
+
+  .subtitulo {
+    font-size: 1.25rem;
+  }
+
+  .detalle {
+    margin-top: 0;
+  }
+
+  .insignia {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .pagina {
+    --lado-qr: clamp(140px, calc(100dvh - 638px), 270px);
+  }
+}
+
+@keyframes qr-nuevo {
+  from {
+    opacity: 0;
+    transform: scale(0.9) rotate(-4deg);
+  }
+}
+
+@keyframes girar-icono {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes latir {
+  to {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes recorrer {
+  from {
+    top: -30%;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qrNuevo,
+  .cargando .esquinas,
+  .cargando .qr::after,
+  .secundario:disabled svg {
+    animation: none;
+  }
+}

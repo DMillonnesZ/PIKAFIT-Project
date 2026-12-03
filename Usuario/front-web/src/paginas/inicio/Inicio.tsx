@@ -13,10 +13,10 @@ import { Carrusel } from "@/componentes/ui/Carrusel";
 import { Celebracion } from "@/componentes/ui/Celebracion";
 import { IconoChevron, IconoDocumento } from "@/componentes/ui/Iconos";
 import { RayoPartido } from "@/componentes/ui/RayoPartido";
-import { TransicionPixeles } from "@/componentes/ui/TransicionPixeles";
 import { useEsperaUbicacion } from "@/hooks/useEsperaUbicacion";
 import { useRefresco } from "@/hooks/useRefresco";
 import { useSesion } from "@/hooks/useSesion";
+import { useTransicion } from "@/hooks/useTransicion";
 import { useUbicacion } from "@/hooks/useUbicacion";
 import { RUTAS } from "@/rutas/rutas";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
@@ -64,9 +64,8 @@ export function Inicio() {
   const [conServicio, setConServicio] = useState(false);
   const [escaneando, setEscaneando] = useState(false);
   const cerrarEscaner = useCallback(() => setEscaneando(false), []);
-  // "Continuar": con el chequeo completo, la pantalla se tapa y destapa en pixeles; si no, el aviso del rayo
-  const [saliendo, setSaliendo] = useState(false);
-  const terminarSalida = useCallback(() => setSaliendo(false), []);
+  // "Continuar": con el chequeo completo, pasa a su rutina con la transición en pixeles; si no, el aviso del rayo
+  const { irConPixeles, enCurso } = useTransicion();
   const [sinPoderSeguir, setSinPoderSeguir] = useState(false);
   const cerrarAvisoSeguir = useCallback(() => setSinPoderSeguir(false), []);
 
@@ -322,19 +321,17 @@ export function Inicio() {
         )}
       </CargaResultados>
 
-      {/* Sin el chequeo completo, avisa qué le falta; a dónde lleva se conecta en la Fase 2 */}
+      {/* Sin el chequeo completo, avisa qué le falta */}
       <div className={estilos.continuar}>
         <Boton
           tamano="compacto"
-          deshabilitado={saliendo}
-          onClick={() => (pasoChequeo < 4 ? setSinPoderSeguir(true) : setSaliendo(true))}
+          deshabilitado={enCurso}
+          onClick={() => (pasoChequeo < 4 ? setSinPoderSeguir(true) : irConPixeles(RUTAS.rutina))}
         >
           Continuar
           <IconoChevron tamano={18} />
         </Boton>
       </div>
-
-      {saliendo && <TransicionPixeles onTerminar={terminarSalida} />}
 
       {sinPoderSeguir && (
         <RayoPartido

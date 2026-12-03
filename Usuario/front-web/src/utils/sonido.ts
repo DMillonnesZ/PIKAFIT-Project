@@ -1,5 +1,6 @@
 /**
- * Sonido corto al avanzar un paso del chequeo (dos notas que suben), generado con Web Audio: no necesita archivos.
+ * Sonidos cortos generados con Web Audio (no necesitan archivos): al avanzar un paso del chequeo y al llegar un
+ * comunicado nuevo.
  * Los navegadores solo dejan sonar después de que el socio tocó la página; el primer toque o tecla lo habilita.
  */
 
@@ -42,5 +43,28 @@ export function sonarAvance(): void {
     nota.connect(volumen).connect(audio.destination);
     nota.start(inicio + desde);
     nota.stop(inicio + desde + 0.35);
+  });
+}
+
+/** Campanita de comunicado nuevo: tres notas que bajan y suben, un poco más larga que la del avance. */
+export function sonarAviso(): void {
+  const audio = obtenerContexto();
+  if (!audio || audio.state !== "running") return;
+  const inicio = audio.currentTime;
+  [
+    { frecuencia: 1046.5, desde: 0 },
+    { frecuencia: 784, desde: 0.14 },
+    { frecuencia: 1318.5, desde: 0.28 },
+  ].forEach(({ frecuencia, desde }) => {
+    const nota = audio.createOscillator();
+    const volumen = audio.createGain();
+    nota.type = "triangle";
+    nota.frequency.value = frecuencia;
+    volumen.gain.setValueAtTime(0.0001, inicio + desde);
+    volumen.gain.exponentialRampToValueAtTime(0.22, inicio + desde + 0.015);
+    volumen.gain.exponentialRampToValueAtTime(0.0001, inicio + desde + 0.5);
+    nota.connect(volumen).connect(audio.destination);
+    nota.start(inicio + desde);
+    nota.stop(inicio + desde + 0.55);
   });
 }

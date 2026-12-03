@@ -32,6 +32,13 @@ export function validarConfirmacion(confirmacion: string, contrasena: string): s
   return undefined;
 }
 
+/** Igual que el back: 9 dígitos, el +51 va aparte (espacios y guiones se ignoran). Vacío lo quita. */
+export function validarTelefono(telefono: string): string | undefined {
+  const limpio = telefono.replace(/[\s\-()]/g, "").replace(/^\+51/, "");
+  if (limpio && !/^\d{9}$/.test(limpio)) return "El teléfono debe tener 9 dígitos.";
+  return undefined;
+}
+
 export function validarCodigo(codigo: string): string | undefined {
   if (!codigo) return "Ingresa el código que recibiste por correo.";
   if (!/^\d{6}$/.test(codigo)) return "El código tiene 6 dígitos.";

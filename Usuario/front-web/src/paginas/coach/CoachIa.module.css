@@ -1,0 +1,741 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.antetitulo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Línea amarilla inclinada antes del título, como en las demás secciones */
+.titulo::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  transform: skewX(-14deg);
+}
+
+.descripcion {
+  max-width: 620px;
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* En pantallas bajas el chat se queda con ese espacio */
+@media (max-height: 640px) {
+  .descripcion {
+    display: none;
+  }
+}
+
+/* Su alto llega justo al final de la pantalla (lo calcula la página); los mensajes se desplazan por dentro */
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.mensajes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--espacio-1);
+}
+
+/* Cada mensaje con su avatar: el coach a la izquierda, el socio a la derecha */
+.fila {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+  max-width: 88%;
+}
+
+.filaSocio {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.avatarSocio {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.avatarCoach {
+  width: 38px;
+  height: 38px;
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+}
+
+.avatarCoach img {
+  width: 100%;
+  height: 100%;
+}
+
+.mensaje {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-lg);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+}
+
+.texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Archivos que envió el socio y la marca de su audio */
+.archivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archivos li,
+.etiquetaAudio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  padding: 2px var(--espacio-2);
+  border-radius: var(--radio-sm);
+  background: var(--color-velo-insignia);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.archivos span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etiquetaAudio {
+  align-self: flex-start;
+}
+
+/* Escuchar la respuesta del coach */
+.escuchar {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.escuchar:hover,
+.escuchando {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.escuchando {
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+}
+
+/* Tres puntos que saltan mientras el coach habla */
+.ondas,
+.pensando {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ondas {
+  gap: 3px;
+}
+
+.ondas span,
+.pensando span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  animation: saltar 1s ease-in-out infinite;
+}
+
+.ondas span {
+  width: 5px;
+  height: 5px;
+}
+
+.ondas span:nth-child(2),
+.pensando span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.ondas span:nth-child(3),
+.pensando span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+/* Al arrastrar archivos encima del chat */
+.soltar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  border: 2px dashed var(--color-primario);
+  border-radius: inherit;
+  background: var(--color-velo-aviso);
+  color: var(--color-primario);
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.soltar strong {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+}
+
+.soltar span {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.soltarBloqueado {
+  border-color: var(--color-borde);
+  color: var(--color-texto-tenue);
+}
+
+/* Como en un chat: la esquina de abajo hacia el avatar termina en punta, apuntando a quien escribe */
+.mensaje::before,
+.mensaje::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+}
+
+.coach {
+  border: 1px solid var(--color-borde);
+  border-bottom-left-radius: 0;
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+/* Punta del coach: el borde (antes) y el relleno encima (después), hacia la izquierda */
+.coach::before {
+  left: -11px;
+  width: 11px;
+  height: 14px;
+  background: var(--color-borde);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.coach::after {
+  bottom: 0;
+  left: -9px;
+  width: 10px;
+  height: 12px;
+  background: var(--color-superficie-elevada);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.socio {
+  border-bottom-right-radius: 0;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-weight: 600;
+}
+
+/* Punta del socio, hacia la derecha */
+.socio::before {
+  bottom: 0;
+  right: -10px;
+  width: 10px;
+  height: 12px;
+  background: var(--color-primario);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+
+.sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.sugerencias button {
+  min-height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.sugerencias button:hover:not(:disabled) {
+  border-color: var(--color-primario);
+}
+
+.formulario {
+  display: block;
+}
+
+/* Archivos elegidos, antes de enviarlos */
+.pendientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendientes li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  max-width: 100%;
+  padding: var(--espacio-1) var(--espacio-1) var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.pendientes span {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pendientes button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+}
+
+.pendientes button:hover {
+  color: var(--color-texto-fuerte);
+}
+
+/* Una sola barra suave: +, el texto o la voz, el micrófono, el modelo y enviar */
+.barra {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espacio-1);
+  padding: 6px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 28px;
+  background: var(--color-superficie-elevada);
+  transition: border-color var(--duracion-media) ease;
+}
+
+.barra:focus-within {
+  border-color: var(--color-borde);
+}
+
+.barraGrabando {
+  align-items: center;
+}
+
+/* Botones redondos sin borde: +, micrófono y detener */
+.boton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.boton:hover:not(:disabled) {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-fuerte);
+}
+
+.boton:disabled {
+  opacity: 0.4;
+}
+
+/* + con su menú (subir archivo, nueva conversación), que se abre hacia arriba */
+.mas {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mas .boton svg {
+  transition: transform var(--duracion-rapida) ease;
+}
+
+.masAbierto {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-fuerte);
+}
+
+.masAbierto svg {
+  transform: rotate(45deg);
+}
+
+.menu {
+  position: absolute;
+  bottom: calc(100% + var(--espacio-3));
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie-elevada);
+  box-shadow: var(--sombra-flotante);
+}
+
+/* El de los modelos se abre alineado a la derecha */
+.menuDerecha {
+  right: 0;
+  left: auto;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu button svg {
+  flex-shrink: 0;
+  color: var(--color-texto-suave);
+}
+
+.menu button span {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu small {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+}
+
+.menu button:hover:not(:disabled) {
+  background: var(--color-neutro-suave);
+}
+
+.menu button:disabled {
+  opacity: 0.45;
+}
+
+/* Lugar del check del modelo elegido */
+.marca {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.menu .marca svg {
+  color: var(--color-primario);
+}
+
+/* Modelo elegido, como un texto suave con su flecha */
+.modelo {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chipModelo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 var(--espacio-2) 0 var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.chipModelo:hover {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-fuerte);
+}
+
+.chevron {
+  display: grid;
+  transform: rotate(-90deg);
+  transition: transform var(--duracion-rapida) ease;
+}
+
+.chevronAbierto {
+  transform: rotate(90deg);
+}
+
+/* Mientras graba: la línea de puntos que sigue la voz, el tiempo y detener */
+.linea {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 var(--espacio-2);
+  overflow: hidden;
+}
+
+.linea span {
+  width: 2px;
+  height: 3px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--color-texto-tenue);
+  transition: transform 90ms linear;
+}
+
+.linea .puntoActivo {
+  background: var(--color-texto-fuerte);
+}
+
+.tiempo {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.detener {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-fuerte);
+}
+
+.cuadro {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* El micrófono mientras el coach habla */
+.hablando {
+  color: var(--color-primario);
+}
+
+.formulario textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 120px;
+  field-sizing: content;
+  padding: 10px var(--espacio-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  resize: none;
+}
+
+.formulario textarea::placeholder {
+  overflow: hidden;
+  color: var(--color-texto-placeholder);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formulario textarea:focus-visible {
+  outline: none;
+}
+
+/* Enviar: círculo amarillo con la flecha; esperando, un anillo que gira */
+.enviar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.enviar:hover:not(:disabled) {
+  background: var(--color-primario-claro);
+}
+
+.enviar:disabled {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-tenue);
+}
+
+.enviar.enviando {
+  background: var(--color-neutro-suave);
+  color: var(--color-primario);
+}
+
+.circulo {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar-circulo 0.8s linear infinite;
+}
+
+@media (max-width: 420px) {
+  .chipModelo {
+    padding: 0 var(--espacio-1) 0 var(--espacio-2);
+    font-size: var(--texto-xs);
+  }
+}
+
+@keyframes girar-circulo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.pie p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}
+
+/* Elegir la voz del coach */
+.voz {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  color: var(--color-texto-suave);
+}
+
+.voz select {
+  max-width: 190px;
+  padding: 2px var(--espacio-1);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-xs);
+}
+
+.voz select:focus-visible {
+  border-color: var(--color-primario);
+  outline: none;
+}
+
+
+@keyframes saltar {
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.6;
+  }
+}
