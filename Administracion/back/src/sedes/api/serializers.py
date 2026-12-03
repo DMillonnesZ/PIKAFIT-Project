@@ -4,6 +4,7 @@ import re
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
+from core.enlaces import url_archivo
 
 from sedes.dominio.constantes import DEPARTAMENTOS
 
@@ -146,11 +147,7 @@ class SedeSerializer(serializers.Serializer):
     fecha_creacion = FechaHoraUTCField(read_only=True)
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/sedes/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("sedes:archivo-foto", obj.foto, self.context.get("request"))
 
     def get_administradores(self, obj):
         return self.context.get("administradores", {}).get(obj.pk, [])

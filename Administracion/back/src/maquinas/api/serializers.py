@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 
 from maquinas.dominio.constantes import MAXIMO_GRUPOS, TAMANOS_PAGINA, Estado, Impacto, TipoOpcion
 
@@ -144,11 +145,7 @@ class MaquinaSerializer(serializers.Serializer):
         return {"identificador": sede.identificador, "nombre": sede.nombre} if sede else None
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/maquinas/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("maquinas:archivo-foto", obj.foto, self.context.get("request"))
 
 
 # Catálogo

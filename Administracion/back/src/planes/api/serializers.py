@@ -4,6 +4,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 
 from planes.dominio import textos
 from planes.persistencia.models import Tema, UnidadDuracion
@@ -186,11 +187,7 @@ class PlanSerializer(serializers.Serializer):
         return textos.soles(obj.precio)
 
     def _url(self, nombre):
-        if not nombre:
-            return None
-        ruta = f"/api/v1/archivos/planes/{nombre}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("planes:archivo-foto", nombre, self.context.get("request"))
 
     def get_foto_url(self, obj) -> str | None:
         return self._url(obj.foto)

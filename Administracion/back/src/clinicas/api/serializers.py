@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
+from core.enlaces import url_archivo
 from sedes.api.serializers import TelefonoField, _texto, campo_departamento, validar_ubicacion
 
 from clinicas.dominio import horarios, ruc
@@ -192,11 +193,7 @@ class ClinicaSerializer(serializers.Serializer):
         return [PASO_QR, *obj.requisitos]
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/clinicas/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("clinicas:archivo-foto", obj.foto, self.context.get("request"))
 
     def _personal(self, obj):
         personal = self.context.get("personal")

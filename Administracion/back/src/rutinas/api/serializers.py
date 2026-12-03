@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 from rutinas.dominio.constantes import (
     DESCANSO_MAXIMO,
     DURACION_MAXIMA,
@@ -92,8 +93,9 @@ def validar_rutina(datos) -> dict:
         return dict(serializer.validated_data)
     errores = dict(serializer.errors)
     por_ejercicio = errores.pop("ejercicios", None)
-    if isinstance(por_ejercicio, list) and any(isinstance(item, dict) for item in por_ejercicio):
-        for posicion, item in enumerate(por_ejercicio):
+    # Los de cada ejercicio llegan por su posición: {0: {"repeticiones": [...]}}
+    if isinstance(por_ejercicio, dict) and any(isinstance(item, dict) for item in por_ejercicio.values()):
+        for posicion, item in por_ejercicio.items():
             for campo, mensajes in (item or {}).items():
                 errores[f"ejercicios.{posicion}.{campo}"] = mensajes
     elif por_ejercicio is not None:
@@ -151,10 +153,8 @@ class PerfilSerializer(serializers.Serializer):
 
 # Salida
 def _medio(nombre, tipo, request):
-    if not nombre:
-        return None
-    ruta = f"/api/v1/archivos/rutinas/{nombre}"
-    return {"url": request.build_absolute_uri(ruta) if request else ruta, "tipo": tipo}
+    url = url_archivo("rutinas:archivo-medio", nombre, request)
+    return {"url": url, "tipo": tipo} if url else None
 
 
 class RutinaSerializer(serializers.Serializer):

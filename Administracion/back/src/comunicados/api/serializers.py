@@ -2,6 +2,7 @@
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 
 from comunicados.aplicacion import services
 from comunicados.dominio.constantes import LARGO_MENSAJE, LARGO_TITULO, PERIODOS, TAMANOS_PAGINA, Accion, Estado, Tipo
@@ -124,11 +125,7 @@ class ComunicadoSerializer(serializers.Serializer):
         return sede["nombre"] if sede else "Todas las sedes"
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/comunicados/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("comunicados:archivo-foto", obj.foto, self.context.get("request"))
 
     def get_autor(self, obj):
         autor = self.context.get("autores", {}).get(obj.autor_id)

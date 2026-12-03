@@ -1,34 +1,32 @@
-"""Rutas raíz del back de Administración. Cada módulo se monta bajo /api/v1/."""
+"""Rutas raíz del back de Administración. Cada módulo declara las suyas en <módulo>/api/urls.py y se monta aquí."""
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+API = "api/v1/"
+
+# Módulos montados directamente bajo /api/v1/ (la cuenta va aparte, bajo /api/v1/auth/)
+MODULOS = (
+    "parametros", "panel", "personal", "sedes", "clinicas", "planes", "socios", "maquinas", "rutinas",
+    "comunicados", "reportes", "asistencias",
+)
+
 urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("api/v1/auth/", include("cuenta.api.urls")),
-    path("api/v1/", include("parametros.api.urls")),
-    path("api/v1/", include("panel.api.urls")),
-    path("api/v1/", include("personal.api.urls")),
-    path("api/v1/", include("sedes.api.urls")),
-    path("api/v1/", include("clinicas.api.urls")),
-    path("api/v1/", include("planes.api.urls")),
-    path("api/v1/", include("socios.api.urls")),
-    path("api/v1/", include("maquinas.api.urls")),
-    path("api/v1/", include("rutinas.api.urls")),
-    path("api/v1/", include("comunicados.api.urls")),
-    path("api/v1/", include("reportes.api.urls")),
-    path("api/v1/", include("asistencias.api.urls")),
+    path(f"{API}auth/", include("cuenta.api.urls")),
+    *(path(API, include(f"{modulo}.api.urls")) for modulo in MODULOS),
 ]
 
-# Swagger del panel: solo en local (settings.DOCS_API)
+# Solo en local (settings.DOCS_API): Swagger del panel y el admin de Django (el panel no lo usa; en el servidor no
+# se expone su inicio de sesión)
 if settings.DOCS_API:
     from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
     import cuenta.api.documentacion  # noqa: F401  (registra el Bearer del panel en Swagger)
 
     urlpatterns += [
-        path("api/v1/esquema", SpectacularAPIView.as_view(), name="esquema"),
-        path("api/v1/docs", SpectacularSwaggerView.as_view(url_name="esquema"), name="docs"),
+        path(f"{API}esquema", SpectacularAPIView.as_view(), name="esquema"),
+        path(f"{API}docs", SpectacularSwaggerView.as_view(url_name="esquema"), name="docs"),
+        path("admin/", admin.site.urls),
     ]
 
 # Errores fuera de DRF (URL inexistente o fallo no controlado) con el mismo formato JSON de la API
