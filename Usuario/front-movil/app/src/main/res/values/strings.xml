@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">PikaFit</string>
+    <!-- Canales de los avisos de comunicados: el socio elige en Ajustes cuáles recibir -->
+    <string name="canal_aviso">Avisos</string>
+    <string name="canal_aviso_descripcion">Avisos importantes del gimnasio, como cambios de horario o feriados.</string>
+    <string name="canal_promocion">Promociones</string>
+    <string name="canal_promocion_descripcion">Descuentos y ofertas de planes.</string>
+    <string name="canal_evento">Eventos</string>
+    <string name="canal_evento_descripcion">Clases especiales, retos y actividades de tu sede.</string>
+    <string name="canal_mantenimiento">Mantenimiento</string>
+    <string name="canal_mantenimiento_descripcion">Máquinas o zonas de tu sede fuera de servicio.</string>
 </resources>
