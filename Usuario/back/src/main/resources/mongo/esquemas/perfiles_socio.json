@@ -1,0 +1,16 @@
+{
+  "bsonType": "object",
+  "title": "Lo que el socio completa en su perfil de la app (uno por socio): nacimiento, peso, altura, objetivo, alergias y foto",
+  "required": ["socio_id", "fecha_actualizacion"],
+  "properties": {
+    "socio_id": { "bsonType": "objectId" },
+    "fecha_nacimiento": { "bsonType": "date" },
+    "peso_kg": { "bsonType": ["double", "int"], "minimum": 25, "maximum": 300 },
+    "altura_cm": { "bsonType": "int", "minimum": 100, "maximum": 250 },
+    "objetivo": { "enum": ["perdida_grasa", "hipertrofia", "movilidad", "rehabilitacion", "fuerza"] },
+    "alergias": { "bsonType": "string", "maxLength": 300 },
+    "foto": { "bsonType": "binData" },
+    "foto_tipo": { "enum": ["image/jpeg", "image/png", "image/webp"] },
+    "fecha_actualizacion": { "bsonType": "date" }
+  }
+}

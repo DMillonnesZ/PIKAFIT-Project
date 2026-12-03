@@ -348,6 +348,48 @@ class CuentaSocioTests extends PruebaIntegracion {
     }
 
     @Nested
+    class CambioDeContrasena {
+
+        @Test
+        void conLaActualCambiaCierraLasOtrasSesionesYSigueConectado() throws Exception {
+            MvcResult primera = activar();
+            String accesoViejo = leer(primera, "$.token_acceso");
+            String otroDispositivo = leer(entrar(CONTRASENA), "$.token_renovacion");
+
+            MvcResult cambio = post("/api/v1/sesion/contrasena",
+                    "{\"actual\":\"" + CONTRASENA + "\",\"nueva\":\"Nueva-Clave-2027\"}", accesoViejo);
+            assertThat(estado(cambio)).as(cambio.getResponse().getContentAsString()).isEqualTo(200);
+            String accesoNuevo = leer(cambio, "$.token_acceso");
+            assertThat(estado(get("/api/v1/socios/yo", accesoNuevo))).isEqualTo(200);
+            assertThat(estado(get("/api/v1/socios/yo", accesoViejo))).isEqualTo(401);
+            assertThat(estado(post("/api/v1/auth/sesion/renovacion",
+                    "{\"token_renovacion\":\"" + otroDispositivo + "\"}"))).isEqualTo(401);
+            assertThat(estado(entrar(CONTRASENA))).isEqualTo(401);
+            assertThat(estado(entrar("Nueva-Clave-2027"))).isEqualTo(200);
+        }
+
+        @Test
+        void exigeLaActualYUnaNuevaSegura() throws Exception {
+            String acceso = leer(activar(), "$.token_acceso");
+            MvcResult equivocada = post("/api/v1/sesion/contrasena",
+                    "{\"actual\":\"No-Es-Esta-2026\",\"nueva\":\"Nueva-Clave-2027\"}", acceso);
+            assertThat(estado(equivocada)).isEqualTo(400);
+            assertThat((List<String>) leer(equivocada, "$.errors.actual"))
+                    .containsExactly("Tu contraseña actual no es correcta.");
+            MvcResult igual = post("/api/v1/sesion/contrasena",
+                    "{\"actual\":\"" + CONTRASENA + "\",\"nueva\":\"" + CONTRASENA + "\"}", acceso);
+            assertThat((List<String>) leer(igual, "$.errors.nueva"))
+                    .containsExactly("Elige una contraseña distinta a la actual.");
+            MvcResult debil = post("/api/v1/sesion/contrasena",
+                    "{\"actual\":\"" + CONTRASENA + "\",\"nueva\":\"12345678\"}", acceso);
+            assertThat((List<String>) leer(debil, "$.errors.nueva")).isNotEmpty();
+            assertThat(estado(post("/api/v1/sesion/contrasena", "{\"actual\":\"x\",\"nueva\":\"y\"}")))
+                    .isEqualTo(401);
+            assertThat(estado(entrar(CONTRASENA))).isEqualTo(200);  // nada cambió
+        }
+    }
+
+    @Nested
     class Recuperacion {
 
         @Test

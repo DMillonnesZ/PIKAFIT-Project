@@ -1,5 +1,8 @@
 package com.pikafit.usuario.socio.application.dto;
 
-/** Lo que el socio quiere cambiar; null en un campo significa "no se toca". */
-public record CambiosPerfil(String nombres, String apellidos, String telefono) {
+import java.time.LocalDate;
+
+/** Lo que el socio puede cambiar de su perfil: su teléfono y su ficha. Un dato null o vacío se quita. */
+public record CambiosPerfil(String telefono, LocalDate fechaNacimiento, Double pesoKg, Integer alturaCm,
+                            String objetivo, String alergias) {
 }

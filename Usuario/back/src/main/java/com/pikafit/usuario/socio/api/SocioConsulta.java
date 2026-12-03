@@ -12,4 +12,7 @@ public interface SocioConsulta {
 
     /** Plan y fechas de su membresía actual. */
     Optional<PlanDelSocio> plan(String id);
+
+    /** Lo que contó de sí mismo en su perfil (edad, peso, altura, objetivo y alergias); vacío si no llenó nada. */
+    Optional<FichaSocio> ficha(String id);
 }

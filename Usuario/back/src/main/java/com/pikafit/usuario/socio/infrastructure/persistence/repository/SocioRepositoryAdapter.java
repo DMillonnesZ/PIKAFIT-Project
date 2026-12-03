@@ -40,21 +40,11 @@ class SocioRepositoryAdapter implements SocioRepository {
     }
 
     @Override
-    public void actualizarPerfil(String id, String nombres, String apellidos, String telefono, Instant ahora) {
-        Update cambios = new Update();
-        if (nombres != null) {
-            cambios.set("nombres", nombres);
-        }
-        if (apellidos != null) {
-            cambios.set("apellidos", apellidos);
-        }
-        if (telefono != null) {
-            cambios.set("telefono", telefono);
-        }
-        if (cambios.getUpdateObject().isEmpty() || !ObjectId.isValid(id)) {
+    public void actualizarTelefono(String id, String telefono, Instant ahora) {
+        if (!ObjectId.isValid(id)) {
             return;
         }
-        cambios.set("fecha_actualizacion", ahora);
+        Update cambios = new Update().set("telefono", telefono).set("fecha_actualizacion", ahora);
         mongo.updateFirst(Query.query(Criteria.where("_id").is(new ObjectId(id))), cambios, SocioDocument.class);
     }
 }

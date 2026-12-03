@@ -1,17 +1,20 @@
 package com.pikafit.usuario.socio.infrastructure.web.dto.request;
 
-import com.pikafit.usuario.socio.domain.service.ReglasPerfil;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
-/** Solo lo que el socio puede cambiar. Un campo que no se envía no se toca. El correo no está a propósito. */
+/**
+ * Todo lo que el socio puede cambiar de su perfil (se envía el formulario completo): su teléfono y su ficha. Un dato
+ * vacío o null se quita. Nombres, correo, sede y membresía los maneja el panel.
+ */
 public record ActualizarPerfilRequest(
-        @Size(max = ReglasPerfil.MAXIMO_NOMBRE, message = "Puede tener como máximo 80 caracteres.")
-        @Pattern(regexp = ReglasPerfil.PATRON_NOMBRE, message = "Usa solo letras y espacios.")
-        String nombres,
-        @Size(max = ReglasPerfil.MAXIMO_NOMBRE, message = "Puede tener como máximo 80 caracteres.")
-        @Pattern(regexp = ReglasPerfil.PATRON_NOMBRE, message = "Usa solo letras y espacios.")
-        String apellidos,
-        @Size(max = 20, message = "Ingresa un teléfono válido (6 a 9 dígitos, con o sin +51).")
-        String telefono) {
+        @NotNull(message = "Ingresa tu teléfono.")
+        @Size(max = 20, message = "El teléfono debe tener 9 dígitos.")
+        String telefono,
+        LocalDate fechaNacimiento,
+        Double pesoKg,
+        Integer alturaCm,
+        @Size(max = 30) String objetivo,
+        @Size(max = 600, message = "Escribe como máximo 300 caracteres.") String alergias) {
 }
