@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
-import { IconoEditar, IconoMas, IconoTacho } from "@/componentes/ui/Iconos";
+import { IconoMas } from "@/componentes/ui/Iconos";
+import { MenuAcciones } from "@/componentes/ui/MenuAcciones";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -233,45 +234,33 @@ export function CatalogoMaquinas({ onCambiado, onCerrar }: Props) {
                             : `En ${opcion.en_uso} ${opcion.en_uso === 1 ? "máquina" : "máquinas"}`}
                         </p>
                       </div>
-                      <div className={estilos.acciones}>
-                        <button
-                          type="button"
-                          className={estilos.icono}
-                          aria-label={`Editar ${opcion.nombre}`}
-                          title="Editar"
-                          disabled={ocupado !== null}
-                          onClick={() => {
-                            setEdicion({ ...opcion });
-                            setError(null);
-                          }}
-                        >
-                          <IconoEditar tamano={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className={estilos.alternar}
-                          disabled={ocupado !== null}
-                          onClick={() =>
-                            void ejecutar(opcion.identificador, () =>
-                              maquinasServicio.editarOpcion(opcion.identificador, { activa: !opcion.activa }),
-                            )
-                          }
-                        >
-                          {procesando ? "…" : opcion.activa ? "Desactivar" : "Activar"}
-                        </button>
-                        <button
-                          type="button"
-                          className={`${estilos.icono} ${estilos.peligro}`}
-                          aria-label={`Eliminar ${opcion.nombre}`}
-                          title={opcion.en_uso ? "En uso: desactívala en lugar de eliminarla" : "Eliminar"}
-                          disabled={ocupado !== null || opcion.en_uso > 0}
-                          onClick={() =>
-                            void ejecutar(opcion.identificador, () => maquinasServicio.eliminarOpcion(opcion.identificador))
-                          }
-                        >
-                          <IconoTacho tamano={16} />
-                        </button>
-                      </div>
+                      <MenuAcciones
+                        etiqueta={`Acciones de ${opcion.nombre}`}
+                        deshabilitado={ocupado !== null}
+                        acciones={[
+                          {
+                            etiqueta: "Editar",
+                            onElegir: () => {
+                              setEdicion({ ...opcion });
+                              setError(null);
+                            },
+                          },
+                          {
+                            etiqueta: opcion.activa ? "Desactivar" : "Activar",
+                            onElegir: () =>
+                              void ejecutar(opcion.identificador, () =>
+                                maquinasServicio.editarOpcion(opcion.identificador, { activa: !opcion.activa }),
+                              ),
+                          },
+                          {
+                            etiqueta: "Eliminar",
+                            peligro: true,
+                            motivo: opcion.en_uso ? "En uso: desactívala en lugar de eliminarla" : undefined,
+                            onElegir: () =>
+                              void ejecutar(opcion.identificador, () => maquinasServicio.eliminarOpcion(opcion.identificador)),
+                          },
+                        ]}
+                      />
                     </>
                   )}
                 </li>

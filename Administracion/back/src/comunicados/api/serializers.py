@@ -1,7 +1,8 @@
 """Entrada y salida JSON del módulo comunicados. Validan forma y tipo; las reglas de negocio van en services.py."""
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 
 from comunicados.aplicacion import services
 from comunicados.dominio.constantes import LARGO_MENSAJE, LARGO_TITULO, PERIODOS, TAMANOS_PAGINA, Accion, Estado, Tipo
@@ -71,15 +72,18 @@ class FotoComunicadoSerializer(serializers.Serializer):
 
 
 class FiltrosComunicadosSerializer(serializers.Serializer):
-    """?pagina, por_pagina, busqueda (título o mensaje), estado, periodo (7, 30 o 90 días) y sede."""
+    """
+    ?pagina, por_pagina, busqueda (título o mensaje), estado, periodo (7, 30 o 90 días) y sede. Estado y sede aceptan
+    varios separados por comas (cualquiera de ellos).
+    """
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=TAMANOS_PAGINA, required=False, default=TAMANOS_PAGINA[0],
                                          error_messages={"invalid_choice": "Muestra 10, 20 o 50 por página."})
     busqueda = serializers.CharField(max_length=80, required=False, allow_blank=True, trim_whitespace=True)
-    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True)
+    estado = ListaField(opciones=Estado.values, mensaje="Elige estados de la lista.")
     periodo = serializers.ChoiceField(choices=PERIODOS, required=False, allow_blank=True)
-    sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    sede = ListaField(mensaje="Elige sedes de la lista.")
 
 
 class ComunicadoSerializer(serializers.Serializer):
@@ -96,7 +100,6 @@ class ComunicadoSerializer(serializers.Serializer):
     destino = serializers.SerializerMethodField()
     foto_url = serializers.SerializerMethodField()
     notificar = serializers.BooleanField(read_only=True)
-    notificacion_enviada = serializers.BooleanField(read_only=True)
     fecha_publicacion = FechaHoraUTCField(read_only=True)
     visible_hasta = FechaHoraUTCField(read_only=True)
     fecha_creacion = FechaHoraUTCField(read_only=True)
@@ -122,11 +125,7 @@ class ComunicadoSerializer(serializers.Serializer):
         return sede["nombre"] if sede else "Todas las sedes"
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/comunicados/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("comunicados:archivo-foto", obj.foto, self.context.get("request"))
 
     def get_autor(self, obj):
         autor = self.context.get("autores", {}).get(obj.autor_id)

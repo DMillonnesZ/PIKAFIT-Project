@@ -3,6 +3,7 @@ package com.pikafit.usuario.asistencia.infrastructure.web.controller;
 import com.pikafit.usuario.asistencia.application.service.PaseService;
 import com.pikafit.usuario.asistencia.infrastructure.web.dto.response.PaseResponse;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Asistencia", description = "Pase QR para registrar la asistencia en la sede")
 @RestController
-@RequestMapping("/api/v1/pase")
+@RequestMapping(RutasApi.PASE)
 public class PaseController {
 
     private final PaseService pases;

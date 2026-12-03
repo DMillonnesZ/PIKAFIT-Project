@@ -19,8 +19,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * Atiende las solicitudes de código que deja el panel (al registrar un socio y con "Reenviar código"): crea la
- * cuenta si no existe, genera el código de activación y envía el correo.
+ * Atiende las solicitudes de código que deja el panel (al registrar un socio, con "Reenviar código", al reactivarlo y
+ * al cambiarle el correo): crea la cuenta si no existe, genera el código de activación y envía el correo. Si la cuenta
+ * ya estaba activa con otro correo, vuelve a quedar pendiente para que la active con el correo nuevo.
  *
  * Cada solicitud se toma de forma atómica (findAndModify), así dos instancias del back nunca envían el mismo
  * correo. Si el envío falla, la solicitud vuelve a intentarse pasado un rato.
@@ -81,8 +82,14 @@ public class SolicitudesCodigoService {
         CuentaSocio cuenta = cuentas.porSocio(solicitud.socioId())
                 .orElseGet(() -> CuentaSocio.nueva(solicitud.socioId(), socio.get().correo(), ahora));
         if (cuenta.activa()) {
-            terminar(solicitud, SolicitudCodigo.YA_ACTIVA);
-            return;
+            if (cuenta.correoVigente(socio.get().correo())) {
+                terminar(solicitud, SolicitudCodigo.YA_ACTIVA);
+                return;
+            }
+            // El panel le cambió el correo: activa su cuenta de nuevo con el código que le llega al correo nuevo
+            cuenta.reiniciarPorCambioDeCorreo(socio.get().correo(), ahora);
+            REGISTRO.info("Cambio de correo del socio {}: su cuenta vuelve a quedar pendiente de activar",
+                    solicitud.socioId());
         }
         String codigo = codigos.generar();
         cuenta.actualizarCorreo(socio.get().correo(), ahora);

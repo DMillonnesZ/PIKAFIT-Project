@@ -38,6 +38,6 @@ ESQUEMAS = {
             "procesando_desde": v.FECHA_O_NULO, "atendida_en": v.FECHA_O_NULO,
             "resultado": v.opciones("", "enviado", "ya_activa", "socio_no_disponible"),
         },
-        "Pedido de código de activación para la app",
+        "Pedido de código de activación de la cuenta del socio",
     ),
 }

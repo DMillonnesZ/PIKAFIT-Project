@@ -170,6 +170,10 @@ class ListaYAlcanceTests(PruebaMaquinasApi):
         self.assertEqual((primera["total"], primera["paginas"], len(primera["resultados"])), (8, 2, 6))
         self.assertEqual(self.get(f"{URL_MAQUINAS}?por_pagina=12").json()["paginas"], 1)
         self.assertEqual(self.get(f"{URL_MAQUINAS}?categoria={categoria('Fuerza guiada')}").json()["total"], 4)
+        dos = f"{categoria('Fuerza guiada')},{categoria('Cardio')}"
+        self.assertEqual(self.get(f"{URL_MAQUINAS}?categoria={dos}").json()["total"], 8)
+        self.assertEqual(self.get(f"{URL_MAQUINAS}?estado=operativa,mantenimiento").json()["total"], 8)
+        self.assertEqual(self.get(f"{URL_MAQUINAS}?sede={self.sede['identificador']},no-existe").status_code, 404)
         self.assertEqual(self.get(f"{URL_MAQUINAS}?grupo={grupo('Glúteos')}").json()["total"], 8)
         self.assertEqual(self.get(f"{URL_MAQUINAS}?busqueda=s-3").json()["total"], 1)
         resumen = self.get(f"{URL_MAQUINAS}/resumen").json()

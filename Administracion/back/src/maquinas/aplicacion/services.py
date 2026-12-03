@@ -25,6 +25,7 @@ from bitacora.aplicacion import services as bitacora
 from bitacora.persistencia.models import TipoEvento
 from core.excepciones import DatoDuplicado, OperacionNoPermitida, RecursoNoEncontrado, SinPermiso
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from cuenta.aplicacion.alcance import es_general
 from sedes.persistencia import archivos
 from sedes.aplicacion import services as sedes
@@ -155,15 +156,18 @@ def contexto(maquinas) -> dict[str, Any]:
 
 # Consulta
 def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
-    """Página de máquinas con filtros, ordenadas por nombre."""
+    """Página de máquinas con filtros (en cada uno vale cualquiera de los elegidos), ordenadas por nombre."""
     maquinas = _de_alcance(cuenta)
-    sede_id = sede_de_consulta(cuenta, filtros.get("sede"))
+    sede_id = _sede_de_alcance(cuenta)
     if sede_id is not None:
         maquinas = maquinas.filter(sede_id=sede_id)
+    elif filtros.get("sede"):
+        maquinas = maquinas.filter(sede_id__in=sedes.ids_de(filtros["sede"]))
     if filtros.get("estado"):
-        maquinas = maquinas.filter(estado=filtros["estado"])
+        maquinas = maquinas.filter(estado__in=filtros["estado"])
     if filtros.get("categoria"):
-        maquinas = maquinas.filter(categoria_id=catalogo.buscar(filtros["categoria"], TipoOpcion.CATEGORIA).pk)
+        categorias = [catalogo.buscar(categoria, TipoOpcion.CATEGORIA).pk for categoria in filtros["categoria"]]
+        maquinas = maquinas.filter(categoria_id__in=categorias)
     if filtros.get("grupo"):
         grupo = catalogo.buscar(filtros["grupo"], TipoOpcion.GRUPO_MUSCULAR).pk
         maquinas = maquinas.filter(grupos_ids__contains=[grupo])
@@ -377,7 +381,7 @@ def indicadores(sede_id) -> dict[str, Any]:
     serie = [vigentes_al(dia) for dia in cortes]
     total, anterior = serie[-1], serie[-2]
     return {
-        "maquinas": {"total": total, "variacion": round((total - anterior) * 100 / anterior) if anterior else None,
+        "maquinas": {"total": total, "variacion": variacion(total, anterior),
                      "serie": serie},
         "en_mantenimiento": sum(1 for _, eliminada, _, estado in filas
                                 if not eliminada and estado == Estado.MANTENIMIENTO),

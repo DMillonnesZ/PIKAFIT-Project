@@ -2,16 +2,17 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField
+from core.campos import FORMATO_FECHA_HORA_UTC, FechaHoraUTCField, ListaField
 from personal.api.serializers import DNI, _texto
 from sedes.api.serializers import TelefonoField
 
 from socios.dominio import estados
 from socios.dominio.estados import Estado
+from socios.persistencia.cuenta_app import EstadoCuenta
 
 CORREO = {
-    "required": "Ingresa el correo de Google del socio.",
-    "blank": "Ingresa el correo de Google del socio.",
+    "required": "Ingresa el correo del socio.",
+    "blank": "Ingresa el correo del socio.",
     "invalid": "Ingresa un correo electrónico válido.",
 }
 
@@ -59,17 +60,22 @@ class CrearSocioSerializer(_DatosSocio, _DatosMembresia):
         return _limpiar_datos(attrs)
 
 
-class EditarSocioSerializer(_DatosSocio):
-    """Solo cambia lo enviado. La membresía no se edita: se renueva."""
+EDITABLES = ("correo", "telefono")
 
-    sede = _identificador("sede", requerido=False)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for campo in self.fields.values():
-            campo.required = False
+class EditarSocioSerializer(serializers.Serializer):
+    """
+    Solo el correo y el teléfono, y solo lo enviado. Nombres, apellidos, DNI y sede quedan como se registraron; la
+    membresía no se edita: se renueva.
+    """
+
+    correo = serializers.EmailField(max_length=254, required=False, error_messages=CORREO)
+    telefono = TelefonoField(max_length=15, required=False, allow_blank=True)
 
     def validate(self, attrs):
+        otros = set(self.initial_data) - set(EDITABLES)
+        if otros:
+            raise serializers.ValidationError("Del socio solo se pueden cambiar el correo y el teléfono.")
         if not attrs:
             raise serializers.ValidationError("Indica al menos un dato para cambiar.")
         return _limpiar_datos(attrs)
@@ -86,18 +92,20 @@ class CambiarEstadoSocioSerializer(serializers.Serializer):
 
 
 class FiltrosSociosSerializer(serializers.Serializer):
-    """Parámetros: ?pagina, por_pagina, busqueda, estado, asistencia, plan, sede, alta_desde y alta_hasta."""
+    """
+    Parámetros: ?pagina, por_pagina, busqueda, estado, asistencia, plan, sede, alta_desde y alta_hasta. Estado, plan
+    y sede aceptan varios separados por comas (cualquiera de ellos).
+    """
 
     pagina = serializers.IntegerField(min_value=1, required=False, default=1)
     por_pagina = serializers.ChoiceField(choices=[10, 20, 50], required=False, default=10,
                                          error_messages={"invalid_choice": "Muestra 10, 20 o 50 por página."})
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
-                                     error_messages={"invalid_choice": "Elige un estado de la lista."})
+    estado = ListaField(opciones=Estado.values, mensaje="Elige estados de la lista.")
     asistencia = serializers.ChoiceField(choices=[("sin_asistir", "Sin asistir")], required=False, allow_blank=True,
                                          error_messages={"invalid_choice": "Elige una opción de la lista."})
-    plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    plan = ListaField(mensaje="Elige planes de la lista.")
+    sede = ListaField(mensaje="Elige sedes de la lista.")
     alta_desde = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
     alta_hasta = serializers.DateField(required=False, error_messages={"invalid": "Usa una fecha válida."})
 
@@ -170,7 +178,10 @@ class SocioSerializer(serializers.Serializer):
         return estados.sin_asistir(obj, self.context["hoy"], self.context["dias_inactividad"])
 
     def get_cuenta_app(self, obj):
-        """Si ya activó la app del socio: activa, pendiente, codigo_vencido, enviando o sin_codigo."""
+        """
+        Si ya activó su cuenta (web y app): activa, pendiente, codigo_vencido, enviando o sin_codigo. "reenviable": el panel
+        puede enviarle un código nuevo (cuenta del socio activa, cuenta sin activar y ningún envío en curso).
+        """
         cuenta = self.context.get("cuentas_app", {}).get(obj.pk)
         if cuenta is None:
             return None
@@ -179,6 +190,7 @@ class SocioSerializer(serializers.Serializer):
             "estado_texto": cuenta["estado_texto"],
             "codigo_vence": _iso(cuenta["codigo_vence"]),
             "activada": _iso(cuenta["activada"]),
+            "reenviable": obj.activo and cuenta["estado"] not in (EstadoCuenta.ACTIVA, EstadoCuenta.ENVIANDO),
         }
 
 

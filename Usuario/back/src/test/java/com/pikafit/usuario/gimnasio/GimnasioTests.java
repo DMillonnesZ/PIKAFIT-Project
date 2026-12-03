@@ -263,7 +263,57 @@ class GimnasioTests extends PruebaIntegracion {
                     .append("tipo", "evento").append("foto", "").append("sede_id", sede).append("borrador", borrador)
                     .append("fecha_publicacion", publicacion == null ? null : Date.from(publicacion))
                     .append("visible_hasta", hasta == null ? null : Date.from(hasta)).append("archivado", archivado)
-                    .append("notificar", false).append("notificacion_enviada", false).append("autor_id", new ObjectId()));
+                    .append("notificar", false).append("autor_id", new ObjectId()));
+        }
+
+        private void avisar(String titulo, ObjectId sede, Instant publicacion, boolean borrador) {
+            insertar("comunicados", new Document("titulo", titulo).append("mensaje", "Detalle de " + titulo)
+                    .append("tipo", "aviso").append("foto", "").append("sede_id", sede).append("borrador", borrador)
+                    .append("fecha_publicacion", publicacion == null ? null : Date.from(publicacion))
+                    .append("visible_hasta", null).append("archivado", false).append("notificar", true)
+                    .append("autor_id", new ObjectId()));
+        }
+
+        @Test
+        void avisaUnaVezLosNuevosConAvisoParaMiSedeOTodas() throws Exception {
+            Instant ahora = Instant.now();
+            avisar("Promo de verano", null, ahora.minus(10, ChronoUnit.MINUTES), false);
+            avisar("Mantenimiento en Surco", surco, ahora.minus(5, ChronoUnit.MINUTES), false);
+            avisar("Aviso de Miraflores", miraflores, ahora.minus(5, ChronoUnit.MINUTES), false);
+            avisar("Borrador con aviso", null, null, true);
+            avisar("Programado con aviso", null, ahora.plus(1, ChronoUnit.HOURS), false);
+            avisar("De hace dos días", null, ahora.minus(2, ChronoUnit.DAYS), false);
+
+            // La primera consulta del equipo solo marca desde cuándo avisar
+            MvcResult inicio = get("/api/v1/comunicados/avisos", acceso);
+            assertThat(estado(inicio)).as(inicio.getResponse().getContentAsString()).isEqualTo(200);
+            assertThat((List<String>) leer(inicio, "$.comunicados")).isEmpty();
+            assertThat((String) leer(inicio, "$.revisado_en")).isNotBlank();
+
+            MvcResult nuevos = get("/api/v1/comunicados/avisos?desde=" + ahora.minus(3, ChronoUnit.DAYS), acceso);
+            assertThat(estado(nuevos)).as(nuevos.getResponse().getContentAsString()).isEqualTo(200);
+            assertThat((List<String>) leer(nuevos, "$.comunicados[*].titulo"))
+                    .containsExactly("Promo de verano", "Mantenimiento en Surco");
+            String revisado = leer(nuevos, "$.revisado_en");
+            assertThat((List<String>) leer(get("/api/v1/comunicados/avisos?desde=" + revisado, acceso),
+                    "$.comunicados")).isEmpty();
+        }
+
+        @Test
+        void cuentaLosNoLeidosHastaQueAbreSusComunicados() throws Exception {
+            Instant ahora = Instant.now();
+            avisar("De otra sede", miraflores, ahora.minus(5, ChronoUnit.MINUTES), false);
+            avisar("Borrador", null, null, true);
+            avisar("De hace dos meses", null, ahora.minus(60, ChronoUnit.DAYS), false);
+            // Los dos publicados del inicio (su sede y todas); los de otra sede, borradores y antiguos no cuentan
+            assertThat((Integer) leer(get("/api/v1/comunicados/no-leidos", acceso), "$.cantidad")).isEqualTo(2);
+
+            assertThat(estado(post("/api/v1/comunicados/vistos", "", acceso))).isEqualTo(204);
+            assertThat((Integer) leer(get("/api/v1/comunicados/no-leidos", acceso), "$.cantidad")).isZero();
+
+            Thread.sleep(10);
+            avisar("Recién publicado", surco, Instant.now(), false);
+            assertThat((Integer) leer(get("/api/v1/comunicados/no-leidos", acceso), "$.cantidad")).isEqualTo(1);
         }
 
         @Test

@@ -47,7 +47,3 @@
   background: var(--color-primario);
   color: var(--color-texto-sobre-primario);
 }
-
-.salto {
-  color: var(--color-texto-secundario);
-}

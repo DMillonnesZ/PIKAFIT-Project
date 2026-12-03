@@ -5,6 +5,7 @@ import { GraficaDona } from "@/componentes/inicio/GraficaDona";
 import { GraficaLineas, LeyendaSeries } from "@/componentes/inicio/GraficaLineas";
 import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
+import { FiltrosActividad } from "@/componentes/reportes/FiltrosActividad";
 import { FiltrosAsistencias } from "@/componentes/reportes/FiltrosAsistencias";
 import { guardarReporte } from "@/componentes/reportes/guardarReporte";
 import { MapaHorario } from "@/componentes/reportes/MapaHorario";
@@ -14,12 +15,10 @@ import { TablaAsistencias } from "@/componentes/reportes/TablaAsistencias";
 import { TablaReporte } from "@/componentes/reportes/TablaReporte";
 import { Alerta } from "@/componentes/ui/Alerta";
 import {
-  IconoArchivoPdf,
   IconoBillete,
   IconoCalendarioCheck,
   IconoCheck,
   IconoDescargar,
-  IconoHojaCalculo,
   IconoMaletin,
   IconoPersonal,
   IconoPesa,
@@ -35,9 +34,11 @@ import {
   IconoUsuarios,
   type PropsIcono,
 } from "@/componentes/ui/Iconos";
+import { LogoArchivo } from "@/componentes/ui/LogoArchivo";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
+import { Selector } from "@/componentes/ui/Selector";
+import { FILTROS_ACTIVIDAD_VACIOS, FILTROS_ASISTENCIAS_VACIOS } from "@/constantes/reportes";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -47,6 +48,7 @@ import type {
   Agrupado,
   DatosReporte,
   FiltroRango,
+  FiltrosActividad as FiltrosBitacora,
   FiltrosAsistencias as Filtros,
   FormatoReporte,
   OpcionesReportes,
@@ -112,6 +114,11 @@ export function Reportes() {
   const [sede, setSede] = useState("");
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_ASISTENCIAS_VACIOS);
+  // Bitácora: ?registro=<id> llega desde el detalle de un plan, clínica o comunicado ("Ver historial")
+  const [filtrosActividad, setFiltrosActividad] = useState<FiltrosBitacora>(() => ({
+    ...FILTROS_ACTIVIDAD_VACIOS,
+    registro: parametros.get("registro") ?? "",
+  }));
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState<number>(TAMANOS[0]);
   const [datos, setDatos] = useState<DatosReporte | null>(null);
@@ -122,7 +129,7 @@ export function Reportes() {
   const [versionRecientes, setVersionRecientes] = useState(0);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
-  // ?pestana=actividad (desde Inicio) solo sirve para entrar
+  // ?pestana=actividad (desde Inicio o el detalle de un registro) solo sirve para entrar
   useEffect(() => {
     if (parametros.size) setParametros({}, { replace: true });
   }, [parametros, setParametros]);
@@ -148,8 +155,9 @@ export function Reportes() {
   }, [general]);
 
   const sedeEfectiva = SOLO_EMPRESA.includes(pestana) ? "" : sede;
-  // Plan y estado solo filtran la pestaña Asistencias
-  const extra = pestana === "asistencias" ? filtros : FILTROS_ASISTENCIAS_VACIOS;
+  // Plan y estado solo filtran Asistencias; módulo, acción, responsable y registro, Actividad
+  const extra =
+    pestana === "asistencias" ? filtros : pestana === "actividad" ? filtrosActividad : FILTROS_ASISTENCIAS_VACIOS;
 
   const consulta = JSON.stringify([pestana, rango, sedeEfectiva, extra, pagina, porPagina, reintento]);
   const cargando = cargada !== consulta;
@@ -215,6 +223,11 @@ export function Reportes() {
   if (!opciones) return <PantallaCarga mensaje="Cargando los reportes…" />;
 
   const iconos = ICONOS_TARJETAS[pestana];
+  // "Ver historial" desde un plan, clínica o comunicado: la pestaña Actividad muestra solo los cambios de ese registro
+  const historialDe =
+    pestana === "actividad" && filtrosActividad.registro
+      ? (datos?.registro ?? { identificador: filtrosActividad.registro, nombre: "", cambios: 0 })
+      : null;
 
   return (
     <section className={estilos.pagina}>
@@ -227,20 +240,16 @@ export function Reportes() {
           {general && !SOLO_EMPRESA.includes(pestana) && (
             <label className={estilos.selectorSede}>
               <span className="solo-lectores">Sede</span>
-              <select
-                value={sede}
-                onChange={(evento) => {
-                  setSede(evento.target.value);
+              <Selector
+                etiqueta="Sede"
+                valor={sede}
+                vacio="Todas las sedes"
+                opciones={sedes.map((opcion) => ({ valor: opcion.identificador, texto: opcion.nombre }))}
+                onCambiar={(nueva) => {
+                  setSede(nueva);
                   setPagina(1);
                 }}
-              >
-                <option value="">Todas las sedes</option>
-                {sedes.map((opcion) => (
-                  <option key={opcion.identificador} value={opcion.identificador}>
-                    {opcion.nombre}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
           )}
           <SelectorRango
@@ -280,7 +289,6 @@ export function Reportes() {
         </p>
         <div className={estilos.descargas}>
           {opciones.formatos.map((formato) => {
-            const IconoFormato = formato.valor === "pdf" ? IconoArchivoPdf : IconoHojaCalculo;
             return (
               <button
                 key={formato.valor}
@@ -290,13 +298,30 @@ export function Reportes() {
                 onClick={() => void descargar(formato.valor)}
                 title={`Descargar en ${formato.texto}`}
               >
-                {descargando === formato.valor ? <IconoDescargar tamano={16} /> : <IconoFormato tamano={17} />}
+                {descargando === formato.valor ? (
+                  <IconoDescargar tamano={16} />
+                ) : (
+                  <LogoArchivo tipo={formato.valor === "pdf" ? "pdf" : "excel"} tamano={20} />
+                )}
                 {descargando === formato.valor ? "Generando…" : formato.texto}
               </button>
             );
           })}
         </div>
       </div>
+
+      {pestana === "actividad" && (
+        <FiltrosActividad
+          modulos={opciones.modulos}
+          responsables={datos?.responsables ?? []}
+          aplicados={filtrosActividad}
+          nombreRegistro={datos?.registro?.nombre}
+          onCambiar={(nuevos) => {
+            setFiltrosActividad(nuevos);
+            setPagina(1);
+          }}
+        />
+      )}
 
       {pestana === "asistencias" && (
         <FiltrosAsistencias
@@ -317,6 +342,26 @@ export function Reportes() {
         </Alerta>
       ) : !datos ? (
         <p className={estilos.cargando}>Cargando el reporte…</p>
+      ) : historialDe ? (
+        // Historial de un registro (desde "Ver historial"): sus cambios en el panel y lo que vivió (atenciones, ventas,
+        // publicación), sin totales de la empresa
+        <div className={`${estilos.contenido} ${cargando ? estilos.actualizando : ""}`}>
+          {datos.tabla && (
+            <Bloque titulo={`Movimientos de ${historialDe.nombre || "este registro"}`} retraso={120}>
+              <TablaReporte
+                tabla={datos.tabla}
+                porPagina={porPagina}
+                tamanos={TAMANOS}
+                vacio={`Aún no hay movimientos de ${historialDe.nombre || "este registro"}.`}
+                onCambiarPagina={setPagina}
+                onCambiarPorPagina={(tamano) => {
+                  setPorPagina(tamano);
+                  setPagina(1);
+                }}
+              />
+            </Bloque>
+          )}
+        </div>
       ) : (
         <div className={`${estilos.contenido} ${cargando ? estilos.actualizando : ""}`}>
           <div className={estilos.tarjetas}>

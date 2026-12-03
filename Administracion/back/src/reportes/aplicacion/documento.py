@@ -3,7 +3,8 @@ Estructura común de un reporte y sus dos salidas: la pantalla (textos ya format
 
 Un Documento tiene título, datos del encabezado (rango, sede, quién y cuándo), indicadores y tablas. Cada columna
 dice su tipo, así el Excel guarda números y fechas de verdad (se pueden sumar y filtrar) y la pantalla y el PDF
-muestran el mismo texto ("S/ 1,250.00", "24/11/2026").
+muestran el mismo texto ("S/ 1,250.00", "24/11/2026"). Una tabla puede llevar su gráfica (la misma de la pantalla):
+el Excel la dibuja con sus propias celdas (se actualiza si se editan) y el PDF la dibuja antes de la tabla.
 """
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -17,6 +18,10 @@ from planes.dominio import textos
 from socios.dominio import fechas
 
 TEXTO, NUMERO, SOLES, FECHA, FECHA_HORA, PORCENTAJE = "texto", "numero", "soles", "fecha", "fecha_hora", "porcentaje"
+# Gráficas: barras horizontales (categorías), columnas (periodos o apiladas), líneas (evolución) y dona (reparto)
+BARRAS, COLUMNAS, APILADAS, LINEAS, DONA = "barras", "columnas", "apiladas", "lineas", "dona"
+# Colores de las series sobre fondo blanco (el amarillo de la marca oscurecido para que se lea)
+COLORES = ("E0C200", "1F1F1F", "8C8C8C", "E07A00", "4C9AFF", "3DBE7A", "B84DFF")
 
 
 @dataclass
@@ -27,10 +32,29 @@ class Columna:
 
 
 @dataclass
+class Grafica:
+    """La gráfica de una tabla: la primera columna son las etiquetas; series, los índices de las columnas a dibujar."""
+
+    tipo: str
+    series: list[int]
+
+
+@dataclass
 class Tabla:
     titulo: str
     columnas: list[Columna]
     filas: list[list[Any]] = field(default_factory=list)
+    grafica: Grafica | None = None
+
+
+def _valor(valor: Any) -> float:
+    return float(valor) if isinstance(valor, (int, float, Decimal)) else 0.0
+
+
+def _con_grafica(tabla: Tabla) -> bool:
+    """Solo si hay algo que dibujar: con todo en cero queda la tabla."""
+    return bool(tabla.grafica and tabla.filas
+                and any(_valor(fila[i]) for fila in tabla.filas for i in tabla.grafica.series))
 
 
 @dataclass
@@ -141,10 +165,153 @@ def a_excel(documento: Documento) -> bytes:
         hoja.freeze_panes = "A2"
         if tabla.filas:
             hoja.auto_filter.ref = hoja.dimensions
+        if _con_grafica(tabla):
+            hoja.add_chart(_grafica_excel(tabla, hoja), f"{get_column_letter(len(tabla.columnas) + 2)}2")
 
     salida = BytesIO()
     libro.save(salida)
     return salida.getvalue()
+
+
+def _grafica_excel(tabla: Tabla, hoja):
+    """Gráfica nativa de Excel que lee las celdas de la tabla."""
+    from openpyxl.chart import BarChart, DoughnutChart, LineChart, Reference
+
+    grafica = tabla.grafica
+    total = len(tabla.filas) + 1
+    if grafica.tipo == LINEAS:
+        dibujo = LineChart()
+    elif grafica.tipo == DONA:
+        dibujo = DoughnutChart(holeSize=55)
+    else:
+        dibujo = BarChart()
+        dibujo.type = "bar" if grafica.tipo == BARRAS else "col"
+        if grafica.tipo == APILADAS:
+            dibujo.grouping, dibujo.overlap = "stacked", 100
+    dibujo.title = tabla.titulo
+    dibujo.width, dibujo.height = 18, 9 if grafica.tipo != BARRAS else max(7, min(16, 1.1 * len(tabla.filas) + 3))
+    for indice in grafica.series:
+        dibujo.add_data(Reference(hoja, min_col=indice + 1, min_row=1, max_row=total), titles_from_data=True)
+    dibujo.set_categories(Reference(hoja, min_col=1, min_row=2, max_row=total))
+    if grafica.tipo == DONA:
+        from openpyxl.chart.series import DataPoint
+
+        serie = dibujo.series[0]
+        for punto in range(len(tabla.filas)):
+            relleno = DataPoint(idx=punto)
+            relleno.graphicalProperties.solidFill = COLORES[punto % len(COLORES)]
+            serie.dPt.append(relleno)
+    else:
+        for numero, serie in enumerate(dibujo.series):
+            color = COLORES[numero % len(COLORES)]
+            if grafica.tipo == LINEAS:
+                serie.graphicalProperties.line.solidFill = color
+                serie.graphicalProperties.line.width = 28000
+                serie.smooth = False
+            else:
+                serie.graphicalProperties.solidFill = color
+                serie.graphicalProperties.line.solidFill = color
+        if len(grafica.series) == 1:
+            dibujo.legend = None
+    return dibujo
+
+
+def _grafica_pdf(tabla: Tabla, ancho: float):
+    """La gráfica de la tabla para el PDF (ReportLab), con los mismos colores del Excel."""
+    from reportlab.graphics.charts.barcharts import HorizontalBarChart, VerticalBarChart
+    from reportlab.graphics.charts.doughnut import Doughnut
+    from reportlab.graphics.charts.legends import Legend
+    from reportlab.graphics.charts.linecharts import HorizontalLineChart
+    from reportlab.graphics.shapes import Drawing
+    from reportlab.lib import colors
+
+    grafica = tabla.grafica
+    etiquetas = [str(fila[0])[:22] for fila in tabla.filas]
+    series = [[_valor(fila[i]) for fila in tabla.filas] for i in grafica.series]
+    nombres = [tabla.columnas[i].titulo for i in grafica.series]
+    color = [colors.HexColor(f"#{c}") for c in COLORES]
+    gris = colors.HexColor("#555555")
+    alto = 190
+    if grafica.tipo == BARRAS:
+        alto = max(110, min(360, 22 * len(etiquetas) + 40))
+    dibujo = Drawing(ancho, alto)
+
+    if grafica.tipo == DONA:
+        dona = Doughnut()
+        dona.x, dona.y, dona.width, dona.height = 10, 10, alto - 20, alto - 20
+        dona.data = series[0] if sum(series[0]) else [1]
+        dona.labels = None
+        dona.innerRadiusFraction = 0.55
+        dona.strokeColor = colors.white
+        for indice in range(len(dona.data)):
+            dona.slices[indice].fillColor = color[indice % len(color)] if sum(series[0]) else colors.HexColor("#DDDDDD")
+        dibujo.add(dona)
+        leyenda = Legend()
+        leyenda.x, leyenda.y = alto + 20, alto - 15
+        leyenda.fontSize, leyenda.alignment, leyenda.columnMaximum = 8, "right", 10
+        tipo = tabla.columnas[grafica.series[0]].tipo
+        leyenda.colorNamePairs = [(color[i % len(color)], f"{etiqueta}  {formatear(fila[grafica.series[0]], tipo)}")
+                                  for i, (etiqueta, fila) in enumerate(zip(etiquetas, tabla.filas))]
+        dibujo.add(leyenda)
+        return dibujo
+
+    if grafica.tipo == LINEAS:
+        cuadro = HorizontalLineChart()
+    elif grafica.tipo == BARRAS:
+        cuadro = HorizontalBarChart()
+    else:
+        cuadro = VerticalBarChart()
+        if grafica.tipo == APILADAS:
+            cuadro.categoryAxis.style = "stacked"
+    margen_izquierdo = 120 if grafica.tipo == BARRAS else 40
+    cuadro.x, cuadro.y = margen_izquierdo, 30
+    cuadro.width = ancho - margen_izquierdo - (110 if len(series) > 1 else 10)
+    cuadro.height = alto - 45
+    cuadro.data = [tuple(serie) for serie in series]
+    cuadro.categoryAxis.categoryNames = etiquetas
+    cuadro.categoryAxis.labels.fontSize = 7
+    cuadro.categoryAxis.labels.fillColor = gris
+    cuadro.valueAxis.labels.fontSize = 7
+    cuadro.valueAxis.labels.fillColor = gris
+    cuadro.valueAxis.valueMin = 0
+    cuadro.valueAxis.gridStrokeColor = colors.HexColor("#E5E5E5")
+    cuadro.valueAxis.visibleGrid = True
+    if grafica.tipo == BARRAS:
+        cuadro.categoryAxis.reverseDirection = True  # la primera fila arriba, como en la tabla
+        cuadro.categoryAxis.labels.boxAnchor = "e"
+    elif len(etiquetas) > 12:
+        # Muchos periodos: se muestra una etiqueta cada tanto para que no se monten
+        paso = -(-len(etiquetas) // 12)
+        cuadro.categoryAxis.categoryNames = [e if i % paso == 0 else "" for i, e in enumerate(etiquetas)]
+        cuadro.categoryAxis.labels.angle = 30
+        cuadro.categoryAxis.labels.boxAnchor = "ne"
+    maximo = (max((sum(valores) for valores in zip(*series)), default=0) if grafica.tipo == APILADAS
+              else max((max(serie, default=0) for serie in series), default=0))
+    if maximo <= 10 and all(tabla.columnas[i].tipo == NUMERO for i in grafica.series):
+        cuadro.valueAxis.valueStep = 1  # conteos pequeños: sin decimales en el eje
+    if grafica.tipo in (BARRAS, COLUMNAS) and len(etiquetas) <= 20:
+        # El valor al final de cada barra, como en la pantalla
+        soles = tabla.columnas[grafica.series[0]].tipo == SOLES
+        cuadro.barLabelFormat = (lambda valor: textos.soles(valor)) if soles else "%d"
+        cuadro.barLabels.fontSize = 7
+        cuadro.barLabels.fillColor = gris
+        cuadro.barLabels.boxAnchor = "w" if grafica.tipo == BARRAS else "s"
+        cuadro.barLabels.dx, cuadro.barLabels.dy = (3, 0) if grafica.tipo == BARRAS else (0, 2)
+    for indice in range(len(series)):
+        if grafica.tipo == LINEAS:
+            cuadro.lines[indice].strokeColor = color[indice % len(color)]
+            cuadro.lines[indice].strokeWidth = 2
+        else:
+            cuadro.bars[indice].fillColor = color[indice % len(color)]
+            cuadro.bars[indice].strokeColor = None
+    dibujo.add(cuadro)
+    if len(series) > 1:
+        leyenda = Legend()
+        leyenda.x, leyenda.y = ancho - 100, alto - 15
+        leyenda.fontSize, leyenda.alignment, leyenda.columnMaximum = 8, "right", 10
+        leyenda.colorNamePairs = [(color[i % len(color)], nombre) for i, nombre in enumerate(nombres)]
+        dibujo.add(leyenda)
+    return dibujo
 
 
 # PDF
@@ -153,7 +320,7 @@ def a_pdf(documento: Documento) -> bytes:
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     ancho_maximo = max((len(t.columnas) for t in documento.tablas), default=0)
     pagina = landscape(A4) if ancho_maximo > 6 else A4
@@ -188,10 +355,15 @@ def a_pdf(documento: Documento) -> bytes:
         elementos.append(cuadro)
 
     for tabla in documento.tablas:
-        elementos.append(Paragraph(escapar(tabla.titulo), subtitulo))
+        cabecera = Paragraph(escapar(tabla.titulo), subtitulo)
         if not tabla.filas:
-            elementos.append(Paragraph("Sin datos en este rango.", gris))
+            elementos.append(KeepTogether([cabecera, Paragraph("Sin datos en este rango.", gris)]))
             continue
+        if _con_grafica(tabla):
+            # El título no queda solo al final de una página: va con su gráfica
+            elementos.append(KeepTogether([cabecera, _grafica_pdf(tabla, ancho_util), Spacer(1, 6)]))
+        else:
+            elementos.append(cabecera)
         pesos = [c.ancho for c in tabla.columnas]
         anchos = [ancho_util * peso / sum(pesos) for peso in pesos]
         datos = [[Paragraph(f"<b>{escapar(c.titulo)}</b>", normal) for c in tabla.columnas]]

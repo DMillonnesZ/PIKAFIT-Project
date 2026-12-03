@@ -1,21 +1,25 @@
 import { useEffect, useState } from "react";
-import { IconoCerrar, IconoCheck, IconoEscanear, IconoRenovar } from "@/componentes/ui/Iconos";
+import { IconoCheck, IconoEscanear, IconoRenovar, IconoReloj } from "@/componentes/ui/Iconos";
+import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
 import { recepcionServicio } from "@/servicios/recepcionServicio";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
 import type { Atencion, QrAtencion } from "@/tipos/recepcion";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
-import { iniciales } from "@/utils/nombres";
 import { horaDe } from "@/utils/tiempo";
 import estilos from "./TarjetaAtencion.module.css";
 
 interface Props {
   /** La solicitud elegida (null: aún no se elige ninguna). */
   atencion: Atencion | null;
+  /** Se generó un QR nuevo: la lista de solicitudes se actualiza. */
+  onQrGenerado: () => void;
   /** El socio escaneó el QR (con la atención ya atendida): la lista y el historial se actualizan. */
   onAtendida: (atencion: Atencion) => void;
-  /** Cierra la tarjeta para atender al siguiente. */
+  /** "Atender al siguiente": deja la tarjeta lista para elegir otro socio. */
   onCerrar: () => void;
+  /** La clínica está fuera de su horario: cuándo abre y su horario (null: atiende ahora). */
+  cerrada?: { proximaApertura: string; horario: string } | null;
 }
 
 const CONSULTA_MS = 2000; // cada cuánto se pregunta si el socio ya escaneó
@@ -26,24 +30,51 @@ function restante(segundos: number): string {
 }
 
 /**
- * Tarjeta del socio en atención: al elegirlo se genera su QR; el socio lo escanea con la app y la tarjeta lo
- * muestra atendido (consulta el estado cada 2 segundos). Si el QR vence, se genera otro.
+ * QR del socio en atención: al elegirlo en las solicitudes (que lo marcan "En atención") se genera su QR; el socio lo
+ * escanea con la app y la tarjeta lo muestra atendido (consulta el estado cada 2 segundos). Si el QR vence, se
+ * genera otro. Para atender a otro socio basta con elegirlo en la lista.
  */
-export function TarjetaAtencion({ atencion, onAtendida, onCerrar }: Props) {
+export function TarjetaAtencion({ atencion, onQrGenerado, onAtendida, onCerrar, cerrada = null }: Props) {
+  if (cerrada && atencion?.estado !== "atendida") {
+    return (
+      <section className={`${estilos.tarjeta} ${estilos.vacia}`}>
+        <Cabecera />
+        <div className={`${estilos.marcoVacio} ${estilos.marcoCerrado}`}>
+          <MarcoQrFoto apagado />
+        </div>
+        <div className={estilos.estadoCerrada} role="status">
+          <p className={estilos.tituloCerrada}>
+            <IconoReloj tamano={20} />
+            Fuera del horario de atención
+          </p>
+          <p className={estilos.ayuda}>
+            {cerrada.proximaApertura || "La clínica no atiende en este momento"}. Los QR se generan cuando atiende.
+          </p>
+          {cerrada.horario && <p className={estilos.horario}>Horario: {cerrada.horario}</p>}
+        </div>
+      </section>
+    );
+  }
   if (!atencion) {
     return (
       <section className={`${estilos.tarjeta} ${estilos.vacia}`}>
         <Cabecera />
         <div className={estilos.marcoVacio}>
-          <span className={estilos.iconoVacio}>
-            <IconoEscanear tamano={40} />
-          </span>
-          <p>Elige un socio de las solicitudes para generar su QR de atención.</p>
+          <MarcoQrFoto />
         </div>
+        <p className={estilos.avisoVacio}>Elige un socio de las solicitudes para generar su QR de atención.</p>
       </section>
     );
   }
-  return <ConQr key={atencion.codigo} atencion={atencion} onAtendida={onAtendida} onCerrar={onCerrar} />;
+  return (
+    <ConQr
+      key={atencion.codigo}
+      atencion={atencion}
+      onQrGenerado={onQrGenerado}
+      onAtendida={onAtendida}
+      onCerrar={onCerrar}
+    />
+  );
 }
 
 function Cabecera() {
@@ -60,7 +91,7 @@ function Cabecera() {
   );
 }
 
-function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion }) {
+function ConQr({ atencion, onQrGenerado, onAtendida, onCerrar }: Props & { atencion: Atencion }) {
   const [qr, setQr] = useState<QrAtencion | null>(null);
   // Si ya está atendida (se volvió a esta pestaña) no se genera otro QR
   const [generando, setGenerando] = useState(atencion.estado === "pendiente");
@@ -70,28 +101,34 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
   const [intento, setIntento] = useState(0);
   const [cancelada, setCancelada] = useState(false);
 
-  // Al elegir al socio (y con "Generar nuevo QR") se pide un QR nuevo
+  // Al elegir al socio (y con "Generar nuevo QR") se pide un QR nuevo. Se espera un instante antes de pedirlo: si
+  // la tarjeta se monta dos veces seguidas (modo estricto de React en desarrollo) sale una sola petición; con dos,
+  // el back guardaría el segundo QR y en pantalla podría quedar el primero, que ya no sirve
   useEffect(() => {
     if (atencion.estado !== "pendiente") return;
     let vigente = true;
-    recepcionServicio
-      .generarQr(atencion.codigo)
-      .then((nuevo) => {
-        if (!vigente) return;
-        setQr(nuevo);
-        setError("");
-        setAhora(Date.now());
-      })
-      .catch((fallo: unknown) => {
-        if (vigente) setError(mensajeParaMostrar(ErrorApi.desde(fallo)));
-      })
-      .finally(() => {
-        if (vigente) setGenerando(false);
-      });
+    const espera = window.setTimeout(() => {
+      recepcionServicio
+        .generarQr(atencion.codigo)
+        .then((nuevo) => {
+          if (!vigente) return;
+          setQr(nuevo);
+          setError("");
+          setAhora(Date.now());
+          onQrGenerado();
+        })
+        .catch((fallo: unknown) => {
+          if (vigente) setError(mensajeParaMostrar(ErrorApi.desde(fallo)));
+        })
+        .finally(() => {
+          if (vigente) setGenerando(false);
+        });
+    }, 0);
     return () => {
       vigente = false;
+      window.clearTimeout(espera);
     };
-  }, [atencion.codigo, atencion.estado, intento]);
+  }, [atencion.codigo, atencion.estado, intento, onQrGenerado]);
 
   const atendida = actual.estado === "atendida";
   const segundos = qr ? Math.max(0, Math.round((Date.parse(qr.expira_en) - ahora) / 1000)) : 0;
@@ -136,33 +173,14 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
     setIntento((valor) => valor + 1);
   }
 
-  const socio = actual.socio;
+  // El socio en atención ya está marcado en la lista de solicitudes: aquí solo va su QR
+  const nombre = actual.socio?.nombre_completo;
   return (
-    <section className={`${estilos.tarjeta} anim-entrar-arriba`}>
+    <section
+      className={`${estilos.tarjeta} anim-entrar-arriba`}
+      aria-label={nombre ? `QR de atención de ${nombre}` : "QR de atención del socio"}
+    >
       <Cabecera />
-
-      <div className={estilos.socio}>
-        <span className={estilos.avatar} aria-hidden="true">
-          {socio ? iniciales(socio.nombre_completo) : "?"}
-        </span>
-        <div className={estilos.datos}>
-          <p className={estilos.nombre}>{socio?.nombre_completo ?? "Socio eliminado"}</p>
-          <p className={estilos.dni}>
-            {socio ? `DNI ${socio.dni}` : ""} · Pidió su atención a las {horaDe(actual.creada_en)}
-          </p>
-          {/* De la membresía solo se sabe si se le puede atender; el plan es del gimnasio */}
-          {actual.habilitado !== null && (
-            <p className={estilos.etiquetas}>
-              <span className={actual.habilitado ? estilos.habilitado : estilos.noHabilitado}>
-                {actual.habilitado ? "Membresía en curso" : "Sin membresía en curso"}
-              </span>
-            </p>
-          )}
-        </div>
-        <button type="button" className={estilos.cerrar} onClick={onCerrar} aria-label="Cerrar y atender a otro socio">
-          <IconoCerrar tamano={18} />
-        </button>
-      </div>
 
       <div className={estilos.zonaQr}>
         <div className={`${estilos.qr} ${vencido || atendida ? estilos.qrApagado : ""}`}>
@@ -174,7 +192,7 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
           )}
           {atendida && (
             <span className={estilos.sello}>
-              <IconoCheck tamano={36} />
+              <IconoCheck tamano={32} />
             </span>
           )}
           {vencido && <span className={estilos.etiquetaVencido}>QR vencido</span>}
@@ -188,7 +206,9 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
             ¡Atención registrada!
           </p>
           <p className={estilos.ayuda}>
-            {actual.atendida_en ? `Escaneó el QR a las ${horaDe(actual.atendida_en)}` : "Escaneó el QR"}
+            {/* Ya no está en las solicitudes: aquí se nombra a quién se atendió */}
+            {nombre ?? "El socio"} escaneó el QR
+            {actual.atendida_en ? ` a las ${horaDe(actual.atendida_en)}` : ""}
             {actual.atendida_por ? ` · Generado por ${actual.atendida_por}` : ""}
           </p>
           <button type="button" className={estilos.primario} onClick={onCerrar}>
@@ -198,8 +218,7 @@ function ConQr({ atencion, onAtendida, onCerrar }: Props & { atencion: Atencion 
       ) : error ? (
         <div className={estilos.estadoError} role="alert">
           <p>{error}</p>
-          {/* Sin membresía en curso no sirve reintentar: el back lo vuelve a rechazar */}
-          {!cancelada && actual.habilitado !== false && (
+          {!cancelada && (
             <button type="button" className={estilos.secundario} onClick={generarOtro} disabled={generando}>
               <IconoRenovar tamano={16} />
               Reintentar

@@ -6,6 +6,7 @@ import { FormularioSede } from "@/componentes/sedes/FormularioSede";
 import { Boton } from "@/componentes/ui/Boton";
 import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoCheck, IconoLuna, IconoMas, IconoSedes } from "@/componentes/ui/Iconos";
+import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { useSesion } from "@/hooks/useSesion";
@@ -158,7 +159,6 @@ export function Sedes() {
   if (!sedes) return <PantallaCarga mensaje="Cargando las sedes…" />;
 
   const activas = sedes.filter((sede) => sede.activa).length;
-  const hayFiltros = busqueda.trim() !== "" || filtro !== "todas";
 
   return (
     <section className={estilos.pagina}>
@@ -204,25 +204,29 @@ export function Sedes() {
               placeholder="Buscar por nombre, dirección o distrito…"
             />
           </label>
-          <label className={estilos.selectorEstado}>
-            <span>Estado</span>
-            <select value={filtro} onChange={(evento) => setFiltro(evento.target.value as Filtro)}>
-              <option value="todas">Todas</option>
-              <option value="activas">Activas</option>
-              <option value="inactivas">Inactivas</option>
-            </select>
-          </label>
-          <button
-            type="button"
-            className={estilos.limpiar}
-            disabled={!hayFiltros}
-            onClick={() => {
+          <MenuFiltros
+            etiqueta="Filtros de sedes"
+            valores={{ estado: filtro }}
+            onCambiar={(cambios) => cambios.estado && setFiltro(cambios.estado)}
+            categorias={[
+              {
+                clave: "estado",
+                etiqueta: "Estado",
+                Icono: IconoCheck,
+                porDefecto: "todas",
+                opciones: [
+                  { valor: "todas", texto: "Todas" },
+                  { valor: "activas", texto: "Activas" },
+                  { valor: "inactivas", texto: "Inactivas" },
+                ],
+              },
+            ]}
+            hayOtros={busqueda.trim() !== ""}
+            onLimpiar={() => {
               setBusqueda("");
               setFiltro("todas");
             }}
-          >
-            Limpiar filtros
-          </button>
+          />
         </div>
       )}
 
@@ -278,11 +282,6 @@ export function Sedes() {
           {filtradas.length === 0 && (
             <p className={estilos.sinResultados}>Ninguna sede coincide con los filtros.</p>
           )}
-          <p className={estilos.pie}>
-            {filtradas.length === sedes.length
-              ? `${sedes.length} ${sedes.length === 1 ? "sede" : "sedes"}`
-              : `Mostrando ${filtradas.length} de ${sedes.length} sedes`}
-          </p>
         </div>
       )}
 

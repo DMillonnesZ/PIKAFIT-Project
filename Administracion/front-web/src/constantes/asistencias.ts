@@ -15,7 +15,7 @@ export const RANGOS_HISTORIAL: readonly OpcionRango[] = [
 export const RANGOS_ULTIMAS: readonly OpcionRango[] = RANGOS_HISTORIAL.slice(0, 3);
 
 export const FILTROS_HISTORIAL_VACIOS: FiltrosMovimientos = {
-  rango: { rango: "hoy", desde: "", hasta: "" },
+  rango: { rango: "7_dias", desde: "", hasta: "" }, // al entrar se ve la última semana (hoy puede estar vacío)
   sede: "",
   tipo: "",
   busqueda: "",

@@ -1,106 +1,15 @@
+/* Filtros · Limpiar (los filtros activos se ven como etiquetas junto al botón) */
 .barra {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--espacio-4);
+  align-items: flex-start;
+  gap: var(--espacio-3);
   padding: var(--espacio-4) var(--espacio-5);
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
   background: var(--color-superficie);
 }
 
-.campo {
-  display: grid;
-  flex: 1 1 200px;
-  gap: var(--espacio-2);
-  max-width: 280px;
-}
-
-.etiqueta {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
-  font-weight: 600;
-}
-
-.campo select {
-  height: 42px;
-  padding: 0 var(--espacio-3);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  background: var(--color-fondo);
-  color: var(--color-texto-fuerte);
-  font: inherit;
-  font-size: var(--texto-sm);
-  outline: none;
-  cursor: pointer;
-  color-scheme: dark;
-  transition: border-color var(--duracion-rapida);
-}
-
-.campo select:focus {
-  border-color: var(--color-primario);
-}
-
-.campo option {
-  background: var(--color-superficie);
-}
-
-.acciones {
-  display: flex;
-  gap: var(--espacio-2);
-  margin-left: auto;
-}
-
-.aplicar,
-.limpiar {
-  height: 42px;
-  padding: 0 var(--espacio-5);
-  border-radius: var(--radio-pildora);
-  font-size: var(--texto-sm);
-  font-weight: 700;
-  transition:
-    background var(--duracion-rapida),
-    opacity var(--duracion-rapida);
-}
-
-.aplicar {
-  border: 0;
-  background: var(--color-primario);
-  color: var(--color-texto-sobre-primario);
-}
-
-.aplicar:hover:not(:disabled) {
-  background: var(--color-primario-claro);
-}
-
-.limpiar {
-  border: 1px solid var(--color-borde-suave);
-  background: transparent;
-  color: var(--color-texto-suave);
-}
-
-.limpiar:hover:not(:disabled) {
-  background: var(--color-superficie-hover);
-}
-
-.aplicar:disabled,
-.limpiar:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-@media (max-width: 599px) {
-  .campo {
-    max-width: none;
-  }
-
-  .acciones {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .aplicar,
-  .limpiar {
-    flex: 1;
-  }
+.barra > :first-child {
+  flex: 1 1 auto;
 }

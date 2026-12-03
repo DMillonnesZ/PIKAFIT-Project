@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Bloque, EnlaceBloque } from "@/componentes/inicio/Bloque";
 import { GraficaBarras } from "@/componentes/inicio/GraficaBarras";
@@ -42,6 +42,8 @@ const COLORES = [
  */
 export function InicioClinica() {
   const [dias, setDias] = useState<DiasPanel>(7);
+  // Hasta que el jefe elija un periodo, si los últimos 7 días salen vacíos se abre el que llega a la última atención
+  const periodoElegido = useRef(false);
   const [panel, setPanel] = useState<PanelClinica | null>(null);
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
@@ -64,6 +66,11 @@ export function InicioClinica() {
       .then((respuesta) => {
         setPanel(respuesta);
         setErrorCarga(null);
+        const sugerido = respuesta.periodo_con_atenciones;
+        if (!periodoElegido.current && respuesta.atenciones.total === 0 && sugerido && sugerido > respuesta.dias) {
+          periodoElegido.current = true;
+          setDias(sugerido);
+        }
       })
       .catch((fallo: unknown) => {
         if (!esCancelacion(fallo)) setErrorCarga(ErrorApi.desde(fallo));
@@ -93,7 +100,15 @@ export function InicioClinica() {
     <div className={`${estilos.cuadricula} ${cargando ? estilos.actualizando : ""}`}>
       <div className={`${estilos.barraPeriodo} ${equipo ? estilos.conEquipo : ""}`}>
         {equipo && <Equipo equipo={equipo} />}
-        <SelectorPeriodo opciones={PERIODOS} valor={dias} deshabilitado={cargando} onCambiar={setDias} />
+        <SelectorPeriodo
+          opciones={PERIODOS}
+          valor={dias}
+          deshabilitado={cargando}
+          onCambiar={(elegido) => {
+            periodoElegido.current = true;
+            setDias(elegido);
+          }}
+        />
       </div>
 
       <div className={estilos.indicador}>
@@ -102,12 +117,20 @@ export function InicioClinica() {
           Icono={IconoPase}
           valor={panel.pendientes}
           detalle="Socios esperando su QR"
+          personas={{ ...panel.personas.pendientes, etiqueta: "Esperando su QR" }}
           vacio=""
           retraso={60}
         />
       </div>
       <div className={estilos.indicador}>
-        <TarjetaIndicador titulo="Atendidas hoy" Icono={IconoCheck} valor={panel.atendidas_hoy} vacio="" retraso={120} />
+        <TarjetaIndicador
+          titulo="Atendidas hoy"
+          Icono={IconoCheck}
+          valor={panel.atendidas_hoy}
+          personas={{ ...panel.personas.atendidas_hoy, etiqueta: "Atendidos hoy" }}
+          vacio=""
+          retraso={120}
+        />
       </div>
       <div className={estilos.indicador}>
         <TarjetaIndicador
@@ -127,6 +150,7 @@ export function InicioClinica() {
           Icono={IconoUsuarios}
           valor={panel.socios.total}
           variacion={panel.socios.variacion}
+          personas={{ ...panel.personas.periodo, etiqueta: `Atendidos ${periodo}` }}
           comparacion="vs. periodo anterior"
           vacio=""
           retraso={240}
@@ -137,14 +161,14 @@ export function InicioClinica() {
         <GraficaLineas
           etiquetas={panel.por_dia.map((punto) => punto.etiqueta)}
           series={[{ nombre: "Atenciones", tono: "primario", valores: serieDias }]}
-          vacio="Aquí verás las atenciones de cada día."
+          vacio={`Sin atenciones en los últimos ${panel.dias} días.`}
         />
       </Bloque>
 
       <Bloque className={estilos.accesos} titulo="Atenciones por recepcionista" retraso={360}>
         <GraficaDona
           etiquetaCentro={principal ? principal.nombre.split(" ")[0] : "Atenciones"}
-          vacio={principal ? undefined : "Aún no hay atenciones en este periodo."}
+          vacio={principal ? undefined : `Sin atenciones en los últimos ${panel.dias} días.`}
           segmentos={panel.por_recepcionista.map((fila, i) => ({
             etiqueta: fila.nombre,
             valor: fila.total,
@@ -157,7 +181,7 @@ export function InicioClinica() {
         <GraficaBarras
           etiquetas={panel.por_hora.map((punto) => punto.etiqueta)}
           series={[{ nombre: "Atenciones", color: "var(--color-primario)", valores: panel.por_hora.map((punto) => punto.total) }]}
-          vacio="Aquí verás a qué horas llegan más socios."
+          vacio={`Sin atenciones en los últimos ${panel.dias} días.`}
         />
       </Bloque>
 

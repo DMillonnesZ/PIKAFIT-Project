@@ -2,9 +2,11 @@
 .dona {
   flex: 1;
   display: flex;
+  flex-wrap: wrap; /* en un recuadro angosto la leyenda baja debajo de la dona */
   align-items: center;
   justify-content: center;
   gap: var(--espacio-5);
+  min-width: 0;
 }
 
 .figura {
@@ -43,8 +45,10 @@
 
 .lado {
   display: grid;
+  flex: 1 1 150px;
   gap: var(--espacio-3);
   min-width: 0;
+  max-width: 260px;
 }
 
 .leyenda {
@@ -59,23 +63,30 @@
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
+  min-width: 0;
   color: var(--color-texto-suave);
   font-size: var(--texto-sm);
 }
 
 .leyenda strong {
+  flex-shrink: 0;
   margin-left: auto;
   padding-left: var(--espacio-3);
   color: var(--color-texto-fuerte);
 }
 
 .punto {
+  flex-shrink: 0;
   width: 10px;
   height: 10px;
   border-radius: 50%;
 }
 
+/* Un nombre largo (una persona, un plan) se corta con "…" y se lee completo al pasar el mouse */
 .nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

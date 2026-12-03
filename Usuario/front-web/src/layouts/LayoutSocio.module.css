@@ -1,0 +1,102 @@
+.marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-fondo);
+}
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: var(--capa-barra);
+  border-bottom: 1px solid var(--color-borde-suave);
+  background: var(--color-barra);
+  backdrop-filter: blur(10px);
+}
+
+.barraContenido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  width: min(var(--ancho-contenido), 100%);
+  margin: 0 auto;
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.logo {
+  text-decoration: none;
+}
+
+/*
+ * En el espacio, en la computadora: la barra flota como una cápsula con doble línea (logo, secciones y apagar), y la
+ * barra de secciones de abajo se oculta.
+ */
+@media (min-width: 900px) {
+  .barraEspacio {
+    padding: var(--espacio-3) var(--espacio-4) 0;
+    border-bottom: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .barraEspacio .barraContenido {
+    width: fit-content;
+    max-width: 100%;
+    gap: var(--espacio-8);
+    padding: var(--espacio-2) var(--espacio-3) var(--espacio-2) var(--espacio-5);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pildora);
+    background: var(--color-barra);
+    box-shadow:
+      inset 0 0 0 4px var(--color-fondo),
+      inset 0 0 0 5px var(--color-borde-suave),
+      0 12px 28px var(--color-velo-insignia);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* Apagar */
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.circulo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-suave);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-media) ease;
+}
+
+/* Apagar: cierra la sesión */
+.salir:hover:not(:disabled) {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+  box-shadow: 0 0 16px var(--color-error-fondo);
+}
+
+.girando {
+  width: 18px;
+  height: 18px;
+  border: 2.4px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.contenido {
+  flex: 1;
+  width: min(var(--ancho-contenido), 100%);
+  margin: 0 auto;
+  padding: var(--espacio-6) var(--espacio-4) var(--espacio-12);
+  overflow-x: clip; /* las animaciones de entrada nunca abren un scroll horizontal en el celular */
+}

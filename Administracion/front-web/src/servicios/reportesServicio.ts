@@ -1,6 +1,7 @@
 import type {
   DatosReporte,
   FiltroRango,
+  FiltrosActividad,
   FiltrosAsistencias,
   FormatoReporte,
   OpcionesReportes,
@@ -18,8 +19,8 @@ interface Opciones {
 const rutas = ENDPOINTS.reportes;
 const TIEMPO_GENERACION_MS = 90_000; // un año de ventas en PDF puede tardar
 
-/** Filtros propios de una pestaña (hoy solo Asistencias); los vacíos no se mandan. */
-export type FiltrosExtra = Partial<FiltrosAsistencias>;
+/** Filtros propios de una pestaña (Asistencias y Actividad); los vacíos no se mandan. */
+export type FiltrosExtra = Partial<FiltrosAsistencias & FiltrosActividad>;
 
 function parametrosRango({ rango, desde, hasta }: FiltroRango, sede: string, extra: FiltrosExtra = {}) {
   return {

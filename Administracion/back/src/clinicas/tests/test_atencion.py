@@ -10,8 +10,9 @@ from unittest import mock
 from django.db import connection
 from django.utils import timezone
 
+from clinicas.persistencia import atenciones
 from clinicas.persistencia.models import Clinica
-from clinicas.tests.test_api import CLINICA, URL_CLINICAS
+from clinicas.tests.test_api import CLINICA, URL_CLINICAS, semana
 from cuenta.dominio.roles import Rol
 from cuenta.persistencia.models import Administrador
 from cuenta.tests import datos
@@ -27,7 +28,9 @@ class PruebaClinicaPersonal(PruebaSociosApi):
     def setUp(self):
         super().setUp()  # como administración general
         connection.database["atenciones_clinica"].delete_many({})  # colección del back del socio
-        respuesta = self.post(URL_CLINICAS, CLINICA)
+        # Atiende a cualquier hora en que corra la prueba (fuera de horario no se genera el QR)
+        todo_el_dia = ("00:00", "23:59")
+        respuesta = self.post(URL_CLINICAS, {**CLINICA, "horario": semana(todo_el_dia, todo_el_dia, todo_el_dia)})
         self.assertEqual(respuesta.status_code, 201, respuesta.content)
         self.clinica = Clinica.objects.get()
         self.socio = self.crear_socio()
@@ -71,22 +74,27 @@ class RecepcionTests(PruebaClinicaPersonal):
         super().setUp()
         self.entrar(self.recepcion)
 
-    def test_de_la_membresia_solo_ve_si_puede_atenderlo(self):
+    def test_la_clinica_no_ve_la_membresia_del_socio(self):
         self.solicitud()
         fila = self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]
         self.assertEqual(set(fila["socio"]), {"identificador", "nombre_completo", "dni"})  # sin plan ni membresía
-        self.assertTrue(fila["habilitado"])
+        self.assertNotIn("habilitado", fila)
         self.assertFalse(fila["qr_generado"])
 
-    def test_no_genera_el_qr_si_la_membresia_no_esta_en_curso(self):
+    def test_la_membresia_la_valida_el_gimnasio_no_la_recepcion(self):
+        """Si la membresía vence después de pedir la atención, la clínica igual genera el QR: no es su regla."""
         self.solicitud()
         self.entrar(self.cuenta)
         self.vencer(self.socio)
         self.entrar(self.recepcion)
-        self.assertFalse(self.get(f"{URL}/atenciones/pendientes").json()["resultados"][0]["habilitado"])
         respuesta = self.post(f"{URL}/atenciones/atencion0000001/qr")
-        self.assertEqual(respuesta.status_code, 409)
-        self.assertIn("membresía vigente", respuesta.json()["message"])
+        self.assertEqual(respuesta.status_code, 201, respuesta.content)
+
+    def test_el_qr_se_adapta_y_se_centra_en_su_recuadro(self):
+        self.solicitud()
+        svg = self.post(f"{URL}/atenciones/atencion0000001/qr").json()["svg"]
+        self.assertIn("viewBox=", svg)
+        self.assertNotIn('width="', svg)
 
     def test_el_recepcionista_no_ve_estadisticas_ni_socios_atendidos(self):
         self.assertEqual(self.get(f"{URL}/panel").status_code, 403)
@@ -103,6 +111,17 @@ class RecepcionTests(PruebaClinicaPersonal):
         self.assertEqual(self.get(f"{URL}/atenciones/pendientes?dni=4567").json()["resultados"][0]["codigo"],
                          "atencion0000001")
         self.assertEqual(self.get(f"{URL}/atenciones/pendientes?dni=9999").json()["resultados"], [])
+
+    def test_pendientes_por_paginas(self):
+        for numero in range(1, 5):
+            self.solicitud(codigo=f"atencion000000{numero}")
+        cuerpo = self.get(f"{URL}/atenciones/pendientes?por_pagina=3").json()
+        self.assertEqual((cuerpo["total"], cuerpo["paginas"], len(cuerpo["resultados"])), (4, 2, 3))
+        segunda = self.get(f"{URL}/atenciones/pendientes?por_pagina=3&pagina=2").json()
+        self.assertEqual([fila["codigo"] for fila in segunda["resultados"]], ["atencion0000004"])
+        # La página pedida ya no existe (se atendieron las de la última): llega la última que hay
+        self.assertEqual(self.get(f"{URL}/atenciones/pendientes?por_pagina=3&pagina=9").json()["pagina"], 2)
+        self.assertEqual(self.get(f"{URL}/atenciones/pendientes?por_pagina=5").status_code, 400)
 
     def crear_socio_en_bd(self):
         self.entrar(self.cuenta)
@@ -146,6 +165,14 @@ class RecepcionTests(PruebaClinicaPersonal):
         self.entrar(self.recepcion)
         self.solicitud()
         self.assertEqual(self.post(f"{URL}/atenciones/atencion0000001/qr").json()["segundos"], 300)
+
+    def test_fuera_de_horario_no_genera_el_qr(self):
+        self.solicitud()
+        Clinica.objects.filter(pk=self.clinica.pk).update(horario=semana(None, None, None))
+        respuesta = self.post(f"{URL}/atenciones/atencion0000001/qr")
+        self.assertEqual(respuesta.status_code, 409)
+        self.assertIn("fuera de su horario", respuesta.json()["message"])
+        self.assertNotIn("qr", connection.database["atenciones_clinica"].find_one())
 
     def test_solicitud_vencida_o_de_otra_clinica(self):
         self.solicitud(vence_en=timezone.now() - timedelta(minutes=1))
@@ -202,7 +229,12 @@ class AdministradorClinicaTests(PruebaClinicaPersonal):
         self.solicitud(estado="atendida")
         self.solicitud(socio=None, codigo="atencion0000003")  # misma persona, otra pendiente (en la base de prueba)
         resumen = self.get(f"{URL}/resumen").json()
+        personas = resumen.pop("personas")
         self.assertEqual(resumen, {"pendientes": 1, "atendidas_hoy": 1, "atendidas_semana": 1})
+        # Los socios de cada tarjeta, con lo único que la clínica ve: nombre y DNI
+        self.assertEqual(personas["pendientes"]["total"], 1)
+        self.assertEqual(personas["atendidas_hoy"]["lista"][0]["detalle"], f"DNI {self.socio['dni']}")
+        self.assertEqual(set(personas["atendidas_hoy"]["lista"][0]), {"identificador", "nombre", "detalle"})
         ayer = (self.hoy - timedelta(days=1)).isoformat()
         self.assertEqual(self.get(f"{URL}/atenciones?desde={ayer}&hasta={ayer}").json()["total"], 0)
         manana = (self.hoy + timedelta(days=1)).isoformat()
@@ -229,8 +261,14 @@ class EstadisticasClinicaTests(PruebaClinicaPersonal):
     def test_indicadores_frente_al_periodo_anterior(self):
         panel = self.get(f"{URL}/panel").json()
         self.assertEqual((panel["dias"], panel["pendientes"], panel["atendidas_hoy"]), (7, 1, 2))
-        self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 200})
-        self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 100})
+        self.assertEqual(panel["atenciones"], {"total": 3, "anterior": 1, "variacion": 67})
+        self.assertEqual(panel["socios"], {"total": 2, "anterior": 1, "variacion": 50})
+        # Socios de las tarjetas: el último atendido primero y cada uno una vez
+        self.assertEqual(panel["personas"]["periodo"]["total"], 2)
+        self.assertEqual([p["nombre"] for p in panel["personas"]["periodo"]["lista"]],
+                         [self.otro["nombre_completo"], self.socio["nombre_completo"]])
+        self.assertEqual(panel["personas"]["atendidas_hoy"]["total"], 2)
+        self.assertEqual(panel["personas"]["pendientes"]["total"], 1)
 
     def test_atenciones_por_dia_hora_y_recepcionista(self):
         panel = self.get(f"{URL}/panel").json()
@@ -248,6 +286,15 @@ class EstadisticasClinicaTests(PruebaClinicaPersonal):
                          ["atencion0000003", "atencion0000001", "atencion0000002", "atencion0000004"])
         self.assertEqual(self.get(f"{URL}/panel?dias=90").json()["atenciones"]["total"], 4)
         self.assertEqual(self.get(f"{URL}/panel?dias=15").status_code, 400)
+
+    def test_sugiere_el_periodo_que_llega_a_la_ultima_atencion(self):
+        self.assertEqual(self.get(f"{URL}/panel").json()["periodo_con_atenciones"], 7)
+        # Solo queda la de hace 8 días: los últimos 7 salen vacíos y el de 30 la incluye
+        atenciones._coleccion().delete_many({"codigo": {"$ne": "atencion0000004"}, "estado": "atendida"})
+        panel = self.get(f"{URL}/panel").json()
+        self.assertEqual((panel["atenciones"]["total"], panel["periodo_con_atenciones"]), (0, 30))
+        atenciones._coleccion().delete_many({"estado": "atendida"})
+        self.assertIsNone(self.get(f"{URL}/panel").json()["periodo_con_atenciones"])
 
     def test_socios_atendidos_con_sus_visitas(self):
         lista = self.get(f"{URL}/socios").json()

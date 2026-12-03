@@ -25,8 +25,8 @@
 
 .guia {
   stroke: var(--color-texto-secundario);
+  stroke-opacity: 0.6;
   stroke-width: 1;
-  stroke-dasharray: 4 4;
 }
 
 .linea {
@@ -56,14 +56,22 @@
 .globo {
   position: absolute;
   z-index: 2;
-  min-width: 130px;
+  min-width: 180px;
   white-space: nowrap;
-  padding: var(--espacio-2) var(--espacio-3);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-sm);
-  background: rgba(10, 10, 10, 0.92);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-globo);
+  box-shadow: var(--sombra-tarjeta);
   pointer-events: none;
   transform: translate(12px, 12px);
+  animation: globo-aparecer var(--duracion-rapida) ease;
+}
+
+@keyframes globo-aparecer {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Cerca del borde derecho el globo se abre hacia la izquierda; en la mitad baja, hacia arriba */
@@ -79,10 +87,35 @@
   transform: translate(calc(-100% - 12px), calc(-100% - 12px));
 }
 
+/* Cabecera del globo: la fecha y la variación frente al punto anterior */
+.globoCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-2);
+  padding-bottom: var(--espacio-2);
+  border-bottom: 1px solid var(--color-chip-borde);
+}
+
 .globoTitulo {
-  margin-bottom: var(--espacio-1);
-  color: var(--color-texto-suave);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.sube,
+.baja {
   font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.sube {
+  color: var(--color-exito);
+}
+
+.baja {
+  color: var(--color-peligro);
 }
 
 .globoFila {
@@ -91,10 +124,29 @@
   gap: var(--espacio-2);
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
+  line-height: 1.8;
+}
+
+.globoNombre {
+  flex: 1;
 }
 
 .globoFila strong {
   color: var(--color-texto-fuerte);
+}
+
+.globoNota {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+}
+
+/* Cuadrito de color de cada serie dentro del globo */
+.cuadro {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
 }
 
 .punto {

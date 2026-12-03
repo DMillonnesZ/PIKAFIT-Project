@@ -46,6 +46,22 @@ class ComunicadoRepositoryAdapter implements ComunicadoRepository {
                 Criteria.where("codigo").is(codigo)), ComunicadoDocument.class)).map(ComunicadoDocumentMapper::aDominio);
     }
 
+    @Override
+    public List<Comunicado> paraAvisar(String sedeId, Instant desde, Instant ahora, int limite) {
+        Query consulta = visiblesQuery(sedeId, ahora)
+                .addCriteria(Criteria.where("notificar").is(true))
+                .addCriteria(Criteria.where("fecha_publicacion").gt(desde))
+                .with(Sort.by(Sort.Direction.ASC, "fecha_publicacion"))
+                .limit(limite);
+        return mongo.find(consulta, ComunicadoDocument.class).stream().map(ComunicadoDocumentMapper::aDominio).toList();
+    }
+
+    @Override
+    public long contarPublicadosDesde(String sedeId, Instant desde, Instant ahora) {
+        return mongo.count(visiblesQuery(sedeId, ahora).addCriteria(Criteria.where("fecha_publicacion").gt(desde)),
+                ComunicadoDocument.class);
+    }
+
     private static Query visiblesQuery(String sedeId, Instant ahora) {
         List<Object> sedes = new ArrayList<>();
         sedes.add(null);

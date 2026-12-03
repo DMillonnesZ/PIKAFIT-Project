@@ -61,3 +61,21 @@ a.acceso:focus-visible {
   color: var(--color-texto-secundario);
   font-size: var(--texto-xs);
 }
+
+/* Los accesos disponibles se levantan al pasar el mouse, como las demás tarjetas */
+.acceso {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+@media (hover: hover) {
+  a.acceso:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow:
+      var(--sombra-tarjeta),
+      0 0 16px var(--color-primario-suave);
+  }
+}

@@ -1,12 +1,6 @@
 import type { Clinica } from "@/tipos/clinicas";
 import type { DiasPanel, PaginaSociosAtendidos, PanelClinica, VisitasSocio } from "@/tipos/panelClinica";
-import type {
-  Atencion,
-  FiltrosAtenciones,
-  PaginaAtenciones,
-  QrAtencion,
-  ResumenRecepcion,
-} from "@/tipos/recepcion";
+import type { Atencion, FiltrosAtenciones, PaginaAtenciones, QrAtencion, ResumenRecepcion } from "@/tipos/recepcion";
 import { clienteHttp } from "./http/clienteHttp";
 import { ENDPOINTS } from "./http/endpoints";
 
@@ -49,13 +43,18 @@ export const recepcionServicio = {
     return data;
   },
 
-  /** GET clinica/atenciones/pendientes: los que pidieron su atención hoy, por orden de llegada (?dni). */
-  async pendientes(dni: string, { signal }: Opciones = {}): Promise<Atencion[]> {
-    const { data } = await clienteHttp.get<{ resultados: Atencion[] }>(rutas.pendientes, {
-      params: dni ? { dni } : {},
+  /** GET clinica/atenciones/pendientes: los que pidieron su atención hoy, por orden de llegada (?dni, pagina). */
+  async pendientes(
+    dni: string,
+    pagina: number,
+    porPagina: number,
+    { signal }: Opciones = {},
+  ): Promise<PaginaAtenciones> {
+    const { data } = await clienteHttp.get<PaginaAtenciones>(rutas.pendientes, {
+      params: { pagina, por_pagina: porPagina, ...(dni ? { dni } : {}) },
       signal,
     });
-    return data.resultados;
+    return data;
   },
 
   /** POST clinica/atenciones/<codigo>/qr: QR nuevo (el anterior deja de servir). */

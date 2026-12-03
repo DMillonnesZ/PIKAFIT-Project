@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { PropsIcono } from "@/componentes/ui/Iconos";
+import { NumeroAnimado } from "@/componentes/ui/NumeroAnimado";
 import estilos from "./EstadisticasClave.module.css";
 
 export interface Estadistica {
@@ -20,7 +21,9 @@ export function EstadisticasClave({ estadisticas, vacio }: { estadisticas: reado
               <Icono tamano={26} />
             </span>
             <span>
-              <strong className={valor === null ? estilos.valorVacio : estilos.valor}>{valor ?? "—"}</strong>
+              <strong className={valor === null ? estilos.valorVacio : estilos.valor}>
+                {valor === null ? "—" : <NumeroAnimado valor={valor} />}
+              </strong>
               <span className={estilos.etiqueta}>{etiqueta}</span>
             </span>
           </li>

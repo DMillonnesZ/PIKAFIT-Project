@@ -1,4 +1,5 @@
 /** Contrato de la API de socios y membresías (back: socios/api/serializers.py). */
+import type { PersonaTarjeta } from "./personas";
 
 /** Lo calcula el back con la cuenta y las fechas de la membresía actual. */
 export type EstadoSocio = "vigente" | "por_vencer" | "vencida" | "por_iniciar" | "inactivo";
@@ -18,13 +19,27 @@ export interface MembresiaActual {
   dias_restantes: number;
 }
 
+/** Cuenta del socio en PikaFit (web y app): la activa con el código que le llega al correo y ahí crea su contraseña. */
+export type EstadoCuentaApp = "activa" | "pendiente" | "codigo_vencido" | "enviando" | "sin_codigo";
+
+export interface CuentaApp {
+  estado: EstadoCuentaApp;
+  /** "Cuenta activada", "Pendiente de activar"…: lo arma el back. */
+  estado_texto: string;
+  /** Hasta cuándo sirve el código (solo si está pendiente). */
+  codigo_vence: string | null;
+  activada: string | null;
+  /** Se le puede enviar un código nuevo desde el panel. */
+  reenviable: boolean;
+}
+
 export interface Socio {
   identificador: string;
   nombres: string;
   apellidos: string;
   nombre_completo: string;
   dni: string;
-  /** Cuenta de Google con la que entra a la app. */
+  /** Correo con el que activa su cuenta y entra a PikaFit (con su contraseña). */
   correo: string;
   telefono: string;
   sede: { identificador: string; nombre: string } | null;
@@ -40,6 +55,8 @@ export interface Socio {
   asistencia_detalle: string;
   /** Lleva más días sin venir que el parámetro "Inactividad del socio" (aparte del estado). */
   sin_asistir: boolean;
+  /** null si no se pudo leer. */
+  cuenta_app: CuentaApp | null;
 }
 
 export interface Membresia {
@@ -75,7 +92,8 @@ export interface PaginaSocios {
 /** Filtros de la lista; vacío = sin filtrar. Las fechas van como "AAAA-MM-DD". */
 export interface FiltrosSocios {
   busqueda: string;
-  estado: EstadoSocio | "";
+  /** Estado, plan y sede: varios separados por comas ("vigente,por_vencer"); "" = todos. */
+  estado: string;
   plan: string;
   sede: string;
   /** "sin_asistir": los que llevan más días sin venir que el parámetro de inactividad. */
@@ -99,7 +117,8 @@ export interface PeticionCrearSocio extends DatosPersonalesSocio {
   plan: string;
 }
 
-export type PeticionEditarSocio = Partial<DatosPersonalesSocio & { sede: string }>;
+/** Del socio solo se cambian el correo y el teléfono: nombres, apellidos, DNI y sede quedan como se registraron. */
+export type PeticionEditarSocio = Partial<Pick<DatosPersonalesSocio, "correo" | "telefono">>;
 
 /** Solo el plan: empieza al día siguiente del fin actual o, si ya venció, hoy. */
 export interface PeticionRenovar {
@@ -115,7 +134,8 @@ export interface NumeroConVariacion {
 
 export interface TarjetasSocios {
   socios_totales: NumeroConVariacion;
-  nuevos_mes: NumeroConVariacion;
+  /** Con quiénes son (sus círculos van en lugar de la minigráfica). */
+  nuevos_mes: NumeroConVariacion & { personas: PersonaTarjeta[] };
   activos: { total: number; porcentaje: number; serie: number[] };
   ingresos_mes: { total: string; total_texto: string; variacion: number | null; serie: number[] };
 }

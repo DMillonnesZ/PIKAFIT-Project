@@ -1,7 +1,6 @@
 import type {
   DatosPlan,
   DetallePlan,
-  EventoHistorialPlan,
   FiltrosPlanes,
   PaginaSuscripciones,
   PeticionEditarPlan,
@@ -96,12 +95,6 @@ export const planesServicio = {
       params: { pagina },
       signal,
     });
-    return data;
-  },
-
-  /** GET planes/<id>/historial: cambios del plan (solo la administración general). */
-  async historial(identificador: string, { signal }: Opciones = {}): Promise<EventoHistorialPlan[]> {
-    const { data } = await clienteHttp.get<EventoHistorialPlan[]>(rutas.historial(identificador), { signal });
     return data;
   },
 };

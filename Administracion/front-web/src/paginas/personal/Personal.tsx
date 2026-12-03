@@ -7,8 +7,9 @@ import { Boton } from "@/componentes/ui/Boton";
 import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoMas, IconoUsuarios } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
+import { Paginacion } from "@/componentes/ui/Paginacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
-import { GRUPOS_JEFES, GRUPOS_PERSONAL, type GrupoPersonal as Grupo } from "@/constantes/personal";
+import { GRUPOS_JEFES, GRUPOS_PERSONAL, TEXTO_ESTADO, type GrupoPersonal as Grupo } from "@/constantes/personal";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
@@ -26,6 +27,7 @@ import estilos from "./Personal.module.css";
 
 /** Al registrar una cuenta ya se envió su código: el back pide un minuto antes del siguiente. */
 const ESPERA_REENVIO_SEGUNDOS = 60;
+const POR_PAGINA = 6; // cuentas por rol antes de pasar a la página 2, 3…
 
 interface Aviso {
   /** Cambia en cada aviso para que la notificación vuelva a entrar aunque ya estuviera visible. */
@@ -43,6 +45,19 @@ type Ventana =
 
 function nombreDe(miembro: MiembroPersonal): string {
   return `${miembro.nombres} ${miembro.apellidos}`;
+}
+
+/** Las cuentas de una tarjeta en círculos (en la lista del "+N", con su estado). */
+function enCirculos(miembros: MiembroPersonal[], etiqueta: string) {
+  return {
+    total: miembros.length,
+    etiqueta,
+    lista: miembros.map((miembro) => ({
+      identificador: miembro.identificador,
+      nombre: nombreDe(miembro),
+      detalle: TEXTO_ESTADO[miembro.estado],
+    })),
+  };
 }
 
 /** Reemplaza (o agrega) la cuenta en la lista sin volver a pedirla al back. */
@@ -115,6 +130,11 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
   const [errorCarga, setErrorCarga] = useState<ErrorApi | null>(null);
   const [intentoCarga, setIntentoCarga] = useState(0);
   const [busqueda, setBusqueda] = useState("");
+  // Página de cada rol; con otra búsqueda todos vuelven a la primera
+  const [paginas, setPaginas] = useState<{ busqueda: string; porCargo: Partial<Record<Cargo, number>> }>({
+    busqueda: "",
+    porCargo: {},
+  });
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [procesando, setProcesando] = useState<string | null>(null); // código de la cuenta en curso
   // Segundos que faltan por cuenta para pedir otro código: al registrarla o reenviar ya se mandó uno
@@ -259,6 +279,8 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
           Icono={IconoUsuarios}
           valor={personal.length}
           detalle={`${activos} ${activos === 1 ? "activo" : "activos"} · ${pendientes} por activar`}
+          // Con varios cargos, los círculos van en la tarjeta de cada uno; con uno solo, aquí
+          personas={grupos.length > 1 ? null : enCirculos(personal, grupos[0].corto)}
           vacio=""
           retraso={60}
         />
@@ -269,6 +291,10 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
               titulo={grupo.corto}
               Icono={grupo.Icono}
               valor={personal.filter((miembro) => miembro.cargo === grupo.cargo).length}
+              personas={enCirculos(
+                personal.filter((miembro) => miembro.cargo === grupo.cargo),
+                grupo.corto,
+              )}
               vacio=""
               retraso={120 + i * 60}
             />
@@ -278,6 +304,10 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
       <div className={estilos.grupos}>
         {grupos.map((grupo, i) => {
           const miembros = filtrados.filter((miembro) => miembro.cargo === grupo.cargo);
+          const totalPaginas = Math.max(1, Math.ceil(miembros.length / POR_PAGINA));
+          const guardada = paginas.busqueda === busqueda ? (paginas.porCargo[grupo.cargo] ?? 1) : 1;
+          const pagina = Math.min(guardada, totalPaginas);
+          const visibles = miembros.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
           return (
             <GrupoPersonal
               key={grupo.cargo}
@@ -286,8 +316,22 @@ export function PaginaPersonal({ config }: { config: ConfigPersonal }) {
               cantidad={miembros.length}
               vacio={busqueda.trim() ? `Nadie coincide con «${busqueda.trim()}».` : grupo.vacio}
               retraso={300 + i * 80}
+              pie={
+                totalPaginas > 1 && (
+                  <Paginacion
+                    pagina={pagina}
+                    paginas={totalPaginas}
+                    onCambiar={(nueva) =>
+                      setPaginas((actual) => ({
+                        busqueda,
+                        porCargo: { ...(actual.busqueda === busqueda ? actual.porCargo : {}), [grupo.cargo]: nueva },
+                      }))
+                    }
+                  />
+                )
+              }
             >
-              {miembros.map((miembro) => (
+              {visibles.map((miembro) => (
                 <FilaPersonal
                   key={miembro.identificador}
                   miembro={miembro}

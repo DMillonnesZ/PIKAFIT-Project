@@ -1,0 +1,250 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+
+/* Arriba a la izquierda: el ícono de salud, "Tu acceso" y "/ Salud / Resultados" */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.iconoSalud {
+  display: grid;
+  flex-shrink: 0;
+  color: var(--color-primario);
+}
+
+.antetitulo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.migas span::before {
+  content: "/ ";
+  color: var(--color-primario);
+}
+
+/* "Mis Resultados" grande y centrado, con "Resultados" en amarillo */
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.titulo span {
+  color: var(--color-primario);
+}
+
+/* Subir: botón con borde amarillo centrado */
+.subir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.subir small {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.botonSubir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3) var(--espacio-6);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.botonSubir:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.botonSubir:disabled {
+  opacity: 0.5;
+}
+
+.girando {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.problema {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+/* Tarjeta con la tabla de archivos y la nota al pie */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition: border-color var(--duracion-rapida) ease;
+}
+
+.soltando {
+  border-color: var(--color-primario);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla th {
+  padding: 0 var(--espacio-3) var(--espacio-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tabla td {
+  padding: var(--espacio-3);
+  border-top: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-fuerte);
+  vertical-align: middle;
+}
+
+/* La fecha con una línea a su derecha, como en el diseño */
+.tabla .fecha {
+  position: relative;
+  color: var(--color-texto-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tabla .fecha::after {
+  content: "";
+  position: absolute;
+  top: 30%;
+  right: 0;
+  bottom: 30%;
+  width: 1px;
+  background: var(--color-borde);
+}
+
+.archivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.archivo span {
+  overflow-wrap: anywhere;
+}
+
+.tabla .descripcion {
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.acciones button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.acciones button + button {
+  margin-left: var(--espacio-3);
+}
+
+.acciones button:hover:not(:disabled) {
+  color: var(--color-texto-fuerte);
+}
+
+.acciones .ver {
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.acciones .ver:hover:not(:disabled) {
+  color: var(--color-primario-claro);
+}
+
+.acciones .peligro,
+.acciones .peligro:hover:not(:disabled) {
+  color: var(--color-peligro);
+}
+
+.tabla .vacio {
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+.nota {
+  padding: var(--espacio-2) var(--espacio-4);
+  border-left: 3px solid var(--color-primario);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+@media (max-width: 600px) {
+  .tarjeta {
+    padding: var(--espacio-4) var(--espacio-3);
+  }
+
+  .tabla .descripcion {
+    display: none;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding-inline: var(--espacio-2);
+  }
+}

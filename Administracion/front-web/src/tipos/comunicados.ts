@@ -45,7 +45,8 @@ export interface PaginaComunicados {
 
 export interface FiltrosComunicados {
   busqueda: string;
-  estado: EstadoComunicado | "";
+  /** Estado y sede: varios separados por comas; "" = todos. */
+  estado: string;
   /** "7", "30", "90" o "" (todo). */
   periodo: string;
   /** Solo la administración general filtra por sede. */

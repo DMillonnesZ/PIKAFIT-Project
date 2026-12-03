@@ -18,12 +18,12 @@ export interface DatosTarjeta {
 
 interface Props {
   plan: DatosTarjeta;
-  /** Para la lista de la app: la tarjeta ocupa todo el ancho disponible. */
+  /** Para la lista que ve el socio: la tarjeta ocupa todo el ancho disponible. */
   className?: string;
 }
 
 /**
- * Tarjeta del plan como la ve el socio en la app: insignia, "Plan" + nombre, lema, icono, precio por periodo,
+ * Tarjeta del plan como la ve el socio en PikaFit (web y app): insignia, "Plan" + nombre, lema, icono, precio por periodo,
  * beneficios con check y nota al pie. Solo informa: el plan se asigna en Socios.
  */
 export function TarjetaVistaPlan({ plan, className = "" }: Props) {

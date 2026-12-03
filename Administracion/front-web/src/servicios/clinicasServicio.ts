@@ -1,4 +1,4 @@
-import type { Clinica, DatosClinica, EventoHistorial, PeticionEditarClinica } from "@/tipos/clinicas";
+import type { Clinica, DatosClinica, PeticionEditarClinica } from "@/tipos/clinicas";
 import { clienteHttp } from "./http/clienteHttp";
 import { ENDPOINTS } from "./http/endpoints";
 
@@ -50,12 +50,6 @@ export const clinicasServicio = {
 
   async quitarFoto(identificador: string): Promise<Clinica> {
     const { data } = await clienteHttp.delete<Clinica>(rutas.foto(identificador));
-    return data;
-  },
-
-  /** GET clinicas/<id>/historial: cambios de la clínica (solo la administración general). */
-  async historial(identificador: string, { signal }: Opciones = {}): Promise<EventoHistorial[]> {
-    const { data } = await clienteHttp.get<EventoHistorial[]>(rutas.historial(identificador), { signal });
     return data;
   },
 };

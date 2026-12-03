@@ -3,12 +3,13 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
+from core.enlaces import url_archivo
 
 from planes.dominio import textos
 from planes.persistencia.models import Tema, UnidadDuracion
 
-MAXIMOS_DURACION = {textos.DIAS: 90, textos.MESES: 36}
+MAXIMOS_DURACION = {textos.DIAS: 90, textos.MESES: 24}  # más de 2 años nadie lo compra por adelantado
 PRECIO_MAXIMO = Decimal("99999.99")
 MAXIMO_BENEFICIOS = 12
 LARGO_BENEFICIO = 80
@@ -88,7 +89,7 @@ class _DatosPlan(serializers.Serializer):
 
 
 def validar_duracion(duracion: int, unidad: str) -> None:
-    """La duración máxima depende de la unidad: hasta 90 días o hasta 36 meses."""
+    """La duración máxima depende de la unidad: hasta 90 días o hasta 24 meses."""
     maximo = MAXIMOS_DURACION[unidad]
     if duracion > maximo:
         nombre = "días" if unidad == textos.DIAS else "meses"
@@ -137,11 +138,14 @@ class IconoPlanSerializer(serializers.Serializer):
 
 
 class FiltrosPlanesSerializer(serializers.Serializer):
-    """?busqueda (nombre o descripción), ?estado (activo o inactivo) y ?tipo (mensual, anual, diario…)."""
+    """
+    ?busqueda (nombre o descripción), ?estado (activo o inactivo) y ?tipo (mensual, anual, diario…). Estado y tipo
+    aceptan varios separados por comas (cualquiera de ellos).
+    """
 
     busqueda = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
-    estado = serializers.ChoiceField(choices=ESTADOS, required=False, allow_blank=True)
-    tipo = serializers.ChoiceField(choices=textos.TIPOS, required=False, allow_blank=True)
+    estado = ListaField(opciones=[valor for valor, _ in ESTADOS], mensaje="Elige estados de la lista.")
+    tipo = ListaField(opciones=[valor for valor, _ in textos.TIPOS], mensaje="Elige tipos de la lista.")
 
 
 class PaginaSerializer(serializers.Serializer):
@@ -183,11 +187,7 @@ class PlanSerializer(serializers.Serializer):
         return textos.soles(obj.precio)
 
     def _url(self, nombre):
-        if not nombre:
-            return None
-        ruta = f"/api/v1/archivos/planes/{nombre}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("planes:archivo-foto", nombre, self.context.get("request"))
 
     def get_foto_url(self, obj) -> str | None:
         return self._url(obj.foto)

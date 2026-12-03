@@ -78,17 +78,11 @@
   opacity: 0.5;
 }
 
-select.control {
+/* Lista desplegable propia (componentes/ui/Selector) dentro de la caja del campo */
+.selector {
   width: 100%;
-  padding-left: 6px;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-/* Las opciones de la lista se ven con el fondo del panel */
-select.control option {
-  background: var(--color-superficie);
-  color: var(--color-texto);
+  padding-left: 10px;
+  text-align: left;
 }
 
 .area {

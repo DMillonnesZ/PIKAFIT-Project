@@ -1,0 +1,72 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* El input real queda accesible (teclado y lector de pantalla) pero no se ve */
+.casilla input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.5px solid var(--color-primario-borde);
+  border-radius: 6px;
+  background: var(--color-fondo);
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.marca svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--color-texto-sobre-primario);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.casilla input:checked + .marca {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+}
+
+.casilla input:checked + .marca svg {
+  opacity: 1;
+}
+
+.casilla input:focus-visible + .marca {
+  box-shadow: 0 0 0 3px var(--color-primario-suave);
+}
+
+.conError .marca {
+  border-color: var(--color-error-borde);
+}
+
+.error {
+  padding-left: 32px;
+  color: var(--color-error-texto);
+  font-size: var(--texto-xs);
+}

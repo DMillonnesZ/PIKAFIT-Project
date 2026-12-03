@@ -59,23 +59,23 @@
   align-items: center;
   gap: 6px;
   padding: 2px var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-texto-secundario);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
   font-size: var(--texto-xs);
   font-weight: 600;
 }
 
 .activo {
-  background: rgba(61, 220, 132, 0.12);
-  color: var(--color-exito);
+  --tono: var(--color-exito);
 }
 
 .punto {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--tono, var(--color-texto-secundario));
 }
 
 .linea {
@@ -417,22 +417,32 @@
 
 .estadoFila {
   display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 1px var(--espacio-2);
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--color-texto-secundario);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
   font-size: 0.6875rem;
   font-weight: 700;
 }
 
+.estadoFila::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tono, var(--color-texto-secundario));
+}
+
 .vigente {
-  background: rgba(61, 220, 132, 0.14);
-  color: var(--color-exito);
+  --tono: var(--color-exito);
 }
 
 .vencida {
-  background: rgba(255, 77, 79, 0.12);
-  color: #ff8a8c;
+  --tono: var(--color-peligro);
 }
 
 .suscripciones {
@@ -442,12 +452,7 @@
 
 .pie {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
+  justify-content: center;
 }
 
 /* Leyenda de la gráfica con sus totales */
@@ -478,38 +483,6 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-}
-
-.historial {
-  display: grid;
-  gap: var(--espacio-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.historial li {
-  display: flex;
-  gap: var(--espacio-3);
-}
-
-.marcaTiempo {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  margin-top: 6px;
-  border: 2px solid var(--color-primario);
-  border-radius: 50%;
-}
-
-.accion {
-  color: var(--color-texto-fuerte);
-  font-size: var(--texto-sm);
-}
-
-.meta {
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-xs);
 }
 
 .vacio {

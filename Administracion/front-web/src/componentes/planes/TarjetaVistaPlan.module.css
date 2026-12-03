@@ -19,6 +19,7 @@
   overflow: hidden;
   width: 100%;
   max-width: 340px;
+  container-type: inline-size; /* el precio se achica con la tarjeta en vez de salirse */
   border: 1px solid var(--t-borde);
   border-radius: 18px;
   background: var(--t-fondo);
@@ -177,14 +178,18 @@
 }
 
 .precio strong {
-  font-size: 2rem;
+  min-width: 0;
+  font-size: clamp(1.25rem, 10cqi, 2rem); /* S/ 1,099.00 entra completo junto a "/ año" */
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .precio span {
+  flex-shrink: 0;
   font-size: var(--texto-md);
+  white-space: nowrap;
 }
 
 .beneficios {

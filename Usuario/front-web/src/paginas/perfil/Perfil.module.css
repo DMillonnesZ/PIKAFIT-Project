@@ -1,0 +1,642 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.antetitulo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Línea amarilla inclinada antes del título, como en las demás secciones */
+.titulo::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--color-primario);
+  transform: skewX(-14deg);
+}
+
+.cargando {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+/* Tarjeta a la izquierda y formularios a la derecha (una columna en el celular) */
+.rejilla {
+  display: grid;
+  gap: var(--espacio-4);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .rejilla {
+    grid-template-columns: minmax(280px, 360px) 1fr;
+  }
+
+  /* La tarjeta acompaña al desplazarse por el formulario */
+  .tarjeta {
+    position: sticky;
+    top: 104px;
+  }
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+/* --- Tarjeta del socio ----------------------------------------------------------------------------------- */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-8) var(--espacio-5) var(--espacio-6);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  text-align: center;
+}
+
+/* Foto (o iniciales) con el anillo amarillo encendido */
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 136px;
+  height: 136px;
+  padding: 5px;
+  border: 3px solid var(--color-primario);
+  border-radius: 50%;
+  transition: opacity var(--duracion-media) ease;
+}
+
+.avatar img,
+.avatar > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar > span:first-child {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-family: var(--fuente-titulo);
+  font-size: 2.6rem;
+  font-style: italic;
+  font-weight: 900;
+}
+
+/* Lápiz para cambiar la foto, abajo a la derecha */
+.avatarEditar {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 3px solid var(--color-superficie);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-primario);
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.avatarEditar:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.avatarCargando {
+  opacity: 0.55;
+}
+
+/* Check que aparece sobre la foto recién subida */
+.avatarCheck {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-superficie);
+  border-radius: 50%;
+  background: var(--color-exito);
+  color: var(--color-texto-sobre-primario);
+  animation: aparecer-check 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.accionesFoto {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.botonFoto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.botonFoto:hover:not(:disabled) {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.quitarFoto,
+.cancelar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.quitarFoto:hover,
+.cancelar:hover:not(:disabled) {
+  color: var(--color-texto-fuerte);
+}
+
+.correo {
+  margin-top: calc(var(--espacio-2) * -1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.nombre {
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-fuerte);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.plan {
+  padding: 3px var(--espacio-3);
+  border: 1px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.planVencido {
+  border-color: var(--color-error-borde);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+}
+
+.sede {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.sede svg {
+  color: var(--color-primario);
+}
+
+/* Peso, altura, IMC y meta: cuatro fichas */
+.medidas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-3);
+  width: 100%;
+  margin: var(--espacio-3) 0 0;
+  text-align: left;
+}
+
+.medida {
+  min-width: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.medida dt {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.medida dd {
+  margin: var(--espacio-1) 0 0;
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.medida small {
+  margin-left: 4px;
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.medida .medidaTexto {
+  font-family: inherit;
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.medida .medidaDetalle {
+  color: var(--color-texto-suave);
+  font-family: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+/* --- Formularios -------------------------------------------------------------------------------------- */
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-6);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.ayuda {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.campos {
+  display: grid;
+  gap: var(--espacio-4) var(--espacio-4);
+}
+
+@media (min-width: 600px) {
+  .ayuda {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.campos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.etiqueta {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.control {
+  position: relative;
+  display: flex;
+}
+
+.control input,
+.control select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--espacio-3) 0 44px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-fuerte);
+  color-scheme: dark;
+  font: inherit;
+  font-size: var(--texto-sm);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-rapida) ease;
+}
+
+/* Ícono a la izquierda de cada campo */
+.iconoCampo {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: grid;
+  color: var(--color-primario);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Selector sin la flecha del navegador: la propia a la derecha */
+.control select {
+  padding-right: 40px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.flechaSelector {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  display: grid;
+  color: var(--color-texto-suave);
+  transform: translateY(-50%) rotate(90deg);
+  pointer-events: none;
+}
+
+/* +51 fijo dentro del campo del teléfono, después del ícono */
+.prefijo {
+  position: absolute;
+  top: 50%;
+  left: 44px;
+  padding-right: var(--espacio-2);
+  border-right: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.control .conPrefijo {
+  padding-left: 88px;
+}
+
+.control input::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.control input:focus-visible,
+.control select:focus-visible {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px var(--color-primario-suave);
+  outline: none;
+}
+
+.campoError input,
+.campoError select {
+  border-color: var(--color-error);
+}
+
+.error {
+  color: var(--color-error-texto);
+  font-size: var(--texto-xs);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-4);
+}
+
+/* Guardar: se encoge en un círculo que gira mientras guarda y se vuelve a abrir con el check */
+.guardar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  width: 210px;
+  height: 48px;
+  padding: 0 var(--espacio-5);
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  white-space: nowrap;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition:
+    width 320ms cubic-bezier(0.65, 0, 0.35, 1),
+    padding 320ms cubic-bezier(0.65, 0, 0.35, 1),
+    background var(--duracion-media) ease,
+    box-shadow var(--duracion-rapida) ease,
+    opacity var(--duracion-rapida) ease;
+}
+
+.guardar:hover:not(:disabled) {
+  background: var(--color-primario-claro);
+}
+
+/* Check dentro de un círculo oscuro, antes de "Guardar cambios" */
+.checkCirculo {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-texto-sobre-primario);
+  color: var(--color-primario);
+}
+
+.guardar:disabled:not(.guardado, .guardando) {
+  opacity: 0.5;
+}
+
+.guardando {
+  width: 48px;
+  padding: 0;
+}
+
+.guardado {
+  background: var(--color-exito);
+  animation: latido-guardado 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms;
+}
+
+.guardado span {
+  animation: aparecer-texto 260ms ease 220ms both;
+}
+
+.check path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trazar-check 420ms ease-out 320ms forwards;
+}
+
+/* El anillo que gira dentro del círculo */
+.girando {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 3px solid rgba(0, 0, 0, 0.18);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: girar 700ms linear infinite;
+}
+
+/* Contraseña */
+.tituloBloque {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+/* Contraseña: una fila con su candado y "Cambiar"; al tocarlo se abre el formulario */
+.filaContrasena {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.textoContrasena {
+  flex: 1;
+  min-width: 0;
+}
+
+.iconoContrasena {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-primario);
+}
+
+.cambiar {
+  flex-shrink: 0;
+  padding: var(--espacio-2) var(--espacio-5);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.cambiar:hover {
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.formularioContrasena {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+@keyframes trazar-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aparecer-texto {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes latido-guardado {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes aparecer-check {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .bloque {
+    padding: var(--espacio-5) var(--espacio-4);
+  }
+
+  .filaContrasena {
+    flex-wrap: wrap;
+  }
+
+  .cambiar {
+    flex-basis: 100%;
+  }
+
+  .guardar:not(.guardando) {
+    width: 100%;
+  }
+}

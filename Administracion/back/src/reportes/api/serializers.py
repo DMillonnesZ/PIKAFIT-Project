@@ -2,7 +2,7 @@
 from rest_framework import serializers
 
 from bitacora.persistencia.models import TipoEvento
-from core.campos import FechaHoraUTCField
+from core.campos import FechaHoraUTCField, ListaField
 from socios.dominio.estados import Estado
 
 from reportes.dominio.actividad import Modulo
@@ -17,10 +17,9 @@ class _Rango(serializers.Serializer):
     hasta = serializers.DateField(required=False, allow_null=True,
                                   error_messages={"invalid": "Ingresa una fecha válida."})
     sede = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    # Solo Asistencias: el plan (identificador) y el estado del socio de hoy
-    plan = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    estado = serializers.ChoiceField(choices=Estado.choices, required=False, allow_blank=True,
-                                     error_messages={"invalid_choice": "Elige un estado de la lista."})
+    # Solo Asistencias: los planes (identificadores) y los estados del socio de hoy, varios separados por comas
+    plan = ListaField(mensaje="Elige planes de la lista.")
+    estado = ListaField(opciones=Estado.values, mensaje="Elige estados de la lista.")
     # Solo Actividad (la bitácora): módulo, acción, quién la hizo (código de su cuenta) y el registro afectado
     modulo = serializers.ChoiceField(choices=Modulo.choices, required=False, allow_blank=True,
                                      error_messages={"invalid_choice": "Elige un módulo de la lista."})

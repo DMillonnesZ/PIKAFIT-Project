@@ -69,8 +69,7 @@
 }
 
 .agregar,
-.cancelar,
-.alternar {
+.cancelar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,27 +88,18 @@
   color: var(--color-texto-sobre-primario);
 }
 
-.cancelar,
-.alternar {
+.cancelar {
   border: 1px solid var(--color-borde-suave);
   background: transparent;
   color: var(--color-texto-suave);
 }
 
-.alternar {
-  height: 34px;
-  padding: 0 var(--espacio-3);
-  font-size: var(--texto-xs);
-}
-
-.cancelar:hover,
-.alternar:hover:not(:disabled) {
+.cancelar:hover {
   border-color: var(--color-borde);
   color: var(--color-texto-fuerte);
 }
 
-.agregar:disabled,
-.alternar:disabled {
+.agregar:disabled {
   opacity: 0.6;
 }
 
@@ -156,8 +146,9 @@
 
 .pildora {
   padding: 0 var(--espacio-2);
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-chip-fondo);
   color: var(--color-texto-secundario);
   font-size: 0.6875rem;
   font-weight: 600;
@@ -172,39 +163,6 @@
 
 .uso {
   color: var(--color-texto-suave);
-}
-
-.acciones {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--espacio-1);
-}
-
-.icono {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid transparent;
-  border-radius: var(--radio-sm);
-  background: transparent;
-  color: var(--color-texto-suave);
-}
-
-.icono:hover:not(:disabled) {
-  border-color: var(--color-borde-suave);
-  background: var(--color-superficie-hover);
-  color: var(--color-texto-fuerte);
-}
-
-.peligro:hover:not(:disabled) {
-  color: var(--color-peligro);
-}
-
-.icono:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
 }
 
 .edicion {
@@ -243,10 +201,5 @@
 
   .fila {
     flex-wrap: wrap;
-  }
-
-  .acciones {
-    width: 100%;
-    justify-content: flex-end;
   }
 }

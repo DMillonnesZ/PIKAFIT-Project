@@ -6,6 +6,7 @@ import com.pikafit.usuario.cuenta.application.service.RecuperacionService;
 import com.pikafit.usuario.cuenta.application.service.SesionService;
 import com.pikafit.usuario.cuenta.infrastructure.web.dto.request.AuthRequests;
 import com.pikafit.usuario.cuenta.infrastructure.web.dto.response.AuthResponses;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,14 +15,12 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Cuenta", description = "Activar la cuenta, entrar, renovar la sesión y recuperar la contraseña")
 @SecurityRequirements
 @RestController
-@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private static final String MENSAJE_RECUPERACION =
@@ -41,46 +40,46 @@ public class AuthController {
     }
 
     @Operation(summary = "Activar cuenta · paso 1: verificar el código del correo de bienvenida")
-    @PostMapping("/activacion/verificacion")
+    @PostMapping(RutasApi.AUTH_ACTIVACION_VERIFICACION)
     AuthResponses.Autorizacion verificarActivacion(@Valid @RequestBody AuthRequests.Codigo peticion) {
         return new AuthResponses.Autorizacion(activacion.verificarCodigo(peticion.correo(), peticion.codigo()));
     }
 
     @Operation(summary = "Activar cuenta · paso 2: crear la contraseña y aceptar los términos (abre sesión)")
-    @PostMapping("/activacion")
+    @PostMapping(RutasApi.AUTH_ACTIVACION)
     AuthResponses.Sesion activar(@Valid @RequestBody AuthRequests.Activacion peticion) {
         return AuthResponses.Sesion.de(activacion.activar(peticion.autorizacion(), peticion.contrasena(),
                 peticion.aceptaTerminos()));
     }
 
     @Operation(summary = "Entrar con correo y contraseña")
-    @PostMapping("/sesion")
+    @PostMapping(RutasApi.AUTH_SESION)
     AuthResponses.Sesion entrar(@Valid @RequestBody AuthRequests.Acceso peticion, HttpServletRequest http) {
         // Detrás de Nginx, getRemoteAddr ya es la IP real del cliente (USUARIO_CABECERAS_PROXY=native)
         return AuthResponses.Sesion.de(acceso.entrar(peticion.correo(), peticion.contrasena(), http.getRemoteAddr()));
     }
 
     @Operation(summary = "Entrar con Google (solo cuentas ya activadas, mismo correo)")
-    @PostMapping("/sesion/google")
+    @PostMapping(RutasApi.AUTH_SESION_GOOGLE)
     AuthResponses.Sesion entrarConGoogle(@Valid @RequestBody AuthRequests.Google peticion) {
         return AuthResponses.Sesion.de(acceso.entrarConGoogle(peticion.idToken()));
     }
 
     @Operation(summary = "Renovar la sesión (el token de renovación cambia en cada uso)")
-    @PostMapping("/sesion/renovacion")
+    @PostMapping(RutasApi.AUTH_RENOVACION)
     AuthResponses.Sesion renovar(@Valid @RequestBody AuthRequests.Renovacion peticion) {
         return AuthResponses.Sesion.de(sesiones.renovar(peticion.tokenRenovacion()));
     }
 
     @Operation(summary = "Cerrar la sesión en este dispositivo")
-    @PostMapping("/sesion/cierre")
+    @PostMapping(RutasApi.AUTH_CIERRE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void cerrar(@Valid @RequestBody AuthRequests.Renovacion peticion) {
         sesiones.cerrar(peticion.tokenRenovacion());
     }
 
     @Operation(summary = "¿Olvidaste tu contraseña? · paso 1: pedir el código (respuesta igual exista o no)")
-    @PostMapping("/recuperacion")
+    @PostMapping(RutasApi.AUTH_RECUPERACION)
     @ResponseStatus(HttpStatus.ACCEPTED)
     AuthResponses.Mensaje solicitarRecuperacion(@Valid @RequestBody AuthRequests.Correo peticion) {
         recuperacion.solicitar(peticion.correo());
@@ -88,13 +87,13 @@ public class AuthController {
     }
 
     @Operation(summary = "¿Olvidaste tu contraseña? · paso 2: verificar el código")
-    @PostMapping("/recuperacion/verificacion")
+    @PostMapping(RutasApi.AUTH_RECUPERACION_VERIFICACION)
     AuthResponses.Autorizacion verificarRecuperacion(@Valid @RequestBody AuthRequests.Codigo peticion) {
         return new AuthResponses.Autorizacion(recuperacion.verificarCodigo(peticion.correo(), peticion.codigo()));
     }
 
     @Operation(summary = "¿Olvidaste tu contraseña? · paso 3: nueva contraseña (cierra todas las sesiones)")
-    @PostMapping("/recuperacion/contrasena")
+    @PostMapping(RutasApi.AUTH_RECUPERACION_CONTRASENA)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void cambiarContrasena(@Valid @RequestBody AuthRequests.NuevaContrasena peticion) {
         recuperacion.cambiarContrasena(peticion.autorizacion(), peticion.contrasena());

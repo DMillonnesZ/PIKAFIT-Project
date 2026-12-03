@@ -1,0 +1,48 @@
+/* Número de no leídos: aparece con un salto y un anillo que se expande */
+.insignia {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--color-fondo);
+  border-radius: var(--radio-pildora);
+  background: var(--color-peligro);
+  color: var(--color-texto-fuerte);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  animation: aparecer-insignia 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.insignia::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 var(--color-peligro);
+  animation: anillo-insignia 1.6s ease-out 3;
+}
+
+@keyframes aparecer-insignia {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes anillo-insignia {
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insignia,
+  .insignia::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,168 @@
+/*
+ * Abajo al centro, siempre a la vista. Todo se mide con el ancho de la barra (cqw) para que la curva, los círculos y
+ * los nombres crezcan juntos; el marco del espacio le reserva su alto al final de la página.
+ */
+.barra {
+  position: fixed;
+  bottom: calc(var(--espacio-2) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--capa-barra);
+  width: var(--ancho-barra-secciones);
+  aspect-ratio: 960 / 325;
+  container-type: inline-size;
+  transform: translateX(-50%);
+  pointer-events: none; /* las esquinas vacías de su caja no tapan la página */
+  animation: subir 520ms var(--curva-salida) both;
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--sombra-barra-secciones);
+}
+
+.panel path {
+  pointer-events: auto; /* sobre el panel no se toca lo que queda detrás */
+  transition: d 460ms var(--curva-salida); /* el hueco se desliza hasta la sección elegida */
+}
+
+.fondoArriba {
+  stop-color: var(--barra-secciones-arriba);
+}
+
+.fondoAbajo {
+  stop-color: var(--barra-secciones-abajo);
+}
+
+.brillo {
+  stop-color: var(--barra-secciones-brillo);
+}
+
+.brilloAbajo {
+  stop-color: var(--barra-secciones-brillo-abajo);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada sección se ubica por el centro de su círculo; la elegida sube al hueco */
+.item {
+  --lado: clamp(34px, 9.6cqw, 54px);
+
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  transform: translate(-50%, calc(var(--lado) / -2));
+  transition: top 460ms var(--curva-salida);
+}
+
+.item.actual {
+  --lado: clamp(48px, 13.6cqw, 76px);
+}
+
+.enlace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1.6cqw, 10px);
+  color: var(--color-texto-fuerte);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.circulo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lado);
+  height: var(--lado);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  background: var(--degradado-circulo-seccion);
+  box-shadow: var(--sombra-circulo-seccion);
+  transition:
+    width 460ms var(--curva-salida),
+    height 460ms var(--curva-salida),
+    background var(--duracion-media) ease,
+    transform var(--duracion-media) var(--curva-salida),
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-media) ease;
+}
+
+.nombre {
+  color: var(--color-texto-suave);
+  font-size: clamp(0.625rem, 2.1cqw, 0.8125rem);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--duracion-rapida) ease;
+}
+
+.enlace:hover .circulo {
+  border-color: var(--color-primario-borde);
+  transform: translateY(-2px);
+}
+
+.enlace:focus-visible {
+  outline: none;
+}
+
+.enlace:focus-visible .circulo {
+  box-shadow:
+    0 0 0 3px var(--color-primario-brillo),
+    var(--sombra-circulo-seccion);
+}
+
+/* La sección actual, en el hueco: círculo amarillo con brillo y nombre en amarillo */
+.actual .circulo {
+  border-color: transparent;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  box-shadow:
+    0 0 28px var(--color-primario-brillo),
+    0 0 8px var(--color-primario-brillo);
+}
+
+.actual .enlace:hover .circulo {
+  box-shadow:
+    0 0 36px var(--color-primario-brillo),
+    0 0 10px var(--color-primario-brillo);
+}
+
+.actual .nombre {
+  margin-top: clamp(4px, 1.6cqw, 10px);
+  color: var(--color-primario);
+  font-weight: 700;
+}
+
+/* En la computadora las secciones van en la barra de arriba */
+@media (min-width: 900px) {
+  .barra {
+    display: none;
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra {
+    animation: none;
+  }
+
+  .panel path,
+  .item,
+  .circulo {
+    transition: none;
+  }
+}

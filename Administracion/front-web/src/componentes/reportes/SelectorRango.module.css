@@ -11,7 +11,7 @@
   border: 0;
   border-radius: var(--radio-pildora);
   background: var(--color-primario);
-  box-shadow: 0 0 18px rgba(252, 244, 0, 0.3);
+  box-shadow: var(--sombra-boton);
   color: var(--color-texto-sobre-primario);
   font-size: var(--texto-sm);
   font-weight: 700;

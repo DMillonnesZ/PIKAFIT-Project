@@ -1,4 +1,5 @@
 .tarjeta {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-1);
@@ -7,11 +8,42 @@
   border: 1px solid var(--color-borde-suave);
   border-radius: var(--radio-lg);
   background: var(--color-superficie);
+  /* El número se mide contra el ancho de la tarjeta (cqi) */
+  container-type: inline-size;
+}
+
+/* Línea amarilla con brillo sobre el borde izquierdo */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  top: var(--espacio-4);
+  bottom: var(--espacio-4);
+  left: -1px;
+  width: 3px;
+  border-radius: 0 var(--radio-pildora) var(--radio-pildora) 0;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  pointer-events: none;
+}
+
+/* Ícono a la izquierda y minigráfica o círculos a la derecha, a la misma altura en todas las tarjetas */
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  min-height: 40px;
+  margin-bottom: var(--espacio-2);
 }
 
 .icono {
-  margin-bottom: var(--espacio-2);
+  flex-shrink: 0;
   color: var(--color-texto-fuerte);
+}
+
+.visual {
+  display: flex;
+  flex-shrink: 0;
 }
 
 .titulo {
@@ -20,29 +52,28 @@
   font-weight: 500;
 }
 
-.inferior {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-}
-
-.valor,
-.valorVacio {
+/* Mismo tamaño para cantidades e importes; en una línea, y si la tarjeta es angosta se achica el texto */
+.valor {
+  overflow: hidden;
   color: var(--color-texto-fuerte);
-  font-size: 2rem;
+  font-size: clamp(1.125rem, 12cqi, 2rem);
+  letter-spacing: -0.01em;
   font-weight: 800;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tarjetas muy angostas (celulares chicos, dos por fila): un poco más chico para que entren los importes */
+@container (max-width: 140px) {
+  .valor {
+    font-size: 1rem;
+  }
 }
 
 .valorVacio {
   color: var(--color-texto-secundario);
-}
-
-/* Importes ("S/ 48,750.00"): en una sola línea y algo más chicos */
-.valorTexto {
-  font-size: 1.5rem;
-  white-space: nowrap;
 }
 
 .pie {
@@ -64,4 +95,21 @@
 
 .baja {
   color: var(--color-peligro);
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.tarjeta {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+  }
 }

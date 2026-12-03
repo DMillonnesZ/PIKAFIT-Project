@@ -13,7 +13,9 @@ from django.utils import timezone
 
 from bitacora.persistencia.models import RegistroBitacora
 from clinicas.persistencia.models import Clinica
+from comunicados.persistencia.models import Comunicado
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from cuenta.aplicacion.alcance import cargo_de, es_general
 from cuenta.persistencia.models import Administrador
 from cuenta.dominio.roles import Rol
@@ -21,22 +23,30 @@ from maquinas.dominio.constantes import Estado as EstadoMaquina
 from maquinas.persistencia.models import Maquina, OpcionMaquina
 from panel.aplicacion import services as panel
 from planes.dominio import textos
+from planes.persistencia.models import Plan
+from rutinas.persistencia.models import Rutina
 from sedes.persistencia.models import Sede
 from socios.dominio import estados, fechas, renovaciones
-from socios.aplicacion.estadisticas import variacion
 from socios.persistencia.models import Membresia, Socio, TipoMembresia
 from socios.aplicacion.services import dias_aviso
 
 from reportes.dominio.actividad import Modulo, accion_de, modulo_de, tipos_de
 from reportes.dominio.constantes import TOP_PLANES
+from reportes.aplicacion import historial_registro
+from reportes.aplicacion.historial_registro import Hecho
 from reportes.aplicacion.documento import (
+    APILADAS,
+    BARRAS,
+    DONA,
     FECHA,
     FECHA_HORA,
+    LINEAS,
     NUMERO,
     PORCENTAJE,
     SOLES,
     Columna,
     Documento,
+    Grafica,
     Tabla,
     tabla_para_pantalla,
 )
@@ -187,14 +197,15 @@ def documento_resumen(sede_id, rango: Rango, cuenta) -> Documento:
         Tabla("Evolución", [Columna("Periodo", ancho=14), Columna("Socios nuevos", NUMERO),
                             Columna("Membresías vendidas", NUMERO), Columna("Ingresos", SOLES)],
               [list(fila) for fila in zip(evolucion["etiquetas"], evolucion["socios_nuevos"],
-                                          evolucion["membresias"], [Decimal(str(v)) for v in evolucion["ingresos"]])]),
+                                          evolucion["membresias"], [Decimal(str(v)) for v in evolucion["ingresos"]])],
+              Grafica(LINEAS, [1, 2])),
         Tabla("Planes vendidos", [Columna("Plan", ancho=30), Columna("Membresías", NUMERO),
                                   Columna("% del total", PORCENTAJE)],
-              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["planes"]]),
+              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["planes"]], Grafica(DONA, [1])),
         Tabla("Socios activos por sede", [Columna("Sede", ancho=30), Columna("Socios activos", NUMERO)],
-              [[s["sede"], s["total"]] for s in datos["por_sede"]]),
+              [[s["sede"], s["total"]] for s in datos["por_sede"]], Grafica(BARRAS, [1])),
         Tabla("Estado de membresías hoy", [Columna("Estado", ancho=20), Columna("Socios", NUMERO)],
-              [[e["estado"], e["total"]] for e in datos["estado_membresias"]]),
+              [[e["estado"], e["total"]] for e in datos["estado_membresias"]], Grafica(BARRAS, [1])),
     ]
     return _documento("Resumen del gimnasio", rango, sede_id, cuenta, datos["tarjetas"], tablas)
 
@@ -252,9 +263,9 @@ def socios(sede_id, rango: Rango, pagina=1, por_pagina=10) -> dict[str, Any]:
 def documento_socios(sede_id, rango: Rango, cuenta) -> Documento:
     datos = _socios_numeros(sede_id, rango)
     planes = Tabla("Socios activos por plan", [Columna("Plan", ancho=30), Columna("Socios activos", NUMERO)],
-                   [[p["plan"], p["total"]] for p in datos["por_plan"]])
+                   [[p["plan"], p["total"]] for p in datos["por_plan"]], Grafica(BARRAS, [1]))
     estado = Tabla("Estado de membresías hoy", [Columna("Estado", ancho=20), Columna("Socios", NUMERO)],
-                   [[e["estado"], e["total"]] for e in datos["estado_membresias"]])
+                   [[e["estado"], e["total"]] for e in datos["estado_membresias"]], Grafica(BARRAS, [1]))
     return _documento("Reporte de socios", rango, sede_id, cuenta, datos["tarjetas"],
                       [_tabla_socios(sede_id), planes, estado])
 
@@ -322,12 +333,13 @@ def documento_ventas(sede_id, rango: Rango, cuenta) -> Documento:
     columnas = [Columna("Nombre", ancho=30), Columna("Membresías", NUMERO), Columna("Ingresos", SOLES)]
     tablas = [
         _tabla_ventas(actuales),
-        Tabla("Ingresos por plan", columnas, [[f["nombre"], f["cantidad"], Decimal(str(f["ingresos"]))]
-                                              for f in datos["por_plan"]]),
-        Tabla("Ingresos por sede", columnas, [[f["nombre"], f["cantidad"], Decimal(str(f["ingresos"]))]
-                                              for f in datos["por_sede"]]),
         Tabla("Ingresos por periodo", [Columna("Periodo", ancho=14), Columna("Ingresos", SOLES)],
-              [[e, Decimal(str(v))] for e, v in zip(datos["ingresos"]["etiquetas"], datos["ingresos"]["valores"])]),
+              [[e, Decimal(str(v))] for e, v in zip(datos["ingresos"]["etiquetas"], datos["ingresos"]["valores"])],
+              Grafica(LINEAS, [1])),
+        Tabla("Ingresos por plan", columnas, [[f["nombre"], f["cantidad"], Decimal(str(f["ingresos"]))]
+                                              for f in datos["por_plan"]], Grafica(BARRAS, [2])),
+        Tabla("Ingresos por sede", columnas, [[f["nombre"], f["cantidad"], Decimal(str(f["ingresos"]))]
+                                              for f in datos["por_sede"]], Grafica(BARRAS, [2])),
     ]
     return _documento("Reporte de ventas", rango, sede_id, cuenta, datos["tarjetas"], tablas)
 
@@ -364,11 +376,14 @@ def _filtrar(registros, modulo="", accion="", responsable=""):
     return registros
 
 
-def _responsables(base) -> list[dict[str, str]]:
+def _responsables(base, extras: list[Hecho] = ()) -> list[dict[str, str]]:
     """Quienes hicieron algo (en el rango o en el registro), con su nombre más reciente, por nombre."""
     nombres: dict[str, str] = {}
     for codigo, nombre in base.order_by("-fecha").values_list("realizado_por", "realizado_por_nombre"):
         nombres.setdefault(codigo, nombre)
+    for hecho in extras:
+        if hecho.responsable:
+            nombres.setdefault(hecho.responsable, hecho.responsable_nombre)
     return [{"valor": codigo, "texto": nombre} for codigo, nombre in sorted(nombres.items(), key=lambda par: par[1])]
 
 
@@ -376,16 +391,29 @@ def _responsables(base) -> list[dict[str, str]]:
 NOMBRE_EN_VALOR_ANTERIOR = {Modulo.COMUNICADOS, Modulo.PLANES}
 
 
-def _registro(registro: str, base) -> dict[str, str] | None:
-    """Nombre del registro cuyo historial se ve (el actual, o el que quedó en la bitácora si ya no está)."""
+def _nombre_actual(codigo: str) -> str:
+    """Nombre del registro buscado directamente (los cargados con datos de prueba no tienen eventos en la bitácora)."""
+    for modelo, campo in ((Clinica, "nombre"), (Plan, "nombre"), (Comunicado, "titulo"), (Sede, "nombre"),
+                          (Maquina, "nombre"), (Rutina, "nombre"), (Socio, "nombre_completo")):
+        objeto = modelo.objects.filter(codigo=codigo).first() if codigo else None
+        if objeto is not None:
+            return getattr(objeto, campo, "") or ""
+    return ""
+
+
+def _registro(registro: str, base, total: int) -> dict[str, str] | None:
+    """
+    Nombre del registro cuyo historial se ve (el actual, o el que quedó en la bitácora si ya no está) y cuántos cambios
+    tiene: sin cambios, el panel muestra un aviso en lugar de números vacíos.
+    """
     if not registro:
         return None
     eventos = list(base.order_by("-fecha")[:50])
     codigo = extraer_codigo(registro) or ""
     nombre = panel.nombres_de(eventos).get(codigo) or next(
         (evento.valor_anterior for evento in eventos if modulo_de(evento.tipo) in NOMBRE_EN_VALOR_ANTERIOR
-         and evento.valor_anterior), "")
-    return {"identificador": registro, "nombre": nombre}
+         and evento.valor_anterior), "") or _nombre_actual(codigo)
+    return {"identificador": registro, "nombre": nombre, "cambios": total}
 
 
 def _acciones(total: int) -> str:
@@ -396,10 +424,16 @@ def _actividad_numeros(rango: Rango, modulo="", accion="", responsable="", regis
     filtros = {"modulo": modulo, "accion": accion, "responsable": responsable}
     base = _base(rango, registro)
     registros = list(_filtrar(base, **filtros).order_by("-fecha"))
+    extras: list[Hecho] = []
+    if registro:
+        # Lo que vivió el registro aunque se haya cargado con los datos iniciales (atenciones, ventas, publicación…)
+        extras = historial_registro.hechos(extraer_codigo(registro) or "", set(base.values_list("tipo", flat=True)))
+        registros = sorted(registros + historial_registro.filtrar(extras, **filtros), key=lambda r: r.fecha,
+                           reverse=True)
     # Sin comparación en el historial de un registro: no depende del rango
     anteriores = None if registro else _filtrar(_registros(rango.anterior), **filtros).count()
-    por_modulo = Counter(modulo_de(r.tipo).label for r in registros).most_common()
-    personas = Counter(r.realizado_por_nombre for r in registros).most_common()
+    por_modulo = Counter(_modulo_de(r) for r in registros).most_common()
+    personas = Counter(_persona(r) for r in registros).most_common()
     return {
         "tarjetas": [
             {"etiqueta": "Acciones", **_tarjeta(len(registros), _numero(len(registros)), anteriores,
@@ -415,17 +449,31 @@ def _actividad_numeros(rango: Rango, modulo="", accion="", responsable="", regis
         ],
         "por_modulo": [{"nombre": nombre, "total": total} for nombre, total in por_modulo],
         "por_persona": [{"nombre": nombre, "total": total} for nombre, total in personas[:8]],
-        "responsables": _responsables(base),
-        "registro": _registro(registro, base),
+        "responsables": _responsables(base, extras),
+        "registro": _registro(registro, base, len(registros)),
     }, registros
 
 
+def _modulo_de(registro) -> str:
+    return registro.modulo if isinstance(registro, Hecho) else modulo_de(registro.tipo).label
+
+
+def _persona(registro) -> str:
+    return registro.responsable_nombre if isinstance(registro, Hecho) else registro.realizado_por_nombre
+
+
 def _tabla_actividad(registros) -> Tabla:
-    nombres = panel.nombres_de(registros)
+    nombres = panel.nombres_de([r for r in registros if not isinstance(r, Hecho)])
+
+    def fila(r):
+        if isinstance(r, Hecho):
+            return [r.fecha, r.responsable_nombre, r.accion, r.modulo]
+        return [r.fecha, r.realizado_por_nombre, panel.describir(r, nombres), modulo(r.tipo)]
+
     return Tabla("Actividad", [
         Columna("Fecha", FECHA_HORA, 17), Columna("Responsable", ancho=26), Columna("Acción", ancho=60),
         Columna("Módulo", ancho=16),
-    ], [[r.fecha, r.realizado_por_nombre, panel.describir(r, nombres), modulo(r.tipo)] for r in registros])
+    ], [fila(r) for r in registros])
 
 
 def actividad(sede_id, rango: Rango, pagina=1, por_pagina=10, **filtros) -> dict[str, Any]:
@@ -460,9 +508,11 @@ def _texto_filtros(datos: dict[str, Any], modulo="", accion="", responsable="", 
 def documento_actividad(sede_id, rango: Rango, cuenta, **filtros) -> Documento:
     datos, registros = _actividad_numeros(rango, **filtros)
     modulos = Tabla("Acciones por módulo", [Columna("Módulo", ancho=24), Columna("Acciones", NUMERO)],
-                    [[m["nombre"], m["total"]] for m in datos["por_modulo"]])
+                    [[m["nombre"], m["total"]] for m in datos["por_modulo"]], Grafica(BARRAS, [1]))
+    personas = Tabla("Acciones por persona", [Columna("Persona", ancho=30), Columna("Acciones", NUMERO)],
+                     [[p["nombre"], p["total"]] for p in datos["por_persona"]], Grafica(BARRAS, [1]))
     doc = _documento("Reporte de actividad", rango, None, cuenta, datos["tarjetas"],
-                     [_tabla_actividad(registros), modulos])
+                     [_tabla_actividad(registros), modulos, personas])
     if filtros.get("registro"):
         doc.encabezado[0] = ("Rango", "Todo el historial")
     doc.encabezado[1:1] = _texto_filtros(datos, **filtros)
@@ -524,8 +574,10 @@ def personal(sede_id, rango: Rango, pagina=1, por_pagina=10) -> dict[str, Any]:
 def documento_personal(sede_id, rango: Rango, cuenta) -> Documento:
     datos, tabla = _personal_numeros(rango)
     roles = Tabla("Cuentas por rol", [Columna("Rol", ancho=30), Columna("Cuentas", NUMERO)],
-                  [[r["nombre"], r["total"]] for r in datos["por_rol"]])
-    return _documento("Reporte de personal", rango, None, cuenta, datos["tarjetas"], [tabla, roles])
+                  [[r["nombre"], r["total"]] for r in datos["por_rol"]], Grafica(BARRAS, [1]))
+    estados_cuentas = Tabla("Cuentas por estado", [Columna("Estado", ancho=30), Columna("Cuentas", NUMERO)],
+                            [[e["nombre"], e["total"]] for e in datos["por_estado"]], Grafica(BARRAS, [1]))
+    return _documento("Reporte de personal", rango, None, cuenta, datos["tarjetas"], [tabla, roles, estados_cuentas])
 
 
 # Instalaciones (estado actual; el rango no aplica)
@@ -555,12 +607,13 @@ def _instalaciones_numeros(sede_id) -> tuple[dict[str, Any], list[Tabla]]:
         Columna("Fuera de servicio", NUMERO, 15),
     ], [[s.nombre, ("Principal" if s.principal else "Activa") if s.activa else "Inactiva", activos.get(s.pk, 0),
          sum(por_sede[s.pk].values()), por_sede[s.pk][EstadoMaquina.OPERATIVA],
-         por_sede[s.pk][EstadoMaquina.MANTENIMIENTO], por_sede[s.pk][EstadoMaquina.FUERA_SERVICIO]] for s in sedes])
+         por_sede[s.pk][EstadoMaquina.MANTENIMIENTO], por_sede[s.pk][EstadoMaquina.FUERA_SERVICIO]] for s in sedes],
+        Grafica(APILADAS, [4, 5, 6]))
     tabla_categorias = Tabla("Máquinas por categoría", [
         Columna("Categoría", ancho=26), Columna("Máquinas", NUMERO, 11), Columna("Operativas", NUMERO, 11),
         Columna("No disponibles", NUMERO, 14),
     ], sorted(([nombre, sum(c.values()), c[EstadoMaquina.OPERATIVA], sum(c.values()) - c[EstadoMaquina.OPERATIVA]]
-               for nombre, c in por_categoria.items()), key=lambda fila: -fila[1]))
+               for nombre, c in por_categoria.items()), key=lambda fila: -fila[1]), Grafica(APILADAS, [2, 3]))
     tabla_clinicas = Tabla("Clínicas afiliadas", [
         Columna("Clínica", ancho=30), Columna("Distrito", ancho=20), Columna("Teléfono", ancho=13),
         Columna("Estado", ancho=12),

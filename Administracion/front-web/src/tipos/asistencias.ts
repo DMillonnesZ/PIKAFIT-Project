@@ -84,6 +84,7 @@ export interface PaginaMovimientos {
 /** Filtros del historial; vacío = sin filtrar. */
 export interface FiltrosMovimientos {
   rango: FiltroRango;
+  /** Varias separadas por comas. */
   sede: string;
   tipo: TipoMovimiento | "";
   busqueda: string;

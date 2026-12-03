@@ -12,6 +12,7 @@ import { VerificarCodigo } from "@/paginas/acceso/recuperacion/VerificarCodigo";
 import { ErrorRuta } from "@/paginas/errores/ErrorRuta";
 import { NoEncontrada } from "@/paginas/errores/NoEncontrada";
 import { Asistencias } from "@/paginas/asistencias/Asistencias";
+import { Catalogo } from "@/paginas/catalogo/Catalogo";
 import { Configuracion } from "@/paginas/configuracion/Configuracion";
 import { Personal } from "@/paginas/personal/Personal";
 import { Clinicas } from "@/paginas/clinicas/Clinicas";
@@ -98,6 +99,7 @@ const enrutador = createBrowserRouter([
                       { path: RUTAS.maquinas, element: <Maquinas /> },
                       { path: RUTAS.comunicados, element: <Comunicados /> },
                       { path: RUTAS.reportes, element: <Reportes /> },
+                      { path: RUTAS.catalogo, element: <Catalogo /> }, // rutinas de todas las sedes
                       // Solo la administración general (HU-060, HU-005, HU-007)
                       { path: RUTAS.configuracion, element: <Configuracion /> },
                       { path: RUTAS.personal, element: <Personal /> },

@@ -160,14 +160,14 @@ def rango_historial(clave: str, desde: date | None, hasta: date | None):
 
 def movimientos(cuenta, filtros: dict) -> dict:
     """
-    Ingresos y salidas del rango (de la sede o, para la general, de todas o la elegida), del más reciente al más
+    Ingresos y salidas del rango (de la sede o, para la general, de todas o las elegidas), del más reciente al más
     antiguo. Filtros: tipo (ingreso o salida) y búsqueda por nombre o DNI del socio.
     """
     rango = rango_historial(filtros.get("rango") or HOY, filtros.get("desde"), filtros.get("hasta"))
     consulta = Asistencia.objects.filter(dia__gte=rango.desde, dia__lte=rango.hasta)
-    sede_id = socios.sede_de_consulta(cuenta, filtros.get("sede"))
-    if sede_id is not None:
-        consulta = consulta.filter(sede_id=sede_id)
+    sedes_ids = socios.sedes_de_consulta(cuenta, filtros.get("sede", []))
+    if sedes_ids is not None:
+        consulta = consulta.filter(sede_id__in=sedes_ids)
     palabras = filtros.get("busqueda", "").split()
     if palabras:
         encontrados = Socio.objects.all()

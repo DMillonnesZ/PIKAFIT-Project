@@ -25,18 +25,29 @@
   --color-texto-placeholder: #9a9590;
 
   /* Estados */
-  --color-error: #ff6a3d;
-  --color-error-texto: #ffc2ae;
-  --color-error-fondo: rgba(255, 106, 61, 0.14);
-  --color-error-borde: rgba(255, 106, 61, 0.38);
+  /* Errores en el mismo rojo que "Cerrar sesión" (--color-peligro) */
+  --color-error: #ff4d4f;
+  --color-error-texto: #ff4d4f;
+  --color-error-fondo: rgba(255, 77, 79, 0.12);
+  --color-error-borde: rgba(255, 77, 79, 0.38);
   --color-aviso-texto: #fff9b8;
   --color-peligro: #ff4d4f;
   --color-exito: #3ddc84;
-  --color-exito-oscuro: #15803d; /* sobre fondo claro */
+  --color-alerta: #f5a524; /* en mantenimiento, programado */
 
   /* Series de las gráficas (después del primario y el éxito) */
   --color-grafica-azul: #4da3ff;
   --color-grafica-morado: #a78bfa;
+  --color-grafica-pista: #1f1f23; /* fondo de cada columna de las barras */
+  --color-globo: #1c1c1f; /* globo con los valores al pasar el mouse */
+
+  /* Etiquetas pequeñas (estados): fondo sólido y el color solo en el punto */
+  --color-chip-fondo: #232326;
+  --color-chip-borde: #34343a;
+  --color-chip-texto: #e4e4e7;
+
+  /* Velo sobre la foto de fondo de los escáneres QR: oscurece para que el marco y los avisos se lean */
+  --velo-escaner: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.78) 100%);
 
   /* Avatares: el mismo nombre siempre cae en el mismo color */
   --color-avatar-1: #fcd34d;
@@ -51,9 +62,14 @@
   --color-excel-hover: #21834d;
   --color-pdf: #c5221f;
   --color-pdf-hover: #d93025;
+  /* Logos de los tipos de archivo */
+  --color-word: #2b579a;
+  --color-imagen: #c77700;
+  --color-archivo-doblez: #d9d9d9;
 
-  /* Flecha de las listas desplegables (la misma en todo el panel) */
-  --flecha-lista: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* Barras de desplazamiento propias (las mismas en todo el panel) */
+  --color-scroll: rgba(255, 255, 255, 0.18);
+  --color-scroll-hover: var(--color-primario-brillo);
 
   /* Páginas de error (fondo blanco) */
   --color-claro-fondo: #ffffff;
@@ -93,6 +109,13 @@
   --duracion-lenta: 600ms;
   --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
   --curva-suave: cubic-bezier(0.65, 0, 0.35, 1);
+  --duracion-grafica: 900ms; /* gráficas que se dibujan al cargar */
+  --paso-escalonado: 35ms; /* retraso entre filas o tarjetas que entran una tras otra */
+  /* Tarjetas que se levantan al pasar el mouse */
+  --elevar-tarjeta: 0 -3px;
+  --sombra-tarjeta: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --sombra-boton: 0 2px 8px rgba(0, 0, 0, 0.35); /* botones sólidos, sin resplandor */
+  --sombra-boton-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
 
   /* Panel de administración */
   --color-barra: #0d0d0d;
@@ -102,6 +125,12 @@
   --ancho-barra: 240px;
   --ancho-barra-oculta: 76px;
   --alto-cabecera: 76px;
+
+  /* QR: el mismo tamaño en todos los paneles que lo muestran o lo leen */
+  --tamano-qr: 200px; /* QR que el socio escanea desde la pantalla (recuadro blanco) */
+  --tamano-qr-vista: 132px; /* vista previa del QR de una máquina */
+  --ancho-escaner: 300px; /* zona del lector USB y de la cámara */
+  --color-qr-fondo: #ffffff; /* el QR siempre va sobre blanco para que se lea */
 
   /* Capas (z-index): la intro va por encima de todo */
   --capa-velo: 40;

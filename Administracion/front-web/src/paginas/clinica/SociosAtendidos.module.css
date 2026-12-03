@@ -1,5 +1,7 @@
 .pagina {
   display: grid;
+  /* la tabla ancha se desplaza dentro, no estira la página */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-6);
   min-width: 0;
 }
@@ -30,6 +32,7 @@
 
 .tarjeta {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-4);
   padding: var(--espacio-5);
   border: 1px solid var(--color-borde-suave);
@@ -53,9 +56,10 @@
 
 .chip {
   padding: var(--espacio-1) var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
   border-radius: var(--radio-pildora);
-  background: var(--color-primario-suave);
-  color: var(--color-primario);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
   font-size: var(--texto-xs);
   font-weight: 700;
 }

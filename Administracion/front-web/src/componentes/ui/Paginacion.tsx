@@ -9,20 +9,15 @@ interface Props {
   siempre?: boolean;
 }
 
-/** Números a mostrar: siempre la primera y la última, y dos a cada lado de la actual ("…" en los saltos). */
-function numeros(pagina: number, paginas: number): (number | "…")[] {
-  const visibles = new Set([1, paginas]);
-  for (let n = pagina - 2; n <= pagina + 2; n++) if (n >= 1 && n <= paginas) visibles.add(n);
-  const ordenados = [...visibles].sort((a, b) => a - b);
-  const resultado: (number | "…")[] = [];
-  ordenados.forEach((n, i) => {
-    if (i > 0 && n - ordenados[i - 1] > 1) resultado.push("…");
-    resultado.push(n);
-  });
-  return resultado;
+const VISIBLES = 4;
+
+/** Ventana de hasta 4 páginas seguidas con la actual dentro: con las flechas avanza de una en una. */
+function numeros(pagina: number, paginas: number): number[] {
+  const inicio = Math.min(Math.max(pagina - 1, 1), Math.max(paginas - VISIBLES + 1, 1));
+  return Array.from({ length: Math.min(VISIBLES, paginas) }, (_, i) => inicio + i);
 }
 
-/** Botones de página: ‹ 1 2 3 … 25 ›. */
+/** Botones de página: ‹ 1 2 3 4 ›. */
 export function Paginacion({ pagina, paginas, onCambiar, siempre = false }: Props) {
   if (paginas <= 1 && !siempre) return null;
   return (
@@ -36,27 +31,21 @@ export function Paginacion({ pagina, paginas, onCambiar, siempre = false }: Prop
       >
         <IconoChevronIzquierda tamano={16} />
       </button>
-      {numeros(pagina, paginas).map((n, i) =>
-        n === "…" ? (
-          <span key={`salto-${i}`} className={estilos.salto} aria-hidden="true">
-            …
-          </span>
-        ) : (
-          <button
-            key={n}
-            type="button"
-            className={`${estilos.boton} ${n === pagina ? estilos.actual : ""}`}
-            aria-current={n === pagina ? "page" : undefined}
-            onClick={() => onCambiar(n)}
-          >
-            {n}
-          </button>
-        ),
-      )}
+      {numeros(pagina, Math.max(paginas, 1)).map((n) => (
+        <button
+          key={n}
+          type="button"
+          className={`${estilos.boton} ${n === pagina ? estilos.actual : ""}`}
+          aria-current={n === pagina ? "page" : undefined}
+          onClick={() => onCambiar(n)}
+        >
+          {n}
+        </button>
+      ))}
       <button
         type="button"
         className={estilos.boton}
-        disabled={pagina === paginas}
+        disabled={pagina >= paginas}
         onClick={() => onCambiar(pagina + 1)}
         aria-label="Página siguiente"
       >

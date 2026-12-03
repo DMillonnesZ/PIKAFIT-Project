@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { IconoBuscar } from "@/componentes/ui/Iconos";
+import { IconoBuscar, IconoCalendarioCheck } from "@/componentes/ui/Iconos";
+import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { SIN_FILTROS } from "@/constantes/recepcion";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import type { FiltrosAtenciones } from "@/tipos/recepcion";
 import { hoyEnLima } from "@/utils/tiempo";
 import estilos from "./FiltrosHistorial.module.css";
@@ -13,11 +15,18 @@ interface Props {
   onCambiar: (cambios: Partial<FiltrosAtenciones>) => void;
 }
 
-/** Búsqueda por DNI (con Enter) y, para el administrador, el rango de fechas; "Limpiar" quita todo. */
+/** Búsqueda por DNI mientras se escribe y, para el administrador, el rango de fechas en el menú de filtros; "Limpiar" quita todo. */
 export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Props) {
   const [dni, setDni] = useState(filtros.dni);
-  const hayFiltros = Boolean(filtros.dni || filtros.desde || filtros.hasta || dni);
+  useAlDejarDeEscribir(dni, (texto) => {
+    if (texto !== filtros.dni) onCambiar({ dni: texto });
+  });
   const hoy = hoyEnLima();
+
+  function limpiar() {
+    setDni("");
+    onCambiar(SIN_FILTROS);
+  }
 
   return (
     <form
@@ -26,7 +35,7 @@ export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Pr
       aria-label={etiqueta}
       onSubmit={(evento) => {
         evento.preventDefault();
-        onCambiar({ dni });
+        if (dni !== filtros.dni) onCambiar({ dni });
       }}
     >
       <label className={estilos.buscador}>
@@ -37,47 +46,28 @@ export function FiltrosHistorial({ filtros, conFechas, etiqueta, onCambiar }: Pr
           value={dni}
           inputMode="numeric"
           onChange={(evento) => {
-            const valor = evento.target.value.replace(/\D/g, "").slice(0, 8);
-            setDni(valor);
-            if (!valor) onCambiar({ dni: "" });
+            setDni(evento.target.value.replace(/\D/g, "").slice(0, 8));
           }}
-          placeholder="Buscar por DNI… (Enter)"
+          placeholder="Buscar por DNI…"
         />
       </label>
-      {conFechas && (
-        <>
-          <label className={estilos.fecha}>
-            <span>Desde</span>
-            <input
-              type="date"
-              value={filtros.desde}
-              max={filtros.hasta || hoy}
-              onChange={(evento) => onCambiar({ desde: evento.target.value })}
-            />
-          </label>
-          <label className={estilos.fecha}>
-            <span>Hasta</span>
-            <input
-              type="date"
-              value={filtros.hasta}
-              min={filtros.desde || undefined}
-              max={hoy}
-              onChange={(evento) => onCambiar({ hasta: evento.target.value })}
-            />
-          </label>
-        </>
+      {conFechas ? (
+        <MenuFiltros
+          etiqueta={`Filtros: ${etiqueta.toLowerCase()}`}
+          valores={filtros}
+          onCambiar={onCambiar}
+          categorias={[
+            { clave: "desde", hasta: "hasta", tipo: "fechas", etiqueta: "Fechas", Icono: IconoCalendarioCheck, maximo: hoy },
+          ]}
+          hayOtros={Boolean(filtros.dni || dni)}
+          onLimpiar={limpiar}
+        />
+      ) : (
+        // El recepcionista ve solo hoy: no hay menú de filtros, solo la búsqueda
+        <button type="button" className={estilos.limpiar} disabled={!filtros.dni && !dni} onClick={limpiar}>
+          Limpiar
+        </button>
       )}
-      <button
-        type="button"
-        className={estilos.limpiar}
-        disabled={!hayFiltros}
-        onClick={() => {
-          setDni("");
-          onCambiar(SIN_FILTROS);
-        }}
-      >
-        Limpiar
-      </button>
     </form>
   );
 }

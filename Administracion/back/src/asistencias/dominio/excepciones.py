@@ -5,7 +5,7 @@ from core.excepciones import NegocioException
 class PaseInvalido(NegocioException):
     estado = 400
     codigo = "PASE_INVALIDO"
-    mensaje = "Este código no es un pase de PikaFit. Pide al socio que abra \"Mi pase\" en la app."
+    mensaje = "Este código no es un pase de PikaFit. Pide al socio que abra \"Mi pase\" y vuelva a mostrarlo."
 
 
 class PaseVencido(NegocioException):

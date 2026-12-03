@@ -1,6 +1,7 @@
 import jsQR from "jsqr";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IconoLinterna } from "@/componentes/ui/Iconos";
+import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
 import estilos from "./EscanerCamara.module.css";
 
 type Estado = "iniciando" | "activa" | "sin_permiso" | "sin_camara" | "no_disponible";
@@ -139,18 +140,24 @@ export function EscanerCamara({ leyendo, onLeer, acciones }: Props) {
             <span className={estilos.linea} />
           </div>
         )}
-        {estado === "iniciando" && <p className={estilos.aviso}>Encendiendo la cámara…</p>}
-        {problema && (
-          <div className={estilos.aviso}>
-            <p>{problema}</p>
-            {estado !== "no_disponible" && (
-              <button type="button" className={estilos.reintentar} onClick={() => setIntento((valor) => valor + 1)}>
-                Reintentar
-              </button>
-            )}
-          </div>
-        )}
+        {/* Sin imagen de la cámara: la foto con su recuadro; apagado si la cámara no se pudo usar */}
+        {estado !== "activa" && <MarcoQrFoto apagado={problema !== null} />}
       </div>
+      {estado === "iniciando" && (
+        <p className={estilos.estado} role="status">
+          Encendiendo la cámara…
+        </p>
+      )}
+      {problema && (
+        <div className={estilos.estado} role="alert">
+          <p>{problema}</p>
+          {estado !== "no_disponible" && (
+            <button type="button" className={estilos.reintentar} onClick={() => setIntento((valor) => valor + 1)}>
+              Reintentar
+            </button>
+          )}
+        </div>
+      )}
       {(conLinterna || acciones) && (
         <div className={estilos.acciones}>
           {conLinterna && (

@@ -20,4 +20,15 @@ public final class MapasGoogle {
                 .collect(Collectors.joining(", "));
         return "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(consulta, StandardCharsets.UTF_8);
     }
+
+    /**
+     * Ruta desde un punto hasta otro con el modo de viaje ya elegido.
+     *
+     * @param modo "driving", "transit" o "walking"
+     */
+    public static String ruta(double desdeLatitud, double desdeLongitud, double hastaLatitud, double hastaLongitud,
+                              String modo) {
+        return "https://www.google.com/maps/dir/?api=1&origin=" + desdeLatitud + "," + desdeLongitud
+                + "&destination=" + hastaLatitud + "," + hastaLongitud + "&travelmode=" + modo;
+    }
 }

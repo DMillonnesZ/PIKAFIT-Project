@@ -32,6 +32,22 @@ export interface OpcionesReportes {
   rangos: Opcion<ClaveRango>[];
   formatos: Opcion<FormatoReporte>[];
   tamanos_pagina: number[];
+  /** Filtros de la bitácora (pestaña Actividad): cada módulo con sus acciones. Vacío si no ve Actividad. */
+  modulos: ModuloBitacora[];
+}
+
+export interface ModuloBitacora extends Opcion {
+  acciones: Opcion[];
+}
+
+/** Filtros de la pestaña Actividad (la bitácora); vacíos = sin filtrar. registro: el historial de un registro. */
+export interface FiltrosActividad {
+  modulo: string;
+  accion: string;
+  /** Código de la cuenta que hizo la acción. */
+  responsable: string;
+  /** Identificador del plan, clínica, comunicado… cuyo historial completo se ve. */
+  registro: string;
 }
 
 /** Rango elegido; desde y hasta ("2026-11-01") solo con "personalizado". */
@@ -43,6 +59,7 @@ export interface FiltroRango {
 
 /** Filtros propios de la pestaña Asistencias: plan (identificador) y estado de la membresía hoy. */
 export interface FiltrosAsistencias {
+  /** Varios separados por comas ("" = todos). */
   plan: string;
   estado: string;
 }
@@ -133,6 +150,10 @@ export interface DatosReporte {
   // Actividad y Personal
   por_modulo?: { nombre: string; total: number }[];
   por_persona?: { nombre: string; total: number }[];
+  /** Actividad: quienes hicieron algo en el rango (o en el registro), para el filtro. */
+  responsables?: Opcion[];
+  /** Actividad: el registro cuyo historial se ve, con su nombre y cuántos cambios tiene en la bitácora. */
+  registro?: { identificador: string; nombre: string; cambios: number } | null;
   por_rol?: { nombre: string; total: number }[];
   por_estado?: { nombre: string; total: number }[];
   // Instalaciones

@@ -209,15 +209,6 @@ export function IconoPase({ tamano = 22 }: PropsIcono) {
 }
 
 // Configuración: un ícono por parámetro
-export function IconoLlave({ tamano = 22 }: PropsIcono) {
-  return (
-    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="7.5" cy="15.5" r="4" {...TRAZO} />
-      <path d="M10.5 12.5 20 3M16 7l3 3M13.5 9.5l2 2" {...TRAZO} />
-    </svg>
-  );
-}
-
 export function IconoReloj({ tamano = 22 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
@@ -388,6 +379,16 @@ export function IconoBuscar({ tamano = 18 }: PropsIcono) {
   );
 }
 
+export function IconoFiltro({ tamano = 18 }: PropsIcono) {
+  return (
+    <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" {...TRAZO} />
+      <circle cx="15" cy="7" r="2" {...TRAZO} />
+      <circle cx="9" cy="17" r="2" {...TRAZO} />
+    </svg>
+  );
+}
+
 export function IconoTacho({ tamano = 18 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
@@ -399,9 +400,9 @@ export function IconoTacho({ tamano = 18 }: PropsIcono) {
 export function IconoPuntos({ tamano = 18 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="5.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="5.5" r="1.6" fill="currentColor" />
       <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-      <circle cx="18.5" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="12" cy="18.5" r="1.6" fill="currentColor" />
     </svg>
   );
 }
@@ -564,22 +565,24 @@ export function IconoLista({ tamano = 22 }: PropsIcono) {
   );
 }
 
-/** Hoja de cálculo (descargas en Excel): una cuadrícula con su fila de encabezado. */
-export function IconoHojaCalculo({ tamano = 22 }: PropsIcono) {
+/** Catálogo de rutinas: tarjetas en cuadrícula, una con su marcador. */
+export function IconoCatalogo({ tamano = 22 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2" {...TRAZO} />
-      <path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10" {...TRAZO} />
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" {...TRAZO} />
+      <path d="M14.5 13.5h5v7l-2.5-1.8-2.5 1.8z" {...TRAZO} />
     </svg>
   );
 }
 
-/** Documento para imprimir (descargas en PDF): hoja con la esquina doblada y una franja de etiqueta. */
-export function IconoArchivoPdf({ tamano = 22 }: PropsIcono) {
+/** Inteligencia artificial: destello de cuatro puntas con uno chico. */
+export function IconoIa({ tamano = 22 }: PropsIcono) {
   return (
     <svg width={tamano} height={tamano} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8zM14 3.5V8h4.5" {...TRAZO} />
-      <rect x="3.5" y="12" width="12" height="5" rx="1.2" fill="currentColor" />
+      <path d="M10 3.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z" {...TRAZO} />
+      <path d="M18 14.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z" {...TRAZO} />
     </svg>
   );
 }

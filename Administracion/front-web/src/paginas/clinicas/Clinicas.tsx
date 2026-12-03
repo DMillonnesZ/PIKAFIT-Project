@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FichaClinica } from "@/componentes/clinicas/FichaClinica";
 import { FormularioClinica } from "@/componentes/clinicas/FormularioClinica";
 import { TarjetaClinica } from "@/componentes/clinicas/TarjetaClinica";
@@ -6,10 +6,12 @@ import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { Boton } from "@/componentes/ui/Boton";
 import { Dialogo } from "@/componentes/ui/Dialogo";
 import { IconoBuscar, IconoCheck, IconoClinicas, IconoLuna, IconoMas } from "@/componentes/ui/Iconos";
+import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { useMedia } from "@/hooks/useMedia";
+import { useRefresco } from "@/hooks/useRefresco";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
 import { clinicasServicio } from "@/servicios/clinicasServicio";
@@ -36,6 +38,8 @@ type Ventana =
   | { tipo: "edicion"; clinica: Clinica }
   | { tipo: "desactivar"; clinica: Clinica }
   | { tipo: "eliminar"; clinica: Clinica };
+
+const MINUTO_MS = 60_000;
 
 const mismo = (a: Clinica, b: Clinica) => codigoDe(a.identificador) === codigoDe(b.identificador);
 
@@ -64,6 +68,9 @@ export function Clinicas() {
   const [ventana, setVentana] = useState<Ventana | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  // "Activa" o "Sin servicio" depende de la hora: se vuelve a pedir cada minuto y al volver a la pestaña
+  const refresco = useRefresco(MINUTO_MS);
+  const cargada = useRef(false);
 
   useEffect(() => {
     const control = new AbortController();
@@ -71,14 +78,16 @@ export function Clinicas() {
       try {
         setClinicas(await clinicasServicio.listar({ signal: control.signal }));
         setErrorCarga(null);
+        cargada.current = true;
       } catch (error) {
-        if (esCancelacion(error)) return;
+        // Si falla un refresco, se queda la lista que ya se ve
+        if (esCancelacion(error) || cargada.current) return;
         setErrorCarga(ErrorApi.desde(error));
       }
     }
     void cargar();
     return () => control.abort();
-  }, [intentoCarga]);
+  }, [intentoCarga, refresco]);
 
   const filtradas = useMemo(() => {
     const texto = normalizarBusqueda(busqueda);
@@ -150,7 +159,7 @@ export function Clinicas() {
   if (!clinicas) return <PantallaCarga mensaje="Cargando las clínicas…" />;
 
   const activas = clinicas.filter((clinica) => clinica.activa).length;
-  const hayFiltros = busqueda.trim() !== "" || filtro !== "todas";
+  const atendiendo = clinicas.filter((clinica) => clinica.activa && clinica.abierta_ahora).length;
   const ficha = seleccion && (
     <FichaClinica
       key={seleccion.identificador}
@@ -184,7 +193,14 @@ export function Clinicas() {
 
       <div className={estilos.tarjetas}>
         <TarjetaIndicador titulo="Total de clínicas" Icono={IconoClinicas} valor={clinicas.length} vacio="" retraso={60} />
-        <TarjetaIndicador titulo="Clínicas activas" Icono={IconoCheck} valor={activas} vacio="" retraso={120} />
+        <TarjetaIndicador
+          titulo="Clínicas activas"
+          Icono={IconoCheck}
+          valor={activas}
+          detalle={`${atendiendo} ${atendiendo === 1 ? "atiende" : "atienden"} ahora`}
+          vacio=""
+          retraso={120}
+        />
         <TarjetaIndicador
           titulo="Clínicas inactivas"
           Icono={IconoLuna}
@@ -206,25 +222,29 @@ export function Clinicas() {
               placeholder="Buscar por nombre, dirección o distrito…"
             />
           </label>
-          <label className={estilos.selectorEstado}>
-            <span>Estado</span>
-            <select value={filtro} onChange={(evento) => setFiltro(evento.target.value as Filtro)}>
-              <option value="todas">Todas</option>
-              <option value="activas">Activas</option>
-              <option value="inactivas">Inactivas</option>
-            </select>
-          </label>
-          <button
-            type="button"
-            className={estilos.limpiar}
-            disabled={!hayFiltros}
-            onClick={() => {
+          <MenuFiltros
+            etiqueta="Filtros de clínicas"
+            valores={{ estado: filtro }}
+            onCambiar={(cambios) => cambios.estado && setFiltro(cambios.estado)}
+            categorias={[
+              {
+                clave: "estado",
+                etiqueta: "Estado",
+                Icono: IconoCheck,
+                porDefecto: "todas",
+                opciones: [
+                  { valor: "todas", texto: "Todas" },
+                  { valor: "activas", texto: "Activas" },
+                  { valor: "inactivas", texto: "Inactivas" },
+                ],
+              },
+            ]}
+            hayOtros={busqueda.trim() !== ""}
+            onLimpiar={() => {
               setBusqueda("");
               setFiltro("todas");
             }}
-          >
-            Limpiar filtros
-          </button>
+          />
         </div>
       )}
 

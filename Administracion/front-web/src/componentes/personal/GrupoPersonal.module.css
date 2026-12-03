@@ -37,6 +37,14 @@
   font-weight: 800;
 }
 
+/* Números de página bajo la lista, centrados */
+.pie {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
 /* Contenedor de consulta: las filas se acomodan al ancho de la tarjeta */
 .lista {
   container-type: inline-size;
@@ -49,4 +57,21 @@
   padding: var(--espacio-4) 0 var(--espacio-2);
   color: var(--color-texto-secundario);
   font-size: var(--texto-sm);
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.grupo {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .grupo:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+  }
 }

@@ -1,6 +1,5 @@
 import type {
   Comunicado,
-  EventoComunicado,
   FiltrosComunicados,
   PaginaComunicados,
   PeticionComunicado,
@@ -91,13 +90,6 @@ export const comunicadosServicio = {
 
   async quitarFoto(identificador: string): Promise<Comunicado> {
     const { data } = await clienteHttp.delete<Comunicado>(rutas.accion(identificador, "foto"));
-    return data;
-  },
-
-  async historial(identificador: string, { signal }: Opciones = {}): Promise<EventoComunicado[]> {
-    const { data } = await clienteHttp.get<EventoComunicado[]>(rutas.accion(identificador, "historial"), {
-      signal,
-    });
     return data;
   },
 };

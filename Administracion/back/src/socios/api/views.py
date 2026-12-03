@@ -131,12 +131,12 @@ class MembresiasSocioView(_Gimnasio):
 
 class CodigoActivacionSocioView(_Gimnasio):
     """
-    POST /api/v1/socios/<identificador>/codigo-activacion   Envía un código nuevo para activar la app (por ejemplo,
+    POST /api/v1/socios/<identificador>/codigo-activacion   Envía un código nuevo para activar la cuenta (por ejemplo,
     porque el anterior venció y el socio se acercó a su sede).
     """
 
     @extend_schema(
-        summary='Envía un código nuevo para activar la app (si el anterior venció).',
+        summary='Envía un código nuevo para activar la cuenta (si el anterior venció).',
         request=None,
         responses={202: DetalleSocioSerializer},
     )

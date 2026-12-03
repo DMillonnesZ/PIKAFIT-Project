@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from typing import Any
 
+from core.porcentajes import variacion
 from planes.dominio import textos
 
 from socios.dominio import estados, fechas, renovaciones
@@ -18,6 +19,8 @@ from socios.aplicacion.services import dias_aviso
 MESES_SERIE = 6
 LIMITE_VENCIMIENTOS = 5
 DOS_DECIMALES = Decimal("0.01")
+# Socios con nombre en la tarjeta de nuevos: los primeros van en los círculos y el resto en la lista del "+N"
+MUESTRA_PERSONAS = 8
 
 
 # Utilidades internas
@@ -27,12 +30,6 @@ def _socios(sede_id):
 
 def _membresias(sede_id):
     return Membresia.objects.all() if sede_id is None else Membresia.objects.filter(sede_id=sede_id)
-
-
-def variacion(actual, anterior) -> int | None:
-    if not anterior:
-        return None
-    return round((actual - anterior) * 100 / anterior)
 
 
 def _meses(hoy: date, cantidad: int) -> list[tuple[date, date]]:
@@ -64,10 +61,20 @@ def _serie_activos(sede_id, hoy: date) -> list[int]:
     ]
 
 
+def _personas(socios) -> list[dict[str, str]]:
+    """Los primeros socios de la consulta (ya ordenada), con su plan."""
+    return [{"identificador": socio.identificador, "nombre": socio.nombre_completo, "detalle": socio.plan_nombre}
+            for socio in socios[:MUESTRA_PERSONAS]]
+
+
 # Tarjetas de Socios
 def tarjetas(sede_id) -> dict[str, Any]:
-    """Socios totales, nuevos este mes, activos e ingresos del mes, cada uno con su variación y su minigráfica."""
+    """
+    Socios totales, nuevos este mes, activos e ingresos del mes, cada uno con su variación y su minigráfica. Los
+    nuevos traen además quiénes son (los más recientes primero): sus círculos reemplazan a la minigráfica.
+    """
     hoy = fechas.hoy()
+    inicio_mes = fechas.inicio_del_dia(fechas.inicio_de_mes(hoy))
     meses = _meses(hoy, MESES_SERIE)
     altas = [fechas.fecha_local(momento) for momento in _socios(sede_id).values_list("fecha_creacion", flat=True)]
     serie_total = [sum(1 for alta in altas if alta < fin) for _, fin in meses]
@@ -85,7 +92,9 @@ def tarjetas(sede_id) -> dict[str, Any]:
     return {
         "socios_totales": {"total": total, "variacion": variacion(total, serie_total[-2]), "serie": serie_total},
         "nuevos_mes": {"total": serie_nuevos[-1], "variacion": variacion(serie_nuevos[-1], serie_nuevos[-2]),
-                       "serie": serie_nuevos},
+                       "serie": serie_nuevos,
+                       "personas": _personas(_socios(sede_id).filter(fecha_creacion__gte=inicio_mes)
+                                             .order_by("-fecha_creacion"))},
         "activos": {"total": activos, "porcentaje": round(activos * 100 / total) if total else 0,
                     "serie": _serie_activos(sede_id, hoy)},
         "ingresos_mes": {"total": str(ingresos), "total_texto": textos.soles(ingresos),

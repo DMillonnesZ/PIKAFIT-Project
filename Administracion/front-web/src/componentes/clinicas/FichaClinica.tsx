@@ -1,23 +1,23 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MapaUbicacion } from "@/componentes/sedes/MapaUbicacion";
 import { IconoClinicas, IconoEditar, IconoReloj, IconoUbicacion } from "@/componentes/ui/Iconos";
 import { MenuAcciones, type AccionMenu } from "@/componentes/ui/MenuAcciones";
 import { DIAS_SEMANA } from "@/constantes/clinicas";
 import { TEXTO_ESTADO } from "@/constantes/personal";
-import { clinicasServicio } from "@/servicios/clinicasServicio";
-import { esCancelacion } from "@/servicios/http/clienteHttp";
-import type { Clinica, EventoHistorial } from "@/tipos/clinicas";
+import type { Clinica } from "@/tipos/clinicas";
+import { rutaHistorial } from "@/utils/bitacora";
+import { estadoClinica } from "@/utils/clinicas";
 import { enlaceGoogleMaps } from "@/utils/googleMaps";
 import { iniciales } from "@/utils/nombres";
 import { formatearTelefono, zonaDe } from "@/utils/sedes";
-import { formatearHace } from "@/utils/tiempo";
 import estilos from "./FichaClinica.module.css";
 
-type Pestana = "resumen" | "guia" | "personal" | "historial";
+type Pestana = "resumen" | "guia" | "personal";
 
 interface Props {
   clinica: Clinica;
-  /** Gerencia general: edita la afiliación y ve el historial. Un jefe de sede solo consulta. */
+  /** Gerencia general: edita la afiliación y ve su historial (en la bitácora). Un jefe de sede solo consulta. */
   puedeGestionar: boolean;
   onEditar: () => void;
   onCambiarEstado: () => void;
@@ -31,16 +31,18 @@ function bloqueoEliminar(clinica: Clinica): string | undefined {
   return undefined;
 }
 
-/** Detalle de una clínica: encabezado y pestañas Resumen · Guía · Personal · Historial. */
+/** Detalle de una clínica: encabezado y pestañas Resumen · Guía · Personal. Su historial está en la bitácora. */
 export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstado, onEliminar }: Props) {
+  const navegar = useNavigate();
   const [pestana, setPestana] = useState<Pestana>("resumen");
+  const estado = estadoClinica(clinica);
   const pestanas: { id: Pestana; texto: string }[] = [
     { id: "resumen", texto: "Resumen" },
     { id: "guia", texto: "Guía" },
     { id: "personal", texto: "Personal" },
-    ...(puedeGestionar ? [{ id: "historial" as const, texto: "Historial" }] : []),
   ];
   const acciones: AccionMenu[] = [
+    { etiqueta: "Ver historial", onElegir: () => void navegar(rutaHistorial(clinica.identificador)) },
     { etiqueta: clinica.activa ? "Desactivar" : "Activar", onElegir: onCambiarEstado },
     { etiqueta: "Eliminar", onElegir: onEliminar, peligro: true, motivo: bloqueoEliminar(clinica) },
   ];
@@ -58,9 +60,9 @@ export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstad
         <div className={estilos.datos}>
           <div className={estilos.titulo}>
             <h2>{clinica.nombre}</h2>
-            <span className={`${estilos.estado} ${clinica.activa ? estilos.activa : ""}`}>
+            <span className={`${estilos.estado} ${estado.tono === "inactiva" ? "" : estilos[estado.tono]}`}>
               <span className={estilos.punto} aria-hidden="true" />
-              {clinica.activa ? "Activa" : "Inactiva"}
+              {estado.texto}
             </span>
           </div>
           <p className={estilos.linea}>
@@ -102,7 +104,6 @@ export function FichaClinica({ clinica, puedeGestionar, onEditar, onCambiarEstad
         {pestana === "resumen" && <Resumen clinica={clinica} />}
         {pestana === "guia" && <Guia clinica={clinica} />}
         {pestana === "personal" && <Personal clinica={clinica} puedeGestionar={puedeGestionar} />}
-        {pestana === "historial" && <Historial clinica={clinica} />}
       </div>
     </article>
   );
@@ -219,40 +220,5 @@ function Personal({ clinica, puedeGestionar }: { clinica: Clinica; puedeGestiona
         Los gestiona su jefe desde el panel de la clínica.
       </p>
     </div>
-  );
-}
-
-function Historial({ clinica }: { clinica: Clinica }) {
-  const [eventos, setEventos] = useState<EventoHistorial[] | null>(null);
-  const [fallo, setFallo] = useState(false);
-
-  useEffect(() => {
-    const control = new AbortController();
-    clinicasServicio
-      .historial(clinica.identificador, { signal: control.signal })
-      .then(setEventos)
-      .catch((e: unknown) => {
-        if (!esCancelacion(e)) setFallo(true);
-      });
-    return () => control.abort();
-  }, [clinica]);
-
-  if (fallo) return <p className={estilos.vacio}>No se pudo cargar el historial. Inténtalo más tarde.</p>;
-  if (!eventos) return <p className={estilos.vacio}>Cargando el historial…</p>;
-  if (eventos.length === 0) return <p className={estilos.vacio}>Aún no hay cambios registrados.</p>;
-  return (
-    <ol className={estilos.historial}>
-      {eventos.map((evento, i) => (
-        <li key={`${evento.fecha}-${i}`}>
-          <span className={estilos.marcaTiempo} aria-hidden="true" />
-          <div>
-            <p className={estilos.accion}>{evento.accion}</p>
-            <p className={estilos.meta}>
-              {evento.responsable} · <time dateTime={evento.fecha}>{formatearHace(evento.fecha)}</time>
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }

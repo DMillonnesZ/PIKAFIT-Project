@@ -1,5 +1,6 @@
 package com.pikafit.usuario.shared.security;
 
+import com.pikafit.usuario.shared.exception.ChequeoPendienteException;
 import com.pikafit.usuario.shared.exception.CuentaInactivaException;
 import com.pikafit.usuario.shared.exception.NegocioException;
 import com.pikafit.usuario.shared.exception.NoAutenticadoException;
@@ -42,6 +43,9 @@ public class ErroresDeSeguridad implements AuthenticationEntryPoint, AccessDenie
 
     @Override
     public void handle(HttpServletRequest peticion, HttpServletResponse respuesta, AccessDeniedException error) {
-        resolutor.resolveException(peticion, respuesta, null, new SinPermisoException());
+        // Chequeo general pendiente: aviso propio para que la app lo lleve de vuelta a las clínicas
+        NegocioException traducido = error instanceof ChequeoPendienteDenegado ? new ChequeoPendienteException()
+                : new SinPermisoException();
+        resolutor.resolveException(peticion, respuesta, null, traducido);
     }
 }

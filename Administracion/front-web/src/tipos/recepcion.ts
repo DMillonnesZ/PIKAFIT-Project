@@ -1,8 +1,9 @@
 /** Contrato de la recepción de la clínica (back: clinicas/aplicacion/atenciones.py). */
+import type { PersonasTarjeta } from "./personas";
 
 export type EstadoAtencion = "pendiente" | "atendida";
 
-/** Lo único que la clínica ve del socio: nunca su plan ni su membresía del gimnasio. */
+/** Lo único que la clínica ve del socio: nunca su plan ni su membresía (eso es del gimnasio). */
 export interface SocioDeAtencion {
   identificador: string;
   nombre_completo: string;
@@ -15,8 +16,6 @@ export interface Atencion {
   estado: EstadoAtencion;
   /** null si el socio se eliminó. */
   socio: SocioDeAtencion | null;
-  /** Solo en las pendientes: si su membresía está en curso y se le puede generar el QR (null en las atendidas). */
-  habilitado: boolean | null;
   creada_en: string;
   /** La solicitud vale hasta el final del día. */
   vence_en: string;
@@ -55,6 +54,8 @@ export interface ResumenRecepcion {
   pendientes: number;
   atendidas_hoy: number;
   atendidas_semana: number;
+  /** Los socios de cada tarjeta (nombre y DNI). */
+  personas: { pendientes: PersonasTarjeta; atendidas_hoy: PersonasTarjeta; atendidas_semana: PersonasTarjeta };
 }
 
 /** Historial: el recepcionista ve hoy; el administrador de la clínica elige desde y hasta ("AAAA-MM-DD"). */

@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'planes',
     'socios',
     'maquinas',
+    'rutinas',
     'comunicados',
     'reportes',
     'asistencias',
@@ -176,6 +177,9 @@ STATIC_URL = 'static/'
 
 # Archivos que sube el personal (fotos de sedes…). En Docker es un volumen: no se pierden al reconstruir la imagen
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Videos de ejercicios generados con IA (fal.ai, se paga por video). Sin clave, el panel no ofrece el botón
+FAL_KEY = os.environ.get("FAL_KEY", "")
 
 
 # Default primary key field type

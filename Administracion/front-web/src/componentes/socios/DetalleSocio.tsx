@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Boton } from "@/componentes/ui/Boton";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
+import { intervaloRefresco } from "@/constantes/socios";
+import { useRefresco } from "@/hooks/useRefresco";
 import { RUTAS } from "@/rutas/rutas";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { sociosServicio } from "@/servicios/sociosServicio";
-import type { DetalleSocio as Detalle } from "@/tipos/socios";
+import type { CuentaApp, DetalleSocio as Detalle } from "@/tipos/socios";
 import { iniciales } from "@/utils/nombres";
 import { formatearTelefono } from "@/utils/sedes";
-import { formatearDia, formatearDiaDe } from "@/utils/tiempo";
+import { formatearDia, formatearDiaDe, formatearFechaHora } from "@/utils/tiempo";
 import { HistorialAsistencias } from "./HistorialAsistencias";
-import { InsigniaEstado } from "./InsigniaEstado";
+import { InsigniaCuentaApp, InsigniaEstado } from "./InsigniaEstado";
 import estilos from "./DetalleSocio.module.css";
 
 interface Props {
@@ -20,19 +22,68 @@ interface Props {
   onEditar: (socio: Detalle) => void;
   onRenovar: (socio: Detalle) => void;
   onCambiarEstado: (socio: Detalle) => void;
+  onEnviarCodigo: (socio: Detalle) => void;
+  /** Se está enviando el código desde este detalle. */
+  enviandoCodigo: boolean;
+  /** La cuenta en PikaFit cambió (salió el código o se activó): la tabla se actualiza. */
+  onCuentaCambiada: () => void;
   onCerrar: () => void;
 }
 
-/** Detalle del socio: datos, membresía actual, asistencias e historial de membresías. */
-export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCambiarEstado, onCerrar }: Props) {
+/** Qué pasa con la cuenta del socio en PikaFit (web y app) y qué puede hacer el administrador. */
+function descripcionCuenta(cuenta: CuentaApp, activo: boolean): string {
+  if (cuenta.estado === "activa") {
+    const desde = cuenta.activada ? ` Activó su cuenta el ${formatearDiaDe(cuenta.activada)}.` : "";
+    return `Entra a PikaFit, en la web o en la app, con su correo y su contraseña.${desde}`;
+  }
+  if (!activo) return "Al reactivar su cuenta, le enviaremos un código nuevo para que la active.";
+  switch (cuenta.estado) {
+    case "pendiente":
+      return `Le enviamos un código a su correo para que active su cuenta y cree su contraseña.${
+        cuenta.codigo_vence ? ` Vence el ${formatearFechaHora(cuenta.codigo_vence)}.` : ""
+      }`;
+    case "codigo_vencido":
+      return "Su código venció antes de que activara su cuenta. Envíale uno nuevo para que pueda entrar a PikaFit.";
+    case "enviando":
+      return "Le estamos enviando a su correo el código para activar su cuenta…";
+    default:
+      return "No tiene un código para activar su cuenta con su correo actual. Envíale uno para que pueda entrar a PikaFit.";
+  }
+}
+
+/** Detalle del socio: datos, acceso a PikaFit, membresía actual, asistencias e historial de membresías. */
+export function DetalleSocio({
+  identificador,
+  version,
+  onEditar,
+  onRenovar,
+  onCambiarEstado,
+  onEnviarCodigo,
+  enviandoCodigo,
+  onCuentaCambiada,
+  onCerrar,
+}: Props) {
   const [socio, setSocio] = useState<Detalle | null>(null);
   const [fallo, setFallo] = useState(false);
+  // Al día sin recargar: al volver a la pestaña y, mientras el código no sale o la cuenta no se activa, cada pocos
+  // segundos
+  const refresco = useRefresco(intervaloRefresco([socio?.cuenta_app?.estado]));
+  const estadoAnterior = useRef<string | undefined>(undefined);
+  const avisarCambio = useRef(onCuentaCambiada);
+
+  useEffect(() => {
+    avisarCambio.current = onCuentaCambiada;
+  }, [onCuentaCambiada]);
 
   useEffect(() => {
     const control = new AbortController();
     sociosServicio
       .obtener(identificador, { signal: control.signal })
       .then((detalle) => {
+        const estado = detalle.cuenta_app?.estado;
+        // La cuenta cambió (salió el código o la activó): la tabla también se actualiza
+        if (estadoAnterior.current !== undefined && estadoAnterior.current !== estado) avisarCambio.current();
+        estadoAnterior.current = estado;
         setSocio(detalle);
         setFallo(false);
       })
@@ -40,7 +91,7 @@ export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCa
         if (!esCancelacion(e)) setFallo(true);
       });
     return () => control.abort();
-  }, [identificador, version]);
+  }, [identificador, version, refresco]);
 
   return (
     <PanelLateral
@@ -102,6 +153,23 @@ export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCa
             </div>
           </section>
 
+          {socio.cuenta_app && (
+            <section className={estilos.bloque}>
+              <h4>Acceso a PikaFit</h4>
+              <div className={estilos.cuentaApp}>
+                <div className={estilos.filaCuenta}>
+                  <InsigniaCuentaApp cuenta={socio.cuenta_app} />
+                  {socio.cuenta_app.reenviable && (
+                    <Boton variante="enlace" cargando={enviandoCodigo} onClick={() => onEnviarCodigo(socio)}>
+                      {socio.cuenta_app.estado === "sin_codigo" ? "Enviar código" : "Enviar código nuevo"}
+                    </Boton>
+                  )}
+                </div>
+                <p>{descripcionCuenta(socio.cuenta_app, socio.activo)}</p>
+              </div>
+            </section>
+          )}
+
           <section className={estilos.bloque}>
             <h4>Datos</h4>
             <dl className={estilos.lista}>
@@ -110,7 +178,7 @@ export function DetalleSocio({ identificador, version, onEditar, onRenovar, onCa
                 <dd>{socio.dni}</dd>
               </div>
               <div>
-                <dt>Correo de Google</dt>
+                <dt>Correo</dt>
                 <dd>{socio.correo}</dd>
               </div>
               <div>

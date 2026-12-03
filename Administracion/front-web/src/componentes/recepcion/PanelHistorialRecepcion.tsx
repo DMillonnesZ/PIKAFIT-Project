@@ -87,13 +87,8 @@ export function PanelHistorialRecepcion({ conFechas, version }: Props) {
           <PiePaginacion
             pagina={datos.pagina}
             paginas={datos.paginas}
-            total={datos.total}
-            desde={datos.desde}
-            hasta={datos.hasta}
             porPagina={porPagina}
             tamanos={TAMANOS}
-            singular="atención"
-            plural="atenciones"
             onCambiarPagina={setPagina}
             onCambiarPorPagina={(tamano) => {
               setPorPagina(tamano);

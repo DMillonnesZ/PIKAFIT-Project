@@ -59,3 +59,22 @@
   color: var(--color-texto-secundario);
   cursor: default;
 }
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.tarjeta {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow:
+      var(--sombra-tarjeta),
+      0 0 22px var(--color-primario-suave);
+  }
+}

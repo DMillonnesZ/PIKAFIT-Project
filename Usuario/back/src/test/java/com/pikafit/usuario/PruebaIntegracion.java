@@ -7,7 +7,9 @@ import com.pikafit.usuario.correo.api.CorreoCodigo;
 import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
 import com.pikafit.usuario.cuenta.application.service.SolicitudesCodigoService;
 import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Arrays;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -53,7 +55,8 @@ public abstract class PruebaIntegracion {
         "socios", "sedes", "cuentas_socio", "sesiones_socio", "solicitudes_codigo_socio", "clinicas", "parametros",
         "resultados_medicos.files", "resultados_medicos.chunks", "planes", "membresias", "maquinas",
         "opciones_maquina", "comunicados", "intentos_acceso_socio", "eventos_seguridad",
-        "pases_socio", "atenciones_clinica"};
+        "pases_socio", "atenciones_clinica", "rutinas", "recomendaciones_socio", "perfiles_socio",
+        "lecturas_comunicados"};
     private static MongoDBContainer contenedor;
 
     @Autowired
@@ -62,6 +65,10 @@ public abstract class PruebaIntegracion {
     protected MongoTemplate mongo;
     @Autowired
     protected CorreosCapturados correos;
+    @Autowired
+    protected RutasDePrueba rutas;
+    @Autowired
+    protected IaDePrueba ia;
     @Autowired
     private SolicitudesCodigoService solicitudes;
     protected MockMvc mvc;
@@ -88,6 +95,8 @@ public abstract class PruebaIntegracion {
             mongo.remove(new Query(), coleccion);  // vacía sin borrar los índices
         }
         correos.limpiar();
+        rutas.reiniciar();
+        ia.reiniciar();
         mvc = MockMvcBuilders.webAppContextSetup(contexto).apply(springSecurity()).build();
     }
 
@@ -128,6 +137,14 @@ public abstract class PruebaIntegracion {
                 .append("fecha_creacion", new Date()).append("fecha_actualizacion", new Date());
         mongo.insert(clinica, "clinicas");
         return clinica;
+    }
+
+    /** Toda la semana abierta (00:00 a 23:59) o toda cerrada: para no depender de la hora en que corre la prueba. */
+    protected List<Document> semanaCompleta(boolean abierta) {
+        return List.of("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo").stream()
+                .map(dia -> new Document("dia", dia).append("abierto", abierta)
+                        .append("apertura", abierta ? "00:00" : "").append("cierre", abierta ? "23:59" : ""))
+                .toList();
     }
 
     protected void cambiarClinica(Document clinica, String campo, Object valor) {
@@ -224,6 +241,23 @@ public abstract class PruebaIntegracion {
         return ejecutar(peticion.header("Authorization", "Bearer " + token));
     }
 
+    /**
+     * Sube un PDF de resultados: el chequeo general queda completo y se abre el espacio del socio (rutina, coach,
+     * pase QR y perfil).
+     */
+    protected void completarChequeo(String token) throws Exception {
+        byte[] contenido = new byte[2048];
+        Arrays.fill(contenido, (byte) ' ');
+        byte[] inicio = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(inicio, 0, contenido, 0, inicio.length);
+        MvcResult respuesta = subir("/api/v1/resultados", token,
+                new MockMultipartFile("archivos", "chequeo.pdf", "application/pdf", contenido));
+        if (estado(respuesta) != 201) {
+            throw new IllegalStateException("No se pudo completar el chequeo: "
+                    + respuesta.getResponse().getContentAsString());
+        }
+    }
+
     private MvcResult ejecutar(RequestBuilder peticion) throws Exception {
         return mvc.perform(peticion).andReturn();
     }
@@ -280,6 +314,18 @@ public abstract class PruebaIntegracion {
         @Primary
         CorreosCapturados correosCapturados() {
             return new CorreosCapturados();
+        }
+
+        @Bean
+        @Primary
+        RutasDePrueba rutasDePrueba() {
+            return new RutasDePrueba();
+        }
+
+        @Bean
+        @Primary
+        IaDePrueba iaDePrueba() {
+            return new IaDePrueba();
         }
 
         /** Google de mentira: el token "google|sub|correo" es válido; cualquier otro no. */

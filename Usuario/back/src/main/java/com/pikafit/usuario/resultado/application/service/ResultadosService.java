@@ -4,6 +4,7 @@ import com.pikafit.usuario.parametro.api.Parametro;
 import com.pikafit.usuario.parametro.api.ParametroConsulta;
 import com.pikafit.usuario.resultado.api.EstadoResultados.Situacion;
 import com.pikafit.usuario.resultado.api.EstadoResultados;
+import com.pikafit.usuario.resultado.api.ResultadoPdf;
 import com.pikafit.usuario.resultado.api.ResultadosConsulta;
 import com.pikafit.usuario.resultado.application.dto.ArchivoSubido;
 import com.pikafit.usuario.resultado.application.dto.MisResultados;
@@ -102,6 +103,31 @@ public class ResultadosService implements ResultadosConsulta {
         }
         return new EstadoResultados(Situacion.VIGENTE, vigenteHasta,
                 "Tus resultados están vigentes hasta el " + FECHA.format(vigenteHasta) + ".");
+    }
+
+    @Override
+    public List<String> codigos(String socioId) {
+        return almacen.delSocio(socioId).stream().map(ResultadoMedico::codigo).toList();
+    }
+
+    @Override
+    public List<ResultadoPdf> recientes(String socioId, long maximoBytes) {
+        List<ResultadoPdf> pdfs = new ArrayList<>();
+        long total = 0;
+        for (ResultadoMedico resultado : almacen.delSocio(socioId)) {
+            total += resultado.tamanoBytes();
+            if (!pdfs.isEmpty() && total > maximoBytes) {
+                break;
+            }
+            almacen.abrir(socioId, resultado.codigo()).ifPresent(archivo -> {
+                try (InputStream contenido = archivo.contenido()) {
+                    pdfs.add(new ResultadoPdf(resultado.codigo(), resultado.nombre(), contenido.readAllBytes()));
+                } catch (IOException error) {
+                    throw new UncheckedIOException(error);
+                }
+            });
+        }
+        return pdfs;
     }
 
     private void validar(String socioId, List<ArchivoSubido> archivos) {

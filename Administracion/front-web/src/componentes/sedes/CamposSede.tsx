@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { Selector } from "@/componentes/ui/Selector";
 import estilos from "./CamposSede.module.css";
 
 interface PropsBase {
@@ -42,22 +43,17 @@ export function CampoSeleccion({ etiqueta, error, ayuda, valor, onCambiar, opcio
   const id = useId();
   return (
     <Envoltura id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
-      <select
+      <Selector
         id={id}
-        className={estilos.control}
-        value={valor}
-        disabled={deshabilitado}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(evento) => onCambiar(evento.target.value)}
-      >
-        {vacio !== undefined && <option value="">{vacio}</option>}
-        {opciones.map((opcion) => (
-          <option key={opcion.valor} value={opcion.valor}>
-            {opcion.texto}
-          </option>
-        ))}
-      </select>
+        className={`${estilos.control} ${estilos.selector}`}
+        valor={valor}
+        opciones={opciones}
+        vacio={vacio}
+        deshabilitado={deshabilitado}
+        invalido={Boolean(error)}
+        descripcion={error ? `${id}-error` : undefined}
+        onCambiar={onCambiar}
+      />
     </Envoltura>
   );
 }

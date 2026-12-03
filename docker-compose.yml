@@ -65,6 +65,8 @@ services:
       EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-}
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?Remitente de los correos}
+      # --- Videos de ejercicios con IA (fal.ai, se paga por video). Vacía: el panel no ofrece el botón
+      FAL_KEY: ${FAL_KEY:-}
     ports:
       - "8000:8000"
     volumes:
@@ -94,6 +96,8 @@ services:
       RECUPERACION_MINUTOS: ${RECUPERACION_MINUTOS:?Vigencia del código de recuperación}
       # --- Inicio con Google (IDs de cliente OAuth separados por comas; vacío lo desactiva)
       GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      # --- Cómo llegar: rutas de Google (auto con tráfico, transporte público y a pie). Vacía: OSRM, sin transporte
+      GOOGLE_RUTAS_LLAVE: ${GOOGLE_RUTAS_LLAVE:-}
       # --- Fotos de clínicas y sedes: las guarda y las sirve el panel. Por defecto ADMIN_API_URL; para el emulador
       # de Android: USUARIO_ARCHIVOS_URL=http://10.0.2.2:8000 en el .env (sin tocar ADMIN_API_URL, que usa el panel)
       USUARIO_ARCHIVOS_URL: ${USUARIO_ARCHIVOS_URL:-${ADMIN_API_URL:-http://localhost:8000}}
@@ -106,6 +110,9 @@ services:
       BLOQUEO_MINUTOS: ${BLOQUEO_MINUTOS:-15}
       # none en local · native detrás de Nginx (toma la IP real de X-Forwarded-For)
       USUARIO_CABECERAS_PROXY: ${USUARIO_CABECERAS_PROXY:-none}
+      # --- Coach IA y análisis de resultados (Gemini; vacía: esas pantallas avisan que no están disponibles)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
       # --- Correo (el mismo servidor que usa el panel)
       EMAIL_MODO: ${EMAIL_MODO:?Modo de correo (consola o smtp)}
       EMAIL_ENABLED: ${EMAIL_ENABLED:?Activar o desactivar el envío de correos}
@@ -147,6 +154,11 @@ services:
       context: ./Usuario/front-web
       args:
         VITE_API_URL: ${USUARIO_API_URL:?URL de la API de Usuario}
+        # Botón "Continuar con Google" (público). Vacío: el botón no aparece
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+        # Mapa de Google en "Cómo llegar": la misma llave y Map ID del panel. Vacía: OpenStreetMap oscurecido
+        VITE_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+        VITE_GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
     container_name: pikafit-usuario-front
     restart: unless-stopped
     ports:

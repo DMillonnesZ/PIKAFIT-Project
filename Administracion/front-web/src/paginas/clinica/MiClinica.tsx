@@ -3,8 +3,9 @@ import { EditorHorario } from "@/componentes/clinicas/EditorHorario";
 import { EditorRequisitos } from "@/componentes/clinicas/EditorRequisitos";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
+import { CampoTelefono } from "@/componentes/ui/CampoTelefono";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
-import { IconoClinicas, IconoCorreo, IconoTelefono } from "@/componentes/ui/Iconos";
+import { IconoClinicas, IconoCorreo } from "@/componentes/ui/Iconos";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
@@ -62,7 +63,7 @@ function validar(datos: Formulario): Partial<Record<Campo, string>> {
 
 /**
  * Configuración de la clínica (solo su administrador): el contacto, el horario y la guía del chequeo que el socio ve
- * en la app. El nombre, el RUC y la dirección los registra la administración de PikaFit.
+ * en PikaFit (web y app). El nombre, el RUC y la dirección los registra la administración de PikaFit.
  */
 export function MiClinica() {
   const [clinica, setClinica] = useState<Clinica | null>(null);
@@ -143,7 +144,7 @@ export function MiClinica() {
           <IconoClinicas tamano={30} />
           Configuración de la clínica
         </h1>
-        <p className={estilos.subtitulo}>El contacto, el horario y la guía que los socios ven en la app.</p>
+        <p className={estilos.subtitulo}>El contacto, el horario y la guía que los socios ven en PikaFit.</p>
       </header>
 
       <div className={estilos.columnas}>
@@ -152,17 +153,16 @@ export function MiClinica() {
 
           <Seccion numero={1} titulo="Contacto">
             <div className={estilos.fila}>
-              <CampoTexto
+              <CampoTelefono
                 etiqueta="Teléfono"
                 valor={datos.telefono}
                 onCambiar={cambiar("telefono")}
-                icono={<IconoTelefono />}
-                autoComplete="off"
                 error={errorDe("telefono")}
               />
               <CampoTexto
                 etiqueta="Correo (opcional)"
                 tipo="email"
+                maxLength={254}
                 valor={datos.correo}
                 onCambiar={cambiar("correo")}
                 icono={<IconoCorreo />}
@@ -241,7 +241,7 @@ export function MiClinica() {
           key={guardado}
           tipo="exito"
           titulo="Cambios guardados"
-          mensaje="Los socios ya ven los datos actualizados en la app."
+          mensaje="Los socios ya ven los datos actualizados en PikaFit."
           onCerrar={() => setGuardado(0)}
         />
       )}

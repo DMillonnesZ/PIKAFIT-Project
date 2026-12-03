@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo la carpeta temporal de documentos que se abren con otra app (los resultados en PDF) -->
+<paths>
+    <cache-path name="documentos" path="documentos/" />
+</paths>

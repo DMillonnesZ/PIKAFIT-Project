@@ -39,6 +39,10 @@ export interface Clinica {
   /** Lo que ve el socio: el paso del QR primero y luego los requisitos. */
   guia: string[];
   activa: boolean;
+  /** Si atiende en este momento según su horario (hora de Lima). */
+  abierta_ahora: boolean;
+  /** Si está cerrada: "Abre hoy a las 08:00" (vacío si atiende ahora o no tiene horario). */
+  proxima_apertura: string;
   foto_url: string | null;
   /** Sus jefes de clínica (solo para el personal del gimnasio; null para la clínica). */
   jefes: JefeDeClinica[] | null;
@@ -58,9 +62,3 @@ export type DatosClinica = AfiliacionClinica & Pick<Clinica, "telefono" | "corre
 
 /** La gerencia solo edita la afiliación. */
 export type PeticionEditarClinica = Partial<AfiliacionClinica>;
-
-export interface EventoHistorial {
-  fecha: string;
-  responsable: string;
-  accion: string;
-}

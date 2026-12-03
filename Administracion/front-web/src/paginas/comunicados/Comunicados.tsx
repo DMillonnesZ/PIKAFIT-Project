@@ -7,12 +7,23 @@ import { TarjetaIndicador } from "@/componentes/inicio/TarjetaIndicador";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
 import { Dialogo } from "@/componentes/ui/Dialogo";
-import { IconoBuscar, IconoCheck, IconoComunicados, IconoEditar, IconoMas, IconoMensaje } from "@/componentes/ui/Iconos";
+import {
+  IconoBuscar,
+  IconoCheck,
+  IconoComunicados,
+  IconoEditar,
+  IconoMas,
+  IconoMensaje,
+  IconoReloj,
+  IconoSedes,
+} from "@/componentes/ui/Iconos";
 import type { AccionMenu } from "@/componentes/ui/MenuAcciones";
+import { MenuFiltros, type CategoriaFiltro } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
 import { PiePaginacion } from "@/componentes/ui/PiePaginacion";
 import { CONSEJOS, FILTROS_VACIOS, TAMANOS_PAGINA } from "@/constantes/comunicados";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { useSesion } from "@/hooks/useSesion";
 import { esCancelacion } from "@/servicios/http/clienteHttp";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -21,6 +32,7 @@ import { sedesServicio } from "@/servicios/sedesServicio";
 import type { Comunicado, FiltrosComunicados, PaginaComunicados, ResumenComunicados } from "@/tipos/comunicados";
 import type { Sede } from "@/tipos/sedes";
 import { esGeneral, sedeDe } from "@/utils/alcance";
+import { unaSola } from "@/utils/filtros";
 import { mensajeParaMostrar } from "@/utils/mensajeDeError";
 import { formatearHace } from "@/utils/tiempo";
 import estilos from "./Comunicados.module.css";
@@ -39,7 +51,6 @@ type Ventana =
   | { tipo: "archivar"; comunicado: Comunicado }
   | { tipo: "eliminar"; comunicado: Comunicado };
 
-const ESPERA_BUSQUEDA_MS = 300;
 const MOTIVO_GENERAL = "Es de la gerencia general";
 
 /**
@@ -69,14 +80,12 @@ export function Comunicados() {
     if (parametros.size) setParametros({}, { replace: true });
   }, [parametros, setParametros]);
 
-  useEffect(() => {
-    const texto = busqueda.trim();
-    const espera = window.setTimeout(() => {
-      setFiltros((actuales) => (actuales.busqueda === texto ? actuales : { ...actuales, busqueda: texto }));
-      setPagina(1);
-    }, ESPERA_BUSQUEDA_MS);
-    return () => window.clearTimeout(espera);
-  }, [busqueda]);
+  // La búsqueda se manda al back cuando se deja de escribir
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto === filtros.busqueda) return;
+    setFiltros({ ...filtros, busqueda: texto });
+    setPagina(1);
+  });
 
   useEffect(() => {
     if (!general) return;
@@ -105,7 +114,7 @@ export function Comunicados() {
   useEffect(() => {
     const control = new AbortController();
     comunicadosServicio
-      .resumen(filtros.sede, { signal: control.signal })
+      .resumen(unaSola(filtros.sede), { signal: control.signal })
       .then(setResumen)
       .catch((error: unknown) => {
         if (!esCancelacion(error)) setResumen(null);
@@ -182,11 +191,6 @@ export function Comunicados() {
 
   if (!lista && !errorLista) return <PantallaCarga mensaje="Cargando los comunicados…" />;
 
-  const hayFiltros =
-    busqueda.trim() !== "" ||
-    filtros.estado !== "" ||
-    filtros.sede !== "" ||
-    filtros.periodo !== FILTROS_VACIOS.periodo;
   const sinComunicados = resumen?.total === 0 && !filtros.sede;
   const sedesActivas = sedes ? sedes.filter((sede) => sede.activa) : null;
   const sedePropia = sedeDe(administrador)?.nombre;
@@ -250,56 +254,43 @@ export function Comunicados() {
             placeholder="Buscar comunicados…"
           />
         </label>
-        {general && (
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Sede</span>
-            <select value={filtros.sede} onChange={(evento) => filtrar({ sede: evento.target.value })}>
-              <option value="">Todas las sedes</option>
-              {(sedes ?? []).map((sede) => (
-                <option key={sede.identificador} value={sede.identificador}>
-                  {sede.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={estilos.selector}>
-          <span className="solo-lectores">Estado</span>
-          <select
-            value={filtros.estado}
-            onChange={(evento) => filtrar({ estado: evento.target.value as FiltrosComunicados["estado"] })}
-          >
-            <option value="">Todos los estados</option>
-            {(resumen?.opciones.estados ?? []).map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={estilos.selector}>
-          <span className="solo-lectores">Periodo</span>
-          <select value={filtros.periodo} onChange={(evento) => filtrar({ periodo: evento.target.value })}>
-            {(resumen?.opciones.periodos ?? []).map((opcion) => (
-              <option key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </option>
-            ))}
-            <option value="">Todo el tiempo</option>
-          </select>
-        </label>
-        {hayFiltros && (
-          <button
-            type="button"
-            className={estilos.limpiar}
-            onClick={() => {
-              setBusqueda("");
-              filtrar(FILTROS_VACIOS);
-            }}
-          >
-            Limpiar
-          </button>
-        )}
+        <MenuFiltros
+          etiqueta="Filtros de comunicados"
+          valores={filtros}
+          onCambiar={filtrar}
+          categorias={[
+            ...(general
+              ? [
+                  {
+                    clave: "sede",
+                    etiqueta: "Sede",
+                    Icono: IconoSedes,
+                    varias: true,
+                    opciones: (sedes ?? []).map((sede) => ({ valor: sede.identificador, texto: sede.nombre })),
+                  } satisfies CategoriaFiltro<FiltrosComunicados>,
+                ]
+              : []),
+            {
+              clave: "estado",
+              etiqueta: "Estado",
+              Icono: IconoCheck,
+              varias: true,
+              opciones: resumen?.opciones.estados ?? [],
+            },
+            {
+              clave: "periodo",
+              etiqueta: "Periodo",
+              Icono: IconoReloj,
+              porDefecto: FILTROS_VACIOS.periodo,
+              opciones: [...(resumen?.opciones.periodos ?? []), { valor: "", texto: "Todo el tiempo" }],
+            },
+          ]}
+          hayOtros={busqueda.trim() !== ""}
+          onLimpiar={() => {
+            setBusqueda("");
+            filtrar(FILTROS_VACIOS);
+          }}
+        />
       </div>
 
       <div className={estilos.contenido}>
@@ -343,13 +334,8 @@ export function Comunicados() {
                 <PiePaginacion
                   pagina={lista.pagina}
                   paginas={lista.paginas}
-                  total={lista.total}
-                  desde={lista.desde}
-                  hasta={lista.hasta}
                   porPagina={porPagina}
                   tamanos={TAMANOS_PAGINA}
-                  singular="comunicado"
-                  plural="comunicados"
                   onCambiarPagina={setPagina}
                   onCambiarPorPagina={(tamano) => {
                     setPorPagina(tamano);
@@ -421,6 +407,7 @@ export function Comunicados() {
         <DetalleComunicado
           comunicado={ventana.comunicado}
           version={version}
+          conHistorial={general}
           onEditar={(comunicado) => setVentana({ tipo: "edicion", comunicado })}
           onCerrar={() => setVentana(null)}
         />
@@ -436,7 +423,7 @@ export function Comunicados() {
             <p>
               <strong>{ventana.comunicado.titulo}</strong>{" "}
               {ventana.tipo === "archivar"
-                ? "dejará de verse en la app de los socios. Su historial se conserva."
+                ? "dejará de verse en PikaFit. Su historial se conserva."
                 : "se borrará: aún no se publicó, así que ningún socio lo vio."}
             </p>
           </div>
@@ -453,7 +440,7 @@ export function Comunicados() {
                 void (ventana.tipo === "archivar"
                   ? ejecutar(
                       () => comunicadosServicio.archivar(comunicado.identificador),
-                      ["Comunicado archivado", `${comunicado.titulo} ya no se ve en la app.`],
+                      ["Comunicado archivado", `${comunicado.titulo} ya no lo ven los socios.`],
                       "No se pudo archivar",
                     )
                   : ejecutar(

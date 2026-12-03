@@ -1,5 +1,6 @@
 import { IconoClinicas, IconoReloj, IconoUbicacion } from "@/componentes/ui/Iconos";
 import type { Clinica } from "@/tipos/clinicas";
+import { estadoClinica } from "@/utils/clinicas";
 import { zonaDe } from "@/utils/sedes";
 import estilos from "./TarjetaClinica.module.css";
 
@@ -11,6 +12,7 @@ interface Props {
 
 /** Clínica en la lista de la izquierda: foto, nombre, estado, dirección y horario. */
 export function TarjetaClinica({ clinica, elegida, onElegir }: Props) {
+  const estado = estadoClinica(clinica);
   return (
     <button
       type="button"
@@ -27,9 +29,9 @@ export function TarjetaClinica({ clinica, elegida, onElegir }: Props) {
       )}
       <span className={estilos.textos}>
         <span className={estilos.nombre}>{clinica.nombre}</span>
-        <span className={`${estilos.estado} ${clinica.activa ? estilos.activa : ""}`}>
+        <span className={`${estilos.estado} ${estado.tono === "inactiva" ? "" : estilos[estado.tono]}`}>
           <span className={estilos.punto} aria-hidden="true" />
-          {clinica.activa ? "Activa" : "Inactiva"}
+          {estado.texto}
         </span>
         <span className={estilos.dato}>
           <IconoUbicacion tamano={13} />

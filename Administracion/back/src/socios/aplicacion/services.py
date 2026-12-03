@@ -4,14 +4,18 @@ Socios y membresías (HU-057): alta con su membresía, edición, renovación y e
 No conoce HTTP: recibe datos validados y lanza excepciones de dominio. Cada cambio queda en la bitácora.
 - Alcance por sede (HU-006): la gerencia general ve y gestiona todos los socios; un jefe de sede,
   solo los de su sede, y los inscribe en ella.
-- El DNI y el correo de Google no se repiten. Si pertenecen a un socio con la membresía vencida, en vez de crear otra
+- El DNI y el correo no se repiten. Si pertenecen a un socio con la membresía vencida, en vez de crear otra
   cuenta se ofrece renovar la suya (respuesta 409 SOCIO_RENOVABLE con su identificador).
-- Al guardar, la cuenta queda activa: el socio entra a la app con su DNI y su cuenta de Google (HU-002).
+- Al guardar, se le envía al correo un código para activar su cuenta y crear su contraseña; desde entonces
+  entra con su correo y su contraseña (HU-002). Al reactivar una cuenta que aún no activó, o al cambiarle el
+  correo, se le envía otro código y debe activarla (de nuevo).
 - Sin transacciones en MongoDB: si un paso falla se deshace lo anterior a mano.
 """
 import logging
 import math
+import operator
 from datetime import date, timedelta
+from functools import reduce
 from typing import Any
 
 from django.db.models import Q
@@ -165,7 +169,7 @@ def contexto(socios, hoy=None) -> dict[str, Any]:
         "dias_inactividad": dias_inactividad(),
         "sedes": {sede.pk: sede for sede in Sede.objects.filter(pk__in=sedes_ids)} if sedes_ids else {},
         "planes": {plan.pk: plan for plan in Plan.objects.filter(pk__in=planes_ids)} if planes_ids else {},
-        "cuentas_app": cuenta_app.estados_de(socio.pk for socio in socios),
+        "cuentas_app": cuenta_app.estados_de(socios),
     }
 
 
@@ -183,19 +187,28 @@ def sede_de_consulta(cuenta, identificador_sede):
     return sede.pk
 
 
+def sedes_de_consulta(cuenta, identificadores) -> list | None:
+    """Sedes de una lista filtrada. De sede: siempre la suya. General: las elegidas o, sin elegir, None (todas)."""
+    sede_id = _sede_de_alcance(cuenta)
+    if sede_id is not None:
+        return [sede_id]
+    return sedes.ids_de(identificadores) if identificadores else None
+
+
 def consultar(cuenta, filtros: dict[str, Any]) -> dict[str, Any]:
-    """Página de socios con filtros, del alta más reciente a la más antigua."""
+    """Página de socios con filtros (en cada uno vale cualquiera de los elegidos), los más recientes primero."""
     hoy = fechas.hoy()
     socios = _de_alcance(cuenta)
-    sede_id = sede_de_consulta(cuenta, filtros.get("sede"))
-    if sede_id is not None:
-        socios = socios.filter(sede_id=sede_id)
+    sedes_ids = sedes_de_consulta(cuenta, filtros.get("sede", []))
+    if sedes_ids is not None:
+        socios = socios.filter(sede_id__in=sedes_ids)
     if filtros.get("plan"):
-        codigo = extraer_codigo(filtros["plan"])
-        plan = Plan.objects.filter(codigo=codigo).first() if codigo else None
-        socios = socios.filter(plan_id=plan.pk) if plan else socios.none()
+        codigos = [codigo for codigo in map(extraer_codigo, filtros["plan"]) if codigo]
+        socios = socios.filter(plan_id__in=list(Plan.objects.filter(codigo__in=codigos).values_list("id", flat=True)))
     if filtros.get("estado"):
-        socios = socios.filter(estados.filtro(filtros["estado"], hoy, dias_aviso()))
+        aviso = dias_aviso()
+        condiciones = (estados.filtro(estado, hoy, aviso) for estado in filtros["estado"])
+        socios = socios.filter(reduce(operator.or_, condiciones))
     if filtros.get("asistencia") == "sin_asistir":
         socios = socios.filter(estados.filtro_sin_asistir(hoy, dias_inactividad()))
     if filtros.get("alta_desde"):
@@ -250,7 +263,7 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
     try:
         _membresia(socio, plan, inicio, fin, TipoMembresia.ALTA, cuenta)
         bitacora.registrar(TipoEvento.ALTA_SOCIO, cuenta, socio.codigo, "", _periodo(plan.nombre, inicio, fin))
-        # El back de Usuario le envía el correo con el código para activar su cuenta en la app
+        # El back de Usuario le envía el correo con el código para activar su cuenta
         cuenta_app.solicitar_codigo(socio, MotivoSolicitud.ALTA, cuenta)
     except Exception:
         # Sin transacciones: no queda un socio sin su membresía ni sin registro en la bitácora (RNF-10)
@@ -264,24 +277,21 @@ def crear(datos: dict[str, Any], cuenta) -> Socio:
 
 
 # Edición de datos
+CAMPOS_EDITABLES = ("correo", "telefono")
+
+
 def editar(identificador, datos: dict[str, Any], cuenta) -> Socio:
-    """Nombres, apellidos, DNI, correo, teléfono y, solo la gerencia general, la sede."""
+    """
+    Solo el correo y el teléfono: nombres, apellidos, DNI y sede quedan como se registraron. El socio entra con el
+    correo que figura aquí (el back de Usuario lo lee de "socios"). Al cambiarlo debe activar su cuenta de nuevo: se le
+    envía un código al correo nuevo y, si ya la había activado, su contraseña y sus sesiones dejan de servir.
+    Si su cuenta está desactivada, el código se envía al reactivarla.
+    """
     socio = _obtener(identificador, cuenta)
-    anteriores = {campo: getattr(socio, campo) for campo in (*CAMPOS_DATOS, "sede_id")}
-    _validar_unicos(
-        dni=datos.get("dni") if datos.get("dni") != socio.dni else None,
-        correo=datos.get("correo") if datos.get("correo") != socio.correo else None,
-        excluir=socio, cuenta=cuenta,
-    )
-    if datos.get("sede"):
-        if _sede_de_alcance(cuenta) is not None:
-            if extraer_codigo(datos["sede"]) != Sede.objects.get(pk=socio.sede_id).codigo:
-                raise SinPermiso("Solo la gerencia general cambia la sede de un socio.")
-        else:
-            sede = Sede.objects.filter(pk=socio.sede_id).first()
-            if sede is None or extraer_codigo(datos["sede"]) != sede.codigo:
-                socio.sede_id = sedes.sede_asignable(datos["sede"]).pk
-    for campo in CAMPOS_DATOS:
+    anteriores = {campo: getattr(socio, campo) for campo in CAMPOS_EDITABLES}
+    _validar_unicos(correo=datos.get("correo") if datos.get("correo") != socio.correo else None,
+                    excluir=socio, cuenta=cuenta)
+    for campo in CAMPOS_EDITABLES:
         if campo in datos:
             setattr(socio, campo, datos[campo])
 
@@ -291,13 +301,21 @@ def editar(identificador, datos: dict[str, Any], cuenta) -> Socio:
     socio.fecha_actualizacion = timezone.now()
     socio.full_clean()
     socio.save()
+    # Con el correo nuevo ya guardado, la cuenta (activa o no) queda sin código vigente para ese correo
+    enviar = "correo" in cambiados and socio.activo and _necesita_codigo(socio)
+    solicitud = None
     try:
         nombres = ", ".join(NOMBRES_CAMPOS[campo] for campo in cambiados)
-        antes = "; ".join(f"{NOMBRES_CAMPOS[campo]}: {anteriores[campo]}" for campo in cambiados if campo != "sede_id")
+        antes = "; ".join(f"{NOMBRES_CAMPOS[campo]}: {anteriores[campo] or '—'}" for campo in cambiados)
         bitacora.registrar(TipoEvento.CAMBIO_DATOS_SOCIO, cuenta, socio.codigo, _recortar(antes),
                            f"Cambió: {nombres}")
+        if enviar:
+            solicitud = cuenta_app.solicitar_codigo(socio, MotivoSolicitud.REENVIO, cuenta)
+            bitacora.registrar(TipoEvento.ENVIO_CODIGO_SOCIO, cuenta, socio.codigo, "", socio.correo)
     except Exception:
         Socio.objects.filter(pk=socio.pk).update(**anteriores)
+        if solicitud:
+            SolicitudCodigoSocio.objects.filter(pk=solicitud.pk).delete()
         registro.exception("No se pudo registrar en la bitácora el cambio del socio %s; se deshizo", socio.codigo)
         raise
     return socio
@@ -342,38 +360,56 @@ def renovar(identificador, datos: dict[str, Any], cuenta) -> Socio:
     return socio
 
 
+def _necesita_codigo(socio) -> bool:
+    """Su cuenta no está activa con el correo actual y no hay ningún envío en curso."""
+    estado = cuenta_app.estado_de(socio)["estado"]
+    return estado not in (cuenta_app.EstadoCuenta.ACTIVA, cuenta_app.EstadoCuenta.ENVIANDO)
+
+
 # Activar y desactivar la cuenta
 def cambiar_estado(identificador, activo: bool, cuenta) -> Socio:
-    """Desactivada, el socio no puede entrar a la app; su historial y su membresía se conservan."""
+    """
+    Desactivada, el socio no puede entrar a PikaFit (web ni app); su historial y su membresía se conservan. Al
+    reactivarla, si ya había activado su cuenta vuelve a entrar con su correo y su contraseña; si no (o si mientras
+    tanto se le cambió el correo), se le envía un código nuevo.
+    """
     socio = _obtener(identificador, cuenta)
     if socio.activo == activo:
         return socio
+    # Al reactivar, si su cuenta no está activa con el correo actual, se le envía un código nuevo
+    enviar = activo and _necesita_codigo(socio)
     socio.activo = activo
     socio.fecha_actualizacion = timezone.now()
     socio.save(update_fields=["activo", "fecha_actualizacion"])
+    solicitud = None
     try:
         tipo = TipoEvento.REACTIVACION_SOCIO if activo else TipoEvento.DESACTIVACION_SOCIO
         anterior, nuevo = ("inactivo", "activo") if activo else ("activo", "inactivo")
         bitacora.registrar(tipo, cuenta, socio.codigo, anterior, nuevo)
+        if enviar:
+            solicitud = cuenta_app.solicitar_codigo(socio, MotivoSolicitud.REENVIO, cuenta)
+            bitacora.registrar(TipoEvento.ENVIO_CODIGO_SOCIO, cuenta, socio.codigo, "", socio.correo)
     except Exception:
         Socio.objects.filter(pk=socio.pk).update(activo=not activo)
+        if solicitud:
+            SolicitudCodigoSocio.objects.filter(pk=solicitud.pk).delete()
         raise
     return socio
 
 
 # Para Sedes: una sede con socios no se elimina
-# Código de activación de la app
+# Código de activación de la cuenta
 def reenviar_codigo(identificador, cuenta) -> Socio:
     """
-    Pide un código nuevo para activar la app (por ejemplo, porque venció). Lo usa el administrador cuando el socio
+    Pide un código nuevo para activar la cuenta (por ejemplo, porque venció). Lo usa el administrador cuando el socio
     se acerca a su sede. No aplica si ya activó su cuenta, si está desactivado o si ya hay un envío en curso.
     """
     socio = _obtener(identificador, cuenta)
     if not socio.activo:
         raise OperacionNoPermitida("La cuenta del socio está desactivada. Reactívala antes de enviarle un código.")
-    estado = cuenta_app.estado_de(socio.pk)["estado"]
+    estado = cuenta_app.estado_de(socio)["estado"]
     if estado == cuenta_app.EstadoCuenta.ACTIVA:
-        raise OperacionNoPermitida("El socio ya activó su cuenta en la app.")
+        raise OperacionNoPermitida("El socio ya activó su cuenta.")
     if estado == cuenta_app.EstadoCuenta.ENVIANDO:
         raise OperacionNoPermitida("Ya estamos enviando un código a este socio. Espera unos segundos.")
     solicitud = cuenta_app.solicitar_codigo(socio, MotivoSolicitud.REENVIO, cuenta)

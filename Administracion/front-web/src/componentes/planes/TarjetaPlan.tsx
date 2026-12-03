@@ -28,7 +28,8 @@ export function TarjetaPlan({ plan, elegido, onElegir }: Props) {
         {plan.descripcion && <span className={estilos.descripcion}>{plan.descripcion}</span>}
         <span className={estilos.precio}>
           <IconoPlanes tamano={13} />
-          {plan.precio_texto} / {plan.periodo_texto}
+          {plan.precio_texto}
+          <span className={estilos.periodo}>/ {plan.periodo_texto}</span>
         </span>
       </span>
       <span className={estilos.flecha} aria-hidden="true">

@@ -1,4 +1,5 @@
 /** Contrato del Inicio del administrador de la clínica y de sus socios atendidos (back: clinicas/aplicacion/atenciones.py). */
+import type { PersonasTarjeta } from "./personas";
 import type { Atencion, Pagina, SocioDeAtencion } from "./recepcion";
 
 /** Periodo de las estadísticas en días (hoy incluido). */
@@ -20,6 +21,8 @@ export interface PuntoSerie {
 
 export interface PanelClinica {
   dias: DiasPanel;
+  /** El periodo más corto que llega a la última atención (null: ninguna en 90 días). */
+  periodo_con_atenciones: DiasPanel | null;
   pendientes: number;
   atendidas_hoy: number;
   atenciones: IndicadorClinica;
@@ -32,6 +35,8 @@ export interface PanelClinica {
   por_recepcionista: { nombre: string; total: number }[];
   /** Las últimas atendidas (cualquier fecha). */
   ultimas: Atencion[];
+  /** Socios de cada tarjeta: los que esperan su QR, los atendidos hoy y los atendidos en el periodo. */
+  personas: { pendientes: PersonasTarjeta; atendidas_hoy: PersonasTarjeta; periodo: PersonasTarjeta };
 }
 
 export interface SocioAtendido {

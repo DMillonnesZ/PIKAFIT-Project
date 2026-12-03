@@ -15,6 +15,8 @@ public final class Mensajes {
             "Un servicio externo no está disponible en este momento. Inténtalo nuevamente más tarde.";
     public static final String SESION_INVALIDA = "Tu sesión no es válida o ha expirado. Inicia sesión nuevamente.";
     public static final String CUENTA_INACTIVA = "Tu cuenta está desactivada. Comunícate con tu sede.";
+    public static final String CHEQUEO_PENDIENTE =
+            "Completa tu chequeo general en una clínica afiliada y sube tus resultados para continuar.";
     public static final String DEMASIADAS_SOLICITUDES =
             "Has realizado demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
     public static final String DATO_DUPLICADO = "Ya existe un registro con ese dato. Revisa los campos indicados.";

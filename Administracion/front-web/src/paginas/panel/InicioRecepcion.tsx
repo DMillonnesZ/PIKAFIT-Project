@@ -29,30 +29,33 @@ export function InicioRecepcion() {
   const vacio = fallo ? SIN_DATOS : "Cargando…";
   return (
     <div className={estilos.cuadricula}>
-      <div className={estilos.tercio}>
+      <div className={`${estilos.tercio} ${estilos.relleno}`}>
         <TarjetaIndicador
           titulo="Solicitudes pendientes"
           Icono={IconoPase}
           valor={resumen?.pendientes ?? null}
           detalle="Socios esperando su QR"
+          personas={resumen && { ...resumen.personas.pendientes, etiqueta: "Esperando su QR" }}
           vacio={vacio}
           retraso={60}
         />
       </div>
-      <div className={estilos.tercio}>
+      <div className={`${estilos.tercio} ${estilos.relleno}`}>
         <TarjetaIndicador
           titulo="Atendidas hoy"
           Icono={IconoCheck}
           valor={resumen?.atendidas_hoy ?? null}
+          personas={resumen && { ...resumen.personas.atendidas_hoy, etiqueta: "Atendidos hoy" }}
           vacio={vacio}
           retraso={120}
         />
       </div>
-      <div className={estilos.tercio}>
+      <div className={`${estilos.tercio} ${estilos.relleno}`}>
         <TarjetaIndicador
           titulo="Atendidas en 7 días"
           Icono={IconoCalendarioCheck}
           valor={resumen?.atendidas_semana ?? null}
+          personas={resumen && { ...resumen.personas.atendidas_semana, etiqueta: "Atendidos en 7 días" }}
           vacio={vacio}
           retraso={180}
         />

@@ -1,19 +1,36 @@
 import { IconoEscanear, IconoUsuarios } from "@/componentes/ui/Iconos";
-import type { Atencion } from "@/tipos/recepcion";
+import { Paginacion } from "@/componentes/ui/Paginacion";
+import type { Atencion, PaginaAtenciones } from "@/tipos/recepcion";
 import { iniciales } from "@/utils/nombres";
 import { horaDe } from "@/utils/tiempo";
 import estilos from "./ListaPendientes.module.css";
 
 interface Props {
-  pendientes: readonly Atencion[] | null;
+  /** La página que mandó el back. */
+  pendientes: PaginaAtenciones | null;
+  onCambiarPagina: (pagina: number) => void;
   /** La que está en la tarjeta del QR. */
   elegida: string | null;
   filtrada: boolean;
+  /** La clínica está fuera de su horario: no se generan QR. */
+  cerrada: boolean;
   onElegir: (atencion: Atencion) => void;
 }
 
-/** Socios que pidieron su atención en la app para esta clínica, por orden de llegada; cada uno con "Generar QR". */
-export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Props) {
+/**
+ * Socios que pidieron su atención en PikaFit (web o app) para esta clínica, por orden de llegada; cada uno con "Generar
+ * QR". Van de 3 en 3 con los números de página debajo (1 2 3 4…).
+ */
+export function ListaPendientes({
+  pendientes,
+  onCambiarPagina,
+  elegida,
+  filtrada,
+  cerrada,
+  onElegir,
+}: Props) {
+  const filas = pendientes?.resultados ?? [];
+  const total = pendientes?.total ?? 0;
   return (
     <section className={estilos.tarjeta}>
       <header className={estilos.cabecera}>
@@ -21,19 +38,19 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
           <IconoUsuarios tamano={22} />
           Solicitudes pendientes
         </h2>
-        {pendientes && <span className={estilos.contador}>{pendientes.length}</span>}
+        {pendientes && <span className={estilos.contador}>{total}</span>}
       </header>
       {pendientes === null ? (
         <p className={estilos.vacio}>Cargando las solicitudes…</p>
-      ) : pendientes.length === 0 ? (
+      ) : filas.length === 0 ? (
         <p className={estilos.vacio}>
           {filtrada
             ? "Ninguna solicitud con ese DNI."
-            : "Aún no hay solicitudes. Aparecen aquí cuando el socio pide su atención en la app."}
+            : "Aún no hay solicitudes. Aparecen aquí cuando el socio pide su atención en PikaFit."}
         </p>
       ) : (
         <ul className={estilos.lista}>
-          {pendientes.map((atencion) => {
+          {filas.map((atencion) => {
             const activa = atencion.codigo === elegida;
             return (
               <li key={atencion.codigo} className={`${estilos.fila} ${activa ? estilos.activa : ""}`}>
@@ -46,29 +63,32 @@ export function ListaPendientes({ pendientes, elegida, filtrada, onElegir }: Pro
                     {atencion.socio ? `DNI ${atencion.socio.dni} · ` : ""}
                     {horaDe(atencion.creada_en)}
                   </span>
-                  {atencion.habilitado === false ? (
-                    <span className={estilos.aviso}>Sin membresía en curso</span>
-                  ) : (
-                    // Ya se le generó un QR y venció: hay que generarle otro
-                    atencion.qr_generado &&
-                    !atencion.qr_vigente_hasta &&
-                    !activa && <span className={estilos.aviso}>QR vencido</span>
+                  {/* Ya se le generó un QR y venció: hay que generarle otro */}
+                  {atencion.qr_generado && !atencion.qr_vigente_hasta && !activa && (
+                    <span className={estilos.aviso}>QR vencido</span>
                   )}
                 </span>
                 <button
                   type="button"
-                  className={estilos.generar}
+                  className={`${estilos.generar} ${cerrada ? estilos.bloqueado : ""}`}
                   onClick={() => onElegir(atencion)}
-                  disabled={activa}
+                  disabled={activa || cerrada}
+                  title={cerrada ? "Se genera cuando la clínica atiende" : undefined}
                   aria-label={`Generar QR para ${atencion.socio?.nombre_completo ?? "el socio"}`}
                 >
                   <IconoEscanear tamano={16} />
-                  {activa ? "En atención" : atencion.qr_generado ? "Generar nuevo QR" : "Generar QR"}
+                  {/* Siempre "Generar QR": el nuevo reemplaza al anterior y el nombre del socio no se recorta */}
+                  {activa ? "En atención" : "Generar QR"}
                 </button>
               </li>
             );
           })}
         </ul>
+      )}
+      {pendientes && pendientes.paginas > 1 && (
+        <footer className={estilos.pie}>
+          <Paginacion pagina={pendientes.pagina} paginas={pendientes.paginas} onCambiar={onCambiarPagina} />
+        </footer>
       )}
     </section>
   );

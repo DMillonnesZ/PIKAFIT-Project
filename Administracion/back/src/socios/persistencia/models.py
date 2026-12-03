@@ -2,7 +2,7 @@
 Socios y sus membresías (HU-057). Colecciones: socios y membresias.
 
 Contrato con el back del socio (Spring Boot, HU-002 y HU-003): solo Django escribe en estas colecciones; Spring Boot
-las lee. El socio entra a la app con "dni" + "correo" (cuenta de Google) si "activo" es true, y puede usar las
+las lee. El socio entra (web y app) con "correo" y su contraseña si "activo" es true, y puede usar las
 funciones restringidas mientras la fecha de hoy esté entre "fecha_inicio" y "fecha_fin" (membresía actual). Al vencer,
 la cuenta sigue activa y solo se restringen funciones (HU-003).
 """
@@ -19,10 +19,10 @@ class Socio(ConIdentificadorPublico):
     nombres = models.CharField(max_length=80)
     apellidos = models.CharField(max_length=80)
     dni = models.CharField(max_length=8, unique=True)
-    correo = models.EmailField(unique=True)  # cuenta de Google con la que inicia sesión en la app (HU-002)
+    correo = models.EmailField(unique=True)  # con el que activa su cuenta e inicia sesión en la web y la app (HU-002)
     telefono = models.CharField(max_length=15, blank=True, default="")
     sede_id = ObjectIdField()  # referencia a "sedes": la sede en la que se inscribió
-    activo = models.BooleanField(default=True)  # desactivado: no puede iniciar sesión en la app
+    activo = models.BooleanField(default=True)  # desactivado: no puede iniciar sesión (web ni app)
     # Membresía actual (copia de la última de "membresias"): la lee Spring Boot en cada solicitud restringida
     plan_id = ObjectIdField()
     plan_nombre = models.CharField(max_length=60)

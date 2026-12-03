@@ -44,6 +44,13 @@ const PUBLICACION: { valor: AccionPublicacion; texto: string; detalle: string; I
   { valor: "borrador", texto: "Borrador", detalle: "Guárdalo para después", Icono: IconoDocumento },
 ];
 
+/** El aviso al celular sale una sola vez, cuando el comunicado se publica: un borrador lo guarda para entonces. */
+const DETALLE_AVISO: Record<AccionPublicacion, string> = {
+  publicar: "Los socios reciben una notificación al publicarse.",
+  programar: "Los socios reciben una notificación al llegar la fecha programada.",
+  borrador: "Queda guardado: la notificación sale cuando lo publiques o programes.",
+};
+
 interface Campos {
   titulo: string;
   mensaje: string;
@@ -245,7 +252,7 @@ export function FormularioComunicado({
             onCambiar={(mensaje) => cambiar({ mensaje })}
             maximo={LARGO_MENSAJE}
             filas={6}
-            pista="Lo que verán los socios en la app."
+            pista="Lo que verán los socios en PikaFit."
             error={errorDe("mensaje", "mensaje")}
           />
           <SelectorFoto
@@ -285,7 +292,7 @@ export function FormularioComunicado({
           {sinPublicar ? (
             <Interruptor
               titulo="Avisar al celular"
-              detalle="Los socios reciben una notificación al publicarse."
+              detalle={DETALLE_AVISO[campos.accion]}
               activo={campos.notificar}
               onCambiar={(notificar) => cambiar({ notificar })}
             />

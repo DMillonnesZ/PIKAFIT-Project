@@ -1,9 +1,11 @@
 """Entrada y salida JSON del módulo clínicas. Validan forma y tipo; las reglas de negocio van en services.py."""
 from datetime import datetime
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from core.campos import FechaHoraUTCField
+from core.enlaces import url_archivo
 from sedes.api.serializers import TelefonoField, _texto, campo_departamento, validar_ubicacion
 
 from clinicas.dominio import horarios, ruc
@@ -107,7 +109,7 @@ class _AfiliacionClinica(serializers.Serializer):
 
 
 class CrearClinicaSerializer(_AfiliacionClinica):
-    """Al afiliarla también van su contacto, horario y guía: la app del socio los muestra desde el primer día."""
+    """Al afiliarla también van su contacto, horario y guía: la web y la app del socio los muestran desde el primer día."""
 
     telefono = TelefonoField(max_length=20, error_messages={"required": "Ingresa el teléfono.",
                                                             "blank": "Ingresa el teléfono."})
@@ -167,6 +169,10 @@ class ClinicaSerializer(serializers.Serializer):
     requisitos = serializers.ListField(child=serializers.CharField(), read_only=True)
     guia = serializers.SerializerMethodField()
     activa = serializers.BooleanField(read_only=True)
+    # Si atiende en este momento según su horario (hora de Lima); el socio la ve "sin servicio" si no
+    abierta_ahora = serializers.SerializerMethodField()
+    # Si está cerrada: "Abre hoy a las 08:00" (vacío si atiende ahora)
+    proxima_apertura = serializers.SerializerMethodField()
     foto_url = serializers.SerializerMethodField()
     # Solo para el personal del gimnasio: sus jefes y cuántos recepcionistas tiene (null para otros)
     jefes = serializers.SerializerMethodField()
@@ -176,16 +182,18 @@ class ClinicaSerializer(serializers.Serializer):
     def get_horario_resumen(self, obj):
         return horarios.resumen(obj.horario)
 
+    def get_abierta_ahora(self, obj):
+        return horarios.abierta(obj.horario, timezone.localtime())
+
+    def get_proxima_apertura(self, obj):
+        return horarios.proxima_apertura(obj.horario, timezone.localtime())
+
     def get_guia(self, obj):
         """Lo que ve el socio: el paso del QR siempre primero y luego los requisitos de la clínica."""
         return [PASO_QR, *obj.requisitos]
 
     def get_foto_url(self, obj):
-        if not obj.foto:
-            return None
-        ruta = f"/api/v1/archivos/clinicas/{obj.foto}"
-        request = self.context.get("request")
-        return request.build_absolute_uri(ruta) if request else ruta
+        return url_archivo("clinicas:archivo-foto", obj.foto, self.context.get("request"))
 
     def _personal(self, obj):
         personal = self.context.get("personal")

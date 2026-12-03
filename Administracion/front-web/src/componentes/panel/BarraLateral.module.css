@@ -8,6 +8,7 @@
   z-index: var(--capa-barra);
   display: flex;
   flex-direction: column;
+  flex-shrink: 0; /* el contenido ancho nunca la angosta */
   width: var(--ancho-barra);
   height: 100dvh;
   background: var(--color-barra);

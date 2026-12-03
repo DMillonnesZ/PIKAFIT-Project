@@ -51,10 +51,10 @@ export interface PaginaMaquinas {
 
 export interface FiltrosMaquinas {
   busqueda: string;
-  /** Solo la administración general filtra por sede. */
+  /** Solo la administración general filtra por sede. Sede, estado y categoría: varios separados por comas. */
   sede: string;
-  estado: EstadoMaquina | "";
-  /** Identificador de la categoría del catálogo. */
+  estado: string;
+  /** Identificadores de las categorías del catálogo. */
   categoria: string;
 }
 

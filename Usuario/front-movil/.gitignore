@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Cache del compilador de Kotlin
+.kotlin/

@@ -72,13 +72,8 @@ export function TablaAsistencias({ detalle, porPagina, tamanos, onCambiarPagina,
       <PiePaginacion
         pagina={detalle.pagina}
         paginas={detalle.paginas}
-        total={detalle.total}
-        desde={detalle.desde}
-        hasta={detalle.hasta}
         porPagina={porPagina}
         tamanos={tamanos}
-        singular="socio"
-        plural="socios"
         onCambiarPagina={onCambiarPagina}
         onCambiarPorPagina={onCambiarPorPagina}
       />

@@ -9,14 +9,18 @@ import { Dialogo } from "@/componentes/ui/Dialogo";
 import {
   IconoBuscar,
   IconoCalendarioCheck,
+  IconoCheck,
+  IconoEtiqueta,
   IconoMas,
   IconoPlanes,
   IconoRenovar,
   IconoUsuarios,
 } from "@/componentes/ui/Iconos";
+import { MenuFiltros } from "@/componentes/ui/MenuFiltros";
 import { Notificacion } from "@/componentes/ui/Notificacion";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { PantallaCarga } from "@/componentes/ui/PantallaCarga";
+import { useAlDejarDeEscribir } from "@/hooks/useAlDejarDeEscribir";
 import { useMedia } from "@/hooks/useMedia";
 import { useSesion } from "@/hooks/useSesion";
 import { ErrorDeCarga } from "@/paginas/errores/ErrorPantallaCompleta";
@@ -43,7 +47,6 @@ type Ventana =
   | { tipo: "eliminar"; plan: Plan };
 
 const SIN_FILTROS: FiltrosPlanes = { busqueda: "", estado: "", tipo: "" };
-const ESPERA_BUSQUEDA_MS = 300;
 
 /**
  * Catálogo de planes (HU-057): tarjetas con los números de las suscripciones, filtros, la lista a la izquierda y el
@@ -75,14 +78,9 @@ export function Planes() {
   }, [parametros, setParametros]);
 
   // La búsqueda se manda al back cuando se deja de escribir
-  useEffect(() => {
-    const texto = busqueda.trim();
-    const espera = window.setTimeout(
-      () => setFiltros((actuales) => (actuales.busqueda === texto ? actuales : { ...actuales, busqueda: texto })),
-      ESPERA_BUSQUEDA_MS,
-    );
-    return () => window.clearTimeout(espera);
-  }, [busqueda]);
+  useAlDejarDeEscribir(busqueda, (texto) => {
+    if (texto !== filtros.busqueda) setFiltros({ ...filtros, busqueda: texto });
+  });
 
   useEffect(() => {
     const control = new AbortController();
@@ -161,7 +159,6 @@ export function Planes() {
   }
   if (!planes) return <PantallaCarga mensaje="Cargando los planes…" />;
 
-  const hayFiltros = busqueda.trim() !== "" || filtros.estado !== "" || filtros.tipo !== "";
   const catalogoVacio = resumen?.total_planes === 0;
   // En pantalla ancha siempre hay uno elegido (el primero de la lista si no se eligió otro)
   const seleccion =
@@ -249,39 +246,35 @@ export function Planes() {
               placeholder="Buscar plan por nombre o descripción…"
             />
           </label>
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Estado</span>
-            <select
-              value={filtros.estado}
-              onChange={(evento) => setFiltros({ ...filtros, estado: evento.target.value as FiltrosPlanes["estado"] })}
-            >
-              <option value="">Todos los estados</option>
-              <option value="activo">Activos</option>
-              <option value="inactivo">Inactivos</option>
-            </select>
-          </label>
-          <label className={estilos.selector}>
-            <span className="solo-lectores">Tipo de plan</span>
-            <select value={filtros.tipo} onChange={(evento) => setFiltros({ ...filtros, tipo: evento.target.value })}>
-              <option value="">Todos los tipos</option>
-              {(resumen?.tipos ?? []).map((tipo) => (
-                <option key={tipo.valor} value={tipo.valor}>
-                  {tipo.texto}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className={estilos.limpiar}
-            disabled={!hayFiltros}
-            onClick={() => {
+          <MenuFiltros
+            etiqueta="Filtros de planes"
+            valores={filtros}
+            onCambiar={(cambios) => setFiltros({ ...filtros, ...cambios })}
+            categorias={[
+              {
+                clave: "estado",
+                etiqueta: "Estado",
+                Icono: IconoCheck,
+                varias: true,
+                opciones: [
+                  { valor: "activo", texto: "Activos" },
+                  { valor: "inactivo", texto: "Inactivos" },
+                ],
+              },
+              {
+                clave: "tipo",
+                etiqueta: "Tipo de plan",
+                Icono: IconoEtiqueta,
+                varias: true,
+                opciones: resumen?.tipos ?? [],
+              },
+            ]}
+            hayOtros={busqueda.trim() !== ""}
+            onLimpiar={() => {
               setBusqueda("");
               setFiltros(SIN_FILTROS);
             }}
-          >
-            Limpiar filtros
-          </button>
+          />
         </div>
       )}
 

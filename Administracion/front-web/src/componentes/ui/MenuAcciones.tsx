@@ -16,18 +16,21 @@ interface Props {
   /** Texto para el lector de pantalla: "Acciones de PikaFit Surco". */
   etiqueta: string;
   acciones: readonly AccionMenu[];
+  /** Mientras se procesa otra acción. */
+  deshabilitado?: boolean;
 }
 
-const ANCHO_MENU = 240;
 const MARGEN = 8;
 
 /**
- * Botón "…" con un menú de acciones. El menú se dibuja en el body (ninguna tabla con scroll lo recorta),
- * se abre hacia arriba si no cabe abajo y se cierra con Esc, al elegir, al pulsar fuera o al desplazar la página.
+ * Botón "⋮" con un menú de acciones (las de peligro van al final, separadas por una línea). El menú se dibuja en el
+ * body, o dentro del panel o ventana que lo contiene (ninguna tabla con scroll lo recorta y queda sobre el panel); se
+ * abre hacia arriba si no cabe abajo y se cierra con Esc, al elegir, al pulsar fuera o al desplazar la página.
  */
-export function MenuAcciones({ etiqueta, acciones }: Props) {
+export function MenuAcciones({ etiqueta, acciones, deshabilitado = false }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [posicion, setPosicion] = useState<CSSProperties>({});
+  const [contenedor, setContenedor] = useState<HTMLElement>(document.body);
   const boton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLUListElement>(null);
   const id = useId();
@@ -37,12 +40,19 @@ export function MenuAcciones({ etiqueta, acciones }: Props) {
     if (!abierto || !boton.current || !menu.current) return;
     const caja = boton.current.getBoundingClientRect();
     const alto = menu.current.offsetHeight;
+    const ancho = menu.current.offsetWidth;
     const cabeAbajo = caja.bottom + MARGEN + alto <= window.innerHeight;
-    setPosicion({
-      top: cabeAbajo ? caja.bottom + 4 : Math.max(MARGEN, caja.top - 4 - alto),
-      left: Math.max(MARGEN, Math.min(caja.right - ANCHO_MENU, window.innerWidth - ANCHO_MENU - MARGEN)),
-    });
-    menu.current.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    const top = cabeAbajo ? caja.bottom + 4 : Math.max(MARGEN, caja.top - 4 - alto);
+    const left = Math.max(MARGEN, Math.min(caja.right - ancho, window.innerWidth - ancho - MARGEN));
+    // Dentro de un panel con animación, "fixed" se mide desde el panel: se corrige la diferencia
+    // (sin la animación de entrada, que lo desplaza unos píxeles mientras corre)
+    menu.current.style.animation = "none";
+    menu.current.style.top = `${top}px`;
+    menu.current.style.left = `${left}px`;
+    const real = menu.current.getBoundingClientRect();
+    menu.current.style.animation = "";
+    setPosicion({ top: 2 * top - real.top, left: 2 * left - real.left });
+    menu.current.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true });
   }, [abierto]);
 
   useEffect(() => {
@@ -54,19 +64,26 @@ export function MenuAcciones({ etiqueta, acciones }: Props) {
     };
     const alTeclear = (evento: KeyboardEvent) => {
       if (evento.key === "Escape") {
+        // Solo cierra el menú, no el panel que lo contiene
+        evento.preventDefault();
+        evento.stopPropagation();
         cerrar();
         boton.current?.focus();
       }
     };
     document.addEventListener("pointerdown", alPulsar);
-    document.addEventListener("keydown", alTeclear);
+    document.addEventListener("keydown", alTeclear, true);
     window.addEventListener("resize", cerrar);
-    window.addEventListener("scroll", cerrar, true);
+    // Desplazar la página lo cierra (quedaría flotando fuera de lugar); desplazar dentro de la lista, no
+    const alDesplazar = (evento: Event) => {
+      if (!menu.current?.contains(evento.target as Node)) cerrar();
+    };
+    window.addEventListener("scroll", alDesplazar, true);
     return () => {
       document.removeEventListener("pointerdown", alPulsar);
-      document.removeEventListener("keydown", alTeclear);
+      document.removeEventListener("keydown", alTeclear, true);
       window.removeEventListener("resize", cerrar);
-      window.removeEventListener("scroll", cerrar, true);
+      window.removeEventListener("scroll", alDesplazar, true);
     };
   }, [abierto]);
 
@@ -80,13 +97,17 @@ export function MenuAcciones({ etiqueta, acciones }: Props) {
         aria-haspopup="menu"
         aria-expanded={abierto}
         aria-controls={abierto ? id : undefined}
-        onClick={() => setAbierto((valor) => !valor)}
+        disabled={deshabilitado}
+        onClick={() => {
+          setContenedor(boton.current?.closest("dialog") ?? document.body);
+          setAbierto((valor) => !valor);
+        }}
       >
         <IconoPuntos />
       </button>
       {abierto &&
         createPortal(
-          <ul ref={menu} id={id} role="menu" className={estilos.menu} style={{ ...posicion, width: ANCHO_MENU }}>
+          <ul ref={menu} id={id} role="menu" className={estilos.menu} style={posicion}>
             {acciones.map((accion) => (
               <li key={accion.etiqueta} role="none">
                 <button
@@ -105,7 +126,7 @@ export function MenuAcciones({ etiqueta, acciones }: Props) {
               </li>
             ))}
           </ul>,
-          document.body,
+          contenedor,
         )}
     </>
   );

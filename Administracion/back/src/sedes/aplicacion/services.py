@@ -288,6 +288,15 @@ def quitar_foto(identificador, cuenta) -> Sede:
 
 
 # Para Personal: sede que se asigna a un jefe de sede
+def ids_de(identificadores) -> list:
+    """_id de cada sede elegida en un filtro (eliminadas no); si alguna no existe, 404."""
+    codigos = [extraer_codigo(identificador) for identificador in identificadores]
+    encontradas = {sede.codigo: sede.pk for sede in _vigentes().filter(codigo__in=[c for c in codigos if c])}
+    if len(encontradas) != len(set(codigos)) or None in codigos:
+        raise RecursoNoEncontrado("La sede no existe.")
+    return list(encontradas.values())
+
+
 def sede_asignable(identificador) -> Sede:
     """Sede activa y vigente por su identificador; si no, error de datos bajo el campo sede."""
     codigo = extraer_codigo(identificador)

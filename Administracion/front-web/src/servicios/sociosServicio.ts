@@ -65,6 +65,12 @@ export const sociosServicio = {
     return data;
   },
 
+  /** POST socios/<id>/codigo-activacion: le envía al correo un código nuevo para activar su cuenta. */
+  async reenviarCodigo(identificador: string): Promise<DetalleSocio> {
+    const { data } = await clienteHttp.post<DetalleSocio>(rutas.codigoActivacion(identificador));
+    return data;
+  },
+
   /** POST socios/<id>/membresias: registra la nueva membresía (empieza después de la actual). */
   async renovar(identificador: string, datos: PeticionRenovar): Promise<DetalleSocio> {
     const { data } = await clienteHttp.post<DetalleSocio>(rutas.membresias(identificador), datos);

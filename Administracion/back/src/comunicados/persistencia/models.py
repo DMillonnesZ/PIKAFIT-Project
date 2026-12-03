@@ -1,10 +1,10 @@
 """
 Comunicado del gimnasio para los socios. Colección: comunicados.
 
-Contrato con el back del socio (Spring Boot): solo Django escribe, salvo "notificacion_enviada". La app muestra un
-comunicado si "borrador" y "archivado" son false, "fecha_publicacion" ya pasó, "visible_hasta" es null o aún no
-llega, y "sede_id" es null (todas las sedes) o la sede del socio. Si "notificar" es true y "notificacion_enviada"
-false, Spring Boot envía el push al publicarse y marca "notificacion_enviada" en true (el único campo que escribe).
+Contrato con el back del socio (Spring Boot): solo Django escribe; Spring Boot lee. La app muestra un comunicado si
+"borrador" y "archivado" son false, "fecha_publicacion" ya pasó, "visible_hasta" es null o aún no llega, y "sede_id"
+es null (todas las sedes) o la sede del socio. Si "notificar" es true, la web y la app del socio lo muestran como
+notificación del sistema cuando se publica (cada equipo consulta los nuevos; un borrador nunca avisa).
 """
 from django.db import models
 from django.utils import timezone
@@ -27,8 +27,7 @@ class Comunicado(ConIdentificadorPublico):
     visible_hasta = models.DateTimeField(null=True, blank=True)  # null: sin fecha de fin
     archivado = models.BooleanField(default=False)
     fecha_archivo = models.DateTimeField(null=True, blank=True)
-    notificar = models.BooleanField(default=False)  # push al celular al publicarse
-    notificacion_enviada = models.BooleanField(default=False)  # la marca Spring Boot
+    notificar = models.BooleanField(default=False)  # notificación en el celular y la web al publicarse
     autor_id = ObjectIdField()
     fecha_creacion = models.DateTimeField(default=timezone.now)
     fecha_actualizacion = models.DateTimeField(default=timezone.now)

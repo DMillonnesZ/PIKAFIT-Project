@@ -20,6 +20,7 @@ from socios.aplicacion import estadisticas as estadisticas_socios
 from socios.persistencia.models import Socio
 from maquinas.aplicacion import services as maquinas
 from maquinas.persistencia.models import Maquina
+from rutinas.persistencia.models import Rutina
 from comunicados.aplicacion import services as comunicados
 from comunicados.dominio import textos as textos_comunicados
 
@@ -96,6 +97,13 @@ TEXTOS_MAQUINA = {
     TipoEvento.ELIMINACION_MAQUINA: lambda nombre, r: f"Eliminó la máquina {r.valor_anterior}",
 }
 
+TEXTOS_RUTINA = {
+    TipoEvento.ALTA_RUTINA: lambda nombre, r: f"Subió la rutina {nombre}",
+    TipoEvento.CAMBIO_RUTINA: lambda nombre, r: f"Actualizó la rutina {nombre}",
+    TipoEvento.CAMBIO_MEDIO_RUTINA: lambda nombre, r: f"Cambió el GIF o video de la rutina {nombre}: {r.valor_nuevo}",
+    TipoEvento.ELIMINACION_RUTINA: lambda nombre, r: f"Eliminó la rutina {nombre}",
+}
+
 
 def _texto_cambio_opcion(registro) -> str:
     """valor_nuevo: "la categoría Cardio: desactivada" → "Desactivó la categoría de máquinas Cardio"."""
@@ -141,6 +149,9 @@ def describir(registro: RegistroBitacora, nombres: dict[str, str] | None = None)
     if registro.tipo in TEXTOS_MAQUINA:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_MAQUINA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
+    if registro.tipo in TEXTOS_RUTINA:
+        nombre = (nombres or {}).get(registro.afectado, "")
+        return TEXTOS_RUTINA[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
     if registro.tipo in TEXTOS_SOCIO:
         nombre = (nombres or {}).get(registro.afectado, "")
         return TEXTOS_SOCIO[TipoEvento(registro.tipo)](nombre, registro).replace("  ", " ")
@@ -182,6 +193,9 @@ def nombres_de(registros) -> dict[str, str]:
     codigos_maquinas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_MAQUINA}
     if codigos_maquinas:
         nombres.update({m.codigo: m.nombre for m in Maquina.objects.filter(codigo__in=codigos_maquinas)})
+    codigos_rutinas = {registro.afectado for registro in registros if registro.tipo in TEXTOS_RUTINA}
+    if codigos_rutinas:
+        nombres.update({r.codigo: r.nombre for r in Rutina.objects.filter(codigo__in=codigos_rutinas)})
     codigos_socios = {registro.afectado for registro in registros if registro.tipo in TEXTOS_SOCIO}
     if codigos_socios:
         nombres.update({s.codigo: s.nombre_completo for s in Socio.objects.filter(codigo__in=codigos_socios)})

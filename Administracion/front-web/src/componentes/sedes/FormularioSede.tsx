@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react";
 import { CamposUbicacion } from "@/componentes/ubicacion/CamposUbicacion";
 import { Alerta } from "@/componentes/ui/Alerta";
 import { Boton } from "@/componentes/ui/Boton";
+import { CampoTelefono } from "@/componentes/ui/CampoTelefono";
 import { CampoTexto } from "@/componentes/ui/CampoTexto";
-import { IconoCorreo, IconoTelefono } from "@/componentes/ui/Iconos";
+import { IconoCorreo } from "@/componentes/ui/Iconos";
 import { PanelLateral } from "@/componentes/ui/PanelLateral";
 import { Seccion } from "@/componentes/ui/SeccionFormulario";
 import { ErrorApi } from "@/servicios/http/ErrorApi";
@@ -203,7 +204,7 @@ export function FormularioSede({ sede, esPrimera, onActualizado, onGuardado, onC
           <CampoTexto
             etiqueta="Nombre de la sede"
             valor={datos.nombre}
-            onCambiar={cambiar("nombre")}
+            onCambiar={(nombre) => cambiar("nombre")(nombre.slice(0, 80))}
             autoComplete="off"
             autoFocus={!editando}
             error={errorDe("nombre")}
@@ -255,26 +256,23 @@ export function FormularioSede({ sede, esPrimera, onActualizado, onGuardado, onC
 
         <Seccion numero={3} titulo="Contacto">
           <div className={estilos.fila2}>
-            <CampoTexto
+            <CampoTelefono
               etiqueta="Teléfono principal"
               valor={datos.telefono}
               onCambiar={cambiar("telefono")}
-              icono={<IconoTelefono />}
-              autoComplete="off"
               error={errorDe("telefono")}
             />
-            <CampoTexto
+            <CampoTelefono
               etiqueta="Teléfono secundario (opcional)"
               valor={datos.telefono_secundario}
               onCambiar={cambiar("telefono_secundario")}
-              icono={<IconoTelefono />}
-              autoComplete="off"
               error={errorDe("telefono_secundario")}
             />
           </div>
           <CampoTexto
             etiqueta="Correo de la sede (opcional)"
             tipo="email"
+            maxLength={254}
             valor={datos.correo}
             onCambiar={cambiar("correo")}
             icono={<IconoCorreo />}

@@ -49,55 +49,6 @@
   outline: none;
 }
 
-/* Flecha propia con aire a la derecha, la misma en todo el panel */
-.selector select {
-  height: 42px;
-  padding: 0 40px 0 var(--espacio-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  appearance: none;
-  background-color: var(--color-fondo);
-  background-image: var(--flecha-lista);
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 14px;
-  text-overflow: ellipsis;
-  color: var(--color-texto-fuerte);
-  font: inherit;
-  font-size: var(--texto-sm);
-  outline: none;
-  cursor: pointer;
-  color-scheme: dark;
-}
-
-.selector select:focus {
-  border-color: var(--color-primario);
-}
-
-.selector option {
-  background: var(--color-superficie);
-}
-
-.limpiar {
-  height: 42px;
-  padding: 0 var(--espacio-5);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-pildora);
-  background: transparent;
-  color: var(--color-texto-suave);
-  font-size: var(--texto-sm);
-  font-weight: 700;
-}
-
-.limpiar:hover:not(:disabled) {
-  background: var(--color-superficie-hover);
-}
-
-.limpiar:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
 .tarjeta {
   display: grid;
   gap: var(--espacio-4);
@@ -158,12 +109,4 @@
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
-}
-
-@media (max-width: 599px) {
-  .selector,
-  .selector select,
-  .limpiar {
-    width: 100%;
-  }
 }

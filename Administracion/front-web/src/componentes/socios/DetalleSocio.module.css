@@ -81,6 +81,29 @@
   font-weight: 600;
 }
 
+/* Acceso a PikaFit: estado, qué falta y el botón para enviar un código */
+.cuentaApp {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.filaCuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.cuentaApp p {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
 .lista {
   display: grid;
   gap: var(--espacio-2);

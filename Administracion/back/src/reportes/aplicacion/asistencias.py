@@ -8,23 +8,37 @@ socio (el de hoy, como en Socios). Reglas de cálculo:
 - Tasa de cada socio (detalle): días que vino ÷ días del rango con su membresía vigente.
 - Franjas del mapa: antes de las 9, 9 a 12, 12 a 15, 15 a 18 y desde las 18 (hora de Lima).
 """
+import operator
 from collections import Counter, defaultdict
 from datetime import timedelta
+from functools import reduce
 from typing import Any
 
 from django.utils import timezone
 
 from asistencias.persistencia.models import Asistencia
 from core.identificadores import extraer_codigo
+from core.porcentajes import variacion
 from planes.persistencia.models import Plan
 from sedes.persistencia.models import Sede
-from socios.aplicacion.estadisticas import variacion
 from socios.aplicacion.services import dias_aviso
 from socios.dominio import estados, fechas
 from socios.persistencia.models import Membresia, Socio
 
 from reportes.aplicacion.datos import _documento
-from reportes.aplicacion.documento import FECHA_HORA, NUMERO, PORCENTAJE, Columna, Documento, Tabla
+from reportes.aplicacion.documento import (
+    BARRAS,
+    COLUMNAS,
+    DONA,
+    FECHA_HORA,
+    LINEAS,
+    NUMERO,
+    PORCENTAJE,
+    Columna,
+    Documento,
+    Grafica,
+    Tabla,
+)
 from reportes.dominio.constantes import TOP_PLANES
 from reportes.dominio.rango import Rango, tramos
 
@@ -37,31 +51,33 @@ def _franja(hora: int) -> int:
     return sum(1 for limite in LIMITES_FRANJAS if hora >= limite)
 
 
-def _plan_id(identificador):
-    """_id del plan elegido en el filtro (None: todos)."""
-    codigo = extraer_codigo(identificador) if identificador else None
-    if not codigo:
-        return None
-    plan = Plan.objects.filter(codigo=codigo).first()
-    return plan.pk if plan else "ninguno"
+def _planes(identificadores) -> list:
+    """Los planes elegidos en el filtro (sin elegir, ninguno: no se filtra)."""
+    codigos = [codigo for codigo in map(extraer_codigo, identificadores or []) if codigo]
+    return list(Plan.objects.filter(codigo__in=codigos)) if codigos else []
 
 
-def _socios_por_estado(estado: str):
-    """Ids de los socios con ese estado hoy (None: todos)."""
-    if not estado:
+def _planes_ids(identificadores):
+    """_id de los planes elegidos (None: todos; lista vacía si ninguno existe)."""
+    return [plan.pk for plan in _planes(identificadores)] if identificadores else None
+
+
+def _socios_por_estado(lista):
+    """Ids de los socios con alguno de esos estados hoy (None: todos)."""
+    if not lista:
         return None
-    return set(Socio.objects.filter(estados.filtro(estado, fechas.hoy(), dias_aviso())).values_list("id", flat=True))
+    hoy, aviso = fechas.hoy(), dias_aviso()
+    condiciones = reduce(operator.or_, (estados.filtro(estado, hoy, aviso) for estado in lista))
+    return set(Socio.objects.filter(condiciones).values_list("id", flat=True))
 
 
 def _asistencias(sede_id, rango: Rango, filtros: dict) -> list[Asistencia]:
     consulta = Asistencia.objects.filter(dia__gte=rango.desde, dia__lte=rango.hasta)
     if sede_id is not None:
         consulta = consulta.filter(sede_id=sede_id)
-    plan_id = _plan_id(filtros.get("plan"))
-    if plan_id == "ninguno":
-        return []
-    if plan_id is not None:
-        consulta = consulta.filter(plan_id=plan_id)
+    planes_ids = _planes_ids(filtros.get("plan"))
+    if planes_ids is not None:
+        consulta = consulta.filter(plan_id__in=planes_ids)
     socios_ids = filtros.get("_socios")
     if socios_ids is not None:
         consulta = consulta.filter(socio_id__in=list(socios_ids))
@@ -79,11 +95,9 @@ def _socios_con_membresia(sede_id, rango: Rango, filtros: dict) -> set:
     consulta = Membresia.objects.filter(fecha_inicio__lte=rango.hasta, fecha_fin__gte=rango.desde)
     if sede_id is not None:
         consulta = consulta.filter(sede_id=sede_id)
-    plan_id = _plan_id(filtros.get("plan"))
-    if plan_id == "ninguno":
-        return set()
-    if plan_id is not None:
-        consulta = consulta.filter(plan_id=plan_id)
+    planes_ids = _planes_ids(filtros.get("plan"))
+    if planes_ids is not None:
+        consulta = consulta.filter(plan_id__in=planes_ids)
     socios = set(consulta.values_list("socio_id", flat=True))
     activos = set(Socio.objects.filter(pk__in=list(socios), activo=True).values_list("id", flat=True)) if socios else set()
     filtrados = filtros.get("_socios")
@@ -110,7 +124,7 @@ def _tarjeta(valor, texto: str, anterior=None, detalle: str = "") -> dict[str, A
 
 
 def _numeros_pantalla(sede_id, rango: Rango, filtros: dict) -> tuple[dict[str, Any], list[Asistencia]]:
-    filtros = {**filtros, "_socios": _socios_por_estado(filtros.get("estado", ""))}
+    filtros = {**filtros, "_socios": _socios_por_estado(filtros.get("estado"))}
     actuales = _asistencias(sede_id, rango, filtros)
     anteriores = _asistencias(sede_id, rango.anterior, filtros)
     total, unicos, promedio = _numeros(actuales)
@@ -221,21 +235,25 @@ def documento_asistencias(sede_id, rango: Rango, cuenta, **filtros) -> Documento
     tablas = [
         detalle,
         Tabla("Evolución", [Columna("Periodo", ancho=14), Columna("Asistencias", NUMERO), Columna("Socios", NUMERO)],
-              [list(fila) for fila in zip(evolucion["etiquetas"], evolucion["asistencias"], evolucion["socios"])]),
+              [list(fila) for fila in zip(evolucion["etiquetas"], evolucion["asistencias"], evolucion["socios"])],
+              Grafica(LINEAS, [1, 2])),
         Tabla("Por día de la semana", [Columna("Día", ancho=10), Columna("Asistencias", NUMERO)],
-              [[d["nombre"], d["total"]] for d in datos["por_dia_semana"]]),
+              [[d["nombre"], d["total"]] for d in datos["por_dia_semana"]], Grafica(COLUMNAS, [1])),
         Tabla("Por plan", [Columna("Plan", ancho=24), Columna("Asistencias", NUMERO), Columna("%", PORCENTAJE)],
-              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["asistencias_por_plan"]]),
+              [[p["plan"], p["total"], p["porcentaje"]] for p in datos["asistencias_por_plan"]], Grafica(DONA, [1])),
+        # El mapa de calor de la pantalla: una columna por día con sus franjas apiladas
         Tabla("Por horario", [Columna("Franja", ancho=12), *[Columna(d, NUMERO, 8) for d in DIAS_SEMANA]],
-              [[franja, *valores] for franja, valores in zip(FRANJAS, datos["mapa_horario"]["valores"])]),
+              [[franja, *valores] for franja, valores in zip(FRANJAS, datos["mapa_horario"]["valores"])],
+              Grafica(COLUMNAS, list(range(1, len(DIAS_SEMANA) + 1)))),
     ]
     if "asistencias_por_sede" in datos:
         tablas.append(Tabla("Por sede", [Columna("Sede", ancho=24), Columna("Asistencias", NUMERO)],
-                            [[s["nombre"], s["total"]] for s in datos["asistencias_por_sede"]]))
+                            [[s["nombre"], s["total"]] for s in datos["asistencias_por_sede"]], Grafica(BARRAS, [1])))
     documento = _documento("Reporte de asistencias", rango, sede_id, cuenta, datos["tarjetas"], tablas)
-    plan = Plan.objects.filter(codigo=extraer_codigo(filtros["plan"])).first() if filtros.get("plan") else None
-    if plan:
-        documento.encabezado.insert(2, ("Plan", plan.nombre))
+    planes = _planes(filtros.get("plan"))
+    if planes:
+        documento.encabezado.insert(2, ("Planes" if len(planes) > 1 else "Plan", ", ".join(p.nombre for p in planes)))
     if filtros.get("estado"):
-        documento.encabezado.insert(2, ("Estado del socio", estados.Estado(filtros["estado"]).label))
+        nombres = ", ".join(estados.Estado(estado).label for estado in filtros["estado"])
+        documento.encabezado.insert(2, ("Estado del socio", nombres))
     return documento

@@ -15,7 +15,7 @@
 }
 
 .circulo + .circulo {
-  margin-left: -10px;
+  margin-left: -13px;
 }
 
 .avatar {
@@ -106,6 +106,7 @@
   gap: var(--espacio-1);
   max-height: 320px;
   overflow-y: auto;
+  overscroll-behavior: contain; /* al llegar al final no desplaza la página (eso la cerraría) */
   padding: var(--espacio-2);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-md);

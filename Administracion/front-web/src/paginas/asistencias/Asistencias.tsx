@@ -12,6 +12,8 @@ import {
   IconoTeclado,
   IconoTendenciaSube,
 } from "@/componentes/ui/Iconos";
+import { MarcoQrFoto } from "@/componentes/ui/MarcoQrFoto";
+import { Selector } from "@/componentes/ui/Selector";
 import { FILAS_ULTIMAS, FILTROS_HISTORIAL_VACIOS, RANGOS_HISTORIAL, RANGOS_ULTIMAS } from "@/constantes/asistencias";
 import { useSesion } from "@/hooks/useSesion";
 import { asistenciasServicio } from "@/servicios/asistenciasServicio";
@@ -66,6 +68,7 @@ export function Asistencias() {
   const campoLector = useRef<HTMLInputElement>(null);
   const [pestana, setPestana] = useState<Pestana>("escanear");
   const [modo, setModo] = useState<Modo>(() => (leerGuardado(CLAVE_MODO) === "lector" ? "lector" : "camara"));
+  const lectorActivo = useLectorActivo(campoLector, modo);
   const [qr, setQr] = useState("");
   const [dni, setDni] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -76,6 +79,7 @@ export function Asistencias() {
   const [ultimas, setUltimas] = useState<PaginaMovimientos | null>(null);
   const [version, setVersion] = useState(0);
   const [historial, setHistorial] = useState<FiltrosMovimientos>(FILTROS_HISTORIAL_VACIOS);
+  const [historialPedido, setHistorialPedido] = useState(0); // "Ver historial" de un socio: reinicia el buscador
 
   // La general elige la sede del escáner entre las activas; la de sede usa siempre la suya
   useEffect(() => {
@@ -177,6 +181,7 @@ export function Asistencias() {
 
   function verHistorial(dniSocio: string) {
     setHistorial({ ...FILTROS_HISTORIAL_VACIOS, rango: { rango: "30_dias", desde: "", hasta: "" }, busqueda: dniSocio });
+    setHistorialPedido((veces) => veces + 1);
     setPestana("historial");
   }
 
@@ -199,22 +204,18 @@ export function Asistencias() {
         {pestana === "escanear" && general && (
           <label className={estilos.selectorSede}>
             <span className="solo-lectores">Sede del escáner</span>
-            <select
-              value={sedeEscaner}
-              onChange={(evento) => {
-                setSedeEscaner(evento.target.value);
-                guardar(CLAVE_SEDE, evento.target.value);
+            <Selector
+              etiqueta="Sede del escáner"
+              valor={sedeEscaner}
+              opciones={sedes.map((sede) => ({ valor: sede.identificador, texto: sede.nombre }))}
+              vacio={sedes.length === 0 ? "Sin sedes activas" : undefined}
+              onCambiar={(sede) => {
+                setSedeEscaner(sede);
+                guardar(CLAVE_SEDE, sede);
                 setLectura(null);
                 enfocarLector();
               }}
-            >
-              {sedes.length === 0 && <option value="">Sin sedes activas</option>}
-              {sedes.map((sede) => (
-                <option key={sede.identificador} value={sede.identificador}>
-                  {sede.nombre}
-                </option>
-              ))}
-            </select>
+            />
           </label>
         )}
         {pestana === "historial" && (
@@ -249,7 +250,7 @@ export function Asistencias() {
 
       {pestana === "historial" ? (
         <PanelHistorial
-          key={historial.busqueda}
+          key={historialPedido}
           filtros={historial}
           sedes={general ? sedes : null}
           onCambiar={setHistorial}
@@ -288,11 +289,13 @@ export function Asistencias() {
                 />
               ) : (
                 <div className={estilos.lectorUsb}>
-                  <button type="button" className={estilos.zonaLector} onClick={() => campoLector.current?.focus()}>
-                    <span className={`${estilos.marcoLector} ${enviando ? estilos.marcoLeyendo : ""}`} aria-hidden="true">
-                      <span className={estilos.lineaLector} />
-                    </span>
-                    <LectorEstado campo={campoLector} />
+                  <button
+                    type="button"
+                    className={estilos.zonaLector}
+                    aria-label={lectorActivo ? "Lector QR activo" : "Activar el lector QR"}
+                    onClick={() => campoLector.current?.focus()}
+                  >
+                    <MarcoQrFoto rapido={enviando} apagado={!lectorActivo} />
                   </button>
                   <div className={estilos.acciones}>
                     <button type="button" className={estilos.accion} onClick={() => cambiarModo("camara")}>
@@ -358,13 +361,12 @@ export function Asistencias() {
               </h2>
               <label className={estilos.selectorPequeno}>
                 <span className="solo-lectores">Periodo</span>
-                <select value={rangoUltimas} onChange={(evento) => setRangoUltimas(evento.target.value as ClaveRango)}>
-                  {RANGOS_ULTIMAS.map((opcion) => (
-                    <option key={opcion.valor} value={opcion.valor}>
-                      {opcion.texto}
-                    </option>
-                  ))}
-                </select>
+                <Selector
+                  etiqueta="Periodo"
+                  valor={rangoUltimas}
+                  opciones={RANGOS_ULTIMAS}
+                  onCambiar={(rango) => setRangoUltimas(rango as ClaveRango)}
+                />
               </label>
             </div>
             <TablaMovimientos
@@ -394,23 +396,22 @@ export function Asistencias() {
   );
 }
 
-/** "Lector listo" mientras el campo oculto tiene el foco; si no, pide un clic para activarlo. */
-function LectorEstado({ campo }: { campo: RefObject<HTMLInputElement | null> }) {
-  const [listo, setListo] = useState(false); // el foco llega después (efecto de la página) y lo avisa el evento
+/**
+ * True mientras el campo oculto del lector USB tiene el foco (el lector puede escribir en él). Sin texto en pantalla: si
+ * lo pierde, el recuadro se apaga y un clic en la zona lo vuelve a activar.
+ */
+function useLectorActivo(campo: RefObject<HTMLInputElement | null>, modo: string): boolean {
+  const [activo, setActivo] = useState(false); // el foco llega después (efecto de la página) y lo avisa el evento
   useEffect(() => {
     const elemento = campo.current;
     if (!elemento) return;
-    const actualizar = () => setListo(document.activeElement === elemento);
+    const actualizar = () => setActivo(document.activeElement === elemento);
     elemento.addEventListener("focus", actualizar);
     elemento.addEventListener("blur", actualizar);
     return () => {
       elemento.removeEventListener("focus", actualizar);
       elemento.removeEventListener("blur", actualizar);
     };
-  }, [campo]);
-  return (
-    <span className={`${estilos.estadoLector} ${listo ? estilos.estadoListo : ""}`}>
-      {listo ? "Lector listo" : "Haz clic aquí para activar el lector"}
-    </span>
-  );
+  }, [campo, modo]);
+  return activo;
 }

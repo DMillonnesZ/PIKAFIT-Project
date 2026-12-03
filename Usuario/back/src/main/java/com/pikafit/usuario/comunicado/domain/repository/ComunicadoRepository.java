@@ -16,4 +16,10 @@ public interface ComunicadoRepository {
     long contarVisibles(String sedeId, Instant ahora);
 
     Optional<Comunicado> visiblePorCodigo(String sedeId, String codigo, Instant ahora);
+
+    /** Visibles con "Avisar al celular" publicados después de desde, del más antiguo al más reciente. */
+    List<Comunicado> paraAvisar(String sedeId, Instant desde, Instant ahora, int limite);
+
+    /** Cuántos visibles se publicaron después de desde. */
+    long contarPublicadosDesde(String sedeId, Instant desde, Instant ahora);
 }

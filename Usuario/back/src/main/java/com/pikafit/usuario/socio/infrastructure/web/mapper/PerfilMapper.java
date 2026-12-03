@@ -19,10 +19,20 @@ public class PerfilMapper {
                 perfil.telefono(),
                 perfil.sede() == null ? null
                         : new PerfilResponse.SedeResponse(perfil.sede().identificador(), perfil.sede().nombre()),
-                new PerfilResponse.MembresiaResponse(perfil.plan(), perfil.fechaInicio(), perfil.fechaFin()));
+                new PerfilResponse.MembresiaResponse(perfil.plan(), perfil.fechaInicio(), perfil.fechaFin(),
+                        perfil.vigente()),
+                perfil.fechaNacimiento(),
+                perfil.edad(),
+                perfil.pesoKg(),
+                perfil.alturaCm(),
+                perfil.imc(),
+                perfil.objetivo(),
+                perfil.alergias(),
+                perfil.fotoUrl());
     }
 
     public CambiosPerfil cambios(ActualizarPerfilRequest peticion) {
-        return new CambiosPerfil(peticion.nombres(), peticion.apellidos(), peticion.telefono());
+        return new CambiosPerfil(peticion.telefono(), peticion.fechaNacimiento(), peticion.pesoKg(),
+                peticion.alturaCm(), peticion.objetivo(), peticion.alergias());
     }
 }

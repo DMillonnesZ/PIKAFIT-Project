@@ -77,60 +77,6 @@
   color: var(--color-texto-secundario);
 }
 
-.selector {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-2);
-  height: 42px;
-  padding: 0 var(--espacio-2) 0 var(--espacio-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  background: var(--color-fondo);
-  color: var(--color-texto-secundario);
-  font-size: var(--texto-sm);
-}
-
-.selector:focus-within {
-  border-color: var(--color-primario);
-}
-
-.selector select {
-  height: 100%;
-  padding: 0 var(--espacio-2);
-  border: 0;
-  background: transparent;
-  color: var(--color-texto-fuerte);
-  font: inherit;
-  outline: none;
-  cursor: pointer;
-  color-scheme: dark;
-}
-
-.selector option {
-  background: var(--color-superficie);
-}
-
-.limpiar {
-  height: 42px;
-  padding: 0 var(--espacio-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md);
-  background: transparent;
-  color: var(--color-texto-suave);
-  font-size: var(--texto-sm);
-  font-weight: 600;
-}
-
-.limpiar:hover:not(:disabled) {
-  border-color: var(--color-borde);
-  color: var(--color-texto-fuerte);
-}
-
-.limpiar:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
 /* Lista a la izquierda; consejos y última actividad a la derecha (debajo en pantallas medianas) */
 .contenido {
   display: grid;
@@ -147,6 +93,7 @@
 
 .lista {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espacio-3);
 }
 
@@ -343,10 +290,5 @@
 @media (max-width: 599px) {
   .tarjetas {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .selector,
-  .limpiar {
-    flex: 1 1 auto;
   }
 }

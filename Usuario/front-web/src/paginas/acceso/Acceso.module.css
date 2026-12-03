@@ -1,0 +1,98 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--separacion-acceso);
+}
+
+.grupoContrasena {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.enlace {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.derecha {
+  align-self: flex-end;
+}
+
+/* Recuadro de ayuda: "¿No te llegó? Revisa tu carpeta de spam." */
+.ayuda {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radio-md);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.ayuda > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-primario);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espacio-5);
+}
+
+/* Check de "¡Listo!": primero se dibuja el círculo y después la marca */
+.check {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 8px rgba(252, 244, 0, 0.45));
+}
+
+.checkCirculo {
+  fill: none;
+  stroke: var(--color-primario);
+  stroke-width: 2.5;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: trazar 600ms var(--curva-salida) 150ms forwards;
+}
+
+.checkMarca {
+  fill: none;
+  stroke: var(--color-primario);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: trazar 400ms var(--curva-salida) 650ms forwards;
+}
+
+@keyframes trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Pantallas de confirmación: todo al centro (el botón sigue ocupando el ancho completo) */
+.centrado {
+  align-items: center;
+  text-align: center;
+}
+
+/* Línea centrada bajo el botón: "¿Primera vez en el panel? Activar mi cuenta" */
+.pie {
+  font-size: var(--texto-sm);
+  text-align: center;
+  color: var(--color-texto-suave);
+}
