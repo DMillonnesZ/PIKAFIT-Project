@@ -3,7 +3,7 @@ package com.pikafit.usuario.ia.infrastructure.web.dto.response;
 import java.util.List;
 
 /**
- * Una rutina de su sede con sus ejercicios. estado: recomendada o null (las restringidas no se abren); motivo: por qué (de la IA).
+ * Una rutina del gimnasio con sus ejercicios. estado: recomendada o null (las restringidas no se abren); motivo: por qué (de la IA).
  * portada_tipo y medio_tipo: foto, gif o video.
  */
 public record RutinaDetalleResponse(
@@ -21,7 +21,7 @@ public record RutinaDetalleResponse(
         String motivo,
         List<EjercicioResponse> ejercicios) {
 
-    /** maquina y maquina_foto_url: la máquina de su sede con la que se hace (null si ya no existe). */
+    /** maquina y maquina_foto_url: la máquina con la que se hace (null si ya no existe). */
     public record EjercicioResponse(
             String nombre,
             String maquina,

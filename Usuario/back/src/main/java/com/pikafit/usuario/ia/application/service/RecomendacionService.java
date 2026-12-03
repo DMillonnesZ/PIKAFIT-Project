@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Rutinas recomendadas y restringidas según los resultados médicos del socio. El análisis lo hace la IA leyendo sus
- * PDF más recientes y el catálogo de su sede; se guarda y se reutiliza hasta que el socio pide uno nuevo. Los datos
+ * PDF más recientes y el catálogo del gimnasio; se guarda y se reutiliza hasta que el socio pide uno nuevo. Los datos
  * del socio que aparezcan en sus resultados completan lo que falta en su perfil.
  */
 @Service
@@ -66,15 +66,15 @@ public class RecomendacionService {
         this.reloj = reloj;
     }
 
-    public EstadoRecomendacion consultar(String socioId, String sedeId) {
-        return estado(recomendaciones.delSocio(socioId).orElse(null), resultados.codigos(socioId), sedeId);
+    public EstadoRecomendacion consultar(String socioId) {
+        return estado(recomendaciones.delSocio(socioId).orElse(null), resultados.codigos(socioId));
     }
 
     /**
      * Analiza sus resultados con la IA. objetivo es opcional (uno de los objetivos de las rutinas): si no lo elige, se
      * usa el de su perfil. La IA también recibe lo que contó en su perfil (edad, peso, altura y alergias).
      */
-    public EstadoRecomendacion analizar(String socioId, String sedeId, String objetivo) {
+    public EstadoRecomendacion analizar(String socioId, String objetivo) {
         if (!modelo.habilitado()) {
             throw new ServicioNoDisponibleException(NO_DISPONIBLE);
         }
@@ -89,9 +89,9 @@ public class RecomendacionService {
         Recomendacion guardada = recomendaciones.delSocio(socioId).orElse(null);
         if (guardada != null && mismosResultados(guardada, codigos) && Objects.equals(guardada.objetivo(), meta)
                 && guardada.generadaEn().plus(ESPERA_MISMO_PEDIDO).isAfter(ahora)) {
-            return estado(guardada, codigos, sedeId);
+            return estado(guardada, codigos);
         }
-        List<RutinaCatalogo> rutinas = catalogo.deLaSede(sedeId);
+        List<RutinaCatalogo> rutinas = catalogo.publicadas();
         List<ResultadoPdf> pdfs = resultados.recientes(socioId, MAXIMO_BYTES_PDF);
         String respuesta = modelo.generar(PromptRecomendacion.INSTRUCCIONES,
                 List.of(new ModeloIa.Turno(true, PromptRecomendacion.pedido(rutinas, meta,
@@ -111,8 +111,8 @@ public class RecomendacionService {
         return recomendaciones.delSocio(socioId).orElse(null);
     }
 
-    private EstadoRecomendacion estado(Recomendacion recomendacion, List<String> codigos, String sedeId) {
-        Map<String, RutinaCatalogo> rutinas = recomendacion == null ? Map.of() : porCodigo(catalogo.deLaSede(sedeId));
+    private EstadoRecomendacion estado(Recomendacion recomendacion, List<String> codigos) {
+        Map<String, RutinaCatalogo> rutinas = recomendacion == null ? Map.of() : porCodigo(catalogo.publicadas());
         return new EstadoRecomendacion(modelo.habilitado(), !codigos.isEmpty(),
                 recomendacion != null && !mismosResultados(recomendacion, codigos), recomendacion, rutinas);
     }

@@ -32,16 +32,16 @@ public class RecomendacionController {
     @Operation(summary = "Mi último análisis", description = "Sin llamar a la IA. desactualizada: cambió sus resultados.")
     @GetMapping
     RecomendacionResponse consultar(@AuthenticationPrincipal SocioAutenticado socio) {
-        return mapper.respuesta(recomendaciones.consultar(socio.socioId(), socio.sedeId()));
+        return mapper.respuesta(recomendaciones.consultar(socio.socioId()));
     }
 
     @Operation(summary = "Analizar mis resultados con IA", description = "Lee sus PDF más recientes y clasifica las "
-            + "rutinas de su sede: hasta 3 recomendadas y las que podrían afectar su salud, cada una con su motivo. "
+            + "rutinas del gimnasio: hasta 3 recomendadas y las que podrían afectar su salud, cada una con su motivo. "
             + "Puede tardar hasta un minuto.")
     @PostMapping
     RecomendacionResponse analizar(@AuthenticationPrincipal SocioAutenticado socio,
                                    @Valid @RequestBody(required = false) RecomendacionRequest peticion) {
         String objetivo = peticion == null ? null : peticion.objetivo();
-        return mapper.respuesta(recomendaciones.analizar(socio.socioId(), socio.sedeId(), objetivo));
+        return mapper.respuesta(recomendaciones.analizar(socio.socioId(), objetivo));
     }
 }

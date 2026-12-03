@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Rutinas", description = "Catálogo de rutinas de mi sede (lo arma el panel), marcado por el análisis con IA")
+@Tag(name = "Rutinas", description = "Catálogo del gimnasio (lo arma el panel), marcado por el análisis con IA")
 @RestController
 @RequestMapping(RutasApi.RUTINAS)
 public class RutinaController {
@@ -27,17 +27,17 @@ public class RutinaController {
         this.mapper = mapper;
     }
 
-    @Operation(summary = "Rutinas de mi sede", description = "De la más nueva a la más antigua. Si ya analizó sus "
+    @Operation(summary = "Rutinas del gimnasio", description = "De la más nueva a la más antigua. Si ya analizó sus "
             + "resultados, las recomendadas traen estado y motivo; las que la IA restringe por su salud no vienen.")
     @GetMapping
     CatalogoResponse listar(@AuthenticationPrincipal SocioAutenticado socio) {
-        return mapper.catalogo(catalogo.catalogo(socio.socioId(), socio.sedeId()));
+        return mapper.catalogo(catalogo.catalogo(socio.socioId()));
     }
 
-    @Operation(summary = "Una rutina con sus ejercicios", description = "404 si no es de su sede, se eliminó "
+    @Operation(summary = "Una rutina con sus ejercicios", description = "404 si se eliminó "
             + "o la IA la restringe por su salud.")
     @GetMapping("/{codigo}")
     RutinaDetalleResponse detalle(@AuthenticationPrincipal SocioAutenticado socio, @PathVariable String codigo) {
-        return mapper.detalle(catalogo.rutina(socio.socioId(), socio.sedeId(), codigo));
+        return mapper.detalle(catalogo.rutina(socio.socioId(), codigo));
     }
 }

@@ -19,7 +19,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Component;
 
 /**
- * Convierte el análisis y el catálogo en el JSON de la app: las rutinas que ya no existen en su sede no se muestran.
+ * Convierte el análisis y el catálogo en el JSON de la app: las rutinas que ya no existen en el gimnasio no se muestran.
  */
 @Component
 public class RecomendacionWebMapper {

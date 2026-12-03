@@ -17,13 +17,13 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
 /**
- * Adaptador: lee del panel las rutinas publicadas de la sede ("rutinas", eliminada false), sus máquinas ("maquinas")
+ * Adaptador: lee del panel las rutinas publicadas del gimnasio ("rutinas", eliminada false), sus máquinas ("maquinas")
  * y los nombres de categorías y grupos musculares ("opciones_maquina"). Solo lectura.
  */
 @Component
 class CatalogoRutinasMongo implements CatalogoRutinas {
 
-    /** Lo que cabe en un análisis: las más nuevas de la sede. */
+    /** Lo que cabe en un análisis: las más nuevas del gimnasio. */
     static final int MAXIMO_RUTINAS = 60;
 
     private final MongoTemplate mongo;
@@ -33,11 +33,8 @@ class CatalogoRutinasMongo implements CatalogoRutinas {
     }
 
     @Override
-    public List<RutinaCatalogo> deLaSede(String sedeId) {
-        if (sedeId == null || !ObjectId.isValid(sedeId)) {
-            return List.of();
-        }
-        Query publicadas = Query.query(Criteria.where("sede_id").is(new ObjectId(sedeId)).and("eliminada").is(false))
+    public List<RutinaCatalogo> publicadas() {
+        Query publicadas = Query.query(Criteria.where("eliminada").is(false))
                 .with(Sort.by(Sort.Direction.DESC, "fecha_creacion")).limit(MAXIMO_RUTINAS);
         List<Document> rutinas = mongo.find(publicadas, Document.class, "rutinas");
         Set<ObjectId> idsMaquinas = new HashSet<>();

@@ -4,7 +4,7 @@ import com.pikafit.usuario.ia.infrastructure.web.dto.response.RecomendacionRespo
 import java.util.List;
 
 /**
- * Las rutinas que el panel publica para su sede, de la más nueva a la más antigua.
+ * Las rutinas que el panel publica para todo el gimnasio, de la más nueva a la más antigua.
  *
  * @param analizada ya analizó sus resultados con la IA: las recomendadas traen estado; las que restringe no vienen
  */

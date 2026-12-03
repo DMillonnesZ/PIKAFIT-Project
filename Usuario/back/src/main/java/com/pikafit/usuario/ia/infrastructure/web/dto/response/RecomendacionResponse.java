@@ -22,7 +22,7 @@ public record RecomendacionResponse(
         List<RutinaResponse> recomendadas) {
 
     /**
-     * Una rutina de su sede con el motivo de la IA. portada_tipo: foto, gif o video. estado: recomendada o null (sin
+     * Una rutina del gimnasio con el motivo de la IA. portada_tipo: foto, gif o video. estado: recomendada o null (sin
      * análisis o la IA no la mencionó).
      */
     public record RutinaResponse(

@@ -4,7 +4,7 @@ import com.pikafit.usuario.ia.domain.model.Recomendacion;
 import com.pikafit.usuario.ia.domain.model.RutinaCatalogo;
 
 /**
- * Una rutina del catálogo de su sede con lo que dijo la IA de ella en su último análisis.
+ * Una rutina del catálogo del gimnasio con lo que dijo la IA de ella en su último análisis.
  *
  * @param estado recomendada, restringida o null (sin análisis o la IA no la mencionó)
  * @param motivo por qué la IA la recomienda o la restringe (null si no hay estado)

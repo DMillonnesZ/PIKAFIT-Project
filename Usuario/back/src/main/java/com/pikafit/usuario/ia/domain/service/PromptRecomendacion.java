@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 import org.bson.Document;
 
 /**
- * Lo que se le pide a la IA para analizar los resultados médicos y clasificar las rutinas de la sede, y cómo se lee
+ * Lo que se le pide a la IA para analizar los resultados médicos y clasificar las rutinas del gimnasio, y cómo se lee
  * su respuesta. La respuesta nunca se usa tal cual: solo cuentan las rutinas que existen en el catálogo, como mucho
  * MAXIMO_RECOMENDADAS, y si una rutina aparece en las dos listas gana la restricción (primero la salud).
  */
@@ -32,7 +32,7 @@ public final class PromptRecomendacion {
 
     public static final String INSTRUCCIONES = """
             Eres el asistente de entrenamiento de PikaFit, un gimnasio en el Perú con clínicas afiliadas.
-            Recibes los resultados médicos del chequeo del socio (PDF) y el catálogo de rutinas de su sede.
+            Recibes los resultados médicos del chequeo del socio (PDF) y el catálogo de rutinas del gimnasio.
             1. Lee los resultados y resume en 2 o 3 oraciones, en español claro y sin alarmar, lo que importa para \
             entrenar (presión arterial, glucosa, colesterol, IMC, lesiones o indicaciones del médico). No diagnostiques \
             ni nombres enfermedades que el documento no diga.
@@ -55,16 +55,16 @@ public final class PromptRecomendacion {
     private PromptRecomendacion() {
     }
 
-    /** El objetivo del socio y el catálogo de su sede, una rutina por línea. */
+    /** El objetivo del socio y el catálogo del gimnasio, una rutina por línea. */
     /** datosSocio: lo que contó en su perfil (DatosDelSocio.texto), vacío si no completó nada. */
     public static String pedido(List<RutinaCatalogo> catalogo, String objetivo, String datosSocio) {
         StringBuilder texto = new StringBuilder("Objetivo del socio: ")
                 .append(objetivo == null ? "no lo indicó" : RutinaCatalogo.objetivoTexto(objetivo)).append(".\n")
                 .append(datosSocio);
         if (catalogo.isEmpty()) {
-            return texto.append("Su sede aún no tiene rutinas: deja las listas de rutinas vacías.").toString();
+            return texto.append("El gimnasio aún no tiene rutinas: deja las listas de rutinas vacías.").toString();
         }
-        texto.append("Catálogo de rutinas de su sede:\n");
+        texto.append("Catálogo de rutinas del gimnasio:\n");
         for (RutinaCatalogo rutina : catalogo) {
             texto.append("- codigo: ").append(rutina.codigo())
                     .append(" | ").append(rutina.nombre())

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Una rutina publicada en la sede del socio, con lo que la IA necesita para juzgarla: objetivo, nivel, duración y,
+ * Una rutina publicada en el gimnasio, con lo que la IA necesita para juzgarla: objetivo, nivel, duración y,
  * de cada ejercicio, la máquina, su categoría, los grupos musculares y su impacto.
  *
  * @param codigo   código público de la rutina (el que la IA devuelve)
