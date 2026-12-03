@@ -1,15 +1,99 @@
 # PIKAFIT-Project
 
-Plataforma de gestión y bienestar físico para gimnasios: rutinas personalizadas con IA, evaluación médica con clínicas afiliadas y gestión B2B. Proyecto integrador desarrollado con Scrum en Tecsup.
+Plataforma de gestión y bienestar físico para gimnasios: rutinas recomendadas con IA según el chequeo médico del socio, evaluación en clínicas afiliadas y gestión del gimnasio por sedes. Proyecto integrador desarrollado con Scrum en Tecsup.
 
 ## Integrantes
 
-| Integrante                         | GitHub                                         |
-| ---------------------------------- | ---------------------------------------------- |
-| Millones Vasquez, Daniel Alejandro | [@DMillonnesZ](https://github.com/DMillonnesZ) |
-| Castillo Sumire, Jesús José | [@JesusCastillo2026](https://github.com/JesusCastillo2026) |
-| Vasquez Flores, Luis Antonio | [@AntonioPromaweb](https://github.com/AntonioPromaweb) |
+| Integrante                         | GitHub                                                     |
+| ---------------------------------- | ---------------------------------------------------------- |
+| Millones Vasquez, Daniel Alejandro | [@DMillonnesZ](https://github.com/DMillonnesZ)             |
+| Castillo Sumire, Jesús José        | [@JesusCastillo2026](https://github.com/JesusCastillo2026) |
+| Vasquez Flores, Luis Antonio       | [@AntonioPromaweb](https://github.com/AntonioPromaweb)     |
 
 ## Metodología
 
-Ágil con Scrum. Base de datos MongoDB y arquitectura de monolito modular por capas.
+Ágil con Scrum, en sprints de 2 semanas desde el 2 de octubre de 2026. Cada integrante trabaja en su rama (`dev-daniel`, `dev-jesus`, `dev-antonio`) y cada sprint cierra con un PR a `develop`; `main` guarda las versiones estables.
+
+## Arquitectura
+
+Monolitos modulares por capas sobre una sola base MongoDB, cada uno con su API REST versionada (`/api/v1`).
+
+| Carpeta                  | Qué es                              | Tecnología                                        | Puerto |
+| ------------------------ | ----------------------------------- | ------------------------------------------------- | ------ |
+| `Administracion/back`    | API del panel de administración     | Django 5.2, Django REST Framework, JWT             | 8000   |
+| `Administracion/front-web` | Panel de administración           | React 19, TypeScript, Vite                         | 3001   |
+| `Usuario/back`           | API del socio (web y app)           | Spring Boot 4.1, Java 21, Spring Modulith          | 8080   |
+| `Usuario/front-web`      | Web del socio                       | React 19, TypeScript, Vite                         | 3000   |
+| `Usuario/front-movil`    | App Android del socio               | Kotlin, Jetpack Compose, MVVM, Hilt, Retrofit      | —      |
+| `database/mongo`         | Usuarios y permisos de MongoDB      | MongoDB 8                                          | 27017  |
+
+El panel escribe el catálogo (sedes, clínicas, planes, máquinas, rutinas y comunicados) y el back del socio lo lee; cada back tiene su propio usuario de base de datos con solo los permisos que necesita.
+
+## Funcionalidades
+
+### Panel de administración
+
+- Acceso del personal con JWT, recuperación de contraseña con código por correo y bloqueo por intentos fallidos.
+- Cargos: gerente general, jefe de sede, jefe de clínica y recepcionista, cada uno con su menú y permisos.
+- Sedes y clínicas afiliadas con mapa de Google y horario de atención.
+- Personal del gimnasio y de las clínicas, con activación de la cuenta por correo.
+- Socios, planes y membresías (inicio, renovación y vencimiento según el plan).
+- Máquinas con QR imprimible y catálogo de rutinas del gimnasio, con foto, GIF o video generado con IA.
+- Comunicados para los socios (avisos, promociones, eventos y mantenimiento).
+- Asistencias con escáner QR y recepción de la clínica para el chequeo general.
+- Reportes con gráficas, bitácora de cambios y parámetros del sistema.
+
+### Socio (web y app Android)
+
+- Registro y acceso con código por correo o con Google.
+- Clínicas afiliadas: carrusel, mapa, "Cómo llegar" y pedido de atención en horario.
+- Chequeo general: al completarlo y subir los resultados se abre su espacio.
+- Rutina: la IA (Gemini) lee sus resultados médicos y su objetivo, recomienda rutinas del catálogo del gimnasio y oculta las que podrían afectar su salud.
+- Coach IA de nutrición: chat por texto o voz, con fotos de comida o PDF.
+- QR: pase de un solo uso que se renueva cada 60 segundos para registrar la asistencia.
+- Comunicados con contador de no leídos y notificaciones en el celular.
+- Perfil con foto, datos físicos (IMC) y cambio de contraseña.
+
+## Puesta en marcha
+
+Requisitos: Docker Desktop y, para la app, Android Studio.
+
+1. Copia `.env.example` a `.env` y completa los valores (cada variable está explicada en el archivo).
+2. Levanta todo:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Abre el panel en <http://localhost:3001> y la web del socio en <http://localhost:3000>.
+
+En local, la documentación de las APIs está en <http://localhost:8000/api/v1/docs> (panel) y <http://localhost:8080/swagger-ui.html> (socio).
+
+Para reconstruir solo un servicio después de un cambio:
+
+```bash
+docker compose up -d --build usuario-back usuario-front
+```
+
+### App Android
+
+1. Abre `Usuario/front-movil` en Android Studio.
+2. En `local.properties` agrega la URL del back del socio y el ID de cliente web de Google:
+
+   ```properties
+   api.base.url=http://<IP-de-tu-PC>:8080/
+   google.web.client.id=<id>.apps.googleusercontent.com
+   ```
+
+   En el emulador usa `http://10.0.2.2:8080/`; en un celular, la IP de tu PC en la misma red Wi-Fi.
+3. **Sync** y **Run**. Requiere Android 8.0 (API 26) o superior.
+
+## Pruebas
+
+```bash
+# Back del socio (Spring Boot)
+cd Usuario/back && ./mvnw test
+
+# Back del panel (Django)
+docker compose exec admin-back python manage.py test
+```
