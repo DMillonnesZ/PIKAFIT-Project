@@ -36,6 +36,7 @@ class PerfilTests extends PruebaIntegracion {
                 "{\"correo\":\"" + CORREO + "\",\"codigo\":\"" + codigo + "\"}"), "$.autorizacion");
         acceso = leer(post("/api/v1/auth/activacion", "{\"autorizacion\":\"" + autorizacion
                 + "\",\"contrasena\":\"Gimnasio-Seguro-2026\",\"acepta_terminos\":true}"), "$.token_acceso");
+        completarChequeo(acceso);
     }
 
     @Test

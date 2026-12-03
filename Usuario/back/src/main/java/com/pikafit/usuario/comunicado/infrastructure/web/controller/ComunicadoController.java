@@ -9,6 +9,7 @@ import com.pikafit.usuario.comunicado.infrastructure.web.dto.response.Comunicado
 import com.pikafit.usuario.comunicado.infrastructure.web.dto.response.NoLeidosResponse;
 import com.pikafit.usuario.comunicado.infrastructure.web.mapper.ComunicadoWebMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
@@ -24,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Comunicados", description = "Avisos, promociones y eventos del gimnasio")
 @RestController
-@RequestMapping("/api/v1/comunicados")
+@RequestMapping(RutasApi.COMUNICADOS)
 public class ComunicadoController {
 
     private final ComunicadoService comunicados;

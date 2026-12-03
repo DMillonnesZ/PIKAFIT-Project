@@ -7,7 +7,9 @@ import com.pikafit.usuario.correo.api.CorreoCodigo;
 import com.pikafit.usuario.cuenta.application.exception.ErroresCuenta;
 import com.pikafit.usuario.cuenta.application.service.SolicitudesCodigoService;
 import com.pikafit.usuario.cuenta.application.port.VerificadorGoogle;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Arrays;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -237,6 +239,23 @@ public abstract class PruebaIntegracion {
             peticion.file(archivo);
         }
         return ejecutar(peticion.header("Authorization", "Bearer " + token));
+    }
+
+    /**
+     * Sube un PDF de resultados: el chequeo general queda completo y se abre el espacio del socio (rutina, coach,
+     * pase QR y perfil).
+     */
+    protected void completarChequeo(String token) throws Exception {
+        byte[] contenido = new byte[2048];
+        Arrays.fill(contenido, (byte) ' ');
+        byte[] inicio = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(inicio, 0, contenido, 0, inicio.length);
+        MvcResult respuesta = subir("/api/v1/resultados", token,
+                new MockMultipartFile("archivos", "chequeo.pdf", "application/pdf", contenido));
+        if (estado(respuesta) != 201) {
+            throw new IllegalStateException("No se pudo completar el chequeo: "
+                    + respuesta.getResponse().getContentAsString());
+        }
     }
 
     private MvcResult ejecutar(RequestBuilder peticion) throws Exception {

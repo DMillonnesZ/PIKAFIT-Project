@@ -4,6 +4,7 @@ import com.pikafit.usuario.cuenta.application.service.CambioContrasenaService;
 import com.pikafit.usuario.cuenta.application.service.EstadoSesionService;
 import com.pikafit.usuario.cuenta.infrastructure.web.dto.response.AuthResponses;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Sesión", description = "Estado de la sesión, pendientes antes de entrar al inicio y cambio de contraseña")
 @RestController
-@RequestMapping("/api/v1/sesion")
+@RequestMapping(RutasApi.SESION)
 public class SesionController {
 
     private final EstadoSesionService estados;

@@ -5,6 +5,7 @@ import com.pikafit.usuario.ia.infrastructure.web.dto.response.CatalogoResponse;
 import com.pikafit.usuario.ia.infrastructure.web.dto.response.RutinaDetalleResponse;
 import com.pikafit.usuario.ia.infrastructure.web.mapper.RecomendacionWebMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Rutinas", description = "Catálogo de rutinas de mi sede (lo arma el panel), marcado por el análisis con IA")
 @RestController
-@RequestMapping("/api/v1/rutinas")
+@RequestMapping(RutasApi.RUTINAS)
 public class RutinaController {
 
     private final CatalogoService catalogo;

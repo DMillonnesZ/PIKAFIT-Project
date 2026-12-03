@@ -6,6 +6,7 @@ import com.pikafit.usuario.resultado.domain.model.ArchivoGuardado;
 import com.pikafit.usuario.resultado.infrastructure.web.dto.response.MisResultadosResponse;
 import com.pikafit.usuario.resultado.infrastructure.web.mapper.ResultadoWebMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Resultados médicos", description = "PDF del chequeo general del socio (solo los usa el asistente)")
 @RestController
-@RequestMapping("/api/v1/resultados")
+@RequestMapping(RutasApi.RESULTADOS)
 public class ResultadoController {
 
     private final ResultadosService resultados;

@@ -25,6 +25,7 @@ class PaseTests extends PruebaIntegracion {
     void socioConSesion() throws Exception {
         socioId = socio("Luis", "Rojas", CORREO, sede("PikaFit Surco"));
         acceso = sesionActiva(socioId, CORREO);
+        completarChequeo(acceso);
     }
 
     @Test
@@ -52,6 +53,15 @@ class PaseTests extends PruebaIntegracion {
         assertThat(pases).hasSize(1);
         assertThat(pases.getFirst().getString("token_hash"))
                 .isEqualTo(Tokens.sha256(segundo.substring("pikafit:pase:".length())));
+    }
+
+    @Test
+    void sinElChequeoCompletoNoHayPase() throws Exception {
+        ObjectId otro = socio("Ana", "Torres", "ana.torres@gmail.com", sede("PikaFit Lince"));
+        MvcResult respuesta = post("/api/v1/pase", "", sesionActiva(otro, "ana.torres@gmail.com"));
+        assertThat(estado(respuesta)).isEqualTo(403);
+        assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("CHEQUEO_PENDIENTE");
+        assertThat(mongo.getCollection("pases_socio").countDocuments(new Document("socio_id", otro))).isZero();
     }
 
     @Test

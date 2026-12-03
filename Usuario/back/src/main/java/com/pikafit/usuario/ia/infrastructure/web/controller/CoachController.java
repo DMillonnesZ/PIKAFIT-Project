@@ -6,6 +6,7 @@ import com.pikafit.usuario.ia.infrastructure.web.dto.request.CoachRequest;
 import com.pikafit.usuario.ia.infrastructure.web.dto.response.CoachResponse;
 import com.pikafit.usuario.ia.infrastructure.web.dto.response.TranscripcionResponse;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -22,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Coach IA", description = "Coach de nutrición con IA que respeta los cuidados de salud del socio")
 @RestController
-@RequestMapping("/api/v1/coach")
+@RequestMapping(RutasApi.COACH)
 public class CoachController {
 
     private final CoachService coach;

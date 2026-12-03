@@ -5,6 +5,7 @@ import com.pikafit.usuario.ia.infrastructure.web.dto.request.RecomendacionReques
 import com.pikafit.usuario.ia.infrastructure.web.dto.response.RecomendacionResponse;
 import com.pikafit.usuario.ia.infrastructure.web.mapper.RecomendacionWebMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -17,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Rutina de hoy", description = "Rutinas recomendadas y restringidas según los resultados médicos (IA)")
 @RestController
-@RequestMapping("/api/v1/rutinas/recomendacion")
+@RequestMapping(RutasApi.RECOMENDACION)
 public class RecomendacionController {
 
     private final RecomendacionService recomendaciones;

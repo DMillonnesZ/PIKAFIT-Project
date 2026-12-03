@@ -53,16 +53,21 @@ class IaTests extends PruebaIntegracion {
     }
 
     @Test
-    void sinResultadosNoAnaliza() throws Exception {
+    void sinElChequeoCompletoNoEntraAlEspacio() throws Exception {
         MvcResult consulta = get(RECOMENDACION, acceso);
-        assertThat(estado(consulta)).isEqualTo(200);
-        assertThat((Boolean) leer(consulta, "$.disponible")).isTrue();
-        assertThat((Boolean) leer(consulta, "$.con_resultados")).isFalse();
-        assertThat(consulta.getResponse().getContentAsString()).doesNotContain("resumen");
-
-        MvcResult analisis = post(RECOMENDACION, "{}", acceso);
-        assertThat(estado(analisis)).isEqualTo(409);
+        assertThat(estado(consulta)).isEqualTo(403);
+        assertThat((String) leer(consulta, "$.codigo")).isEqualTo("CHEQUEO_PENDIENTE");
+        assertThat(estado(post(RECOMENDACION, "{}", acceso))).isEqualTo(403);
+        assertThat(estado(get(RUTINAS, acceso))).isEqualTo(403);
+        assertThat(estado(coach("{\"mensajes\": [{\"rol\": \"socio\", \"texto\": \"Hola\"}]}"))).isEqualTo(403);
+        assertThat(estado(get("/api/v1/socios/yo", acceso))).isEqualTo(403);
         assertThat(ia.pedidos()).isEmpty();
+
+        // Con sus resultados vigentes se abre
+        completarChequeo(acceso);
+        MvcResult abierta = get(RECOMENDACION, acceso);
+        assertThat(estado(abierta)).isEqualTo(200);
+        assertThat((Boolean) leer(abierta, "$.con_resultados")).isTrue();
     }
 
     @Test
@@ -137,6 +142,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void elCatalogoDeSuSedeVieneDelPanelYMarcaLoQueDijoLaIa() throws Exception {
+        completarChequeo(acceso);
         MvcResult antes = get(RUTINAS, acceso);
         assertThat(estado(antes)).isEqualTo(200);
         assertThat((Boolean) leer(antes, "$.analizada")).isFalse();
@@ -174,6 +180,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void sinLlaveAvisaQueNoEstaDisponible() throws Exception {
+        completarChequeo(acceso);
         ia.deshabilitar();
         assertThat((Boolean) leer(get(RECOMENDACION, acceso), "$.disponible")).isFalse();
         assertThat(estado(post(RECOMENDACION, "{}", acceso))).isEqualTo(503);
@@ -182,6 +189,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void elCoachUsaElModeloGratuitoQueElige() throws Exception {
+        completarChequeo(acceso);
         ia.responder("Hola.");
         String pregunta = "[{\"rol\": \"socio\", \"texto\": \"Hola\"}]";
         assertThat(estado(coach("{\"mensajes\": " + pregunta + "}"))).isEqualTo(200);
@@ -198,6 +206,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void elCoachRespetaLosCuidadosDeSusResultados() throws Exception {
+        completarChequeo(acceso);
         insertar("recomendaciones_socio", new Document("socio_id", socioDe(CORREO))
                 .append("resumen", "Tu glucosa está alta.").append("cuidados", List.of("Evita los azúcares"))
                 .append("recomendadas", List.of()).append("restringidas", List.of()).append("resultados", List.of())
@@ -234,6 +243,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void elCoachMiraLasFotosYPdfQueAdjunta() throws Exception {
+        completarChequeo(acceso);
         ia.responder("Ese plato tiene mucha fritura.");
 
         MvcResult respuesta = coach("{\"mensajes\": [{\"rol\": \"socio\", \"texto\": \"\"}]}",
@@ -257,6 +267,7 @@ class IaTests extends PruebaIntegracion {
 
     @Test
     void pasaATextoLoQueDictaParaQueLoRevise() throws Exception {
+        completarChequeo(acceso);
         ia.responder("  ¿Puedo comer pan en la noche?  ");
 
         MvcResult respuesta = subir(TRANSCRIPCION, acceso, audio(wav(1000)));

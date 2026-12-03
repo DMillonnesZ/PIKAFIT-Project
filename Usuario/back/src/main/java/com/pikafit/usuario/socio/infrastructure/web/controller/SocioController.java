@@ -1,6 +1,7 @@
 package com.pikafit.usuario.socio.infrastructure.web.controller;
 
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import com.pikafit.usuario.socio.application.service.PerfilService;
 import com.pikafit.usuario.socio.infrastructure.web.dto.request.ActualizarPerfilRequest;
 import com.pikafit.usuario.socio.infrastructure.web.dto.response.PerfilResponse;
@@ -24,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Perfil", description = "Datos del socio que inició sesión")
 @RestController
-@RequestMapping("/api/v1/socios/yo")
+@RequestMapping(RutasApi.SOCIO)
 public class SocioController {
 
     private final PerfilService perfiles;

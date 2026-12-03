@@ -6,6 +6,7 @@ import com.pikafit.usuario.clinica.infrastructure.web.dto.response.ComoLlegarRes
 import com.pikafit.usuario.clinica.infrastructure.web.dto.response.DetalleClinicaResponse;
 import com.pikafit.usuario.clinica.infrastructure.web.mapper.ClinicaMapper;
 import com.pikafit.usuario.shared.security.SocioAutenticado;
+import com.pikafit.usuario.shared.web.RutasApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Clínicas", description = "Clínicas afiliadas donde el socio hace su chequeo general")
 @RestController
-@RequestMapping("/api/v1/clinicas")
+@RequestMapping(RutasApi.CLINICAS)
 public class ClinicaController {
 
     private final ClinicaService clinicas;

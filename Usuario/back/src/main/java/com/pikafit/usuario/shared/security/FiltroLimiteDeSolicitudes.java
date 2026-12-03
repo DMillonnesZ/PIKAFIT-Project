@@ -1,6 +1,7 @@
 package com.pikafit.usuario.shared.security;
 
 import com.pikafit.usuario.shared.exception.DemasiadasSolicitudesException;
+import com.pikafit.usuario.shared.web.RutasApi;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,15 +41,15 @@ class FiltroLimiteDeSolicitudes extends OncePerRequestFilter {
         Zona inicio = new Zona("inicio_sesion", LimitadorDeSolicitudes.Limite.de(propiedades.inicioSesion()));
         Zona verificacion = new Zona("verificacion", LimitadorDeSolicitudes.Limite.de(propiedades.verificacion()));
         this.zonasPorRuta = Map.of(
-                "/api/v1/auth/sesion", inicio,
-                "/api/v1/auth/sesion/google", inicio,
-                "/api/v1/auth/activacion/verificacion", verificacion,
-                "/api/v1/auth/activacion", verificacion,
-                "/api/v1/auth/recuperacion/verificacion", verificacion,
-                "/api/v1/auth/recuperacion/contrasena", verificacion,
-                "/api/v1/auth/recuperacion",
+                RutasApi.AUTH_SESION, inicio,
+                RutasApi.AUTH_SESION_GOOGLE, inicio,
+                RutasApi.AUTH_ACTIVACION_VERIFICACION, verificacion,
+                RutasApi.AUTH_ACTIVACION, verificacion,
+                RutasApi.AUTH_RECUPERACION_VERIFICACION, verificacion,
+                RutasApi.AUTH_RECUPERACION_CONTRASENA, verificacion,
+                RutasApi.AUTH_RECUPERACION,
                 new Zona("recuperacion", LimitadorDeSolicitudes.Limite.de(propiedades.recuperacion())),
-                "/api/v1/auth/sesion/renovacion",
+                RutasApi.AUTH_RENOVACION,
                 new Zona("renovacion", LimitadorDeSolicitudes.Limite.de(propiedades.renovacion())));
     }
 

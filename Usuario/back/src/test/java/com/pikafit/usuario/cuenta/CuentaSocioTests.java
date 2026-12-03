@@ -291,9 +291,9 @@ class CuentaSocioTests extends PruebaIntegracion {
         @Test
         void unSocioDesactivadoEnElPanelPierdeElAccesoAlInstante() throws Exception {
             String acceso = leer(activar(), "$.token_acceso");
-            assertThat(estado(get("/api/v1/socios/yo", acceso))).isEqualTo(200);
+            assertThat(estado(get("/api/v1/sesion", acceso))).isEqualTo(200);
             desactivarEnElPanel(socioId);
-            MvcResult respuesta = get("/api/v1/socios/yo", acceso);
+            MvcResult respuesta = get("/api/v1/sesion", acceso);
             assertThat(estado(respuesta)).isEqualTo(403);
             assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("CUENTA_INACTIVA");
             assertThat((String) leer(entrar(CONTRASENA), "$.codigo")).isEqualTo("CUENTA_INACTIVA");
@@ -331,7 +331,7 @@ class CuentaSocioTests extends PruebaIntegracion {
         void unaAutorizacionDeUnPasoNoSirveComoSesion() throws Exception {
             solicitudes.atenderPendientes();
             String autorizacion = verificar(codigoRecibido());
-            MvcResult respuesta = get("/api/v1/socios/yo", autorizacion);
+            MvcResult respuesta = get("/api/v1/sesion", autorizacion);
             assertThat(estado(respuesta)).isEqualTo(401);
             assertThat((String) leer(respuesta, "$.codigo")).isEqualTo("SESION_INVALIDA");
         }
@@ -360,8 +360,8 @@ class CuentaSocioTests extends PruebaIntegracion {
                     "{\"actual\":\"" + CONTRASENA + "\",\"nueva\":\"Nueva-Clave-2027\"}", accesoViejo);
             assertThat(estado(cambio)).as(cambio.getResponse().getContentAsString()).isEqualTo(200);
             String accesoNuevo = leer(cambio, "$.token_acceso");
-            assertThat(estado(get("/api/v1/socios/yo", accesoNuevo))).isEqualTo(200);
-            assertThat(estado(get("/api/v1/socios/yo", accesoViejo))).isEqualTo(401);
+            assertThat(estado(get("/api/v1/sesion", accesoNuevo))).isEqualTo(200);
+            assertThat(estado(get("/api/v1/sesion", accesoViejo))).isEqualTo(401);
             assertThat(estado(post("/api/v1/auth/sesion/renovacion",
                     "{\"token_renovacion\":\"" + otroDispositivo + "\"}"))).isEqualTo(401);
             assertThat(estado(entrar(CONTRASENA))).isEqualTo(401);
@@ -404,7 +404,7 @@ class CuentaSocioTests extends PruebaIntegracion {
             String autorizacion = leer(verificado, "$.autorizacion");
             assertThat(estado(post("/api/v1/auth/recuperacion/contrasena",
                     "{\"autorizacion\":\"" + autorizacion + "\",\"contrasena\":\"Nueva-Clave-2027\"}"))).isEqualTo(204);
-            assertThat((String) leer(get("/api/v1/socios/yo", accesoViejo), "$.codigo")).isEqualTo("SESION_INVALIDA");
+            assertThat((String) leer(get("/api/v1/sesion", accesoViejo), "$.codigo")).isEqualTo("SESION_INVALIDA");
             assertThat(estado(entrar(CONTRASENA))).isEqualTo(401);
             assertThat(estado(entrar("Nueva-Clave-2027"))).isEqualTo(200);
             // La autorización ya se usó
