@@ -16,7 +16,7 @@ from sedes.tests.test_api import PruebaSedesApi, imagen
 URL_COMUNICADOS = "/api/v1/comunicados"
 CLAVES = {
     "identificador", "titulo", "mensaje", "tipo", "tipo_texto", "estado", "estado_texto", "sede", "destino",
-    "foto_url", "notificar", "notificacion_enviada", "fecha_publicacion", "visible_hasta", "fecha_creacion",
+    "foto_url", "notificar", "fecha_publicacion", "visible_hasta", "fecha_creacion",
     "autor", "editable",
 }
 
@@ -57,7 +57,6 @@ class AltaTests(PruebaComunicadosApi):
         self.assertEqual(comunicado["mensaje"], "El lunes abrimos de 8:00 a 14:00.\n\nTe esperamos.")
         self.assertEqual((comunicado["estado"], comunicado["destino"]), ("publicado", "Todas las sedes"))
         self.assertTrue(comunicado["notificar"])
-        self.assertFalse(comunicado["notificacion_enviada"])
         self.assertTrue(comunicado["editable"])
         self.assertIsNotNone(comunicado["fecha_publicacion"])
         self.assertEqual(RegistroBitacora.objects.get(tipo=TipoEvento.ALTA_COMUNICADO).valor_nuevo, "publicado")

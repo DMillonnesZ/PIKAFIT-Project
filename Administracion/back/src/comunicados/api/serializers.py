@@ -99,7 +99,6 @@ class ComunicadoSerializer(serializers.Serializer):
     destino = serializers.SerializerMethodField()
     foto_url = serializers.SerializerMethodField()
     notificar = serializers.BooleanField(read_only=True)
-    notificacion_enviada = serializers.BooleanField(read_only=True)
     fecha_publicacion = FechaHoraUTCField(read_only=True)
     visible_hasta = FechaHoraUTCField(read_only=True)
     fecha_creacion = FechaHoraUTCField(read_only=True)
