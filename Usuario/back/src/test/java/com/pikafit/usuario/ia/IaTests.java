@@ -71,7 +71,7 @@ class IaTests extends PruebaIntegracion {
     }
 
     @Test
-    void analizaSusPdfConLasRutinasDeSuSedeYGanaLaRestriccion() throws Exception {
+    void analizaSusPdfConLasRutinasDelGimnasioYGanaLaRestriccion() throws Exception {
         subir("/api/v1/resultados", acceso, pdf("hemograma.pdf"));
         ia.responder("```json\n{\"resumen\": \"Tu presión está algo alta.\", \"cuidados\": [\"Evita los saltos\"], "
                 + "\"recomendadas\": [{\"codigo\": \"" + cardio + "\", \"motivo\": \"Es de bajo impacto.\"}, "
@@ -87,8 +87,11 @@ class IaTests extends PruebaIntegracion {
         assertThat(estado(analisis)).as(analisis.getResponse().getContentAsString()).isEqualTo(200);
         assertThat((String) leer(analisis, "$.resumen")).isEqualTo("Tu presión está algo alta.");
         assertThat((List<String>) leer(analisis, "$.cuidados")).containsExactly("Evita los saltos");
-        assertThat((List<String>) leer(analisis, "$.recomendadas[*].nombre")).containsExactly("Cardio suave");
-        assertThat((List<String>) leer(analisis, "$.recomendadas[*].motivo")).containsExactly("Es de bajo impacto.");
+        // El catálogo es de todo el gimnasio: la de otra sede también vale
+        assertThat((List<String>) leer(analisis, "$.recomendadas[*].nombre")).containsExactly("Cardio suave",
+                "Remo largo");
+        assertThat((List<String>) leer(analisis, "$.recomendadas[*].motivo")).containsExactly("Es de bajo impacto.",
+                "x");
         assertThat(analisis.getResponse().getContentAsString()).doesNotContain("restringidas", "HIIT de saltos");
         assertThat((String) leer(analisis, "$.objetivo_texto")).isEqualTo("Movilidad");
         assertThat((Boolean) leer(analisis, "$.desactualizada")).isFalse();
@@ -96,11 +99,12 @@ class IaTests extends PruebaIntegracion {
         ModeloIa.Turno pedido = ia.pedidos().getFirst().conversacion().getFirst();
         assertThat(ia.pedidos().getFirst().documentos()).hasSize(1);
         assertThat(pedido.texto()).contains("Objetivo del socio: Movilidad", "Altura: 170 cm", cardio, saltos, pierna,
-                "impacto alto").doesNotContain(deOtraSede, "Rutina borrada");
+                "impacto alto", deOtraSede).doesNotContain("Rutina borrada");
 
         // Lo guardado se muestra sin volver a llamar a la IA; al subir otro PDF queda desactualizado
         MvcResult consulta = get(RECOMENDACION, acceso);
-        assertThat((List<String>) leer(consulta, "$.recomendadas[*].nombre")).containsExactly("Cardio suave");
+        assertThat((List<String>) leer(consulta, "$.recomendadas[*].nombre")).containsExactly("Cardio suave",
+                "Remo largo");
         subir("/api/v1/resultados", acceso, pdf("perfil lipidico.pdf"));
         assertThat((Boolean) leer(get(RECOMENDACION, acceso), "$.desactualizada")).isTrue();
         assertThat(ia.pedidos()).hasSize(1);
@@ -132,6 +136,20 @@ class IaTests extends PruebaIntegracion {
     }
 
     @Test
+    void siempreRecomiendaRutinasAunqueLaIaNoElijaNinguna() throws Exception {
+        subir("/api/v1/resultados", acceso, pdf("chequeo.pdf"));
+        ia.responder("{\"resumen\": \"Cuida tus rodillas.\", \"cuidados\": [], \"recomendadas\": [], "
+                + "\"restringidas\": [{\"codigo\": \"" + saltos + "\", \"motivo\": \"Mucho impacto.\"}]}");
+        MvcResult analisis = post(RECOMENDACION, "{\"objetivo\": \"hipertrofia\"}", acceso);
+        assertThat(estado(analisis)).as(analisis.getResponse().getContentAsString()).isEqualTo(200);
+        // Primero la de su objetivo y luego la de nivel más bajo; nunca la restringida
+        List<String> recomendadas = leer(analisis, "$.recomendadas[*].nombre");
+        assertThat(recomendadas).hasSize(2).doesNotContain("HIIT de saltos");
+        assertThat(recomendadas.getFirst()).isEqualTo("Pierna pesada");
+        assertThat(recomendadas.get(1)).isIn("Cardio suave", "Remo largo");
+    }
+
+    @Test
     void siLaIaNoRespondeLoPedidoNoGuardaNada() throws Exception {
         subir("/api/v1/resultados", acceso, pdf("hemograma.pdf"));
         ia.responder("No puedo ayudarte con eso.");
@@ -141,12 +159,13 @@ class IaTests extends PruebaIntegracion {
     }
 
     @Test
-    void elCatalogoDeSuSedeVieneDelPanelYMarcaLoQueDijoLaIa() throws Exception {
+    void elCatalogoDelGimnasioVieneDelPanelYMarcaLoQueDijoLaIa() throws Exception {
         completarChequeo(acceso);
         MvcResult antes = get(RUTINAS, acceso);
         assertThat(estado(antes)).isEqualTo(200);
         assertThat((Boolean) leer(antes, "$.analizada")).isFalse();
-        assertThat((List<String>) leer(antes, "$.rutinas[*].codigo")).containsExactlyInAnyOrder(cardio, saltos, pierna);
+        assertThat((List<String>) leer(antes, "$.rutinas[*].codigo")).containsExactlyInAnyOrder(cardio, saltos, pierna,
+                deOtraSede);
         assertThat(antes.getResponse().getContentAsString()).doesNotContain("\"estado\"");
 
         insertar("recomendaciones_socio", new Document("socio_id", socioDe(CORREO))
@@ -161,11 +180,15 @@ class IaTests extends PruebaIntegracion {
         assertThat((List<String>) leer(despues, "$.rutinas[?(@.codigo == '" + cardio + "')].estado"))
                 .containsExactly("recomendada");
         // La que restringe la IA (aunque también la recomiende) no se muestra ni se abre
-        assertThat((List<String>) leer(despues, "$.rutinas[*].codigo")).containsExactlyInAnyOrder(cardio, pierna);
+        assertThat((List<String>) leer(despues, "$.rutinas[*].codigo")).containsExactlyInAnyOrder(cardio, pierna,
+                deOtraSede);
         assertThat((List<String>) leer(despues, "$.rutinas[?(@.codigo == '" + pierna + "')].estado")).isEmpty();
+        // Recomendó una sola: se completa con la más segura que no restringió (la de nivel más bajo)
+        assertThat((List<String>) leer(despues, "$.rutinas[?(@.codigo == '" + deOtraSede + "')].estado"))
+                .containsExactly("recomendada");
         assertThat(estado(get(RUTINAS + "/" + saltos, acceso))).isEqualTo(404);
 
-        // El detalle trae sus ejercicios con la máquina; la de otra sede o eliminada no existe para él
+        // El detalle trae sus ejercicios con la máquina; la eliminada no existe para él
         MvcResult detalle = get(RUTINAS + "/" + cardio, acceso);
         assertThat(estado(detalle)).as(detalle.getResponse().getContentAsString()).isEqualTo(200);
         assertThat((String) leer(detalle, "$.estado")).isEqualTo("recomendada");
@@ -174,7 +197,7 @@ class IaTests extends PruebaIntegracion {
         assertThat((String) leer(detalle, "$.ejercicios[0].maquina")).isEqualTo("Caminadora");
         assertThat((Integer) leer(detalle, "$.ejercicios[0].series")).isEqualTo(3);
         assertThat((Integer) leer(detalle, "$.ejercicios[0].descanso_segundos")).isEqualTo(60);
-        assertThat(estado(get(RUTINAS + "/" + deOtraSede, acceso))).isEqualTo(404);
+        assertThat(estado(get(RUTINAS + "/" + deOtraSede, acceso))).isEqualTo(200);
         assertThat(estado(get(RUTINAS + "/no-existe", acceso))).isEqualTo(404);
     }
 

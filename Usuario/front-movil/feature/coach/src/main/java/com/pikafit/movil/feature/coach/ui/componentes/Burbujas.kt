@@ -66,10 +66,10 @@ fun Burbuja(
     Row(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(12.dp, if (delSocio) Alignment.End else Alignment.Start),
-        // La fila ocupa como máximo el 88 % del ancho
+        // Lo del socio deja libre el lado del coach; el coach usa todo el ancho (su avatar y escuchar ya lo ocupan)
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = if (delSocio) 40.dp else 0.dp, end = if (delSocio) 0.dp else 40.dp),
+            .padding(start = if (delSocio) 40.dp else 0.dp),
     ) {
         if (!delSocio) AvatarCoach()
         Box(

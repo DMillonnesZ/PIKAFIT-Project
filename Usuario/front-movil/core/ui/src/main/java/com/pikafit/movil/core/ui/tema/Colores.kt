@@ -20,6 +20,8 @@ object Colores {
     val BordeSuave = Color(0x14FFFFFF)
     val VeloFoto = Color(0xB80A0A0A)
     val VeloAviso = Color(0xB8050505)
+    /** Barra fija sobre el contenido. */
+    val Barra = Color(0xDB0A0A0A)
 
     // Texto
     val Texto = Color(0xFFFFF8EC)

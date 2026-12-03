@@ -205,12 +205,17 @@ fun RecomendacionDto.aDominio() = Recomendacion(
     recomendadas = recomendadas.map { it.aDominio() },
 )
 
+/**
+ * Vence a los segundos que dura contados con el reloj del celular: si se usara la hora del servidor, un reloj
+ * adelantado o atrasado lo daría por vencido al llegar y se pediría uno tras otro.
+ */
 fun PaseDto.aDominio() = Pase(
     qr = qr,
-    // Si la fecha no se entiende, vence a los segundos que dura desde ahora
-    expiraEnMs = runCatching { Instant.parse(expiraEn).toEpochMilli() }
-        .getOrElse { System.currentTimeMillis() + segundos * MILISEGUNDOS },
+    expiraEnMs = System.currentTimeMillis() + (if (segundos > 0) segundos else SEGUNDOS_PASE) * MILISEGUNDOS,
 )
+
+/** Lo que dura un pase si el servidor no lo dice. */
+private const val SEGUNDOS_PASE = 60L
 
 private const val MILISEGUNDOS = 1_000L
 

@@ -1,10 +1,9 @@
 import { clienteHttp } from "./http/clienteHttp";
 import { ENDPOINTS } from "./http/endpoints";
 
-/** El pase de asistencia: el texto del QR, cuándo vence y cada cuántos segundos pedir otro. */
+/** El pase de asistencia: el texto del QR y cuántos segundos dura (se cuentan desde que llega). */
 export interface Pase {
   qr: string;
-  expira_en: string;
   segundos: number;
 }
 

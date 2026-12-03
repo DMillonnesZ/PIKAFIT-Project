@@ -7,6 +7,7 @@ import com.pikafit.usuario.ia.domain.model.RutinaCatalogo;
 import com.pikafit.usuario.ia.domain.repository.CatalogoRutinas;
 import com.pikafit.usuario.ia.domain.repository.RecomendacionRepository;
 import com.pikafit.usuario.ia.domain.service.DatosDelSocio;
+import com.pikafit.usuario.ia.domain.service.GarantiaRecomendadas;
 import com.pikafit.usuario.ia.domain.service.PromptRecomendacion;
 import com.pikafit.usuario.resultado.api.ResultadoPdf;
 import com.pikafit.usuario.resultado.api.ResultadosConsulta;
@@ -106,15 +107,19 @@ public class RecomendacionService {
         return new EstadoRecomendacion(true, true, false, nueva, porCodigo(rutinas));
     }
 
-    /** El último análisis del socio (para el Coach IA); null si nunca se hizo. */
+    /** El último análisis del socio (para el Coach IA), con sus rutinas recomendadas; null si nunca se hizo. */
     public Recomendacion ultima(String socioId) {
-        return recomendaciones.delSocio(socioId).orElse(null);
+        Recomendacion guardada = recomendaciones.delSocio(socioId).orElse(null);
+        return guardada == null ? null : GarantiaRecomendadas.completar(guardada, catalogo.publicadas());
     }
 
-    private EstadoRecomendacion estado(Recomendacion recomendacion, List<String> codigos) {
-        Map<String, RutinaCatalogo> rutinas = recomendacion == null ? Map.of() : porCodigo(catalogo.publicadas());
+    private EstadoRecomendacion estado(Recomendacion guardada, List<String> codigos) {
+        List<RutinaCatalogo> publicadas = guardada == null ? List.of() : catalogo.publicadas();
+        // Los análisis anteriores también muestran siempre rutinas recomendadas
+        Recomendacion recomendacion = GarantiaRecomendadas.completar(guardada, publicadas);
         return new EstadoRecomendacion(modelo.habilitado(), !codigos.isEmpty(),
-                recomendacion != null && !mismosResultados(recomendacion, codigos), recomendacion, rutinas);
+                recomendacion != null && !mismosResultados(recomendacion, codigos), recomendacion,
+                porCodigo(publicadas));
     }
 
     private static boolean mismosResultados(Recomendacion recomendacion, List<String> codigos) {

@@ -65,5 +65,6 @@ data class RecomendacionDto(
 @Serializable
 data class PeticionRecomendacion(val objetivo: String? = null)
 
+/** El vencimiento se cuenta con "segundos" desde que llega: el reloj del celular y el del servidor pueden diferir. */
 @Serializable
-data class PaseDto(val qr: String, @SerialName("expira_en") val expiraEn: String, val segundos: Long = 0)
+data class PaseDto(val qr: String, val segundos: Long = 0)

@@ -3,8 +3,11 @@ package com.pikafit.usuario.ia.application.service;
 import com.pikafit.usuario.ia.application.dto.CatalogoDelSocio;
 import com.pikafit.usuario.ia.application.dto.RutinaDelSocio;
 import com.pikafit.usuario.ia.domain.model.Recomendacion;
+import com.pikafit.usuario.ia.domain.model.RutinaCatalogo;
 import com.pikafit.usuario.ia.domain.repository.CatalogoRutinas;
 import com.pikafit.usuario.ia.domain.repository.RecomendacionRepository;
+import com.pikafit.usuario.ia.domain.service.GarantiaRecomendadas;
+import java.util.List;
 import com.pikafit.usuario.shared.exception.NoEncontradoException;
 import org.springframework.stereotype.Service;
 
@@ -27,8 +30,9 @@ public class CatalogoService {
     }
 
     public CatalogoDelSocio catalogo(String socioId) {
-        Recomendacion analisis = recomendaciones.delSocio(socioId).orElse(null);
-        return new CatalogoDelSocio(analisis != null, catalogo.publicadas().stream()
+        List<RutinaCatalogo> publicadas = catalogo.publicadas();
+        Recomendacion analisis = analisis(socioId, publicadas);
+        return new CatalogoDelSocio(analisis != null, publicadas.stream()
                 .map(rutina -> RutinaDelSocio.de(rutina, analisis))
                 .filter(rutina -> !rutina.restringida())
                 .toList());
@@ -39,8 +43,9 @@ public class CatalogoService {
      * abre.
      */
     public RutinaDelSocio rutina(String socioId, String codigo) {
-        Recomendacion analisis = recomendaciones.delSocio(socioId).orElse(null);
-        RutinaDelSocio rutina = catalogo.publicadas().stream()
+        List<RutinaCatalogo> publicadas = catalogo.publicadas();
+        Recomendacion analisis = analisis(socioId, publicadas);
+        RutinaDelSocio rutina = publicadas.stream()
                 .filter(candidata -> candidata.codigo().equals(codigo))
                 .findFirst()
                 .map(candidata -> RutinaDelSocio.de(candidata, analisis))
@@ -49,5 +54,10 @@ public class CatalogoService {
             throw new NoEncontradoException(NO_PARA_TI);
         }
         return rutina;
+    }
+
+    /** Su último análisis, siempre con rutinas recomendadas si el gimnasio tiene rutinas. */
+    private Recomendacion analisis(String socioId, List<RutinaCatalogo> publicadas) {
+        return GarantiaRecomendadas.completar(recomendaciones.delSocio(socioId).orElse(null), publicadas);
     }
 }

@@ -20,7 +20,8 @@ import org.bson.Document;
 /**
  * Lo que se le pide a la IA para analizar los resultados médicos y clasificar las rutinas del gimnasio, y cómo se lee
  * su respuesta. La respuesta nunca se usa tal cual: solo cuentan las rutinas que existen en el catálogo, como mucho
- * MAXIMO_RECOMENDADAS, y si una rutina aparece en las dos listas gana la restricción (primero la salud).
+ * MAXIMO_RECOMENDADAS, si una rutina aparece en las dos listas gana la restricción (primero la salud) y, si la IA
+ * recomendó pocas, GarantiaRecomendadas completa las que faltan.
  */
 public final class PromptRecomendacion {
 
@@ -38,12 +39,15 @@ public final class PromptRecomendacion {
             ni nombres enfermedades que el documento no diga.
             2. Escribe hasta 5 cuidados para entrenar que salgan de esos resultados, en frases cortas dirigidas al socio \
             (por ejemplo: "Evita el alto impacto en las rodillas").
-            3. Clasifica las rutinas del catálogo: recomienda como máximo 3 que encajen con su salud y su objetivo, y \
-            restringe todas las que podrían afectar su salud (por el impacto, la intensidad, el nivel o los grupos \
-            musculares que trabaja). Cada una con un motivo de una frase dirigida al socio (de "tú"). Las demás no van \
-            en ninguna lista.
+            3. Clasifica las rutinas del catálogo. Recomienda SIEMPRE entre 2 y 3 (o todas las que haya si son menos): \
+            las que mejor encajen con su salud y su objetivo; si ninguna encaja del todo, elige las más seguras (menor \
+            impacto, intensidad y nivel) y en el motivo dile cómo hacerla con cuidado. Nunca dejes "recomendadas" \
+            vacía si el catálogo tiene rutinas. Restringe solo las que de verdad podrían dañar su salud (por el \
+            impacto, la intensidad, el nivel o los grupos musculares que trabaja) y nunca restrinjas todo el catálogo; \
+            una rutina recomendada no puede estar restringida. Cada una con un motivo de una frase dirigida al socio \
+            (de "tú"). Las demás no van en ninguna lista.
             4. Si los PDF no son resultados médicos o no se pueden leer, dilo en el resumen, no restrinjas nada y \
-            recomienda solo rutinas de nivel principiante.
+            recomienda las rutinas de nivel principiante (o las de nivel más bajo que haya).
             5. Copia en "datos" los datos del socio solo si están escritos en los resultados: peso en kilos, talla en \
             centímetros (1.68 m son 168), fecha de nacimiento (AAAA-MM-DD) y alergias. Lo que no aparezca va como \
             null: no lo calcules ni lo inventes.
@@ -117,8 +121,8 @@ public final class PromptRecomendacion {
             lista.stream().filter(String.class::isInstance).map(cuidado -> frase((String) cuidado, LARGO_FRASE))
                     .filter(cuidado -> !cuidado.isEmpty()).limit(MAXIMO_CUIDADOS).forEach(cuidados::add);
         }
-        return new Recomendacion(frase(texto, LARGO_RESUMEN), cuidados, recomendadas, restringidas,
-                List.copyOf(resultados), objetivo, ahora);
+        return GarantiaRecomendadas.completar(new Recomendacion(frase(texto, LARGO_RESUMEN), cuidados, recomendadas,
+                restringidas, List.copyOf(resultados), objetivo, ahora), catalogo);
     }
 
     /**

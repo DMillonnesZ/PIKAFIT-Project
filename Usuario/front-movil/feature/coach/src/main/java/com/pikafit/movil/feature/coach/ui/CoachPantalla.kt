@@ -172,8 +172,8 @@ fun CoachPantalla(
                 .border(BorderStroke(1.dp, Colores.BordeSuave), RoundedCornerShape(Medidas.RadioLg))
                 .padding(16.dp),
         ) {
-            Mensajes(estado, voz, escuchar, Modifier.weight(1f))
-            if (estado.mensajes.isEmpty() && !estado.pensando) Sugerencias(alElegir = enviar)
+            // Las sugerencias van dentro de la lista: así el chat usa todo el alto
+            Mensajes(estado, voz, escuchar, enviar, Modifier.weight(1f))
             estado.error?.let { Alerta(texto = it) }
             if (estado.pendientes.isNotEmpty()) Pendientes(estado.pendientes.map { it.nombre }, quitar)
             BarraEntrada(estado = estado, hablando = voz.leyendo != null, acciones = acciones)
@@ -183,7 +183,13 @@ fun CoachPantalla(
 }
 
 @Composable
-private fun Mensajes(estado: CoachEstado, voz: EstadoVoz, escuchar: (String, Int) -> Unit, modifier: Modifier) {
+private fun Mensajes(
+    estado: CoachEstado,
+    voz: EstadoVoz,
+    escuchar: (String, Int) -> Unit,
+    enviar: (String) -> Unit,
+    modifier: Modifier,
+) {
     val lista = rememberLazyListState()
     // Siempre a la vista lo último: su mensaje, el coach pensando o la respuesta
     LaunchedEffect(estado.mensajes.size, estado.pensando) {
@@ -218,6 +224,9 @@ private fun Mensajes(estado: CoachEstado, voz: EstadoVoz, escuchar: (String, Int
                     Box(modifier = Modifier.padding(vertical = 6.dp)) { Puntos() }
                 }
             }
+        }
+        if (estado.mensajes.isEmpty() && !estado.pensando) {
+            item(key = "sugerencias") { Sugerencias(alElegir = enviar) }
         }
     }
 }
@@ -289,18 +298,26 @@ private fun Pendientes(nombres: List<String>, quitar: (Int) -> Unit) {
 }
 
 /** El aviso de que orienta y, si el celular tiene varias, la voz del coach. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Pie(voz: EstadoVoz, elegirVoz: (String) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.weight(1f),
+        ) {
             Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = Colores.TextoTenue, modifier = Modifier.size(14.dp))
-            Text("Orienta, no reemplaza a tu médico ni a tu nutricionista.", color = Colores.TextoTenue, fontFamily = Figtree, fontSize = 12.sp)
+            Text(
+                "Orienta, no reemplaza a tu médico ni a tu nutricionista.",
+                color = Colores.TextoTenue,
+                fontFamily = Figtree,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+            )
         }
         if (voz.opciones.size > 1) SelectorVoz(voz, elegirVoz)
     }
@@ -313,8 +330,9 @@ private fun SelectorVoz(voz: EstadoVoz, elegirVoz: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(painterResource(R.drawable.ic_altavoz), contentDescription = null, tint = Colores.TextoSuave, modifier = Modifier.size(14.dp))
         Box {
+            // En la barra solo "Voz 1"; el detalle (el país) va en la lista
             Text(
-                actual.etiqueta,
+                actual.etiqueta.substringBefore(" · "),
                 color = Colores.TextoSuave,
                 fontFamily = Figtree,
                 fontSize = 12.sp,
