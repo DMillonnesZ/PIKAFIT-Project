@@ -3,6 +3,7 @@ package com.pikafit.usuario.resultado;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pikafit.usuario.PruebaIntegracion;
+import com.pikafit.usuario.resultado.application.service.ResultadosService;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -123,10 +124,18 @@ class ResultadosTests extends PruebaIntegracion {
         assertThat(estado(get(RUTA + "/" + codigo + "/archivo", accesoOtro))).isEqualTo(404);
         assertThat(estado(delete(RUTA + "/" + codigo, accesoOtro))).isEqualTo(404);
 
+        // El único archivo no se elimina: sin resultados se le cerraría su espacio
+        MvcResult unico = delete(RUTA + "/" + codigo, acceso);
+        assertThat(estado(unico)).isEqualTo(409);
+        assertThat((String) leer(unico, "$.message")).isEqualTo(ResultadosService.UNICO);
+        assertThat(estado(get(RUTA + "/" + codigo + "/archivo", acceso))).isEqualTo(200);
+
+        // Con otro archivo, ya puede eliminarlo
+        subir(RUTA, acceso, pdf("perfil-lipidico.pdf", 2048));
         MvcResult borrado = delete(RUTA + "/" + codigo, acceso);
         assertThat(estado(borrado)).isEqualTo(200);
-        assertThat((String) leer(borrado, "$.estado")).isEqualTo("pendiente");
-        assertThat(mongo.getCollection("resultados_medicos.chunks").countDocuments()).isZero();
+        assertThat((String) leer(borrado, "$.estado")).isEqualTo("vigente");
+        assertThat((List<String>) leer(borrado, "$.archivos[*].nombre")).containsExactly("perfil-lipidico.pdf");
         assertThat(estado(get(RUTA + "/" + codigo + "/archivo", acceso))).isEqualTo(404);
     }
 

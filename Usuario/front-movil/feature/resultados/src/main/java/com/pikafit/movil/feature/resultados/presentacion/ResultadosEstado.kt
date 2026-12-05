@@ -18,6 +18,9 @@ data class ResultadosEstado(
     val lleno: Boolean get() = datos != null && datos.archivos.size >= datos.maximoArchivos
     val puedeSubir: Boolean get() = datos != null && !lleno && subiendo == null
 
+    /** El único archivo no se elimina: sin resultados se le cerraría su espacio. */
+    val puedeEliminar: Boolean get() = (datos?.archivos?.size ?: 0) > 1
+
     /** Hasta cuánto puede subir, o por qué ya no. */
     val ayudaSubir: String
         get() = when {

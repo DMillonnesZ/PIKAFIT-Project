@@ -14,6 +14,7 @@ import com.pikafit.usuario.resultado.domain.repository.AlmacenResultados;
 import com.pikafit.usuario.resultado.domain.service.ReglasArchivo;
 import com.pikafit.usuario.shared.exception.DatosInvalidosException;
 import com.pikafit.usuario.shared.exception.NoEncontradoException;
+import com.pikafit.usuario.shared.exception.OperacionNoPermitidaException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -37,6 +38,7 @@ public class ResultadosService implements ResultadosConsulta {
 
     static final String CAMPO = "archivos";
     static final String NO_ENCONTRADO = "El archivo no existe o ya fue eliminado.";
+    public static final String UNICO = "Es tu único archivo de resultados: sube otro antes de eliminarlo.";
     private static final Logger REGISTRO = LoggerFactory.getLogger(ResultadosService.class);
     private static final DateTimeFormatter FECHA =
             DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-PE"));
@@ -79,7 +81,18 @@ public class ResultadosService implements ResultadosConsulta {
         return almacen.abrir(socioId, codigo).orElseThrow(() -> new NoEncontradoException(NO_ENCONTRADO));
     }
 
+    /**
+     * Elimina uno de sus archivos. El único que tiene no se puede eliminar: sin resultados su chequeo quedaría
+     * pendiente y se le cerraría su espacio.
+     */
     public MisResultados eliminar(String socioId, String codigo) {
+        List<String> suyos = codigos(socioId);
+        if (!suyos.contains(codigo)) {
+            throw new NoEncontradoException(NO_ENCONTRADO);
+        }
+        if (suyos.size() == 1) {
+            throw new OperacionNoPermitidaException(UNICO);
+        }
         if (!almacen.eliminar(socioId, codigo)) {
             throw new NoEncontradoException(NO_ENCONTRADO);
         }

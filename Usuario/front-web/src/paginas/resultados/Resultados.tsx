@@ -259,9 +259,12 @@ export function Resultados() {
                           <button type="button" className={estilos.ver} onClick={() => void ver(archivo)}>
                             Ver
                           </button>
-                          <button type="button" onClick={() => setPorEliminar(archivo.codigo)}>
-                            Eliminar
-                          </button>
+                          {/* El único archivo no se elimina: sin resultados se cerraría su espacio */}
+                          {datos.archivos.length > 1 && (
+                            <button type="button" onClick={() => setPorEliminar(archivo.codigo)}>
+                              Eliminar
+                            </button>
+                          )}
                         </>
                       )}
                     </td>

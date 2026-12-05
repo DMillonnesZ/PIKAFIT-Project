@@ -270,7 +270,7 @@ private fun Fila(archivo: ArchivoResultado, estado: ResultadosEstado, acciones: 
                     Accion("No", habilitada = !ocupado, onClick = acciones.cancelarEliminar)
                 } else {
                     Ver(abriendo = estado.abriendo == archivo.codigo) { acciones.ver(archivo) }
-                    Accion("Eliminar") { acciones.pedirEliminar(archivo.codigo) }
+                    if (estado.puedeEliminar) Accion("Eliminar") { acciones.pedirEliminar(archivo.codigo) }
                 }
             }
         }
