@@ -88,6 +88,10 @@ docker compose up -d --build usuario-back usuario-front
    En el emulador usa `http://10.0.2.2:8080/`; en un celular, la IP de tu PC en la misma red Wi-Fi.
 3. **Sync** y **Run**. Requiere Android 8.0 (API 26) o superior.
 
+## Despliegue en servidor
+
+Los pasos para publicar PikaFit en un servidor (AWS EC2 con Docker Compose, Nginx y HTTPS) están en [DESPLIEGUE.md](DESPLIEGUE.md).
+
 ## Pruebas
 
 ```bash
