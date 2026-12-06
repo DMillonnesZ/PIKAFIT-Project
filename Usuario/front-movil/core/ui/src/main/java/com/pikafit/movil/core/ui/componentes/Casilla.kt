@@ -1,0 +1,49 @@
+package com.pikafit.movil.core.ui.componentes
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pikafit.movil.core.ui.tema.Colores
+import com.pikafit.movil.core.ui.tema.Figtree
+
+/** Casilla con su texto (toda la fila se puede tocar) y el error debajo. */
+@Composable
+fun Casilla(
+    marcada: Boolean,
+    onCambiar: (Boolean) -> Unit,
+    texto: String,
+    modifier: Modifier = Modifier,
+    error: String? = null,
+) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().toggleable(value = marcada, onValueChange = onCambiar, role = Role.Checkbox),
+        ) {
+            Checkbox(
+                checked = marcada,
+                onCheckedChange = null,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = Colores.Primario,
+                    checkmarkColor = Colores.TextoSobrePrimario,
+                    uncheckedColor = if (error != null) Colores.Error else Colores.PrimarioBorde,
+                ),
+            )
+            Text(text = texto, color = Colores.TextoSuave, fontFamily = Figtree, fontSize = 14.sp)
+        }
+        if (error != null) {
+            Text(text = error, color = Colores.ErrorTexto, fontFamily = Figtree, fontSize = 13.sp)
+        }
+    }
+}

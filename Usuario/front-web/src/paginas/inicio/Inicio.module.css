@@ -1,0 +1,135 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+
+.antetitulo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Línea amarilla inclinada antes del título */
+.titulo::before {
+  content: "";
+  flex-shrink: 0;
+  width: 5px;
+  height: 0.85em;
+  border-radius: 2px;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  transform: skewX(-14deg);
+}
+
+.descripcion {
+  max-width: 620px;
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--espacio-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.esqueleto {
+  height: 360px;
+  border-radius: var(--radio-lg);
+  background: linear-gradient(100deg, var(--color-superficie) 30%, var(--color-superficie-hover) 50%, var(--color-superficie) 70%);
+  background-size: 300% 100%;
+  animation: brillar 1.4s ease-in-out infinite;
+}
+
+/* Sin clínicas que mostrar con la búsqueda o los filtros elegidos */
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-12) var(--espacio-5);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-lg);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.problema {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+/* Debajo de la tarjeta de carga */
+.verResultados {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: 40px;
+  padding: 0 var(--espacio-5);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.verResultados:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+/* "Continuar": píldora ancha centrada al final del chequeo, con la flecha después del texto */
+.continuar {
+  display: flex;
+  justify-content: center;
+}
+
+.continuar > button {
+  min-width: min(100%, 280px);
+}
+
+@keyframes brillar {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+

@@ -1,0 +1,120 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+/* Tipo: chips de selección única */
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.tipo {
+  height: 36px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  transition:
+    border-color var(--duracion-rapida),
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.tipo:hover {
+  border-color: var(--color-borde);
+  color: var(--color-texto-fuerte);
+}
+
+.tipoElegido,
+.tipoElegido:hover {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+/* Publicación: tres tarjetas de selección única */
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.opcion {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  text-align: left;
+  transition:
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.opcion:hover {
+  border-color: var(--color-borde);
+}
+
+.opcion strong {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.opcion small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  line-height: 1.35;
+}
+
+.opcionElegida,
+.opcionElegida:hover {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 14px rgba(252, 244, 0, 0.18);
+  color: var(--color-primario);
+}
+
+.fin {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.quitar {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.quitar:hover {
+  text-decoration: underline;
+}
+
+.fijo {
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.fijo strong {
+  color: var(--color-texto-fuerte);
+}
+
+@media (max-width: 479px) {
+  .opciones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

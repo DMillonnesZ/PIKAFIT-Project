@@ -1,0 +1,126 @@
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 150px auto;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3) 0;
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.formato {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 74px;
+  color: #3ddc84;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.pdf {
+  color: #ff6b6b;
+}
+
+.texto,
+.generado {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.texto strong {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.texto small,
+.generado small {
+  overflow: hidden;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tipo {
+  padding: 2px var(--espacio-2);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.generado {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.bajar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  transition:
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.bajar:hover {
+  border-color: var(--color-primario-borde);
+  color: var(--color-primario);
+}
+
+.verTodos {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.vacio {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.panel {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+@media (max-width: 719px) {
+  .fila {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--espacio-2) var(--espacio-3);
+  }
+
+  .formato {
+    min-width: 52px;
+  }
+
+  .tipo,
+  .generado {
+    display: none;
+  }
+}

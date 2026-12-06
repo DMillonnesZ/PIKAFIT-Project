@@ -1,0 +1,69 @@
+.selector {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--espacio-3);
+  align-items: start;
+  padding: var(--espacio-3);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.selector:focus-within {
+  border-color: var(--color-primario-borde);
+}
+
+.vista {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo);
+}
+
+.medio {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.conIa {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.datos {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.estado {
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.estadoIa {
+  color: var(--color-primario);
+  font-weight: 600;
+}
+
+@media (max-width: 479px) {
+  .selector {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .vista {
+    width: 64px;
+    height: 64px;
+  }
+}

@@ -1,0 +1,107 @@
+/*
+ * Botón oscuro del ancho del formulario, a la altura de los campos. El botón oficial de Google (iframe) va encima,
+ * transparente: recibe el clic y el teclado, y este muestra el hover y el foco.
+ */
+.google {
+  position: relative;
+  width: 100%;
+  height: var(--alto-control);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-boton);
+  overflow: hidden;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    background var(--duracion-rapida) ease,
+    box-shadow var(--duracion-media) ease,
+    transform var(--duracion-rapida) ease;
+}
+
+.google:hover,
+.google:focus-within {
+  border-color: var(--color-primario);
+  background: var(--color-superficie-hover);
+  box-shadow: 0 0 18px var(--color-primario-suave);
+}
+
+.google:active {
+  transform: scale(0.98);
+}
+
+.cara {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  height: 100%;
+  padding: 0 var(--espacio-5);
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-md);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.logo {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.azul {
+  fill: var(--color-google-azul);
+}
+
+.verde {
+  fill: var(--color-google-verde);
+}
+
+.amarillo {
+  fill: var(--color-google-amarillo);
+}
+
+.rojo {
+  fill: var(--color-google-rojo);
+}
+
+/* Botón de Google: invisible pero encima de todo el nuestro */
+.oficial {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.001;
+  transform-origin: top left;
+}
+
+.cargando .cara {
+  opacity: 0.6;
+}
+
+.cargando,
+.deshabilitado {
+  pointer-events: none;
+}
+
+.deshabilitado {
+  opacity: 0.5;
+}
+
+/* — o — */
+.separador {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-borde-suave);
+}

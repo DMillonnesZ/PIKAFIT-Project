@@ -1,22 +1,34 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
+"""Rutas raíz del back de Administración. Cada módulo declara las suyas en <módulo>/api/urls.py y se monta aquí."""
+from django.conf import settings
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+
+API = "api/v1/"
+
+# Módulos montados directamente bajo /api/v1/ (la cuenta va aparte, bajo /api/v1/auth/)
+MODULOS = (
+    "parametros", "panel", "personal", "sedes", "clinicas", "planes", "socios", "maquinas", "rutinas",
+    "comunicados", "reportes", "asistencias",
+)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path(f"{API}auth/", include("cuenta.api.urls")),
+    *(path(API, include(f"{modulo}.api.urls")) for modulo in MODULOS),
 ]
+
+# Solo en local (settings.DOCS_API): Swagger del panel y el admin de Django (el panel no lo usa; en el servidor no
+# se expone su inicio de sesión)
+if settings.DOCS_API:
+    from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+    import cuenta.api.documentacion  # noqa: F401  (registra el Bearer del panel en Swagger)
+
+    urlpatterns += [
+        path(f"{API}esquema", SpectacularAPIView.as_view(), name="esquema"),
+        path(f"{API}docs", SpectacularSwaggerView.as_view(url_name="esquema"), name="docs"),
+        path("admin/", admin.site.urls),
+    ]
+
+# Errores fuera de DRF (URL inexistente o fallo no controlado) con el mismo formato JSON de la API
+handler404 = "core.excepciones.ruta_no_encontrada"
+handler500 = "core.excepciones.error_interno"

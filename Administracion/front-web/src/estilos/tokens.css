@@ -1,0 +1,139 @@
+/*
+ * Fuente única de colores, letras y medidas.
+ * Ningún componente escribe un color a mano: usa var(--nombre).
+ */
+:root {
+  /* Marca */
+  --color-primario: #fcf400;
+  --color-primario-claro: #fff85c;
+  --color-primario-hover: #fffa8a;
+  --color-primario-suave: rgba(252, 244, 0, 0.12);
+  --color-primario-borde: rgba(252, 244, 0, 0.32);
+  --color-primario-brillo: rgba(252, 244, 0, 0.45);
+  --color-texto-sobre-primario: #111111;
+
+  /* Superficies oscuras (acceso y panel) */
+  --color-fondo: #0a0a0a;
+  --color-borde: rgba(255, 255, 255, 0.2);
+
+  /* Texto sobre fondo oscuro */
+  --color-texto: #fff8ec;
+  --color-texto-fuerte: #ffffff;
+  --color-texto-suave: #e9e4dd;
+  --color-texto-tenue: #a8968a;
+  --color-texto-secundario: #a1a1aa; /* gris neutro para descripciones del panel */
+  --color-texto-placeholder: #9a9590;
+
+  /* Estados */
+  /* Errores en el mismo rojo que "Cerrar sesión" (--color-peligro) */
+  --color-error: #ff4d4f;
+  --color-error-texto: #ff4d4f;
+  --color-error-fondo: rgba(255, 77, 79, 0.12);
+  --color-error-borde: rgba(255, 77, 79, 0.38);
+  --color-aviso-texto: #fff9b8;
+  --color-peligro: #ff4d4f;
+  --color-exito: #3ddc84;
+  --color-alerta: #f5a524; /* en mantenimiento, programado */
+
+  /* Series de las gráficas (después del primario y el éxito) */
+  --color-grafica-azul: #4da3ff;
+  --color-grafica-morado: #a78bfa;
+  --color-grafica-pista: #1f1f23; /* fondo de cada columna de las barras */
+  --color-globo: #1c1c1f; /* globo con los valores al pasar el mouse */
+
+  /* Etiquetas pequeñas (estados): fondo sólido y el color solo en el punto */
+  --color-chip-fondo: #232326;
+  --color-chip-borde: #34343a;
+  --color-chip-texto: #e4e4e7;
+
+  /* Velo sobre la foto de fondo de los escáneres QR: oscurece para que el marco y los avisos se lean */
+  --velo-escaner: linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0.78) 100%);
+
+  /* Avatares: el mismo nombre siempre cae en el mismo color */
+  --color-avatar-1: #fcd34d;
+  --color-avatar-2: #4da3ff;
+  --color-avatar-3: #a78bfa;
+  --color-avatar-4: #6ee7b7;
+  --color-avatar-5: #f9a8d4;
+  --color-avatar-6: #fdba74;
+
+  /* Formatos de descarga: el color con que se los reconoce */
+  --color-excel: #1d6f42;
+  --color-excel-hover: #21834d;
+  --color-pdf: #c5221f;
+  --color-pdf-hover: #d93025;
+  /* Logos de los tipos de archivo */
+  --color-word: #2b579a;
+  --color-imagen: #c77700;
+  --color-archivo-doblez: #d9d9d9;
+
+  /* Barras de desplazamiento propias (las mismas en todo el panel) */
+  --color-scroll: rgba(255, 255, 255, 0.18);
+  --color-scroll-hover: var(--color-primario-brillo);
+
+  /* Páginas de error (fondo blanco) */
+  --color-claro-fondo: #ffffff;
+  --color-claro-titulo: #111111;
+  --color-claro-texto: #333333;
+
+  /* Tipografía */
+  --fuente-texto: "Figtree", system-ui, sans-serif;
+  --fuente-titulo: "Barlow Condensed", "Figtree", system-ui, sans-serif;
+
+  --texto-xs: 0.75rem; /* 12 px */
+  --texto-sm: 0.875rem; /* 14 px */
+  --texto-md: 1rem; /* 16 px */
+  --texto-lg: 1.125rem; /* 18 px */
+  --texto-xl: 1.5rem; /* 24 px */
+  --texto-gigante: clamp(5rem, 14vw, 9rem); /* 404, 500… */
+
+  /* Espacios (múltiplos de 4 px) */
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-5: 1.25rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+
+  /* Bordes */
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 14px;
+  --radio-pildora: 999px;
+
+  /* Movimiento */
+  --duracion-rapida: 150ms;
+  --duracion-media: 300ms;
+  --duracion-lenta: 600ms;
+  --curva-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --curva-suave: cubic-bezier(0.65, 0, 0.35, 1);
+  --duracion-grafica: 900ms; /* gráficas que se dibujan al cargar */
+  --paso-escalonado: 35ms; /* retraso entre filas o tarjetas que entran una tras otra */
+  /* Tarjetas que se levantan al pasar el mouse */
+  --elevar-tarjeta: 0 -3px;
+  --sombra-tarjeta: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --sombra-boton: 0 2px 8px rgba(0, 0, 0, 0.35); /* botones sólidos, sin resplandor */
+  --sombra-boton-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
+
+  /* Panel de administración */
+  --color-barra: #0d0d0d;
+  --color-superficie: #141414;
+  --color-superficie-hover: #1a1a1a;
+  --color-borde-suave: rgba(255, 255, 255, 0.08);
+  --ancho-barra: 240px;
+  --ancho-barra-oculta: 76px;
+  --alto-cabecera: 76px;
+
+  /* QR: el mismo tamaño en todos los paneles que lo muestran o lo leen */
+  --tamano-qr: 200px; /* QR que el socio escanea desde la pantalla (recuadro blanco) */
+  --tamano-qr-vista: 132px; /* vista previa del QR de una máquina */
+  --ancho-escaner: 300px; /* zona del lector USB y de la cámara */
+  --color-qr-fondo: #ffffff; /* el QR siempre va sobre blanco para que se lea */
+
+  /* Capas (z-index): la intro va por encima de todo */
+  --capa-velo: 40;
+  --capa-barra: 50;
+  --capa-aviso: 100;
+}

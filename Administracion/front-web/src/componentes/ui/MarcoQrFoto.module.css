@@ -1,0 +1,62 @@
+/* Encierra la tarjeta de la foto: en un recuadro 4:3 con la foto al 24 %, la tarjeta ocupa ~42 % x 66 % */
+.marco {
+  position: absolute;
+  inset: 50% auto auto 51%;
+  width: 47%;
+  height: 74%;
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 22px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top left / 3px 22px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 22px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) top right / 3px 22px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 22px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom left / 3px 22px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 22px 3px no-repeat,
+    linear-gradient(var(--color-primario), var(--color-primario)) bottom right / 3px 22px no-repeat;
+  filter: drop-shadow(0 0 6px var(--color-primario-brillo));
+  transition: opacity var(--duracion-rapida);
+}
+
+.linea {
+  position: absolute;
+  inset: 6% 4% auto;
+  height: 2px;
+  border-radius: var(--radio-pildora);
+  background: linear-gradient(90deg, transparent, var(--color-primario), transparent);
+  box-shadow: 0 0 10px var(--color-primario-brillo);
+  animation: recorrer 2.2s ease-in-out infinite alternate;
+}
+
+.rapido .linea {
+  animation-duration: 0.6s;
+}
+
+/* Sin foco: gris y sin línea */
+.apagado {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.apagado .linea {
+  visibility: hidden;
+}
+
+/* Al pasar el mouse por su recuadro, se insinúa que un clic lo activa */
+:hover > .apagado {
+  opacity: 0.8;
+}
+
+@keyframes recorrer {
+  to {
+    top: 94%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea {
+    animation: none;
+    top: 50%;
+  }
+}

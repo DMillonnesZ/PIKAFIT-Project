@@ -1,0 +1,39 @@
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* El color del estado va en el punto; el fondo es sólido en todas */
+.insignia::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tono, var(--color-texto-secundario));
+}
+
+.exito {
+  --tono: var(--color-exito);
+}
+
+.aviso {
+  --tono: var(--color-primario);
+}
+
+.peligro {
+  --tono: var(--color-peligro);
+}
+
+.neutro {
+  --tono: var(--color-texto-secundario);
+}

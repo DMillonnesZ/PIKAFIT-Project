@@ -1,0 +1,178 @@
+.grupo {
+  display: grid;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.etiqueta {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: var(--espacio-4);
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Mismo borde amarillo y alto que CampoTexto */
+.caja {
+  position: relative;
+  display: flex;
+  min-width: 0; /* una opción larga ("San Juan de Lurigancho") no ensancha la columna */
+  min-height: 58px;
+  border: 1.5px solid rgba(252, 244, 0, 0.6);
+  border-radius: var(--radio-lg);
+  background: rgba(20, 20, 20, 0.7);
+  box-shadow:
+    0 0 12px rgba(252, 244, 0, 0.16),
+    inset 0 0 10px rgba(252, 244, 0, 0.04);
+  transition:
+    border-color var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.caja:focus-within {
+  border-color: var(--color-primario);
+  box-shadow:
+    0 0 20px rgba(252, 244, 0, 0.38),
+    inset 0 0 12px rgba(252, 244, 0, 0.08);
+}
+
+.caja:focus-within .etiqueta {
+  color: var(--color-primario);
+}
+
+.conError {
+  border-color: var(--color-error-borde);
+}
+
+.conError .etiqueta {
+  color: var(--color-error-texto);
+}
+
+.conError:focus-within {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 4px var(--color-error-fondo);
+}
+
+.control {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 14px 6px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-md);
+  outline: none;
+  color-scheme: dark;
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Lista desplegable propia (componentes/ui/Selector) dentro de la caja del campo */
+.selector {
+  width: 100%;
+  padding-left: 10px;
+  text-align: left;
+}
+
+.area {
+  min-height: 96px;
+  padding-top: 28px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.area::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.error {
+  color: var(--color-error-texto);
+  font-size: var(--texto-sm);
+}
+
+.ayuda {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+/* Interruptor (estado y sede principal) */
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+  cursor: pointer;
+}
+
+.interruptorFijo {
+  cursor: default;
+}
+
+.textoInterruptor {
+  display: grid;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+.textoInterruptor small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.interruptor input {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+  appearance: none;
+  cursor: pointer;
+  transition: background var(--duracion-rapida);
+}
+
+.interruptor input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  transition: transform var(--duracion-rapida) var(--curva-salida);
+}
+
+.interruptor input:checked {
+  background: var(--color-exito);
+}
+
+.interruptor input:checked::after {
+  transform: translateX(20px);
+}
+
+.interruptor input:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.interruptor input:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}

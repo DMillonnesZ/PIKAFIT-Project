@@ -1,0 +1,232 @@
+/* Tarjeta de carga: oscura, con borde amarillo y brillo arriba, como el resto de PikaFit */
+.carga {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-6) var(--espacio-5) var(--espacio-5);
+  overflow: hidden;
+  border: 1.5px solid var(--color-primario-borde);
+  border-radius: var(--radio-lg);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, var(--color-primario-suave), transparent 70%),
+    var(--color-superficie);
+  box-shadow: 0 0 28px var(--color-primario-suave);
+  text-align: center;
+  transition:
+    border-color var(--duracion-media) ease,
+    box-shadow var(--duracion-media) ease;
+}
+
+/* Con un PDF encima o subiendo: brilla más */
+.activa {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 40px var(--color-primario-brillo);
+}
+
+.lista {
+  border-color: var(--color-exito-borde);
+  box-shadow: 0 0 32px var(--color-exito-suave);
+}
+
+.bloqueada {
+  border-color: var(--color-borde-suave);
+  background: var(--color-superficie);
+  box-shadow: none;
+}
+
+.nube {
+  display: grid;
+  place-items: center;
+  color: var(--color-primario);
+  filter: drop-shadow(0 0 12px var(--color-primario-brillo));
+}
+
+.activa .nube {
+  animation: flotar 1.2s ease-in-out infinite;
+}
+
+.lista .nube {
+  color: var(--color-exito);
+  filter: drop-shadow(0 0 12px var(--color-exito-borde));
+}
+
+.bloqueada .nube {
+  color: var(--color-texto-tenue);
+  filter: none;
+}
+
+.titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+.descripcion {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Zona punteada: se arrastra o se toca para elegir */
+.zona {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  width: 100%;
+  margin-top: var(--espacio-3);
+  padding: var(--espacio-5);
+  border: 1.5px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-velo-insignia);
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    background var(--duracion-rapida) ease;
+}
+
+.zona:hover,
+.encima {
+  border-color: var(--color-primario);
+}
+
+.encima {
+  background: var(--color-primario-suave);
+}
+
+.zona:focus-within {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 3px;
+}
+
+.zona small {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.activa .zona {
+  cursor: progress;
+}
+
+.bloqueada .zona,
+.bloqueada .zona:hover {
+  border-color: var(--color-borde-suave);
+  cursor: not-allowed;
+}
+
+/* Parece botón, pero toda la zona es el selector de archivos */
+.elegir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 var(--espacio-6);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  transition: box-shadow var(--duracion-media) ease;
+}
+
+.zona:hover .elegir {
+  box-shadow: 0 0 22px var(--color-primario-brillo);
+}
+
+.bloqueada .elegir,
+.bloqueada .zona:hover .elegir {
+  border-color: var(--color-borde);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-texto-tenue);
+}
+
+/* Barra del avance real */
+.barra {
+  position: relative;
+  width: min(100%, 520px);
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radio-pildora);
+  background: var(--color-neutro-suave);
+}
+
+.relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  transition:
+    width 200ms ease-out,
+    background var(--duracion-media) ease;
+}
+
+.lista .relleno {
+  background: var(--color-exito);
+  box-shadow: 0 0 12px var(--color-exito-borde);
+}
+
+.estado {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+.porcentaje {
+  color: var(--color-primario);
+  font-weight: 800;
+}
+
+.lista .estado {
+  color: var(--color-exito);
+}
+
+.cancelar {
+  padding: var(--espacio-1) var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cancelar:hover {
+  color: var(--color-texto-fuerte);
+}
+
+/* Lo que rechazó el back */
+.errores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--espacio-1);
+  color: var(--color-error-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-2);
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}

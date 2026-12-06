@@ -1,0 +1,15 @@
+/* Filtros · Limpiar (los filtros activos se ven como etiquetas junto al botón) */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.barra > :first-child {
+  flex: 1 1 auto;
+}

@@ -1,0 +1,32 @@
+{% extends "emails/base_email.html" %}
+{# Hija: código de 6 dígitos para restablecer la contraseña. Contexto: nombre, codigo, minutos, hora_limite #}
+
+{% block resumen %}Usa este código para restablecer tu contraseña de PikaFit.{% endblock %}
+
+{% block etiqueta %}Restablecer<br>contraseña{% endblock %}
+
+{% block contenido %}
+<h1 style="margin:0 0 12px 0; font-size:24px; line-height:30px; text-align:center; color:#0f1b3d;">Restablece tu contraseña</h1>
+<p style="margin:0 0 20px 0; font-size:16px; line-height:24px; text-align:center; color:#3c4a66;">
+  Hola <strong style="color:#0f1b3d;">{{ nombre }}</strong>,<br>usa este código para restablecer tu contraseña.
+</p>
+
+{# Un dígito por celda #}
+<table role="presentation" align="center" cellpadding="0" cellspacing="6" border="0" style="margin:0 auto 20px auto;">
+  <tr>
+    {% for digito in codigo %}
+    <td width="38" height="54" align="center" valign="middle" style="width:38px; height:54px; background-color:#eef4fe; border:1px solid #d3e2fb; border-radius:10px; font-size:28px; font-weight:bold; color:#0f1b3d;">{{ digito }}</td>
+    {% endfor %}
+  </tr>
+</table>
+
+{# Vigencia y aviso de seguridad #}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef4fe; border-radius:12px;">
+  <tr>
+    <td style="padding:16px 18px; font-size:14px; line-height:21px; color:#3c4a66;">
+      <strong style="color:#1a5fd0;">El código vence en {{ minutos }} minutos</strong> (válido hasta las {{ hora_limite }}).<br>
+      Si no solicitaste el cambio, ignora este mensaje: tu contraseña no cambiará.
+    </td>
+  </tr>
+</table>
+{% endblock %}

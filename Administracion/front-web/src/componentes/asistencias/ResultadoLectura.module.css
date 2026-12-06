@@ -1,0 +1,213 @@
+.tarjeta {
+  display: grid;
+  min-width: 0;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.vacio {
+  padding: var(--espacio-6) var(--espacio-4);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.cuerpo {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+/* Línea de estado: "Socio registrado", "Ya registrado", "Pase vencido" */
+.estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.marca,
+.marcaGrande {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.marca {
+  width: 30px;
+  height: 30px;
+  background: currentColor;
+}
+
+.marca svg {
+  color: var(--color-superficie);
+}
+
+.ok {
+  color: var(--color-exito);
+}
+
+.aviso {
+  color: #f5a524;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.mensajeError {
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.socio {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+.datos {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nombre {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dni {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-md);
+}
+
+.plan {
+  justify-self: start;
+  margin-top: var(--espacio-1);
+  padding: 2px var(--espacio-3);
+  border: 1px solid rgba(61, 220, 132, 0.5);
+  border-radius: var(--radio-pildora);
+  background: rgba(61, 220, 132, 0.12);
+  color: var(--color-exito);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.horas {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+.horas div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--espacio-3);
+  align-items: center;
+  color: var(--color-texto-secundario);
+}
+
+.horas svg {
+  grid-row: span 2;
+}
+
+.horas dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.horas dd {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.exito {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  color: var(--color-exito);
+  font-size: var(--texto-md);
+  font-weight: 700;
+  text-align: left;
+}
+
+.marcaGrande {
+  width: 36px;
+  height: 36px;
+  border: 2px solid currentColor;
+}
+
+.exitoAviso {
+  color: #f5a524;
+  font-weight: 600;
+}
+
+.membresia {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  text-align: center;
+}
+
+.historial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  height: 44px;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  transition: background var(--duracion-rapida);
+}
+
+.historial:hover {
+  background: var(--color-primario-claro);
+}

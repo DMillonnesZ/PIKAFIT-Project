@@ -1,0 +1,163 @@
+.contenedor {
+  overflow-x: auto;
+  transition: opacity var(--duracion-rapida);
+}
+
+/* Mientras llega la otra página, las filas actuales se atenúan */
+.cargando {
+  opacity: 0.55;
+}
+
+.tabla {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla th {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-suave);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tabla tbody tr {
+  transition: background var(--duracion-rapida);
+}
+
+.tabla tbody tr:hover {
+  background: var(--color-superficie-hover);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.inactivo td:not(:last-child) {
+  opacity: 0.55;
+}
+
+.derecha {
+  text-align: right;
+}
+
+/* Nombre con avatar: abre el detalle */
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.persona:focus-visible {
+  border-radius: var(--radio-sm);
+  outline: 2px solid var(--color-primario);
+  outline-offset: 4px;
+}
+
+.persona:hover .nombre {
+  color: var(--color-primario);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.textos {
+  display: grid;
+  gap: 2px;
+}
+
+.nombre {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+  transition: color var(--duracion-rapida);
+}
+
+.secundario {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+/* Estado de la cuenta del socio, debajo del correo (solo si aún no la activa) */
+.app {
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.app.aviso {
+  color: var(--color-primario);
+}
+
+.app.peligro {
+  color: var(--color-peligro);
+}
+
+.app.neutro {
+  color: var(--color-texto-suave);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.vacio {
+  padding: var(--espacio-8) var(--espacio-4);
+}
+
+/* Plan: lleva a su detalle en Planes */
+.enlace {
+  color: inherit;
+  text-decoration: none;
+}
+
+.enlace:hover {
+  color: var(--color-primario);
+  text-decoration: underline;
+}
+
+.enlace:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+/* Última asistencia: el aviso en ámbar si lleva más días sin venir que el parámetro de inactividad */
+.asistencia {
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.sinAsistir {
+  color: #f5a524;
+  font-weight: 600;
+}

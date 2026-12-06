@@ -1,0 +1,11 @@
+/* Espacio reservado al final para la barra de secciones (su alto sale de su ancho) */
+.contenido {
+  padding-bottom: calc(var(--ancho-barra-secciones) * 325 / 960 + var(--espacio-6) + env(safe-area-inset-bottom));
+}
+
+/* En la computadora las secciones van arriba: abajo no hay nada que reservar */
+@media (min-width: 900px) {
+  .contenido {
+    padding-bottom: var(--espacio-6);
+  }
+}

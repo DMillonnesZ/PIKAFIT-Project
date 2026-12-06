@@ -1,0 +1,98 @@
+.tarjeta {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  padding: var(--espacio-2);
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duracion-rapida),
+    transform var(--duracion-rapida);
+}
+
+.tarjeta:hover,
+.tarjeta:focus-visible {
+  border-color: var(--color-primario-borde);
+  transform: translateY(-2px);
+}
+
+.marco {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radio-md);
+}
+
+.cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: var(--espacio-3) var(--espacio-2) var(--espacio-2);
+}
+
+.sede {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 3px var(--espacio-2);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  color: var(--color-texto-suave);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nombre {
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.datos {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin-top: 2px;
+}
+
+.objetivo {
+  padding: 3px var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.generando {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+/* En el celular va una por fila: la imagen más baja para no alargar tanto la lista */
+@media (max-width: 559px) {
+  .marco {
+    aspect-ratio: 16 / 10;
+  }
+}

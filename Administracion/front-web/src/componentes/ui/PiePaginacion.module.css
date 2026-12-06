@@ -1,0 +1,57 @@
+/* Páginas al centro y "Mostrar por" a la derecha (la primera columna equilibra el centro) */
+.pie {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-3);
+}
+
+.centro {
+  display: flex;
+  grid-column: 2;
+  justify-content: center;
+}
+
+.tamano {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+}
+
+.tamano button {
+  height: 34px;
+  padding: 0 var(--espacio-2) 0 var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  background: var(--color-fondo);
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.tamano button:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+@media (max-width: 759px) {
+  .pie {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .centro {
+    grid-column: 1;
+  }
+
+  .tamano {
+    justify-content: center;
+  }
+}

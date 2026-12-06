@@ -1,0 +1,206 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  transition: border-color var(--duracion-rapida);
+}
+
+/* Con un cambio sin guardar: borde amarillo encendido con un brillo suave */
+.modificada {
+  border-color: var(--color-primario-brillo);
+  box-shadow: 0 0 14px var(--color-primario-suave);
+}
+
+/* Con error: contorno rojo encendido en la tarjeta y en la píldora del valor */
+.conError {
+  border-color: var(--color-peligro);
+  box-shadow: 0 0 0 1px var(--color-peligro), 0 0 18px rgba(255, 77, 79, 0.25);
+}
+
+.conError .valor {
+  border-color: var(--color-peligro);
+}
+
+/* Ícono a la izquierda y valor a la derecha */
+.superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-2);
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  color: var(--color-primario);
+}
+
+/* Píldora con el valor (solo lectura: se cambia con la barra) */
+.valor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+}
+
+.numero {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums; /* el ancho no salta al deslizar */
+}
+
+.unidad {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.nombre {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+.descripcion {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+/* Barra deslizable: tramo recorrido en amarillo (--progreso) y control circular con brillo */
+.deslizador {
+  --alto-pista: 8px;
+  width: 100%;
+  height: 28px;
+  margin: var(--espacio-3) 0 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.deslizador:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.deslizador::-webkit-slider-runnable-track {
+  height: var(--alto-pista);
+  border-radius: var(--radio-pildora);
+  background: linear-gradient(
+    90deg,
+    var(--color-primario) 0 var(--progreso),
+    var(--color-superficie-hover) var(--progreso) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--color-borde-suave);
+}
+
+.deslizador::-moz-range-track {
+  height: var(--alto-pista);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie-hover);
+}
+
+.deslizador::-moz-range-progress {
+  height: var(--alto-pista);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+}
+
+.deslizador::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: calc((var(--alto-pista) - 22px) / 2);
+  border: 3px solid var(--color-primario);
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+  appearance: none;
+  transition: transform var(--duracion-rapida);
+}
+
+.deslizador::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--color-primario);
+  border-radius: 50%;
+  background: var(--color-texto-fuerte);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+}
+
+.deslizador:hover:not(:disabled)::-webkit-slider-thumb,
+.deslizador:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.deslizador:focus-visible {
+  outline: none;
+}
+
+.limites {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.error {
+  color: var(--color-peligro);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  margin-top: var(--espacio-2);
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde-suave);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.restablecer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 700;
+}
+
+.restablecer:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.tarjeta {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+  }
+}

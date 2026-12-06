@@ -1,0 +1,120 @@
+.desplazable {
+  position: relative; /* lo posicionado dentro de la tabla también se desplaza con ella */
+  overflow-x: auto;
+  transition: opacity var(--duracion-rapida);
+}
+
+.cargando {
+  opacity: 0.55;
+}
+
+.vacio {
+  padding: var(--espacio-6) 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-borde-suave);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla th {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.tabla td {
+  color: var(--color-texto-suave);
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla tbody tr:hover td {
+  background: var(--color-superficie-hover);
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}
+
+.nombre,
+.secundario {
+  display: block;
+}
+
+.nombre {
+  color: var(--color-texto-fuerte);
+  font-weight: 600;
+}
+
+.secundario {
+  margin-top: 2px;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.visitas {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+  font-weight: 800;
+}
+
+.accion {
+  text-align: right;
+}
+
+.ver {
+  height: 34px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  transition: border-color var(--duracion-rapida), color var(--duracion-rapida);
+}
+
+.ver:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}

@@ -1,0 +1,105 @@
+.detalle {
+  display: grid;
+  gap: var(--espacio-5);
+}
+
+/* Vista previa: como lo verá el socio */
+.vista {
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.tipo {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mensaje {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nota {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3) var(--espacio-4);
+  margin: 0;
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-fondo);
+}
+
+.datos div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.datos dt {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.datos dd {
+  margin: 0;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Su historial está en la bitácora (Reportes > Actividad) */
+.enlaceHistorial {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--espacio-2);
+  color: var(--color-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enlaceHistorial:hover {
+  text-decoration: underline;
+}

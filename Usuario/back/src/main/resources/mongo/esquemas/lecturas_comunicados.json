@@ -1,0 +1,9 @@
+{
+  "bsonType": "object",
+  "title": "Hasta cuándo vio cada socio sus comunicados (para el número de no leídos)",
+  "required": ["socio_id", "vistos_hasta"],
+  "properties": {
+    "socio_id": { "bsonType": "objectId" },
+    "vistos_hasta": { "bsonType": "date" }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "bsonType": "object",
+  "title": "Cuenta del socio en la app (la escribe Spring Boot; el panel lee socio_id, estado, codigo y activada_en)",
+  "required": ["socio_id", "correo", "estado", "version_sesion", "fecha_creacion", "fecha_actualizacion"],
+  "properties": {
+    "socio_id": { "bsonType": "objectId" },
+    "correo": { "bsonType": "string", "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$" },
+    "estado": { "bsonType": "string", "enum": ["PENDIENTE", "ACTIVA"] },
+    "contrasena_hash": { "bsonType": "string", "minLength": 20 },
+    "codigo": {
+      "bsonType": "object",
+      "required": ["proposito", "hash", "intentos", "enviado_en", "vence_en"],
+      "properties": {
+        "proposito": { "bsonType": "string", "enum": ["ACTIVACION", "RECUPERACION"] },
+        "hash": { "bsonType": "string", "minLength": 20 },
+        "intentos": { "bsonType": ["int", "long"], "minimum": 0 },
+        "enviado_en": { "bsonType": "date" },
+        "vence_en": { "bsonType": "date" }
+      }
+    },
+    "terminos": {
+      "bsonType": "object",
+      "required": ["version", "aceptados_en"],
+      "properties": {
+        "version": { "bsonType": ["int", "long"], "minimum": 1 },
+        "aceptados_en": { "bsonType": "date" }
+      }
+    },
+    "google_sub": { "bsonType": "string" },
+    "version_sesion": { "bsonType": ["int", "long"], "minimum": 0 },
+    "activada_en": { "bsonType": "date" },
+    "ultimo_acceso": { "bsonType": "date" },
+    "fecha_creacion": { "bsonType": "date" },
+    "fecha_actualizacion": { "bsonType": "date" },
+    "revision": { "bsonType": ["int", "long"] }
+  }
+}

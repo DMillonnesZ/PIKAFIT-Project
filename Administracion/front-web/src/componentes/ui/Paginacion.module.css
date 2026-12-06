@@ -1,0 +1,49 @@
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.boton {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 var(--espacio-2);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.boton:hover:not(:disabled) {
+  border-color: var(--color-borde);
+  background: var(--color-superficie-hover);
+}
+
+.boton:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+/* Página actual: amarilla como en el diseño */
+.actual,
+.actual:hover:not(:disabled) {
+  border-color: var(--color-primario);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}

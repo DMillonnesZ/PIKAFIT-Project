@@ -1,0 +1,119 @@
+# Configuración común a todos los ambientes. Lo que cambia por ambiente va en application-<perfil>.yml y los
+# secretos llegan siempre por variables de entorno (docker-compose en local, el servidor EC2 en producción).
+spring:
+  application:
+    name: usuario
+  profiles:
+    default: dev
+  mongodb:
+    uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/pikafit}
+  data:
+    mongodb:
+      auto-index-creation: true  # índices de las colecciones propias (cuentas_socio, sesiones_socio)
+  # Servidor de correo: las mismas variables que usa el panel (solo con EMAIL_MODO=smtp)
+  mail:
+    host: ${EMAIL_HOST:localhost}
+    port: ${EMAIL_PORT:587}
+    username: ${EMAIL_HOST_USER:}
+    password: ${EMAIL_HOST_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: ${EMAIL_USE_TLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  jackson:
+    # Mismo estilo que la API del panel: fecha_fin, plan_nombre…
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+  # Resultados médicos en PDF. El tope real por archivo lo pone el panel (Configuración, 1 a 50 MB); este es el
+  # máximo que acepta el servidor antes de leer el archivo. Detrás de Nginx: client_max_body_size igual o mayor.
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+  mvc:
+    problemdetails:
+      enabled: false  # los errores salen con nuestro formato (GlobalExceptionHandler)
+
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+  # Detrás de Nginx en el servidor: "native" para tomar la IP real del cliente (X-Forwarded-For) en el límite por
+  # IP. En local queda "none" para que nadie pueda falsear su IP con esa cabecera.
+  forward-headers-strategy: ${USUARIO_CABECERAS_PROXY:none}
+
+management:
+  health:
+    mail:
+      enabled: false  # el correo no decide si la API está viva
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true  # /actuator/health/liveness y /readiness para el contenedor y el balanceador
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  jwt:
+    secreto: ${USUARIO_JWT_SECRET:}
+    acceso-minutos: ${USUARIO_JWT_ACCESO_MINUTOS:15}
+    renovacion-dias: ${USUARIO_JWT_RENOVACION_DIAS:30}
+    autorizacion-minutos: 10
+  # Las fotos (clínicas, sedes, planes) las guarda y las sirve el panel: URL de su API tal como la alcanza la app.
+  # USUARIO_ARCHIVOS_URL solo hace falta si difiere de ADMIN_API_URL (emulador de Android: http://10.0.2.2:8000)
+  archivos:
+    url-base: ${USUARIO_ARCHIVOS_URL:${ADMIN_API_URL:http://localhost:8000}}
+  # "Cómo llegar" a una clínica: rutas en auto y a pie con el servidor público de OSRM (no pide llave). El
+  # transporte público se abre en Google Maps
+  rutas:
+    habilitado: ${RUTAS_HABILITADO:true}
+    url-base: ${RUTAS_URL:https://routing.openstreetmap.de}
+    # Con llave, las rutas las calcula la Routes API de Google (con tráfico y transporte público); vacía: OSRM
+    google-llave: ${GOOGLE_RUTAS_LLAVE:}
+    google-url: ${GOOGLE_RUTAS_URL:https://routes.googleapis.com}
+    tiempo-espera: 10s
+    cache: 10m
+  correo:
+    habilitado: ${EMAIL_ENABLED:true}
+    modo: ${EMAIL_MODO:consola}
+    remitente: ${DEFAULT_FROM_EMAIL:no-responder@pikafit.pe}
+  # Rate limiting por IP (mismas variables que el panel)
+  limites:
+    inicio-sesion: ${LIMITE_INICIO_SESION:10/min}
+    verificacion: ${LIMITE_VERIFICACION:10/min}
+    recuperacion: ${LIMITE_RECUPERACION:5/hour}
+    renovacion: 30/min
+  cuenta:
+    vigencia-activacion: PT${ACTIVACION_HORAS:24}H
+    vigencia-recuperacion: PT${RECUPERACION_MINUTOS:10}M
+    intentos-codigo: 5
+    # Bloqueo temporal por correo (mismas variables que el panel): desde una IP y sumando todas las IP
+    intentos-acceso: ${BLOQUEO_INTENTOS:5}
+    intentos-acceso-cuenta: ${BLOQUEO_INTENTOS_CUENTA:20}
+    bloqueo: PT${BLOQUEO_MINUTOS:15}M
+    espera-reenvio: PT60S
+    version-terminos: 1
+    atender-solicitudes: true
+    revisar-solicitudes: PT10S
+    reintento-solicitud: PT2M
+    google-client-ids: ${GOOGLE_CLIENT_IDS:}
+  # Coach IA y análisis de los resultados médicos para recomendar rutinas (Gemini, llave de Google AI Studio).
+  # Llave vacía: esas pantallas avisan que no están disponibles
+  ia:
+    llave: ${GEMINI_API_KEY:}
+    modelo: ${GEMINI_MODELO:gemini-3.5-flash-lite}

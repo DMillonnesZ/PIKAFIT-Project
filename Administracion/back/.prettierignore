@@ -1,0 +1,2 @@
+# Plantillas de Django: Prettier parte las etiquetas {% %} y {# #} en varias líneas y las rompe
+src/**/templates/**

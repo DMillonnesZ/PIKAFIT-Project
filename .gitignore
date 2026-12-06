@@ -4,8 +4,20 @@ target/
 __pycache__/
 *.pyc
 .idea/
-.vscode/
+**/.vscode/*
+!/.vscode/extensions.json
 build/
 dist/
 .venv/
 *.sqlite3
+
+# Archivos subidos en desarrollo (fotos de las sedes) y variables locales del front
+Administracion/back/src/media/
+*.local
+
+# Registros de errores de la JVM y otros logs locales
+*.log
+
+# Reportes de caída de la JVM (memoria insuficiente, etc.)
+hs_err_pid*.log
+replay_pid*.log

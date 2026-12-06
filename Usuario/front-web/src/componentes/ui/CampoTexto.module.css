@@ -1,0 +1,151 @@
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  height: var(--alto-control);
+  padding: 0 14px 0 9px;
+  border: 1.5px solid rgba(252, 244, 0, 0.6);
+  border-radius: var(--radio-lg);
+  background: rgba(20, 20, 20, 0.7);
+  box-shadow:
+    0 0 12px rgba(252, 244, 0, 0.16),
+    inset 0 0 10px rgba(252, 244, 0, 0.04);
+  transition:
+    border-color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-rapida) ease;
+}
+
+.conAccion {
+  padding-right: 4px;
+}
+
+.campo:focus-within {
+  border-color: var(--color-primario);
+  box-shadow:
+    0 0 20px rgba(252, 244, 0, 0.38),
+    inset 0 0 12px rgba(252, 244, 0, 0.08);
+}
+
+.conError {
+  border-color: var(--color-error-borde);
+}
+
+.conError:focus-within {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 4px var(--color-error-fondo);
+}
+
+.icono {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--color-primario);
+  filter: drop-shadow(0 0 4px rgba(252, 244, 0, 0.35));
+}
+
+/* Zona del texto: el input y su etiqueta flotante */
+.zona {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.entrada {
+  width: 100%;
+  height: 100%;
+  padding: 20px 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: var(--texto-md);
+  color: var(--color-texto);
+}
+
+.entrada:focus {
+  outline: none;
+}
+
+/* La pista solo se ve al enfocar el campo vacío */
+.entrada::placeholder {
+  color: transparent;
+  transition: color var(--duracion-rapida) ease;
+}
+
+.entrada:focus::placeholder {
+  color: var(--color-texto-placeholder);
+}
+
+.etiqueta {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  max-width: 100%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--texto-md);
+  color: var(--color-texto-placeholder);
+  pointer-events: none;
+  transition:
+    top var(--duracion-rapida) ease,
+    font-size var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+/* Etiqueta arriba: con foco, con texto o autocompletado por el navegador */
+.entrada:focus + .etiqueta,
+.entrada:not(:placeholder-shown) + .etiqueta,
+.entrada:-webkit-autofill + .etiqueta {
+  top: 15px;
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.entrada:focus + .etiqueta {
+  color: var(--color-primario);
+}
+
+.conError .entrada + .etiqueta {
+  color: var(--color-error-texto);
+}
+
+/* Chrome pinta de celeste los campos autocompletados: se mantiene el fondo oscuro */
+.entrada:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-texto);
+  -webkit-box-shadow: 0 0 0 1000px #1a1a1a inset;
+  caret-color: var(--color-texto);
+  transition: background-color 9999s;
+}
+
+.error {
+  font-size: var(--texto-sm);
+  color: var(--color-error-texto);
+}
+
+/* Botón del ojo de CampoContrasena */
+.alternar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-primario);
+}
+
+.alternar:hover {
+  background: var(--color-primario-suave);
+}

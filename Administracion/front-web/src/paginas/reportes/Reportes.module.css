@@ -1,0 +1,241 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+.cabecera {
+  position: relative;
+  z-index: 5; /* la lista del rango queda encima de las tarjetas */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+}
+
+.encabezado {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.selectorSede {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 var(--espacio-2) 0 var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-fondo);
+}
+
+.selectorSede:focus-within,
+.selectorSede:has(button[aria-expanded="true"]) {
+  border-color: var(--color-primario);
+}
+
+.selectorSede button {
+  height: 100%;
+  min-width: 170px;
+  padding: 0 var(--espacio-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  font: inherit;
+  font-size: var(--texto-sm);
+  outline: none;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+/* Pestañas: franja con la activa en amarillo */
+.pestanas {
+  display: flex;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+  overflow-x: auto;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  scrollbar-width: none;
+}
+
+.pestana {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  height: 42px;
+  padding: 0 var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.pestana:hover {
+  color: var(--color-texto-fuerte);
+}
+
+.pestanaActiva,
+.pestanaActiva:hover {
+  background: var(--color-primario);
+  box-shadow: 0 0 16px rgba(252, 244, 0, 0.25);
+  color: var(--color-texto-sobre-primario);
+}
+
+/* Rango que se muestra y botones de descarga */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-top: calc(var(--espacio-2) * -1);
+}
+
+.rango {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.descargas {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+/* Cada formato con el color con que se le reconoce: verde la hoja de cálculo, rojo el PDF */
+.descargar {
+  --fondo-formato: var(--color-superficie-hover);
+  --fondo-formato-hover: var(--color-superficie-hover);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  height: 38px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radio-pildora);
+  background: var(--fondo-formato);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition:
+    background var(--duracion-rapida),
+    transform var(--duracion-rapida);
+}
+
+.xlsx {
+  --fondo-formato: var(--color-excel);
+  --fondo-formato-hover: var(--color-excel-hover);
+}
+
+.pdf {
+  --fondo-formato: var(--color-pdf);
+  --fondo-formato-hover: var(--color-pdf-hover);
+}
+
+.descargar:hover:not(:disabled) {
+  background: var(--fondo-formato-hover);
+  transform: translateY(-1px);
+}
+
+.descargar:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.descargar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--espacio-5);
+  transition: opacity var(--duracion-rapida);
+}
+
+.actualizando {
+  opacity: 0.55;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-5);
+}
+
+.dosTercios {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--espacio-5);
+}
+
+.mitades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-5);
+}
+
+.cargando {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.reintentar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 1179px) {
+  .tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dosTercios,
+  .mitades {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espacio-3);
+  }
+
+  .pestanas {
+    border-radius: var(--radio-md);
+  }
+}

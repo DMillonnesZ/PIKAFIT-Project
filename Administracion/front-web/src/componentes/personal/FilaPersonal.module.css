@@ -1,0 +1,220 @@
+/* Persona · DNI · estado · acciones; en el celular se apilan */
+/* Columnas fijas para que todas las filas queden alineadas aunque cambien sus botones */
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 190px 230px;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) 0;
+}
+
+/* Solo consulta (jefe de sede): persona y estado */
+.consulta {
+  grid-template-columns: minmax(0, 1fr) 190px;
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+/* Cuenta desactivada: atenuada, pero sus acciones siguen visibles */
+.inactiva .persona,
+.inactiva .dni {
+  opacity: 0.55;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.textos {
+  min-width: 0;
+}
+
+.nombre {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  overflow: hidden;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.usted {
+  padding: 0 var(--espacio-2);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  color: var(--color-primario);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.correo {
+  overflow: hidden;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sede del administrador del gimnasio; en la principal, en amarillo */
+.sede {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.sede > svg {
+  flex-shrink: 0;
+  color: var(--color-texto-secundario);
+}
+
+.sede span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sedePrincipal,
+.sedePrincipal > svg {
+  color: var(--color-primario);
+}
+
+.dni {
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.etiqueta {
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.valor {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--espacio-2);
+  padding: 2px var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-pildora);
+  background: var(--color-chip-fondo);
+  color: var(--color-chip-texto);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.punto {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tono, var(--color-texto-secundario));
+}
+
+.activo {
+  --tono: var(--color-exito);
+}
+
+.inactivo {
+  --tono: var(--color-texto-secundario);
+}
+
+.pendiente {
+  --tono: var(--color-primario);
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+.accion {
+  height: 34px;
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--color-primario);
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida);
+}
+
+.accion:hover:not(:disabled) {
+  border-color: var(--color-primario);
+  background: var(--color-primario-suave);
+}
+
+.accion:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.accion:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/*
+ * Según el ancho de la tarjeta (no de la ventana, que también depende de la barra lateral):
+ * angosta → persona arriba; estado y acciones abajo. El DNI se ve al editar.
+ */
+@container (max-width: 860px) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--espacio-3);
+  }
+
+  .persona {
+    grid-column: 1 / -1;
+  }
+
+  .dni {
+    display: none;
+  }
+
+  .acciones {
+    flex-wrap: wrap;
+  }
+}

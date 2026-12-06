@@ -1,0 +1,174 @@
+/* Se dibuja al ancho real del bloque; en pantallas chicas muestra menos fechas en el eje */
+.desplazable {
+  min-width: 0;
+}
+
+.contenedor {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.cuadricula {
+  stroke: var(--color-borde-suave);
+  stroke-width: 1;
+}
+
+.eje {
+  fill: var(--color-texto-secundario);
+  font-size: 12px;
+}
+
+.guia {
+  stroke: var(--color-texto-secundario);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+
+.linea {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zonaPuntero {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+/* Sin datos: el mensaje va sobre la cuadrícula vacía */
+.vacio {
+  position: absolute;
+  inset: 0 0 12% 6%;
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-4);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+/* Globo con los valores del punto marcado */
+.globo {
+  position: absolute;
+  z-index: 2;
+  min-width: 180px;
+  white-space: nowrap;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-chip-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-globo);
+  box-shadow: var(--sombra-tarjeta);
+  pointer-events: none;
+  transform: translate(12px, 12px);
+  animation: globo-aparecer var(--duracion-rapida) ease;
+}
+
+@keyframes globo-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Cerca del borde derecho el globo se abre hacia la izquierda; en la mitad baja, hacia arriba */
+.globoIzquierda {
+  transform: translate(calc(-100% - 12px), 12px);
+}
+
+.globoArriba {
+  transform: translate(12px, calc(-100% - 12px));
+}
+
+.globoIzquierda.globoArriba {
+  transform: translate(calc(-100% - 12px), calc(-100% - 12px));
+}
+
+/* Cabecera del globo: la fecha y la variación frente al punto anterior */
+.globoCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-2);
+  padding-bottom: var(--espacio-2);
+  border-bottom: 1px solid var(--color-chip-borde);
+}
+
+.globoTitulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.sube,
+.baja {
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.sube {
+  color: var(--color-exito);
+}
+
+.baja {
+  color: var(--color-peligro);
+}
+
+.globoFila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  line-height: 1.8;
+}
+
+.globoNombre {
+  flex: 1;
+}
+
+.globoFila strong {
+  color: var(--color-texto-fuerte);
+}
+
+.globoNota {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-secundario);
+  font-size: 0.6875rem;
+}
+
+/* Cuadrito de color de cada serie dentro del globo */
+.cuadro {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+.punto {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.leyenda {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-4);
+  list-style: none;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}

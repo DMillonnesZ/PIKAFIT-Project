@@ -1,0 +1,29 @@
+{
+  "bsonType": "object",
+  "title": "Último análisis con IA de los resultados médicos del socio y las rutinas de su sede",
+  "required": ["socio_id", "resumen", "cuidados", "recomendadas", "restringidas", "resultados", "generada_en"],
+  "properties": {
+    "socio_id": { "bsonType": "objectId" },
+    "resumen": { "bsonType": "string" },
+    "cuidados": { "bsonType": "array", "items": { "bsonType": "string" } },
+    "recomendadas": {
+      "bsonType": "array",
+      "items": {
+        "bsonType": "object",
+        "required": ["rutina_codigo", "motivo"],
+        "properties": { "rutina_codigo": { "bsonType": "string" }, "motivo": { "bsonType": "string" } }
+      }
+    },
+    "restringidas": {
+      "bsonType": "array",
+      "items": {
+        "bsonType": "object",
+        "required": ["rutina_codigo", "motivo"],
+        "properties": { "rutina_codigo": { "bsonType": "string" }, "motivo": { "bsonType": "string" } }
+      }
+    },
+    "resultados": { "bsonType": "array", "items": { "bsonType": "string" } },
+    "objetivo": { "bsonType": ["string", "null"] },
+    "generada_en": { "bsonType": "date" }
+  }
+}

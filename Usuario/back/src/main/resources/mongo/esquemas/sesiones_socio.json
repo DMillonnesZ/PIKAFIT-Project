@@ -1,0 +1,12 @@
+{
+  "bsonType": "object",
+  "title": "Sesión abierta de una cuenta (solo el hash del token de renovación, nunca el token)",
+  "required": ["cuenta_id", "token_hash", "creada_en", "expira_en"],
+  "properties": {
+    "cuenta_id": { "bsonType": "objectId" },
+    "token_hash": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+    "creada_en": { "bsonType": "date" },
+    "expira_en": { "bsonType": "date" },
+    "revocada_en": { "bsonType": "date" }
+  }
+}

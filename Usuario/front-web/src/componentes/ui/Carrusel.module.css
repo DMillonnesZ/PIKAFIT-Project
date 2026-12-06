@@ -1,0 +1,143 @@
+/* La del centro mide esto; las de los lados asoman a cada costado. En cqi (ancho del carrusel) para que la medida
+   sea la misma en el relleno de la pista y en cada diapositiva */
+.carrusel {
+  --ancho-diapositiva: min(400px, 82cqi);
+  position: relative;
+  container-type: inline-size;
+}
+
+.pista {
+  position: relative;
+  display: flex;
+  gap: var(--espacio-5);
+  margin: 0;
+  /* El relleno a los lados deja centrar también la primera y la última; arriba y abajo, cabe la sombra de la del
+     centro (la pista recorta lo que sale de ella) */
+  padding: var(--espacio-8) calc((100cqi - var(--ancho-diapositiva)) / 2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.pista::-webkit-scrollbar {
+  display: none;
+}
+
+/* Las de los lados: más chicas y apagadas; la del centro, a tamaño completo */
+.diapositiva {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--ancho-diapositiva);
+  scale: 0.9;
+  filter: brightness(0.62) saturate(0.85);
+  cursor: pointer;
+  transition:
+    scale 400ms var(--curva-salida),
+    filter 400ms ease;
+}
+
+/* La tarjeta ocupa todo el alto de la diapositiva */
+.diapositiva > * {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.diapositiva > * > * {
+  flex: 1;
+}
+
+/* Salto a la copia del medio: sin animación, para que no se note */
+.pista[data-saltando] .diapositiva {
+  transition: none;
+}
+
+.activa {
+  z-index: 1;
+  scale: 1;
+  filter: none;
+  cursor: auto;
+}
+
+.flecha {
+  position: absolute;
+  top: calc(50% - 14px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--color-primario-borde);
+  border-radius: 50%;
+  background: var(--color-velo-insignia);
+  color: var(--color-primario);
+  backdrop-filter: blur(6px);
+  translate: 0 -50%;
+  transition:
+    background var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease,
+    box-shadow var(--duracion-media) ease;
+}
+
+.flecha:hover {
+  background: var(--color-primario);
+  box-shadow: 0 0 20px var(--color-primario-brillo);
+  color: var(--color-texto-sobre-primario);
+}
+
+.anterior {
+  left: var(--espacio-2);
+}
+
+.anterior svg {
+  rotate: 180deg;
+}
+
+.siguiente {
+  right: var(--espacio-2);
+}
+
+.puntos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.punto {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-borde);
+  transition:
+    width var(--duracion-media) var(--curva-salida),
+    scale var(--duracion-media) var(--curva-salida),
+    background var(--duracion-media) ease;
+}
+
+.puntoBorde {
+  scale: 0.6;
+}
+
+.punto:hover {
+  background: var(--color-texto-secundario);
+}
+
+.puntoActivo,
+.puntoActivo:hover {
+  width: 24px;
+  background: var(--color-primario);
+}
+
+@media (max-width: 560px) {
+  .carrusel {
+    --ancho-diapositiva: 84cqi;
+  }
+
+  .flecha {
+    width: 38px;
+    height: 38px;
+  }
+}

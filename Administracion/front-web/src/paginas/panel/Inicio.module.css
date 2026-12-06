@@ -1,0 +1,166 @@
+.pagina {
+  display: grid;
+  gap: var(--espacio-8);
+}
+
+.bienvenida {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.subtitulo {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-md);
+}
+
+/*
+ * Cuadrícula de 12 columnas, como el diseño:
+ * indicadores (3 + acción) · gráfica + accesos · actividad + estadísticas · dona + vencimientos + comunicados
+ */
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espacio-5);
+}
+
+/* La tarjeta ocupa todo el alto de su fila, aunque las otras tengan minigráfica */
+.indicador {
+  display: grid;
+  grid-column: span 3;
+}
+
+.grafica {
+  grid-column: span 8;
+}
+
+.accesos {
+  grid-column: span 4;
+}
+
+.actividad {
+  grid-column: span 7;
+}
+
+.estadisticas {
+  grid-column: span 5;
+}
+
+.tercio {
+  grid-column: span 4;
+}
+
+/* Envoltorio de una tarjeta de indicador: la estira al alto de su fila */
+.relleno {
+  display: grid;
+}
+
+/* Inicio del administrador de la clínica: el periodo arriba a la derecha; mientras carga otro, se atenúa */
+.barraPeriodo {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+}
+
+/* Inicio del jefe de la clínica: su equipo a la izquierda y el periodo a la derecha */
+.conEquipo {
+  justify-content: space-between;
+}
+
+.equipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+}
+
+.equipoTitulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.equipoTexto {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.equipoEnlace {
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.equipoEnlace:hover {
+  text-decoration: underline;
+}
+
+.actualizando {
+  opacity: 0.6;
+  transition: opacity var(--duracion-rapida);
+}
+
+/* Inicio de la recepción: acceso a Recepción bajo las tarjetas */
+.completo {
+  grid-column: 1 / -1;
+}
+
+.irRecepcion {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 var(--espacio-6);
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--duracion-rapida);
+}
+
+.irRecepcion:hover {
+  background: var(--color-primario-claro);
+}
+
+/* Tableta: dos columnas */
+@media (max-width: 1199px) {
+  .indicador,
+  .accesos,
+  .estadisticas,
+  .tercio {
+    grid-column: span 6;
+  }
+
+  .grafica,
+  .actividad {
+    grid-column: span 12;
+  }
+}
+
+/* Celular: una columna */
+@media (max-width: 699px) {
+  .cuadricula {
+    gap: var(--espacio-4);
+  }
+
+  .indicador,
+  .accesos,
+  .estadisticas,
+  .tercio {
+    grid-column: span 12;
+  }
+}

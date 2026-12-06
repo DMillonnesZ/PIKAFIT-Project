@@ -1,0 +1,80 @@
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-primario);
+  border-radius: var(--radio-lg);
+  background: linear-gradient(160deg, var(--color-primario-suave), transparent 70%), var(--color-superficie);
+  box-shadow: 0 0 22px var(--color-primario-suave);
+  text-align: center;
+}
+
+.icono {
+  color: var(--color-primario);
+  filter: drop-shadow(0 0 8px var(--color-primario-brillo));
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 700;
+}
+
+.texto {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  line-height: 1.5;
+}
+
+.boton {
+  margin-top: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-6);
+  border-radius: var(--radio-sm);
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--duracion-rapida);
+}
+
+.boton:hover {
+  background: var(--color-primario-hover);
+  color: var(--color-texto-sobre-primario);
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--color-texto-fuerte);
+  outline-offset: 3px;
+}
+
+/* Módulo aún no disponible: gris, como los botones deshabilitados */
+.pendiente,
+.pendiente:hover {
+  background: var(--color-superficie-hover);
+  color: var(--color-texto-secundario);
+  cursor: default;
+}
+
+/* Se levanta al pasar el mouse, como las demás tarjetas (translate no choca con las animaciones de entrada) */
+.tarjeta {
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+@media (hover: hover) {
+  .tarjeta:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow:
+      var(--sombra-tarjeta),
+      0 0 22px var(--color-primario-suave);
+  }
+}

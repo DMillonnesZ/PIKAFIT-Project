@@ -1,0 +1,418 @@
+/*
+ * Barra lateral del panel.
+ * Escritorio: abierta (íconos + texto) u oculta (solo íconos). Celular: cajón que entra desde la izquierda.
+ */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: var(--capa-barra);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0; /* el contenido ancho nunca la angosta */
+  width: var(--ancho-barra);
+  height: 100dvh;
+  background: var(--color-barra);
+  border-right: 1px solid var(--color-borde-suave);
+  transition: width var(--duracion-media) var(--curva-salida);
+  overflow: hidden;
+}
+
+/* Logo y botón de ocultar */
+/* Logo centrado; el botón ‹ va aparte, montado sobre el borde derecho */
+.superior {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-3);
+  position: relative;
+  min-height: var(--alto-cabecera);
+  padding: 0 var(--espacio-6);
+}
+
+/* Línea divisora bajo el logo y sobre "Cerrar sesión": blanca y desvanecida hacia los extremos */
+.superior::after,
+.separador::before {
+  content: "";
+  position: absolute;
+  left: var(--espacio-2);
+  right: var(--espacio-2);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+}
+
+.superior::after {
+  bottom: 0;
+}
+
+.logo {
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: var(--color-texto-fuerte);
+  white-space: nowrap;
+  transition: font-size var(--duracion-media) var(--curva-salida);
+}
+
+.fit {
+  color: var(--color-primario);
+}
+
+.alternar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-texto-fuerte);
+  transition:
+    background var(--duracion-rapida),
+    box-shadow var(--duracion-rapida);
+}
+
+.alternar:hover {
+  background: var(--color-primario-suave);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+}
+
+/* Opciones */
+/* El menú ocupa el alto libre; solo la lista se desplaza y "Cerrar sesión" queda siempre visible abajo */
+.menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden; /* el texto no se sale mientras la barra cambia de ancho */
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-3);
+}
+
+/* Scroll interno sin barra visible: se desplaza con la rueda del mouse, el touchpad o el dedo */
+.lista {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  padding: var(--espacio-1); /* espacio para que el contorno del foco no se corte */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.lista::-webkit-scrollbar {
+  display: none;
+}
+
+/* Difuminado solo en el borde detrás del cual quedan opciones escondidas (useFundidoScroll) */
+.lista[data-fundido="abajo"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+.lista[data-fundido="arriba"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px);
+  mask-image: linear-gradient(to bottom, transparent, #000 40px);
+}
+
+.lista[data-fundido="ambos"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+/* Grupos: título pequeño en mayúsculas y sus opciones */
+.grupo {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.tituloGrupo {
+  padding: 0 var(--espacio-4);
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.opciones {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid transparent;
+  border-radius: var(--radio-md);
+  background: transparent;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-md);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--duracion-rapida),
+    border-color var(--duracion-rapida),
+    color var(--duracion-rapida);
+}
+
+.opcion svg {
+  flex-shrink: 0;
+}
+
+.opcion:hover {
+  border-color: var(--color-primario);
+  color: var(--color-texto-fuerte);
+}
+
+.opcion:hover svg {
+  color: var(--color-primario);
+}
+
+.etiqueta {
+  flex: 1;
+}
+
+/* Módulo aún no disponible: atenuado, sin borde ni flecha al pasar el mouse */
+.proximamente,
+.proximamente:hover {
+  border-color: transparent;
+  color: var(--color-texto-tenue);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.proximamente:hover svg {
+  color: inherit;
+}
+
+/* Flecha a la derecha: solo al pasar el mouse */
+.flecha {
+  display: grid;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--duracion-rapida),
+    transform var(--duracion-rapida);
+}
+
+.opcion:hover .flecha {
+  opacity: 1;
+  transform: none;
+}
+
+/* Pantalla actual: fondo amarillo tenue, texto e ícono amarillos y una línea a la izquierda */
+.activa {
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.activa svg {
+  color: var(--color-primario);
+}
+
+.activa::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-primario);
+}
+
+.activa:hover {
+  border-color: transparent;
+  color: var(--color-primario);
+}
+
+/* Cerrar sesión: fijo al fondo de la barra abierta */
+.separador {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: var(--espacio-4);
+}
+
+.separador::before {
+  top: 0;
+}
+
+/* Cerrar sesión es la única opción que se marca en rojo: es una acción de salida, no una pantalla */
+.salir:hover {
+  border-color: var(--color-peligro);
+}
+
+.salir:hover svg {
+  color: var(--color-peligro);
+}
+
+/* Fondo oscuro detrás del cajón (solo celular) */
+.velo {
+  display: none;
+}
+
+/* Escritorio, barra abierta: el botón ‹ va montado sobre el borde derecho, mitad dentro y mitad fuera */
+@media (min-width: 900px) {
+  .barra:not(.oculta) {
+    overflow: visible;
+  }
+
+  .barra:not(.oculta) .alternar {
+    position: absolute;
+    top: 50%;
+    right: -20px;
+    z-index: 1;
+    transform: translateY(-50%);
+    background: var(--color-barra); /* fondo sólido: la línea del borde no se ve a través */
+  }
+
+  .barra:not(.oculta) .alternar:hover {
+    background:
+      linear-gradient(var(--color-primario-suave), var(--color-primario-suave)),
+      var(--color-barra);
+  }
+}
+
+/* Escritorio: barra oculta como tarjeta flotante, del alto de su contenido y solo con íconos */
+@media (min-width: 900px) {
+  .oculta {
+    top: var(--espacio-3);
+    align-self: flex-start;
+    width: var(--ancho-barra-oculta);
+    height: auto;
+    max-height: calc(100dvh - var(--espacio-6));
+    margin: var(--espacio-3);
+    padding-bottom: var(--espacio-4);
+    border: 1px solid var(--color-borde);
+    border-radius: 20px;
+  }
+
+  .oculta .superior {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--espacio-3);
+    min-height: 0;
+    padding: var(--espacio-4) 0 var(--espacio-2);
+    border-bottom: none;
+  }
+
+  .oculta .logo {
+    font-size: 1rem;
+  }
+
+  /* El botón de abrir brilla para que se note que la barra se puede abrir */
+  .oculta .alternar {
+    width: 46px;
+    height: 46px;
+    border-width: 2px;
+    box-shadow: 0 0 14px var(--color-primario-brillo);
+  }
+
+  .oculta .menu {
+    align-items: center;
+    gap: var(--espacio-2);
+    padding: var(--espacio-2) 0 0;
+  }
+
+  /* Sin títulos: cada grupo va en un bloque redondeado con fondo tenue para que se note la agrupación */
+  .oculta .lista {
+    align-items: center;
+    gap: var(--espacio-3);
+  }
+
+  .oculta .grupo {
+    padding: var(--espacio-1);
+    border-radius: var(--radio-lg);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .oculta .tituloGrupo {
+    display: none;
+  }
+
+  .oculta .opciones {
+    justify-items: center;
+  }
+
+  .oculta .opcion {
+    justify-content: center;
+    width: 48px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radio-sm);
+  }
+
+  .oculta .etiqueta,
+  .oculta .flecha,
+  .oculta .activa::before {
+    display: none;
+  }
+
+  .oculta .separador {
+    width: 100%;
+    margin-top: 0;
+    padding-top: var(--espacio-3);
+  }
+}
+
+/* Celular: la barra sale de la pantalla y entra como cajón al pulsar el menú de la cabecera */
+@media (max-width: 899px) {
+  .barra {
+    position: fixed;
+    left: 0;
+    width: min(var(--ancho-barra), 82vw);
+    transform: translateX(-100%);
+    transition: transform var(--duracion-media) var(--curva-salida);
+  }
+
+  .abiertaMovil {
+    transform: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .alternar {
+    display: none;
+  }
+
+  .velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--capa-velo);
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duracion-media);
+  }
+
+  .veloVisible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra,
+  .logo,
+  .velo {
+    transition: none;
+  }
+}

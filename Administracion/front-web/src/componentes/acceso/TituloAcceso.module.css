@@ -1,0 +1,42 @@
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.titulo {
+  font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--color-texto-fuerte);
+}
+
+.resaltado {
+  color: var(--color-primario);
+}
+
+.descripcion {
+  padding-left: var(--espacio-3);
+  border-left: 3px solid var(--color-primario);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-texto-suave);
+}
+
+.descripcion strong {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Variante centrada: sin barra a la izquierda, que se vería suelta con el texto al centro */
+.centrado {
+  align-items: center;
+  text-align: center;
+}
+
+.centrado .descripcion {
+  padding-left: 0;
+  border-left: 0;
+}

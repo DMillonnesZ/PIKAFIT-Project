@@ -1,0 +1,13 @@
+{
+  "bsonType": "object",
+  "title": "Pase QR del socio para su asistencia (lo crea la app; el panel escribe usado_en y usado_en_sede)",
+  "required": ["socio_id", "token_hash", "creado_en", "expira"],
+  "properties": {
+    "socio_id": { "bsonType": "objectId" },
+    "token_hash": { "bsonType": "string", "pattern": "^[0-9a-f]{64}$" },
+    "creado_en": { "bsonType": "date" },
+    "expira": { "bsonType": "date" },
+    "usado_en": { "bsonType": ["date", "null"] },
+    "usado_en_sede": { "bsonType": ["objectId", "null"] }
+  }
+}

@@ -1,0 +1,271 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-xl);
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin-top: var(--espacio-1);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.mapa {
+  height: clamp(280px, 42vh, 420px);
+  overflow: hidden; /* las teselas del mapa nunca empujan el ancho de la página */
+  border-radius: var(--radio-md);
+  isolation: isolate;
+}
+
+.cargando {
+  height: clamp(280px, 42vh, 420px);
+  border-radius: var(--radio-md);
+  background: linear-gradient(100deg, var(--color-superficie-elevada) 30%, var(--color-superficie-hover) 50%, var(--color-superficie-elevada) 70%);
+  background-size: 300% 100%;
+  animation: brillar 1.4s ease-in-out infinite;
+}
+
+.problema {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.problemaAcciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+}
+
+/* En auto / Transporte público / A pie */
+.modos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espacio-2);
+}
+
+.modo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--espacio-3) var(--espacio-2);
+  border: 1.5px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto-suave);
+  text-align: center;
+  transition:
+    translate var(--duracion-media) var(--curva-salida),
+    box-shadow var(--duracion-media) ease,
+    border-color var(--duracion-rapida) ease,
+    background var(--duracion-rapida) ease;
+}
+
+.modo:hover {
+  border-color: var(--color-primario-borde);
+}
+
+@media (hover: hover) {
+  .modo:hover {
+    translate: var(--elevar-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+  }
+}
+
+.modo[aria-selected="true"] {
+  border-color: var(--color-primario);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.modoNombre {
+  margin-top: var(--espacio-1);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.modoDato {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+}
+
+.modo[aria-selected="true"] .modoDato {
+  color: var(--color-aviso-texto);
+}
+
+.nota {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.indicaciones h3 {
+  margin: 0 0 var(--espacio-3);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.indicaciones ol {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indicaciones li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.indicaciones li:last-child {
+  border-bottom: 0;
+}
+
+/* Con más indicaciones abajo: la última visible conserva su línea */
+.conMas li:last-child {
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+/* El resto se despliega hacia abajo (de 0 a su alto real) */
+.resto {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duracion-media) var(--curva-salida),
+    opacity var(--duracion-media) ease;
+}
+
+.resto > ol {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.restoAbierto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Centrado debajo de la lista */
+.verMas {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: var(--espacio-2) auto 0;
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  transition: background var(--duracion-rapida) ease;
+}
+
+.verMas:hover {
+  background: var(--color-primario-suave);
+}
+
+/* Los tres puntos: se ponen en fila vertical al abrir */
+.puntos {
+  display: grid;
+  grid-auto-flow: column;
+  place-items: center;
+  gap: 3px;
+  width: 18px;
+  height: 18px;
+  transition: transform var(--duracion-media) var(--curva-salida);
+}
+
+.puntos span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.puntosAbiertos {
+  transform: rotate(90deg);
+}
+
+.pasoIcono {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-superficie-elevada);
+  color: var(--color-primario);
+}
+
+.pasoTexto {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.4;
+}
+
+.pasoDistancia {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sinRuta {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+.maps {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: 46px;
+  padding: 0 var(--espacio-5);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    border-color var(--duracion-rapida) ease,
+    color var(--duracion-rapida) ease;
+}
+
+.maps:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+@keyframes brillar {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .modoDato {
+    font-size: 11px;
+  }
+}

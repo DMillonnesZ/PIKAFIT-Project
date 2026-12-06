@@ -1,0 +1,38 @@
+/* Cuadrícula sobre toda la pantalla; bloquea los clics mientras dura */
+.capa {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-transicion);
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), 1fr);
+  grid-auto-rows: calc(100vw / var(--columnas));
+  overflow: hidden;
+}
+
+/* Cada cuadro crece a saltos desde su centro, como un pixel que se enciende; lleno, se pasa un poco del borde para
+   que no queden líneas entre cuadros */
+.cuadro {
+  background: var(--color-pixeles);
+  transform: scale(0);
+}
+
+.tapar .cuadro {
+  animation: tapar var(--cuadro) steps(4, end) var(--retraso) forwards;
+}
+
+.destapar .cuadro {
+  transform: scale(1.04);
+  animation: destapar var(--cuadro) steps(4, end) var(--retraso) forwards;
+}
+
+@keyframes tapar {
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes destapar {
+  to {
+    transform: scale(0);
+  }
+}

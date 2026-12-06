@@ -1,0 +1,50 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-6);
+}
+
+.fila2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  align-items: start;
+}
+
+.nota {
+  margin-top: calc(var(--espacio-2) * -1);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Lo que tiene registrado la clínica (solo lectura al editar) */
+.datosClinica {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-fondo);
+}
+
+.datosClinica dt {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+}
+
+.datosClinica dd {
+  margin: 0;
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+}
+
+@media (max-width: 539px) {
+  .datosClinica {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fila2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

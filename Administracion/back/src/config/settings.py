@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
+from datetime import timedelta
 from pathlib import Path
 from django_mongodb_backend.utils import parse_uri
 
@@ -29,6 +30,9 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")
 
 CORS_ALLOWED_ORIGINS = os.environ["CORS_ALLOWED_ORIGINS"].split(",")
+# Cabeceras que el front necesita leer (sin esto el navegador se las oculta):
+# cuánto esperar tras un 429 y el id de la solicitud que se muestra en las pantallas de error
+CORS_EXPOSE_HEADERS = ["Retry-After", "X-Request-ID"]
 
 # Application definition
 
@@ -41,9 +45,28 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_mongodb_backend',
     'corsheaders',
+    # Librerías y apps del proyecto
+    'rest_framework',
+    'core',
+    'cuenta',
+    'parametros',
+    'bitacora',
+    'panel',
+    'personal',
+    'sedes',
+    'clinicas',
+    'planes',
+    'socios',
+    'maquinas',
+    'rutinas',
+    'comunicados',
+    'reportes',
+    'asistencias',
 ]
 
 MIDDLEWARE = [
+    # Primero: cada petición recibe su id (X-Request-ID) antes de que pase cualquier otra cosa
+    'core.solicitudes.IdSolicitudMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -88,6 +111,17 @@ DATABASES = {
 # https://docs.djangoproject.com/en/dev/ref/settings/#database-routers
 DATABASE_ROUTERS = ["django_mongodb_backend.routers.MongoRouter"]
 
+# Usuario propio del sistema (colección administradores).
+# Debe definirse antes del primer migrate; después no se puede cambiar sin recrear la base.
+AUTH_USER_MODEL = "cuenta.Administrador"
+
+# Algoritmo de hash de contraseñas. El primero se usa para guardar;
+# el segundo solo permite verificar hashes antiguos.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -105,6 +139,23 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+# Recuperación de contraseña: vigencia del código de 6 dígitos y de la autorización para cambiarla (en segundos).
+# Es una medida de seguridad del acceso, por eso va en el .env y no en los parámetros del administrador.
+PASSWORD_RESET_TIMEOUT = int(os.environ["RECUPERACION_MINUTOS"]) * 60
+
+# Activación de las cuentas del personal registradas desde el panel: vigencia del código, en horas.
+# Más larga que la de recuperación porque la persona puede no revisar el correo enseguida.
+ACTIVACION_HORAS = int(os.environ["ACTIVACION_HORAS"])
+
+# Bloqueo temporal por correo (además del límite de solicitudes por IP de REST_FRAMEWORK), igual en la app del socio:
+# - BLOQUEO_INTENTOS fallos seguidos con el mismo correo desde una misma IP: ese correo no puede entrar desde esa IP
+#   durante BLOQUEO_MINUTOS aunque acierte. Desde otra IP el dueño de la cuenta sigue entrando.
+# - BLOQUEO_INTENTOS_CUENTA fallos con el mismo correo sumando todas las IP: se bloquea en todas (quien cambia de IP).
+# Cambiar la contraseña con el código levanta los dos. Son reglas de seguridad, no parámetros del panel.
+BLOQUEO_INTENTOS = int(os.environ.get("BLOQUEO_INTENTOS", "5"))
+BLOQUEO_INTENTOS_CUENTA = int(os.environ.get("BLOQUEO_INTENTOS_CUENTA", "20"))
+BLOQUEO_MINUTOS = int(os.environ.get("BLOQUEO_MINUTOS", "15"))
 
 
 # Internationalization
@@ -124,6 +175,13 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Archivos que sube el personal (fotos de sedes…). En Docker es un volumen: no se pierden al reconstruir la imagen
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Videos de ejercicios generados con IA (fal.ai, se paga por video). Sin clave, el panel no ofrece el botón
+FAL_KEY = os.environ.get("FAL_KEY", "")
+
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -133,4 +191,99 @@ MIGRATION_MODULES = {
     'admin': 'mongo_migrations.admin',
     'auth': 'mongo_migrations.auth',
     'contenttypes': 'mongo_migrations.contenttypes',
+}
+
+
+# Django REST Framework
+# Todo endpoint exige token salvo que se declare público; solo JSON; errores con formato uniforme.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["cuenta.api.autenticacion.AutenticacionJWT"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "EXCEPTION_HANDLER": "core.excepciones.manejador_global",
+    # Límite de solicitudes por IP en los endpoints públicos sensibles (solo aplica a las vistas que declaran el scope).
+    # Formato "cantidad/periodo" (sec, min, hour, day); se definen en el .env para relajarlos al probar en local.
+    "DEFAULT_THROTTLE_RATES": {
+        "inicio_sesion": os.environ["LIMITE_INICIO_SESION"],
+        "recuperacion": os.environ["LIMITE_RECUPERACION"],
+        "verificacion": os.environ["LIMITE_VERIFICACION"],
+    },
+    # Proxies de confianza delante de la API: 0 en local (la IP sale de la conexión y nadie puede falsearla con
+    # X-Forwarded-For); 1 detrás de Nginx en el servidor, para tomar la IP real del cliente.
+    "NUM_PROXIES": int(os.environ.get("PROXIES_CONFIABLES", "0")),
+}
+
+# Documentación de la API (Swagger UI con drf-spectacular) en /api/v1/docs: solo en local (DJANGO_DEBUG=True), igual
+# que el Swagger de la app del socio. En el servidor no existe la ruta.
+DOCS_API = DEBUG
+REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "PikaFit · API del panel de administración",
+    "DESCRIPTION": "Endpoints del panel (Django). Para probar los protegidos: inicia sesión en "
+                   "POST /api/v1/auth/sesion y pega el token_acceso en Authorize.",
+    "VERSION": "1.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/v1",
+    # Los avisos de la generación salen con "manage.py spectacular --validate", no en cada visita a /api/v1/docs
+    "DISABLE_ERRORS_AND_WARNINGS": True,
+}
+if DOCS_API:
+    INSTALLED_APPS.append("drf_spectacular")
+
+# Tokens de sesión (JWT). Clave propia, distinta de SECRET_KEY y de la usada por Spring Boot.
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.environ["JWT_ACCESO_MINUTOS"])),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.environ["JWT_RENOVACION_DIAS"])),
+    "ALGORITHM": "HS256",
+    "SIGNING_KEY": os.environ["DJANGO_JWT_SECRET"],
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "codigo",  # código público fijo; el _id interno nunca viaja en el token
+    "USER_ID_CLAIM": "user_id",
+    "UPDATE_LAST_LOGIN": False,
+}
+
+# Correo: EMAIL_ENABLED apaga todo envío (pruebas sin red); EMAIL_MODO elige "consola" (log de admin-back) o "smtp" (envío real)
+EMAIL_ENABLED = os.environ["EMAIL_ENABLED"] == "True"
+DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
+# Si el servidor SMTP no responde en estos segundos, se corta el intento y queda en el log (sin esto espera para siempre)
+EMAIL_TIMEOUT = 10
+# Los correos salen en un hilo aparte para que la respuesta no espere al SMTP; las pruebas lo apagan
+EMAIL_SEGUNDO_PLANO = True
+if os.environ["EMAIL_MODO"] == "smtp":
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["EMAIL_HOST"]
+    EMAIL_PORT = int(os.environ["EMAIL_PORT"])
+    EMAIL_HOST_USER = os.environ["EMAIL_HOST_USER"]
+    EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
+    EMAIL_USE_TLS = os.environ["EMAIL_USE_TLS"] == "True"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Registro de eventos: una línea por evento con fecha, nivel y módulo en la salida del contenedor (docker compose logs).
+# Los módulos propios registran desde INFO; las librerías solo avisos y errores.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    # Cada línea lleva el id de la petición: [a3f9c2e1b7d4] (o [-] fuera de una petición)
+    "filters": {
+        "id_solicitud": {"()": "core.solicitudes.FiltroIdSolicitud"},
+    },
+    "formatters": {
+        "estandar": {
+            "format": "{asctime} {levelname} [{id_solicitud}] {name} {message}",
+            "style": "{",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+    },
+    "handlers": {
+        "consola": {"class": "logging.StreamHandler", "formatter": "estandar", "filters": ["id_solicitud"]},
+    },
+    "root": {"handlers": ["consola"], "level": "WARNING"},
+    "loggers": {
+        "core": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+        "cuenta": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+        "parametros": {"handlers": ["consola"], "level": "INFO", "propagate": False},
+    },
 }

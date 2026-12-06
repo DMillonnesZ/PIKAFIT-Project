@@ -1,0 +1,73 @@
+/* Pegada al borde inferior de la pantalla mientras se recorre la página */
+.barra {
+  position: sticky;
+  bottom: var(--espacio-4);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 1px solid var(--color-primario-brillo);
+  border-radius: var(--radio-lg);
+  background: rgba(20, 20, 20, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  animation: subir var(--duracion-media) var(--curva-salida) both;
+}
+
+/* Al intentar salir: borde rojo para que se note la pregunta */
+.alerta {
+  border-color: var(--color-peligro);
+}
+
+.punto {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  box-shadow: 0 0 12px var(--color-primario-brillo);
+}
+
+.alerta .punto {
+  background: var(--color-peligro);
+  box-shadow: 0 0 12px rgba(255, 77, 79, 0.5);
+}
+
+.textos {
+  flex: 1;
+  min-width: 220px;
+  display: grid;
+  gap: 2px;
+}
+
+.titulo {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+}
+
+.mensaje {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-5);
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra {
+    animation: none;
+  }
+}

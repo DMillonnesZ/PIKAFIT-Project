@@ -1,13 +1,11 @@
 package com.pikafit.usuario;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class UsuarioApplicationTests {
+class UsuarioApplicationTests extends PruebaIntegracion {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void laAplicacionArranca() {
+        // Si alguna configuración o bean está mal, el contexto no carga y esta prueba falla
+    }
 }

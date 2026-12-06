@@ -1,0 +1,23 @@
+{
+  // Al abrir el proyecto, VS Code ofrece instalar estas extensiones a todo el equipo
+  "recommendations": [
+    // Back: Django + DRF
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "batisteo.vscode-django",
+
+    // Front: React + TypeScript
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "dsznajder.es7-react-js-snippets",
+    "christian-kohler.path-intellisense",
+    "clinyong.vscode-css-modules",
+
+    // Infraestructura y base de datos
+    "ms-azuretools.vscode-docker",
+    "mongodb.mongodb-vscode",
+
+    // General
+    "usernamehw.errorlens"
+  ]
+}

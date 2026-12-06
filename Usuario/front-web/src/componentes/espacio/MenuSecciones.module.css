@@ -1,0 +1,103 @@
+/* Solo en la computadora: en el celular las secciones van en la barra de abajo */
+.menu {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .menu {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.lista {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cerrada: solo el ícono. Elegida: ‹ ícono nombre › en amarillo */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--espacio-3);
+  border-radius: var(--radio-pildora);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    color var(--duracion-rapida) ease,
+    background var(--duracion-rapida) ease;
+}
+
+.enlace:hover {
+  background: var(--color-neutro-suave);
+  color: var(--color-texto-fuerte);
+}
+
+.enlace:focus-visible {
+  outline: 2px solid var(--color-primario-borde);
+  outline-offset: 2px;
+}
+
+.flecha,
+.nombre {
+  display: inline-flex;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition:
+    max-width 360ms var(--curva-salida),
+    margin 360ms var(--curva-salida),
+    opacity var(--duracion-media) ease;
+}
+
+.flecha {
+  max-width: 0;
+  color: var(--color-primario);
+  filter: drop-shadow(0 0 6px var(--color-primario-brillo));
+}
+
+.flechaIzquierda svg {
+  rotate: 180deg;
+}
+
+.nombre {
+  max-width: 0;
+}
+
+.actual,
+.actual:hover {
+  background: transparent;
+  color: var(--color-primario);
+}
+
+.actual .flecha {
+  max-width: 20px;
+  margin: 0 var(--espacio-1);
+  opacity: 1;
+}
+
+.actual .nombre {
+  max-width: 140px;
+  margin-left: var(--espacio-2);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flecha,
+  .nombre {
+    transition: none;
+  }
+}
+
+/* El ícono lleva encima el número de no leídos */
+.icono {
+  position: relative;
+  display: inline-grid;
+}

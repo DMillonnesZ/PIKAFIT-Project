@@ -1,0 +1,226 @@
+/* Velo oscuro detrás: en el celular el panel sube desde abajo, en la computadora queda al centro */
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--capa-aviso);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--color-velo-aviso);
+  backdrop-filter: blur(4px);
+}
+
+@media (min-width: 700px) {
+  .fondo {
+    align-items: center;
+    padding: var(--espacio-6);
+  }
+}
+
+.panel {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg) var(--radio-lg) 0 0;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-flotante);
+}
+
+@media (min-width: 700px) {
+  .panel {
+    border-radius: var(--radio-lg);
+  }
+}
+
+.cerrar {
+  position: absolute;
+  top: var(--espacio-3);
+  right: var(--espacio-3);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-borde);
+  border-radius: 50%;
+  background: var(--color-velo-insignia);
+  color: var(--color-texto-fuerte);
+}
+
+.cerrar:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.cargando {
+  padding: var(--espacio-8) var(--espacio-6);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.portada {
+  aspect-ratio: 16 / 9;
+  background: var(--color-superficie-hover);
+}
+
+.portada img,
+.portada video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.inicial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-primario);
+  font-family: var(--fuente-titulo);
+  font-size: 4rem;
+  font-style: italic;
+  font-weight: 900;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+}
+
+.cuerpo h2 {
+  color: var(--color-texto-fuerte);
+  font-family: var(--fuente-titulo);
+  font-size: 1.75rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-3);
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.datos span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.descripcion {
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-sm);
+}
+
+/* Lo que dijo la IA: amarillo si se recomienda, rojo si se evita */
+.ia {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-md);
+  background: var(--color-primario-suave);
+  color: var(--color-primario);
+}
+
+.ia svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ia p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+}
+
+.ia strong {
+  color: var(--color-texto-fuerte);
+}
+
+.ejercicios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ejercicio {
+  display: flex;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie-elevada);
+}
+
+.miniatura {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radio-sm);
+  background: var(--color-superficie-hover);
+  color: var(--color-primario);
+  font-weight: 900;
+}
+
+.miniatura img,
+.miniatura video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.texto h3 {
+  color: var(--color-texto-fuerte);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+.numero {
+  color: var(--color-primario);
+}
+
+.maquina {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-3);
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.series strong {
+  color: var(--color-primario);
+}

@@ -1,0 +1,80 @@
+.filtros {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+/* Historial de un registro: franja amarilla suave con el nombre y la salida a toda la actividad */
+.registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-lg);
+  background: var(--color-primario-suave);
+}
+
+.iconoRegistro {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-texto-sobre-primario);
+}
+
+.registro p {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.registro strong {
+  color: var(--color-texto-fuerte);
+  font-weight: 700;
+}
+
+.registro p span {
+  color: var(--color-texto-secundario);
+}
+
+.registro button {
+  height: 34px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-primario-borde);
+  border-radius: var(--radio-pildora);
+  background: transparent;
+  color: var(--color-primario);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  transition: background var(--duracion-rapida);
+}
+
+.registro button:hover {
+  background: var(--color-primario-suave);
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+}
+
+.barra > :first-child {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 599px) {
+  .registro button {
+    width: 100%;
+  }
+}
