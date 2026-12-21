@@ -68,6 +68,7 @@ Además de completar usuarios y contraseñas, cambia estos valores:
 | `GOOGLE_CLIENT_IDS`, `GOOGLE_WEB_CLIENT_ID` | IDs de cliente OAuth de Google (web y Android) |
 | `GEMINI_API_KEY` | Llave de Gemini (Coach IA y rutinas) |
 | `GOOGLE_MAPS_API_KEY` | Restringida a `panel.` y `socio.` |
+| `GOOGLE_RUTAS_LLAVE`, `FAL_KEY` | Opcionales: rutas de "Cómo llegar" con Google y videos de ejercicios con IA |
 
 Genera claves nuevas para el servidor (no reutilices las de desarrollo):
 
@@ -89,7 +90,8 @@ docker compose ps                     # todos deben quedar "running" / "healthy"
 docker compose exec admin-back python manage.py migrate
 
 # Primera vez: crear la cuenta del gerente general (pide la contraseña sin mostrarla)
-docker compose exec admin-back python manage.py crear_administrador
+docker compose exec admin-back python manage.py crear_administrador --rol administrador_gimnasio \
+  --correo <correo> --nombres <nombres> --apellidos <apellidos>
 ```
 
 Los usuarios y permisos de MongoDB por colección (`database/mongo/permisos.js`) se crean solos la primera vez que arranca el contenedor de Mongo.
