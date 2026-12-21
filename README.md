@@ -12,7 +12,7 @@ Plataforma de gestión y bienestar físico para gimnasios: rutinas recomendadas 
 
 ## Metodología
 
-Ágil con Scrum, en sprints de 2 semanas desde el 2 de octubre de 2026. Cada integrante trabaja en su rama (`dev-daniel`, `dev-jesus`, `dev-antonio`) y cada sprint cierra con un PR a `develop`; `main` guarda las versiones estables.
+Ágil con Scrum, en sprints de 2 semanas desde el 2 de octubre de 2026. Cada integrante trabaja en su rama (`dev-daniel`, `dev-jesus`, `dev-antonio`) y cada sprint cierra con un PR a `develop`; `main` guarda las versiones estables (la actual es `v1.0.0`).
 
 ## Arquitectura
 
@@ -41,12 +41,12 @@ El panel escribe el catálogo (sedes, clínicas, planes, máquinas, rutinas y co
 - Máquinas con QR imprimible y catálogo de rutinas del gimnasio, con foto, GIF o video generado con IA.
 - Comunicados para los socios (avisos, promociones, eventos y mantenimiento).
 - Asistencias con escáner QR y recepción de la clínica para el chequeo general.
-- Reportes con gráficas, bitácora de cambios y parámetros del sistema.
+- Reportes con gráficas y descarga en Excel y PDF, bitácora de cambios y parámetros del sistema.
 
 ### Socio (web y app Android)
 
-- Registro y acceso con código por correo o con Google.
-- Clínicas afiliadas: carrusel, mapa, "Cómo llegar" y pedido de atención en horario.
+- Activación de la cuenta con el código que llega al correo al inscribirse en el gimnasio; acceso con correo y contraseña o con Google, y recuperación de contraseña.
+- Clínicas afiliadas: carrusel, mapa, "Cómo llegar", pedido de atención en horario y escaneo del QR de la recepción.
 - Chequeo general: al completarlo y subir los resultados se abre su espacio.
 - Rutina: la IA (Gemini) lee sus resultados médicos y su objetivo, recomienda rutinas del catálogo del gimnasio y oculta las que podrían afectar su salud.
 - Coach IA de nutrición: chat por texto o voz, con fotos de comida o PDF.
@@ -59,20 +59,38 @@ El panel escribe el catálogo (sedes, clínicas, planes, máquinas, rutinas y co
 Requisitos: Docker Desktop y, para la app, Android Studio.
 
 1. Copia `.env.example` a `.env` y completa los valores (cada variable está explicada en el archivo).
-2. Levanta todo:
+2. Levanta todo (los backs y los fronts están en el perfil `apps`):
 
    ```bash
-   docker compose up -d --build
+   docker compose --profile apps up -d --build
    ```
 
-3. Abre el panel en <http://localhost:3001> y la web del socio en <http://localhost:3000>.
+3. La primera vez, crea las colecciones del panel y la cuenta del gerente general (pide la contraseña sin mostrarla):
+
+   ```bash
+   docker compose exec admin-back python manage.py migrate
+   docker compose exec admin-back python manage.py crear_administrador --rol administrador_gimnasio --correo <correo> --nombres <nombres> --apellidos <apellidos>
+   ```
+
+4. Abre el panel en <http://localhost:3001> y la web del socio en <http://localhost:3000>.
 
 En local, la documentación de las APIs está en <http://localhost:8000/api/v1/docs> (panel) y <http://localhost:8080/swagger-ui.html> (socio).
 
 Para reconstruir solo un servicio después de un cambio:
 
 ```bash
-docker compose up -d --build usuario-back usuario-front
+docker compose --profile apps up -d --build usuario-back usuario-front
+```
+
+### Datos de prueba
+
+Crean planes, sedes, clínicas, personal y socios con correos `@correo.test` (contraseña de todas las cuentas: `Prueba2026*`). Solo para desarrollo:
+
+```bash
+docker compose exec admin-back python manage.py sembrar_pruebas    # o sembrar_volumen: corre sembrar_pruebas y agrega unos 100 registros por sección
+# Activa las cuentas de los socios en la app y crea atenciones en las clínicas
+docker compose exec -T mongo sh -c 'cat > /tmp/pruebas.js' < database/mongo/pruebas.js
+docker compose exec mongo sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin "$MONGO_DB" /tmp/pruebas.js'
 ```
 
 ### App Android
@@ -95,9 +113,22 @@ Los pasos para publicar PikaFit en un servidor (AWS EC2 con Docker Compose, Ngin
 ## Pruebas
 
 ```bash
-# Back del socio (Spring Boot)
+# Back del socio (Spring Boot): levanta su propio Mongo con Testcontainers (requiere Docker Desktop abierto)
 cd Usuario/back && ./mvnw test
 
 # Back del panel (Django)
 docker compose exec admin-back python manage.py test
 ```
+
+## Pruebas de interfaz
+
+Cada pantalla se probó con el sistema completo levantado y tiene su captura como evidencia en
+[docs/PRUEBAS_DE_INTERFAZ.md](docs/PRUEBAS_DE_INTERFAZ.md).
+
+| Sistema | Casos | Resultado |
+| --- | --- | --- |
+| Panel del gimnasio (gerente general y jefes de sede) | 28 | ✅ 28 de 28 |
+| Panel de la clínica (jefe de clínica y recepcionista) | 4 | ✅ 4 de 4 |
+| Web del socio | 10 | ✅ 10 de 10 |
+| App Android del socio | 11 | ✅ 11 de 11 |
+| API y pruebas automáticas (Spring Boot 149, Django 427) | 6 | ✅ 6 de 6 |
