@@ -108,7 +108,7 @@ docker compose exec mongo sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME
 
 ## Despliegue en servidor
 
-Los pasos para publicar PikaFit en un servidor (AWS EC2 con Docker Compose, Nginx y HTTPS) están en [DESPLIEGUE.md](DESPLIEGUE.md).
+Los pasos para publicar PikaFit en un servidor están en [DESPLIEGUE.md](DESPLIEGUE.md): AWS EC2 con Docker Compose, Nginx y HTTPS, secretos en AWS Secrets Manager, correos por SMTP con Amazon SES, credenciales de Google, firma de la app Android y respaldos.
 
 ## Pruebas
 
